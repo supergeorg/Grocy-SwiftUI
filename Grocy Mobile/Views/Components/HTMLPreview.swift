@@ -291,7 +291,9 @@ private struct ExternalLinkNavigationDecider: WebPage.NavigationDeciding {
         private static func enclosingScrollView(ofPreviewAt event: NSEvent) -> NSScrollView? {
             var view = event.window?.contentView?.hitTest(event.locationInWindow)
             while let current = view, !(current is WKWebView) {
-                view = current.superview
+                // AppKit declares `superview` unowned(unsafe). The view hierarchy is walked synchronously on the main
+                // thread while the views exist, so the references are valid here.
+                view = unsafe current.superview
             }
             guard let webView = view as? WKWebView, webView.configuration.applicationNameForUserAgent == applicationName else { return nil }
             return webView.enclosingScrollView
