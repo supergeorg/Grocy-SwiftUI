@@ -69,11 +69,14 @@ private struct StockInteractionSheet: ViewModifier {
     func body(content: Content) -> some View {
         content
             .environment(router)
+            .journalWindows(for: router)
             .sheet(item: $router.presentedInteraction) { interaction in
                 let sheet = NavigationStack {
                     StockInteractionView(interaction: interaction)
                 }
                 .environment(router)
+                // The journal, the entries and the recipes are lists.
+                .listSheetSize()
                 #if os(iOS)
                     if let zoom, let sourceID = zoom.sourceID(for: interaction) {
                         sheet.navigationTransition(.zoom(sourceID: sourceID, in: zoom.namespace))

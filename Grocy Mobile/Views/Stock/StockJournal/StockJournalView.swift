@@ -41,6 +41,8 @@ struct StockJournalView: View {
     @State private var sortOrder: SortOrder = .reverse
 
     var stockElement: StockElement? = nil
+    /// Filters the journal by this product, like `stockElement` (for a journal window, which can't take a model).
+    var productID: Int? = nil
     var isPopup: Bool = false
 
     private var numFilters: Int {
@@ -216,10 +218,6 @@ struct StockJournalView: View {
         List {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count > 0 {
                 ServerProblemView()
-            } else if stockJournalCount == 0 {
-                ContentUnavailableView("No transactions found.", systemImage: MySymbols.stockJournal)
-            } else if stockJournal.isEmpty {
-                ContentUnavailableView.search
             }
             ForEach(stockJournalSorted, id: \.id) { (journalEntry: StockJournalEntry) in
                 StockJournalRowView(
@@ -248,6 +246,15 @@ struct StockJournalView: View {
                 )
             }
         }
+        .overlay {
+            if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 {
+                if stockJournalCount == 0 {
+                    ContentUnavailableView("No transactions found.", systemImage: MySymbols.stockJournal)
+                } else if stockJournal.isEmpty {
+                    ContentUnavailableView.search
+                }
+            }
+        }
         .navigationTitle("Stock journal")
         .toolbar {
             if isPopup {
@@ -268,6 +275,7 @@ struct StockJournalView: View {
                 sortGroupMenu
                 Button(action: { showingFilterSheet = true }) {
                     Label("Filter", systemImage: MySymbols.filter)
+                        .macHelp("Filter")
                 }
                 .badge(numFilters)
             }
@@ -324,6 +332,8 @@ struct StockJournalView: View {
                 }
             }
             .presentationDetents([.medium])
+            // The filter is a list of pickers.
+            .filterSheetSize()
         }
         .refreshable {
             await updateData()
@@ -331,7 +341,7 @@ struct StockJournalView: View {
         .task {
             await updateData()
             if isFirstShown {
-                filteredProductID = stockElement?.productID
+                filteredProductID = productID ?? stockElement?.productID
                 isFirstShown = false
             }
         }
@@ -399,6 +409,7 @@ struct StockJournalView: View {
             },
             label: {
                 Label("Sort", systemImage: MySymbols.sort)
+                    .macHelp("Sort")
             }
         )
     }

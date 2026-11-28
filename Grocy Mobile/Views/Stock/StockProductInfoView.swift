@@ -12,6 +12,9 @@ import SwiftUI
 /// with links to its stock entries, stock journal and recipes, and the stock actions in the toolbar.
 struct StockProductInfoView: View {
     @Environment(GrocyViewModel.self) private var grocyVM
+    #if os(macOS)
+        @Environment(\.openWindow) private var openWindow
+    #endif
     @Environment(\.dismiss) var dismiss
     @Environment(\.grocyFeatures) private var features
 
@@ -179,7 +182,10 @@ struct StockProductInfoView: View {
                 ToolbarItem(placement: .primaryAction) {
                     Button(
                         action: { presentedInteraction = .editProduct(stockElement: stockElement) },
-                        label: { Label("Edit product", systemImage: MySymbols.edit) }
+                        label: {
+                            Label("Edit product", systemImage: MySymbols.edit)
+                                .macHelp("Edit product")
+                        }
                     )
                 }
             }
@@ -299,10 +305,20 @@ struct StockProductInfoView: View {
                     // A link in a form is tinted like a button; the other rows use the primary color.
                     .foregroundStyle(.primary)
             }
-            NavigationLink(value: ProductOverviewDestination.stockJournal) {
-                Label("Stock journal", systemImage: MySymbols.stockJournal)
-                    .foregroundStyle(.primary)
-            }
+            #if os(macOS)
+                // The journals are windows of their own on the Mac.
+                Button {
+                    openWindow(id: AppWindow.journal, value: JournalWindow.stock(productID: productList.first?.id ?? stockElement.productID))
+                } label: {
+                    Label("Stock journal", systemImage: MySymbols.stockJournal)
+                        .foregroundStyle(.primary)
+                }
+            #else
+                NavigationLink(value: ProductOverviewDestination.stockJournal) {
+                    Label("Stock journal", systemImage: MySymbols.stockJournal)
+                        .foregroundStyle(.primary)
+                }
+            #endif
             if features.recipes {
                 NavigationLink(value: ProductOverviewDestination.recipes) {
                     Label("Recipes", systemImage: MySymbols.recipe)
@@ -377,28 +393,43 @@ struct StockProductInfoView: View {
     private var stockActionButtons: some View {
         Button(
             action: { presentedInteraction = .productPurchase(stockElement: stockElement) },
-            label: { Label("Purchase", systemImage: MySymbols.purchase) }
+            label: {
+                Label("Purchase", systemImage: MySymbols.purchase)
+                    .macHelp("Purchase")
+            }
         )
         Button(
             action: { presentedInteraction = .productConsume(stockElement: stockElement) },
-            label: { Label("Consume", systemImage: MySymbols.consume) }
+            label: {
+                Label("Consume", systemImage: MySymbols.consume)
+                    .macHelp("Consume")
+            }
         )
         if features.locationTracking {
             Button(
                 action: { presentedInteraction = .productTransfer(stockElement: stockElement) },
-                label: { Label("Transfer", systemImage: MySymbols.transfer) }
+                label: {
+                    Label("Transfer", systemImage: MySymbols.transfer)
+                        .macHelp("Transfer")
+                }
             )
         }
         Button(
             action: { presentedInteraction = .productInventory(stockElement: stockElement) },
-            label: { Label("Inventory", systemImage: MySymbols.inventory) }
+            label: {
+                Label("Inventory", systemImage: MySymbols.inventory)
+                    .macHelp("Inventory")
+            }
         )
     }
 
     private var addToShoppingListButton: some View {
         Button(
             action: { presentedInteraction = .addToShL(stockElement: stockElement) },
-            label: { Label("Add to shopping list", systemImage: MySymbols.addToShoppingList) }
+            label: {
+                Label("Add to shopping list", systemImage: MySymbols.addToShoppingList)
+                    .macHelp("Add to shopping list")
+            }
         )
     }
 }

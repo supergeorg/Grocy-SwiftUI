@@ -383,12 +383,30 @@ struct Grocy_MobileApp: App {
             Window("App log", id: AppWindow.appLog) {
                 withAppEnvironment(NavigationStack { LogView() })
             }
-            .defaultSize(width: Constants.macOSAuxiliaryWindowWidth, height: Constants.macOSAuxiliaryWindowHeight)
+            .defaultSize(width: Sizes.macOSAuxiliaryWindowWidth, height: Sizes.macOSAuxiliaryWindowHeight)
 
             Window("About this app", id: AppWindow.about) {
                 withAppEnvironment(NavigationStack { AboutView() })
             }
-            .defaultSize(width: Constants.macOSAuxiliaryWindowWidth, height: Constants.macOSAuxiliaryWindowHeight)
+            .defaultSize(width: Sizes.macOSAuxiliaryWindowWidth, height: Sizes.macOSAuxiliaryWindowHeight)
+            .windowResizability(.contentMinSize)
+            .commandsRemoved()
+
+            // Cooking runs next to the recipe and the stock, so it's a window of its own, one per recipe.
+            // Only opened from a recipe, so not in the File menu.
+            WindowGroup("Cooking", id: AppWindow.cooking, for: Int.self) { $recipeID in
+                withAppEnvironment(RecipeCookingWindow(recipeID: recipeID))
+            }
+            .defaultSize(width: Constants.macOSCookingWidth, height: Constants.macOSCookingHeight)
+            .windowResizability(.contentMinSize)
+            .commandsRemoved()
+
+            // The journals are looked up next to the overviews, so they're windows of their own too.
+            // Only opened from an overview, product, chore or battery, so not in the File menu.
+            WindowGroup("Journal", id: AppWindow.journal, for: JournalWindow.self) { $journal in
+                withAppEnvironment(JournalWindowView(journal: journal ?? .stock(productID: nil)))
+            }
+            .defaultSize(width: Sizes.macOSJournalWindowWidth, height: Sizes.macOSJournalWindowHeight)
             .windowResizability(.contentMinSize)
             .commandsRemoved()
         #endif
