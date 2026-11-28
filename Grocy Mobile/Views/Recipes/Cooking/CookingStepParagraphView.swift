@@ -21,7 +21,10 @@ struct CookingStepParagraphView: View {
         styledText
             .font(.title2)
             .fixedSize(horizontal: false, vertical: true)
-            // No text selection: its gestures take the taps on the marks.
+            // Selectable on the Mac only: on iOS, the selection's gestures take the taps on the marks.
+            #if os(macOS)
+                .textSelection(.enabled)
+            #endif
             .backgroundPreferenceValue(Text.LayoutKey.self) { layouts in
                 GeometryReader { proxy in
                     ForEach(marks(in: layouts, proxy: proxy)) { mark in
