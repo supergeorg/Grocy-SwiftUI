@@ -35,15 +35,11 @@ struct HTMLPreviewView: View {
     var minFontScale: Double = 0.5
     var maxFontScale: Double = 2.0
 
-    /// Created once, on appear. A `WebPage()` as the initial value of `@State` would be built
-    /// (and thrown away) every time the parent view re-evaluates its body.
-    @State private var page: WebPage?
+    @State private var controller = HTMLPreviewController()
     @State private var contentHeight: CGFloat?
     @State private var viewWidth: CGFloat = 0
     @State private var fontScale: Double = 1.0
     @State private var webColorScheme: WebColorScheme = .system
-
-    private static let blank = URL(string: "about:blank")
 
     /// The height of the document's content. `scrollHeight` never gets smaller than the view, so it can't be used to shrink it.
     private static let measureScript = "return Math.ceil(document.documentElement.getBoundingClientRect().height);"
@@ -73,7 +69,12 @@ struct HTMLPreviewView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
         .onAppear {
-            createPageIfNeeded()
+            #if os(macOS)
+                HTMLPreviewScrollForwarding.install()
+            #endif
+            if !controller.hasContent {
+                loadContent()
+            }
         }
         .onChange(of: htmlContent) {
             loadContent()
@@ -86,8 +87,7 @@ struct HTMLPreviewView: View {
         .onChange(of: fontScale) {
             applyFontScale()
         }
-        .onChange(of: page?.isLoading) { _, isLoading in
-            guard isLoading == false else { return }
+        .onChange(of: controller.finishedLoads) {
             Task { await measureContentHeight() }
         }
         // Debounced: a window resize or a slider drag measures once, after it settled.
@@ -97,41 +97,19 @@ struct HTMLPreviewView: View {
         }
     }
 
-    @ViewBuilder
     private var webView: some View {
-        if let page {
-            WebView(page)
-                .webViewBackForwardNavigationGestures(.disabled)
-                .webViewMagnificationGestures(.disabled)
-                .scrollBounceBehavior(.basedOnSize)
-                .onGeometryChange(for: CGFloat.self) { proxy in
-                    proxy.size.width
-                } action: { newWidth in
-                    viewWidth = newWidth
-                }
-        } else {
-            Color.clear
-        }
+        HTMLPreviewWebView(controller: controller, openURL: openURL)
+            .onGeometryChange(for: CGFloat.self) { proxy in
+                proxy.size.width
+            } action: { newWidth in
+                viewWidth = newWidth
+            }
     }
 
-    // MARK: - Web page
-
-    private func createPageIfNeeded() {
-        guard page == nil else { return }
-        var configuration = WebPage.Configuration()
-        // The content is only displayed. Scripts in it don't run; the app's own calls still work.
-        configuration.defaultNavigationPreferences.allowsContentJavaScript = false
-        #if os(macOS)
-            configuration.applicationNameForUserAgent = HTMLPreviewScrollForwarding.applicationName
-            HTMLPreviewScrollForwarding.install()
-        #endif
-        page = WebPage(configuration: configuration, navigationDecider: ExternalLinkNavigationDecider(openURL: openURL))
-        loadContent()
-    }
+    // MARK: - Web view
 
     private func loadContent() {
-        guard let page, let blank = Self.blank else { return }
-        page.load(html: preparedHTML(htmlContent), baseURL: blank)
+        controller.load(html: preparedHTML(htmlContent))
     }
 
     /// Adds the color scheme, the font scale and responsive styles, so the first layout is already the right one.
@@ -146,12 +124,14 @@ struct HTMLPreviewView: View {
                 img, video, pre, table { max-width: 100%; }
             </style>
             """
+        // Without a doctype, the document is rendered in quirks mode, where it fills the whole view and can't be measured.
+        let doctype = raw.range(of: "<!doctype", options: .caseInsensitive) == nil ? "<!DOCTYPE html>" : ""
         if let range = raw.range(of: "<head>", options: .caseInsensitive) {
             var result = raw
             result.insert(contentsOf: injection, at: range.upperBound)
-            return result
+            return doctype + result
         }
-        return injection + raw
+        return doctype + injection + raw
     }
 
     private func applyColorScheme() {
@@ -169,13 +149,13 @@ struct HTMLPreviewView: View {
 
     /// Runs a script on the loaded document. While the page loads, it already uses the current settings (see `preparedHTML`).
     private func run(_ script: String) {
-        guard let page, !page.isLoading else { return }
-        Task { _ = try? await page.callJavaScript(script) }
+        guard !controller.isLoading else { return }
+        Task { _ = try? await controller.callJavaScript(script) }
     }
 
     private func measureContentHeight() async {
-        guard let page, !page.isLoading,
-            let result = try? await page.callJavaScript(Self.measureScript),
+        guard !controller.isLoading,
+            let result = try? await controller.callJavaScript(Self.measureScript),
             let height = (result as? NSNumber)?.doubleValue, height > 0
         else { return }
         let newHeight = CGFloat(height)
@@ -251,20 +231,135 @@ struct HTMLPreviewView: View {
     }
 }
 
-// MARK: - Navigation
+// MARK: - Web view
 
-/// Opens tapped links in the browser instead of replacing the displayed content.
-private struct ExternalLinkNavigationDecider: WebPage.NavigationDeciding {
-    let openURL: OpenURLAction
+/// The content of a preview and its web view. The preview's settings and measurements go to the web view through it.
+///
+/// The preview doesn't use SwiftUI's `WebView` and `WebPage`: a `WebPage` can only be shown by one `WebView`, and SwiftUI can
+/// make a second platform view for the same view, for example when a Form on the Mac lays out a row that scrolls into view.
+/// That stopped the app. Here every platform view has a web view of its own, and the latest one is used.
+@Observable
+private final class HTMLPreviewController {
+    private static let blank = URL(string: "about:blank")
 
-    func decidePolicy(for action: WebPage.NavigationAction, preferences: inout WebPage.NavigationPreferences) async -> WKNavigationActionPolicy {
-        guard action.navigationType == .linkActivated, let url = action.request.url else {
-            return .allow
+    /// Counts the finished loads, so the preview measures its content after each one.
+    private(set) var finishedLoads = 0
+    @ObservationIgnored private(set) var isLoading = false
+    @ObservationIgnored private weak var webView: WKWebView?
+    @ObservationIgnored private var html: String?
+
+    var hasContent: Bool { html != nil }
+
+    func attach(_ webView: WKWebView) {
+        self.webView = webView
+        if let html {
+            isLoading = true
+            webView.loadHTMLString(html, baseURL: Self.blank)
         }
-        openURL(url)
-        return .cancel
+    }
+
+    func load(html: String) {
+        self.html = html
+        guard let webView else { return }
+        isLoading = true
+        webView.loadHTMLString(html, baseURL: Self.blank)
+    }
+
+    /// Runs a script as the body of a function, so it can `return` a value. It runs in the app's own script world,
+    /// so it also works while the content's scripts are turned off.
+    func callJavaScript(_ script: String) async throws -> Any? {
+        guard let webView else { return nil }
+        return try await webView.callAsyncJavaScript(script, contentWorld: .defaultClient)
+    }
+
+    func didFinishLoading(_ webView: WKWebView) {
+        guard webView === self.webView else { return }
+        isLoading = false
+        finishedLoads += 1
     }
 }
+
+private struct HTMLPreviewWebView {
+    var controller: HTMLPreviewController
+    var openURL: OpenURLAction
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(controller: controller, openURL: openURL)
+    }
+
+    private func makeWebView(context: Context) -> WKWebView {
+        let configuration = WKWebViewConfiguration()
+        // The content is only displayed. Scripts in it don't run; the app's own calls still work.
+        configuration.defaultWebpagePreferences.allowsContentJavaScript = false
+        #if os(macOS)
+            configuration.applicationNameForUserAgent = HTMLPreviewScrollForwarding.applicationName
+        #endif
+        let webView = WKWebView(frame: .zero, configuration: configuration)
+        webView.navigationDelegate = context.coordinator
+        webView.allowsBackForwardNavigationGestures = false
+        #if os(macOS)
+            webView.allowsMagnification = false
+        #else
+            webView.scrollView.alwaysBounceVertical = false
+            webView.scrollView.alwaysBounceHorizontal = false
+        #endif
+        controller.attach(webView)
+        return webView
+    }
+
+    final class Coordinator: NSObject, WKNavigationDelegate {
+        let controller: HTMLPreviewController
+        var openURL: OpenURLAction
+
+        init(controller: HTMLPreviewController, openURL: OpenURLAction) {
+            self.controller = controller
+            self.openURL = openURL
+        }
+
+        /// Opens tapped links in the browser instead of replacing the displayed content.
+        func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction) async -> WKNavigationActionPolicy {
+            guard navigationAction.navigationType == .linkActivated, let url = navigationAction.request.url else {
+                return .allow
+            }
+            openURL(url)
+            return .cancel
+        }
+
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation?) {
+            controller.didFinishLoading(webView)
+        }
+
+        func webView(_ webView: WKWebView, didFail navigation: WKNavigation?, withError error: any Error) {
+            controller.didFinishLoading(webView)
+        }
+
+        func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation?, withError error: any Error) {
+            controller.didFinishLoading(webView)
+        }
+    }
+}
+
+#if os(macOS)
+    extension HTMLPreviewWebView: NSViewRepresentable {
+        func makeNSView(context: Context) -> WKWebView {
+            makeWebView(context: context)
+        }
+
+        func updateNSView(_ webView: WKWebView, context: Context) {
+            context.coordinator.openURL = openURL
+        }
+    }
+#else
+    extension HTMLPreviewWebView: UIViewRepresentable {
+        func makeUIView(context: Context) -> WKWebView {
+            makeWebView(context: context)
+        }
+
+        func updateUIView(_ webView: WKWebView, context: Context) {
+            context.coordinator.openURL = openURL
+        }
+    }
+#endif
 
 #if os(macOS)
     /// On the Mac, a web view keeps the scrolling of the mouse and the trackpad while the pointer is over it, even when it has
