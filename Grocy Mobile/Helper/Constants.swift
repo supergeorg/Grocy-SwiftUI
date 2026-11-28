@@ -102,6 +102,11 @@ enum Sizes {
         /// The first size of the app log's and the About window.
         static let macOSAuxiliaryWindowWidth: CGFloat = 620
         static let macOSAuxiliaryWindowHeight: CGFloat = 560
+        /// The first and the smallest size of a journal window (`AppWindow.journal`).
+        static let macOSJournalWindowWidth: CGFloat = 760
+        static let macOSJournalWindowHeight: CGFloat = 640
+        static let macOSJournalWindowMinWidth: CGFloat = 480
+        static let macOSJournalWindowMinHeight: CGFloat = 400
         /// The smallest sheet that shows a list (`listSheetSize()`). A Mac sheet takes its content's size, and a list has
         /// none of its own, so without it a journal's sheet shrinks to its toolbar.
         static let macOSSheetMinWidth: CGFloat = 560

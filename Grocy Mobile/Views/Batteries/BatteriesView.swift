@@ -22,13 +22,24 @@ enum BatteryInteraction: Hashable, Identifiable {
     case editBattery(mdBattery: MDBattery)
 
     var id: Self { self }
+
+    /// The journal it shows, which opens in a window of its own on the Mac.
+    var journalWindow: JournalWindow? {
+        if case .batteryJournal(let batteryID) = self { return .batteries(batteryID: batteryID) }
+        return nil
+    }
 }
 
 @Observable
-class BatteryInteractionNavigationRouter {
+class BatteryInteractionNavigationRouter: JournalWindowPresenting {
     var presentedInteraction: BatteryInteraction?
+    @ObservationIgnored var openJournalWindow: ((JournalWindow) -> Void)?
 
     func present(_ interaction: BatteryInteraction) {
+        if let journal = interaction.journalWindow, let openJournalWindow {
+            openJournalWindow(journal)
+            return
+        }
         presentedInteraction = interaction
     }
 
@@ -247,6 +258,7 @@ struct BatteriesView: View {
         .searchable(text: $searchString, prompt: "Search")
         .animation(.default, value: filteredStatus)
         .navigationTitle("Batteries overview")
+        .journalWindows(for: batteryInteractionRouter)
         .sheet(item: $batteryInteractionRouter.presentedInteraction) { interaction in
             NavigationStack {
                 switch interaction {

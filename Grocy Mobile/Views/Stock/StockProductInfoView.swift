@@ -12,6 +12,9 @@ import SwiftUI
 /// with links to its stock entries, stock journal and recipes, and the stock actions in the toolbar.
 struct StockProductInfoView: View {
     @Environment(GrocyViewModel.self) private var grocyVM
+    #if os(macOS)
+        @Environment(\.openWindow) private var openWindow
+    #endif
     @Environment(\.dismiss) var dismiss
     @Environment(\.grocyFeatures) private var features
 
@@ -302,10 +305,20 @@ struct StockProductInfoView: View {
                     // A link in a form is tinted like a button; the other rows use the primary color.
                     .foregroundStyle(.primary)
             }
-            NavigationLink(value: ProductOverviewDestination.stockJournal) {
-                Label("Stock journal", systemImage: MySymbols.stockJournal)
-                    .foregroundStyle(.primary)
-            }
+            #if os(macOS)
+                // The journals are windows of their own on the Mac.
+                Button {
+                    openWindow(id: AppWindow.journal, value: JournalWindow.stock(productID: productList.first?.id ?? stockElement.productID))
+                } label: {
+                    Label("Stock journal", systemImage: MySymbols.stockJournal)
+                        .foregroundStyle(.primary)
+                }
+            #else
+                NavigationLink(value: ProductOverviewDestination.stockJournal) {
+                    Label("Stock journal", systemImage: MySymbols.stockJournal)
+                        .foregroundStyle(.primary)
+                }
+            #endif
             if features.recipes {
                 NavigationLink(value: ProductOverviewDestination.recipes) {
                     Label("Recipes", systemImage: MySymbols.recipe)

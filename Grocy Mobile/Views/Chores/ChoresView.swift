@@ -21,13 +21,24 @@ enum ChoreInteraction: Hashable, Identifiable {
     case editChore(mdChore: MDChore)
 
     var id: Self { self }
+
+    /// The journal it shows, which opens in a window of its own on the Mac.
+    var journalWindow: JournalWindow? {
+        if case .choreLog(let choreID) = self { return .chores(choreID: choreID) }
+        return nil
+    }
 }
 
 @Observable
-class ChoreInteractionNavigationRouter {
+class ChoreInteractionNavigationRouter: JournalWindowPresenting {
     var presentedInteraction: ChoreInteraction?
+    @ObservationIgnored var openJournalWindow: ((JournalWindow) -> Void)?
 
     func present(_ interaction: ChoreInteraction) {
+        if let journal = interaction.journalWindow, let openJournalWindow {
+            openJournalWindow(journal)
+            return
+        }
         presentedInteraction = interaction
     }
 
@@ -344,6 +355,7 @@ struct ChoresView: View {
         )
         .animation(.default, value: filteredStatus)
         .navigationTitle("Chores overview")
+        .journalWindows(for: choreInteractionRouter)
         .sheet(item: $choreInteractionRouter.presentedInteraction) { interaction in
             NavigationStack {
                 switch interaction {

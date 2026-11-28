@@ -69,6 +69,7 @@ private struct StockInteractionSheet: ViewModifier {
     func body(content: Content) -> some View {
         content
             .environment(router)
+            .journalWindows(for: router)
             .sheet(item: $router.presentedInteraction) { interaction in
                 let sheet = NavigationStack {
                     StockInteractionView(interaction: interaction)

@@ -41,6 +41,8 @@ struct StockJournalView: View {
     @State private var sortOrder: SortOrder = .reverse
 
     var stockElement: StockElement? = nil
+    /// Filters the journal by this product, like `stockElement` (for a journal window, which can't take a model).
+    var productID: Int? = nil
     var isPopup: Bool = false
 
     private var numFilters: Int {
@@ -339,7 +341,7 @@ struct StockJournalView: View {
         .task {
             await updateData()
             if isFirstShown {
-                filteredProductID = stockElement?.productID
+                filteredProductID = productID ?? stockElement?.productID
                 isFirstShown = false
             }
         }

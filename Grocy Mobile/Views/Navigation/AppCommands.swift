@@ -78,6 +78,8 @@ struct AppCommands: Commands {
         static let about = "about"
         /// A recipe's cooking mode, one window per recipe ID.
         static let cooking = "cooking"
+        /// A journal (`JournalWindow`), one window per journal and filter.
+        static let journal = "journal"
     }
 
     /// The app menu's "About" opens the app's own information (with the translators and the thanks to Grocy),

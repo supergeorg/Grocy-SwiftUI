@@ -31,6 +31,15 @@ enum StockInteraction: Hashable, Identifiable {
 
     var id: Self { self }
 
+    /// The journal it shows, which opens in a window of its own on the Mac.
+    var journalWindow: JournalWindow? {
+        switch self {
+        case .stockJournal: .stock(productID: nil)
+        case .productJournal(let stockElement): .stock(productID: stockElement.productID)
+        default: nil
+        }
+    }
+
     /// The product's stock element, for the interactions of one product.
     private var stockElement: StockElement? {
         switch self {
@@ -130,10 +139,15 @@ enum StockProductStatusStorage: String, Codable, Sendable {
 }
 
 @Observable
-class StockInteractionNavigationRouter {
+class StockInteractionNavigationRouter: JournalWindowPresenting {
     var presentedInteraction: StockInteraction?
+    @ObservationIgnored var openJournalWindow: ((JournalWindow) -> Void)?
 
     func present(_ interaction: StockInteraction) {
+        if let journal = interaction.journalWindow, let openJournalWindow {
+            openJournalWindow(journal)
+            return
+        }
         presentedInteraction = interaction
     }
 

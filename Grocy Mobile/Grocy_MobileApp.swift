@@ -400,6 +400,15 @@ struct Grocy_MobileApp: App {
             .defaultSize(width: Constants.macOSCookingWidth, height: Constants.macOSCookingHeight)
             .windowResizability(.contentMinSize)
             .commandsRemoved()
+
+            // The journals are looked up next to the overviews, so they're windows of their own too.
+            // Only opened from an overview, product, chore or battery, so not in the File menu.
+            WindowGroup("Journal", id: AppWindow.journal, for: JournalWindow.self) { $journal in
+                withAppEnvironment(JournalWindowView(journal: journal ?? .stock(productID: nil)))
+            }
+            .defaultSize(width: Sizes.macOSJournalWindowWidth, height: Sizes.macOSJournalWindowHeight)
+            .windowResizability(.contentMinSize)
+            .commandsRemoved()
         #endif
     }
 
