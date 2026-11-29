@@ -25,7 +25,7 @@ final class OverviewTablesUITests: GrocyUITestCase {
             _ = try await createObject("tasks", ["name": task])
             _ = try await createObject("batteries", ["name": battery, "charge_interval_days": 0])
 
-            let app = launchApp()
+            let app = launchApp(macLayout: "table")
             let overviews: [(entry: String, name: String, columns: [String])] = [
                 ("Shopping list", note, ["Done", "Amount"]),
                 ("Chores overview", chore, ["Chore", "Status", "Next estimated tracking", "Last tracked"]),
@@ -52,7 +52,6 @@ final class OverviewTablesUITests: GrocyUITestCase {
                 XCTAssertTrue(app.menuItems.firstMatch.waitForExistence(timeout: 5), "\(overview.entry): no context menu.")
                 attachScreenshot(of: app, named: "\(overview.entry) table context menu")
                 app.typeKey(.escape, modifierFlags: [])
-                showList(in: app)
             }
         }
 
@@ -72,7 +71,7 @@ final class OverviewTablesUITests: GrocyUITestCase {
                 try await self.callAPI(webStateKey, method: "DELETE")
             }
 
-            let app = launchApp()
+            let app = launchApp(macLayout: "table")
             openMasterData("Locations", in: app)
             let table = showTable(in: app)
             XCTAssertTrue(table.buttons["Name"].firstMatch.waitForExistence(timeout: 5), "No name column.\n\(table.debugDescription)")
@@ -100,7 +99,6 @@ final class OverviewTablesUITests: GrocyUITestCase {
             }
             XCTAssertEqual(savedColumns.count, 3, "The layout wasn't saved with Grocy web's columns.")
             XCTAssertEqual(savedColumns.last?["visible"] as? Bool, true, "The description isn't saved as shown.")
-            showList(in: app)
         }
 
         // MARK: - Helpers
@@ -114,16 +112,13 @@ final class OverviewTablesUITests: GrocyUITestCase {
             entry.click()
         }
 
-        /// Switches the shown overview to the table and returns it (an outline when it has sections).
+        /// The shown overview's table (an outline when it has sections).
         @MainActor
         private func showTable(in app: XCUIApplication) -> XCUIElement {
             let tableLayout = layoutButton(in: app, labeled: "Table (experimental)")
             XCTAssertTrue(tableLayout.waitForExistence(timeout: 10), "No layout switch.\n\(app.debugDescription)")
-            tableLayout.click()
-            // The layout is stored in the app's settings: switch back to the list, whatever happens.
-            addTeardownBlock { @MainActor in
-                self.showList(in: app)
-            }
+            // The table is the Mac's default, pinned by `launchApp`; a click would save the layout for the installed app.
+            XCTAssertTrue(tableLayout.isSelected || (tableLayout.value as? Int) == 1, "The table isn't the selected layout.")
             let table = app.descendants(matching: .any).matching(
                 NSPredicate(
                     format: "(elementType == %d OR elementType == %d) AND label != %@",
@@ -134,14 +129,6 @@ final class OverviewTablesUITests: GrocyUITestCase {
             ).firstMatch
             XCTAssertTrue(table.waitForExistence(timeout: 10), "No table.\n\(app.debugDescription)")
             return table
-        }
-
-        @MainActor
-        private func showList(in app: XCUIApplication) {
-            let listLayout = layoutButton(in: app, labeled: "List")
-            if listLayout.exists {
-                listLayout.click()
-            }
         }
 
         @MainActor

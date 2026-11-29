@@ -61,7 +61,7 @@ struct ChoresView: View {
     @State private var sortOption: ChoresSortOption = .byName
     @State private var sortOrder: SortOrder = .forward
     #if os(macOS)
-        @AppStorage("ChoresView.macLayout") private var layout: TableLayout = .list
+        @AppStorage("ChoresView.macLayout") private var layout: TableLayout = .table
     #endif
 
     @State private var choreInteractionRouter = ChoreInteractionNavigationRouter()

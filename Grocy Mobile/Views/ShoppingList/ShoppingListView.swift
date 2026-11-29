@@ -118,7 +118,7 @@ struct ShoppingListView: View {
     @AppStorage("ShoppingListView.sortOption") private var sortOption: ShoppingListSortOption = .byName
     @AppStorage("ShoppingListView.sortOrder") private var storageSortOrder: ShoppingListSortOrderStorage = .forward
     #if os(macOS)
-        @AppStorage("ShoppingListView.macLayout") private var layout: TableLayout = .list
+        @AppStorage("ShoppingListView.macLayout") private var layout: TableLayout = .table
     #endif
 
     private var numFilters: Int {

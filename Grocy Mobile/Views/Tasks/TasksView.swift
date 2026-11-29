@@ -29,7 +29,7 @@ struct TasksView: View {
     @State private var sortOrder: SortOrder = .reverse
     @State private var showDoneTasks: Bool = false
     #if os(macOS)
-        @AppStorage("TasksView.macLayout") private var layout: TableLayout = .list
+        @AppStorage("TasksView.macLayout") private var layout: TableLayout = .table
     #endif
 
     @State private var showCreateTask: Bool = false

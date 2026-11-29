@@ -14,7 +14,7 @@ struct MDStoresView: View {
 
     @State private var searchString: String = ""
     #if os(macOS)
-        @AppStorage("MDStoresView.macLayout") private var layout: TableLayout = .list
+        @AppStorage("MDStoresView.macLayout") private var layout: TableLayout = .table
         /// The object a double click in the table opens.
         @State private var openedObject: MDStore?
     #endif

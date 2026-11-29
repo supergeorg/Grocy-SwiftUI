@@ -196,7 +196,7 @@ struct StockView: View {
     @AppStorage("StockView.filteredShoppingList") private var filteredShoppingList: StockShoppingListFilter = .all
     @AppStorage("StockView.filteredStatus") private var storageFilteredStatus: StockProductStatusStorage = .all
     #if os(macOS)
-        @AppStorage("StockView.macLayout") private var stockLayout: TableLayout = .list
+        @AppStorage("StockView.macLayout") private var stockLayout: TableLayout = .table
     #endif
 
     private var sortOrder: SortOrder {

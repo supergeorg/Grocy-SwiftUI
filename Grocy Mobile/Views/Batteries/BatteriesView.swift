@@ -60,7 +60,7 @@ struct BatteriesView: View {
     @State private var sortOption: BatteriesSortOption = .byName
     @State private var sortOrder: SortOrder = .forward
     #if os(macOS)
-        @AppStorage("BatteriesView.macLayout") private var layout: TableLayout = .list
+        @AppStorage("BatteriesView.macLayout") private var layout: TableLayout = .table
     #endif
     @State private var trackedCount: Int = 0
     @State private var errorMessage: String? = nil

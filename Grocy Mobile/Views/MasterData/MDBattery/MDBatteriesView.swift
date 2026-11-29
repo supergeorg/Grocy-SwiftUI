@@ -14,7 +14,7 @@ struct MDBatteriesView: View {
 
     @State private var searchString: String = ""
     #if os(macOS)
-        @AppStorage("MDBatteriesView.macLayout") private var layout: TableLayout = .list
+        @AppStorage("MDBatteriesView.macLayout") private var layout: TableLayout = .table
         /// The object a double click in the table opens.
         @State private var openedObject: MDBattery?
     #endif

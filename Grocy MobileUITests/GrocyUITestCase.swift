@@ -43,8 +43,21 @@ class GrocyUITestCase: XCTestCase {
 
     // MARK: - App
 
+    /// The settings of the Mac overviews' list or table switch (`TableLayout`).
+    static let macLayoutKeys = [
+        "StockView", "ShoppingListView", "ChoresView", "TasksView", "BatteriesView", "MDProductsView", "MDLocationsView",
+        "MDQuantityUnitsView", "MDProductGroupsView", "MDStoresView", "MDTaskCategoriesView", "MDChoresView", "MDBatteriesView",
+    ].map { "\($0).macLayout" }
+
+    /// `macLayout` pins how the Mac overviews show their items, "list" or "table" (the app's default). As a launch
+    /// argument it isn't saved, so a test never changes the layout the installed app shows.
     @MainActor
-    func launchApp(loggedIn: Bool = true, phoneNavigationStyle: String = "smart", phoneTabs: String? = nil) -> XCUIApplication {
+    func launchApp(
+        loggedIn: Bool = true,
+        phoneNavigationStyle: String = "smart",
+        phoneTabs: String? = nil,
+        macLayout: String = "list"
+    ) -> XCUIApplication {
         let app = XCUIApplication()
         // Launch arguments go to UserDefaults' argument domain, which isn't persisted.
         app.launchArguments += [
@@ -62,6 +75,9 @@ class GrocyUITestCase: XCTestCase {
         ]
         if let phoneTabs {
             app.launchArguments += ["-phoneTabs", phoneTabs]
+        }
+        for key in Self.macLayoutKeys {
+            app.launchArguments += ["-\(key)", macLayout]
         }
         app.launchEnvironment["GROCY_UITEST_SERVER_URL"] = serverURL
         app.launchEnvironment["GROCY_UITEST_API_KEY"] = apiKey

@@ -33,7 +33,7 @@ final class StockTableUITests: GrocyUITestCase {
                 }
             }
 
-            let app = launchApp()
+            let app = launchApp(macLayout: "table")
             let sidebar = app.outlines["Sidebar"].firstMatch
             XCTAssertTrue(sidebar.waitForExistence(timeout: 10), "No sidebar.")
             let entry = sidebar.buttons.matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", "Stock overview", "Stock overview, ")).firstMatch
@@ -42,14 +42,8 @@ final class StockTableUITests: GrocyUITestCase {
 
             let tableLayout = layoutButton(in: app, labeled: "Table (experimental)")
             XCTAssertTrue(tableLayout.waitForExistence(timeout: 10), "No layout switch.\n\(app.debugDescription)")
-            tableLayout.click()
-            // The layout is stored in the app's settings: switch back to the list, whatever happens.
-            addTeardownBlock { @MainActor in
-                let listLayout = self.layoutButton(in: app, labeled: "List")
-                if listLayout.exists {
-                    listLayout.click()
-                }
-            }
+            // The table is the Mac's default, pinned by `launchApp`; a click would save the layout for the installed app.
+            XCTAssertTrue(tableLayout.isSelected || (tableLayout.value as? Int) == 1, "The table isn't the selected layout.")
 
             // With its sections, the table is an outline, next to the sidebar's.
             let table = app.outlines.matching(NSPredicate(format: "label != %@", "Sidebar")).firstMatch
@@ -128,7 +122,7 @@ final class StockTableUITests: GrocyUITestCase {
                 try await self.callAPI(self.webStateKey, method: "DELETE")
             }
 
-            let app = launchApp()
+            let app = launchApp(macLayout: "table")
             let sidebar = app.outlines["Sidebar"].firstMatch
             XCTAssertTrue(sidebar.waitForExistence(timeout: 10), "No sidebar.")
             let entry = sidebar.buttons.matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", "Stock overview", "Stock overview, ")).firstMatch
@@ -136,13 +130,8 @@ final class StockTableUITests: GrocyUITestCase {
             entry.click()
             let tableLayout = layoutButton(in: app, labeled: "Table (experimental)")
             XCTAssertTrue(tableLayout.waitForExistence(timeout: 10), "No layout switch.\n\(app.debugDescription)")
-            tableLayout.click()
-            addTeardownBlock { @MainActor in
-                let listLayout = self.layoutButton(in: app, labeled: "List")
-                if listLayout.exists {
-                    listLayout.click()
-                }
-            }
+            // The table is the Mac's default, pinned by `launchApp`; a click would save the layout for the installed app.
+            XCTAssertTrue(tableLayout.isSelected || (tableLayout.value as? Int) == 1, "The table isn't the selected layout.")
 
             let table = app.outlines.matching(NSPredicate(format: "label != %@", "Sidebar")).firstMatch
             XCTAssertTrue(table.waitForExistence(timeout: 10), "The stock isn't shown as a table.\n\(app.debugDescription)")
@@ -201,7 +190,7 @@ final class StockTableUITests: GrocyUITestCase {
             }
             try await createObject("shopping_list", ["product_id": productIDs[0], "amount": 1, "shopping_list_id": 1])
 
-            let app = launchApp()
+            let app = launchApp(macLayout: "table")
             let sidebar = app.outlines["Sidebar"].firstMatch
             XCTAssertTrue(sidebar.waitForExistence(timeout: 10), "No sidebar.")
             let entry = sidebar.buttons.matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", "Stock overview", "Stock overview, ")).firstMatch
@@ -209,13 +198,8 @@ final class StockTableUITests: GrocyUITestCase {
             entry.click()
             let tableLayout = layoutButton(in: app, labeled: "Table (experimental)")
             XCTAssertTrue(tableLayout.waitForExistence(timeout: 10), "No layout switch.\n\(app.debugDescription)")
-            tableLayout.click()
-            addTeardownBlock { @MainActor in
-                let listLayout = self.layoutButton(in: app, labeled: "List")
-                if listLayout.exists {
-                    listLayout.click()
-                }
-            }
+            // The table is the Mac's default, pinned by `launchApp`; a click would save the layout for the installed app.
+            XCTAssertTrue(tableLayout.isSelected || (tableLayout.value as? Int) == 1, "The table isn't the selected layout.")
 
             let table = app.outlines.matching(NSPredicate(format: "label != %@", "Sidebar")).firstMatch
             let row = table.outlineRows.containing(NSPredicate(format: "value CONTAINS %@ OR label CONTAINS %@", name, name)).firstMatch

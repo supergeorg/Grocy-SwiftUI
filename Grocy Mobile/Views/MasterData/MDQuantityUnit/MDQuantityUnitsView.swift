@@ -14,7 +14,7 @@ struct MDQuantityUnitsView: View {
 
     @State private var searchString: String = ""
     #if os(macOS)
-        @AppStorage("MDQuantityUnitsView.macLayout") private var layout: TableLayout = .list
+        @AppStorage("MDQuantityUnitsView.macLayout") private var layout: TableLayout = .table
         /// The object a double click in the table opens.
         @State private var openedObject: MDQuantityUnit?
     #endif
