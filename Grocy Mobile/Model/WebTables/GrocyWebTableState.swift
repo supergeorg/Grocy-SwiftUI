@@ -153,6 +153,50 @@ extension GrocyWebTable {
         hiddenColumns: [7, 8, 9],
         defaultOrder: (1, true)
     )
+
+    /// `views/userfields.blade.php`: actions, entity, name, caption, type and sort number.
+    static let userfields = GrocyWebTable(
+        id: "userfields-table",
+        fixedColumnCount: 6,
+        userfieldEntities: [],
+        hiddenColumns: [],
+        defaultOrder: (1, true)
+    )
+
+    /// `views/userentities.blade.php`: actions, name and caption.
+    static let userEntities = GrocyWebTable(
+        id: "userentities-table",
+        fixedColumnCount: 3,
+        userfieldEntities: [],
+        hiddenColumns: [],
+        defaultOrder: (1, true)
+    )
+
+    /// `views/userobjects.blade.php`: actions and the user entity's userfields, one table per user entity.
+    @MainActor
+    static func userObjects(of userEntity: MDUserEntity) -> GrocyWebTable {
+        GrocyWebTable(
+            id: "userobjects-table-\(userEntity.id)",
+            fixedColumnCount: 1,
+            userfieldEntities: [userEntity.userfieldEntity],
+            hiddenColumns: [],
+            defaultOrder: (1, true)
+        )
+    }
+
+    /// The userfields Grocy web shows as columns of a table, in its order (`UserfieldsService::GetFields`: by sort
+    /// number, fields without one first, then by name).
+    @MainActor
+    static func tableUserfields(_ userfields: MDUserFields) -> MDUserFields {
+        userfields
+            .filter(\.showAsColumnInTables)
+            .sorted { lhs, rhs in
+                if lhs.sortNumber != rhs.sortNumber {
+                    return (lhs.sortNumber ?? .min) < (rhs.sortNumber ?? .min)
+                }
+                return lhs.name.localizedCaseInsensitiveCompare(rhs.name) == .orderedAscending
+            }
+    }
 }
 
 /// Grocy web saves the layout of each table as a user setting, so it's the same on every device: the DataTables state

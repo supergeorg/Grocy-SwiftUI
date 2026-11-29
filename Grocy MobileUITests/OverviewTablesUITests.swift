@@ -101,6 +101,45 @@ final class OverviewTablesUITests: GrocyUITestCase {
             XCTAssertEqual(savedColumns.last?["visible"] as? Bool, true, "The description isn't saved as shown.")
         }
 
+        /// The userfields and user entities as tables, with Grocy web's columns, and a userfield shown in tables as a
+        /// column of the master data table it belongs to.
+        @MainActor
+        func testUserfieldTables() async throws {
+            let suffix = UUID().uuidString.prefix(8)
+            let location = "UI test location \(suffix)"
+            let caption = "UI test field \(suffix)"
+            let fieldName = "uitest\(suffix.lowercased().filter(\.isLetter))"
+            let entityCaption = "UI test entity \(suffix)"
+            let locationID = try await createObject("locations", ["name": location])
+            _ = try await createObject(
+                "userfields",
+                ["entity": "locations", "name": fieldName, "caption": caption, "type": "text-single-line", "show_as_column_in_tables": 1]
+            )
+            try await callAPI("userfields/locations/\(locationID)", [fieldName: "Top shelf"], method: "PUT")
+            _ = try await createObject("userentities", ["name": "uitest\(suffix.lowercased().filter(\.isLetter))", "caption": entityCaption])
+
+            let app = launchApp(macLayout: "table")
+            let masterData: [(entry: String, name: String, columns: [String])] = [
+                ("Userfields", fieldName, ["Name", "Entity", "Caption", "Type", "Sort number"]),
+                ("User entities", entityCaption, ["Name", "Caption"]),
+                ("Locations", "Top shelf", ["Name", caption]),
+            ]
+            for list in masterData {
+                openMasterData(list.entry, in: app)
+                let table = showTable(in: app)
+                for column in list.columns {
+                    XCTAssertTrue(
+                        table.buttons[column].firstMatch.waitForExistence(timeout: 10),
+                        "\(list.entry): no \"\(column)\" column.\n\(table.debugDescription)"
+                    )
+                }
+                let cell = table.descendants(matching: .any).matching(NSPredicate(format: "value CONTAINS %@ OR label CONTAINS %@", list.name, list.name))
+                    .firstMatch
+                XCTAssertTrue(cell.waitForExistence(timeout: 15), "\(list.entry): \"\(list.name)\" isn't in the table.\n\(table.debugDescription)")
+                attachScreenshot(of: app, named: "\(list.entry) table")
+            }
+        }
+
         // MARK: - Helpers
 
         @MainActor

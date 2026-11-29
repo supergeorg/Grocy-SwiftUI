@@ -42405,6 +42405,16 @@
     "Grocy sums up the meal plan per week from Monday to Sunday." : {
 
     },
+    "Grocycode" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grocycode"
+          }
+        }
+      }
+    },
     "Group" : {
       "localizations" : {
         "ca" : {
@@ -61354,6 +61364,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Produktanzahl"
+          }
+        }
+      }
+    },
+    "Product description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Produktbeschreibung"
           }
         }
       }

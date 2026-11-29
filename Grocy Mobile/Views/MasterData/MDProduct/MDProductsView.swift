@@ -164,6 +164,7 @@ struct MDProductsView: View {
                             .text(mdQuantityUnits.first(where: { $0.id == object.quIDStock })?.name ?? ""),
                             .text(mdProductGroups.first(where: { $0.id == object.productGroupID })?.name ?? ""),
                             .text(mdStores.first(where: { $0.id == object.storeID })?.name ?? ""),
+                            .text(GrocyCode(entityType: .product, entityID: object.id, stockID: nil).string),
                         ]
                     )
                 },
@@ -174,6 +175,7 @@ struct MDProductsView: View {
                     MasterDataTableColumn(id: "quantityUnitStock", title: "Quantity unit stock", webIndex: 5),
                     MasterDataTableColumn(id: "productGroup", title: "Product group", webIndex: 6),
                     MasterDataTableColumn(id: "defaultStore", title: "Default store", webIndex: 7, isHiddenByDefault: true),
+                    MasterDataTableColumn(id: "grocycode", title: "Grocycode", webIndex: 8, isHiddenByDefault: true),
                 ],
                 webTable: .products,
                 storageKey: "MDProductsView.tableColumns",

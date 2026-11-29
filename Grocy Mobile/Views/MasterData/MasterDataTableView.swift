@@ -43,6 +43,8 @@ struct MasterDataTableColumn: Identifiable {
     /// The column's `customizationID`.
     var id: String
     var title: LocalizedStringKey
+    /// A title that isn't translated, like a userfield's caption, instead of `title`.
+    var verbatimTitle: String? = nil
     /// Its index in Grocy web's table, if it has the column.
     var webIndex: Int?
     var isHiddenByDefault: Bool = false
@@ -50,18 +52,29 @@ struct MasterDataTableColumn: Identifiable {
 }
 
 #if os(macOS)
-    /// A master data list as a table on the Mac (experimental), with the search of the list: the name and the columns
-    /// of Grocy web's table. The visible columns and the sorted column are shared with Grocy web's table; the order and
-    /// the widths stay on this Mac.
+    /// A master data list as a table on the Mac (experimental), with the search of the list: the name, the columns of
+    /// Grocy web's table and its userfields shown in tables. The visible columns and the sorted column are shared with
+    /// Grocy web's table; the order and the widths stay on this Mac.
     struct MasterDataTableView: View {
+        @Environment(GrocyViewModel.self) private var grocyVM
+
         var items: [MasterDataTableItem]
         var columns: [MasterDataTableColumn]
         var webTable: GrocyWebTable
+        var nameTitle: Text
+        /// The name's index in Grocy web's table, if it has the column.
+        var nameWebIndex: Int?
+        var openTitle: LocalizedStringKey
+        var openSystemImage: String
         var onOpen: (_ id: Int) -> Void
+        /// Edits the object, if opening it doesn't (user entities open their records).
+        var onEdit: ((_ id: Int) -> Void)?
         /// Copies the object (products), if the list can.
         var onCopy: ((_ id: Int) -> Void)?
         var onDelete: (_ id: Int) -> Void
 
+        /// The values of the userfields shown in tables, by object ID.
+        @State private var userfieldValues: [Int: [String: String]] = [:]
         @State private var selection: Set<MasterDataTableItem.ID> = []
         @State private var tableSortOrder: [KeyPathComparator<MasterDataTableItem>] = [KeyPathComparator(\.name)]
         @SceneStorage private var columnCustomization: TableColumnCustomization<MasterDataTableItem>
@@ -72,14 +85,24 @@ struct MasterDataTableColumn: Identifiable {
             columns: [MasterDataTableColumn],
             webTable: GrocyWebTable,
             storageKey: String,
+            nameTitle: Text = Text("Name"),
+            nameWebIndex: Int? = 1,
+            openTitle: LocalizedStringKey = "Edit",
+            openSystemImage: String = MySymbols.edit,
             onOpen: @escaping (_ id: Int) -> Void,
+            onEdit: ((_ id: Int) -> Void)? = nil,
             onCopy: ((_ id: Int) -> Void)? = nil,
             onDelete: @escaping (_ id: Int) -> Void
         ) {
             self.items = items
             self.columns = columns
             self.webTable = webTable
+            self.nameTitle = nameTitle
+            self.nameWebIndex = nameWebIndex
+            self.openTitle = openTitle
+            self.openSystemImage = openSystemImage
             self.onOpen = onOpen
+            self.onEdit = onEdit
             self.onCopy = onCopy
             self.onDelete = onDelete
             _columnCustomization = SceneStorage(storageKey)
@@ -91,8 +114,48 @@ struct MasterDataTableColumn: Identifiable {
             var id: String { column.id }
         }
 
+        /// The entities of `/objects/{entity}` whose userfields follow the table's columns, as on the web.
+        private var userfieldObjects: [ObjectEntities] {
+            webTable.userfieldEntities.compactMap(ObjectEntities.init(rawValue:))
+        }
+
+        private var tableUserfields: MDUserFields {
+            userfieldObjects.flatMap { GrocyWebTable.tableUserfields(grocyVM.userfields(for: $0.rawValue)) }
+        }
+
+        /// The columns and, after them, the userfields shown in tables, which follow the fixed columns on the web.
+        private var allColumns: [MasterDataTableColumn] {
+            columns
+                + tableUserfields.enumerated().map { offset, field in
+                    MasterDataTableColumn(
+                        id: "userfield-\(field.name)",
+                        title: "",
+                        verbatimTitle: field.caption,
+                        webIndex: webTable.fixedColumnCount + offset,
+                        isNumeric: field.isNumeric
+                    )
+                }
+        }
+
+        private var rows: [MasterDataTableItem] {
+            let fields = tableUserfields
+            guard !fields.isEmpty else { return items }
+            return items.map { item in
+                var row = item
+                let values = userfieldValues[item.id, default: [:]]
+                row.values += fields.map { field in
+                    let value = field.displayValue(values[field.name] ?? "")
+                    if field.isNumeric, let number = Double(value) {
+                        return .number(number)
+                    }
+                    return .text(value)
+                }
+                return row
+            }
+        }
+
         private var indexedColumns: [IndexedColumn] {
-            columns.enumerated().map { IndexedColumn(index: $0.offset, column: $0.element) }
+            allColumns.enumerated().map { IndexedColumn(index: $0.offset, column: $0.element) }
         }
 
         private var webColumns: [GrocyWebTableColumn<MasterDataTableItem>] {
@@ -105,8 +168,8 @@ struct MasterDataTableColumn: Identifiable {
         }
 
         var body: some View {
-            Table(items.sorted(using: tableSortOrder), selection: $selection, sortOrder: $tableSortOrder, columnCustomization: $columnCustomization) {
-                TableColumn("Name", value: \.name) { item in
+            Table(rows.sorted(using: tableSortOrder), selection: $selection, sortOrder: $tableSortOrder, columnCustomization: $columnCustomization) {
+                TableColumn(nameTitle, value: \.name) { item in
                     Text(item.name)
                         .fontWeight(.semibold)
                 }
@@ -115,7 +178,10 @@ struct MasterDataTableColumn: Identifiable {
                 .disabledCustomizationBehavior(.visibility)
 
                 TableColumnForEach(indexedColumns) { indexed in
-                    TableColumn(indexed.column.title, value: \MasterDataTableItem.values[indexed.index]) { item in
+                    TableColumn(
+                        indexed.column.verbatimTitle.map { Text(verbatim: $0) } ?? Text(indexed.column.title),
+                        value: \MasterDataTableItem.values[indexed.index]
+                    ) { item in
                         valueText(item.values[indexed.index])
                     }
                     .customizationID(indexed.id)
@@ -130,7 +196,14 @@ struct MasterDataTableColumn: Identifiable {
                     Button {
                         onOpen(id)
                     } label: {
-                        Label("Edit", systemImage: MySymbols.edit)
+                        Label(openTitle, systemImage: openSystemImage)
+                    }
+                    if let onEdit {
+                        Button {
+                            onEdit(id)
+                        } label: {
+                            Label("Edit", systemImage: MySymbols.edit)
+                        }
                     }
                     if let onCopy {
                         Button {
@@ -147,7 +220,7 @@ struct MasterDataTableColumn: Identifiable {
                     }
                 }
             } primaryAction: { ids in
-                // A double click or Return edits the object, like a click on a row of the list.
+                // A double click or Return opens the object, like a click on a row of the list.
                 if ids.count == 1, let id = ids.first {
                     onOpen(id)
                 }
@@ -155,10 +228,34 @@ struct MasterDataTableColumn: Identifiable {
             .grocyWebTableLayout(
                 webTable,
                 columns: webColumns,
-                sortOnlyColumns: [GrocyWebTableColumn(1, "name", sortedBy: \.name)],
+                sortOnlyColumns: nameWebIndex.map { [GrocyWebTableColumn($0, "name", sortedBy: \.name)] } ?? [],
                 customization: $columnCustomization,
                 sortOrder: $tableSortOrder
             )
+            .task(id: UserfieldValuesRequest(objects: userfieldObjects, fields: tableUserfields.map(\.name), itemIDs: items.map(\.id))) {
+                await loadUserfieldValues()
+            }
+        }
+
+        /// What the userfield values depend on: they're loaded again when it changes, and when the table appears again.
+        private struct UserfieldValuesRequest: Equatable {
+            var objects: [ObjectEntities]
+            var fields: [String]
+            var itemIDs: [Int]
+        }
+
+        private func loadUserfieldValues() async {
+            guard !tableUserfields.isEmpty else { return }
+            var values: [Int: [String: String]] = [:]
+            for object in userfieldObjects {
+                do {
+                    values.merge(try await grocyVM.getUserfieldValuesOfObjects(object)) { current, _ in current }
+                } catch {
+                    GrocyLogger.error("Loading the userfields of \(object.rawValue) failed. \(error)")
+                    return
+                }
+            }
+            userfieldValues = values
         }
 
         @ViewBuilder

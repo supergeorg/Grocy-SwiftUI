@@ -146,7 +146,8 @@ struct TableItemGroup<Item: Identifiable>: Identifiable {
 
         func body(content: Content) -> some View {
             content
-                .task {
+                // Loaded again when columns come or go, like the userfields' columns once the userfields are loaded.
+                .task(id: columns.map(\.customizationID)) {
                     await load()
                 }
                 .onChange(of: customization) {

@@ -165,6 +165,7 @@ struct StockView: View {
     @Query(sort: \MDProduct.name, order: .forward) var mdProducts: MDProducts
     @Query(sort: \MDProductGroup.id, order: .forward) var mdProductGroups: MDProductGroups
     @Query(sort: \MDLocation.name, order: .forward) var mdLocations: MDLocations
+    @Query(sort: \MDStore.name, order: .forward) var mdStores: MDStores
     @Query(sort: \MDQuantityUnit.id, order: .forward) var mdQuantityUnits: MDQuantityUnits
     @Query(sort: \ShoppingListItem.id, order: .forward) var shoppingList: [ShoppingListItem]
     @Query(sort: \StockEntry.id, order: .forward) var stockEntries: StockEntries
@@ -525,7 +526,8 @@ struct StockView: View {
             shoppingList: shoppingList,
             volatileStock: volatileStock,
             dueDateTracking: features.dueDateTracking,
-            locations: mdLocations
+            locations: mdLocations,
+            stores: mdStores
         )
     }
 

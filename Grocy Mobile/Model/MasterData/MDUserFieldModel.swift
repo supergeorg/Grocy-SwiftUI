@@ -89,6 +89,11 @@ extension MDUserField {
 
     var fieldType: UserFieldType? { UserFieldType(rawValue: type) }
 
+    /// A number field, whose values sort as numbers.
+    var isNumeric: Bool {
+        [.numberIntegral, .numberDezimal, .numberCurrency].contains(fieldType)
+    }
+
     /// The options of a select list, one per line of `config`.
     var options: [String] {
         (config ?? "").split(whereSeparator: \.isNewline).map(String.init)
@@ -142,6 +147,27 @@ struct UserfieldValues: Codable, Equatable {
     func encode(to encoder: Encoder) throws {
         var container = encoder.singleValueContainer()
         try container.encode(values)
+    }
+}
+
+/// An object of `/objects/{entity}` with only its ID and its userfield values, which Grocy includes there.
+struct ObjectUserfieldValues: Codable {
+    var id: Int
+    var userfields: UserfieldValues?
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case userfields
+    }
+
+    init(from decoder: Decoder) throws {
+        do {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            id = try container.decodeFlexibleInt(forKey: .id)
+            userfields = try container.decodeIfPresent(UserfieldValues.self, forKey: .userfields)
+        } catch {
+            throw APIError.decodingError(error: error)
+        }
     }
 }
 

@@ -1263,6 +1263,19 @@ class GrocyViewModel {
         try await grocyApi.getUserfieldValues(entity: entity, objectID: objectID)
     }
 
+    /// The userfield values of every object of an entity, by object ID, from one request (`/objects/{entity}` includes
+    /// them). Objects without values are missing.
+    func getUserfieldValuesOfObjects(_ object: ObjectEntities) async throws -> [Int: [String: String]] {
+        let objects: [ObjectUserfieldValues] = try await grocyApi.getObject(object: object)
+        var values: [Int: [String: String]] = [:]
+        for object in objects {
+            if let objectValues = object.userfields?.values, !objectValues.isEmpty {
+                values[object.id] = objectValues
+            }
+        }
+        return values
+    }
+
     /// Saves changed userfield values. Only the given fields change, the others keep their values.
     func putUserfieldValues(entity: String, objectID: Int, values: [String: String]) async throws {
         guard !values.isEmpty else { return }

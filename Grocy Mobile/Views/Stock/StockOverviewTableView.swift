@@ -33,7 +33,10 @@ nonisolated struct StockTableItem: Identifiable, Sendable {
     var caloriesPerStockQU: Double
     var calories: Double
     var minStockAmount: Double
+    /// The product's description as plain text (Grocy stores it as HTML).
+    var productDescription: String
     var defaultLocation: String
+    var defaultStore: String
 
     @MainActor
     init(stockElement: StockElement, lookups: StockRowLookups) {
@@ -64,7 +67,9 @@ nonisolated struct StockTableItem: Identifiable, Sendable {
         caloriesPerStockQU = product?.calories ?? 0
         calories = caloriesPerStockQU * stockElement.amount
         minStockAmount = product?.minStockAmount ?? 0
+        productDescription = product?.mdProductDescription.strippingHTML.collapsingWhitespace ?? ""
         defaultLocation = product.flatMap { lookups.locationNamesByID[$0.locationID] } ?? ""
+        defaultStore = product?.storeID.flatMap { lookups.storeNamesByID[$0] } ?? ""
     }
 }
 
@@ -205,14 +210,16 @@ typealias StockTableGroup = TableItemGroup<StockTableItem>
             .customizationID("productGroup")
             .defaultVisibility(.hidden)
 
-            TableColumn("Value", value: \.value) { item in
-                if item.value > 0 {
-                    Text("\(item.value.formatted(.number.precision(.fractionLength(0...2)))) \(grocyVM.getCurrencySymbol())")
+            if features.stockPriceTracking {
+                TableColumn("Value", value: \.value) { item in
+                    if item.value > 0 {
+                        Text("\(item.value.formatted(.number.precision(.fractionLength(0...2)))) \(grocyVM.getCurrencySymbol())")
+                    }
                 }
+                .customizationID("value")
+                .alignment(.numeric)
+                .defaultVisibility(.hidden)
             }
-            .customizationID("value")
-            .alignment(.numeric)
-            .defaultVisibility(.hidden)
 
             if features.dueDateTracking {
                 TableColumn("Next due date", sortUsing: KeyPathComparator(\StockTableItem.dueDate)) { item in
@@ -253,6 +260,14 @@ typealias StockTableGroup = TableItemGroup<StockTableItem>
             .alignment(.numeric)
             .defaultVisibility(.hidden)
 
+            TableColumn("Product description", value: \.productDescription) { item in
+                Text(item.productDescription)
+                    .lineLimit(1)
+                    .help(item.productDescription)
+            }
+            .customizationID("productDescription")
+            .defaultVisibility(.hidden)
+
             TableColumn("Parent product", value: \.parentProduct) { item in
                 Text(item.parentProduct)
             }
@@ -264,6 +279,14 @@ typealias StockTableGroup = TableItemGroup<StockTableItem>
                     Text(item.defaultLocation)
                 }
                 .customizationID("defaultLocation")
+                .defaultVisibility(.hidden)
+            }
+
+            if features.stockPriceTracking {
+                TableColumn("Default store", value: \.defaultStore) { item in
+                    Text(item.defaultStore)
+                }
+                .customizationID("defaultStore")
                 .defaultVisibility(.hidden)
             }
         }
@@ -291,10 +314,10 @@ typealias StockTableGroup = TableItemGroup<StockTableItem>
             var columns: [GrocyWebTableColumn<StockTableItem>] = [
                 GrocyWebTableColumn(2, "productGroup", sortedBy: \.productGroup),
                 GrocyWebTableColumn(3, "amount", sortedBy: \.amount),
-                GrocyWebTableColumn(4, "value", sortedBy: \.value),
                 GrocyWebTableColumn(9, "caloriesPerStockQU", sortedBy: \.caloriesPerStockQU),
                 GrocyWebTableColumn(10, "calories", sortedBy: \.calories),
                 GrocyWebTableColumn(13, "minStockAmount", sortedBy: \.minStockAmount),
+                GrocyWebTableColumn(14, "productDescription", sortedBy: \.productDescription),
                 GrocyWebTableColumn(15, "parentProduct", sortedBy: \.parentProduct),
             ]
             if features.dueDateTracking {
@@ -302,6 +325,10 @@ typealias StockTableGroup = TableItemGroup<StockTableItem>
             }
             if features.locationTracking {
                 columns.append(GrocyWebTableColumn(16, "defaultLocation", sortedBy: \.defaultLocation))
+            }
+            if features.stockPriceTracking {
+                columns.append(GrocyWebTableColumn(4, "value", sortedBy: \.value))
+                columns.append(GrocyWebTableColumn(19, "defaultStore", sortedBy: \.defaultStore))
             }
             return columns
         }

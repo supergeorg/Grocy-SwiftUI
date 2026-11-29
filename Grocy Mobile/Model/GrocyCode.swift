@@ -24,6 +24,17 @@ nonisolated struct GrocyCode: Equatable, Sendable {
         self.stockID = stockID
     }
 
+    /// The code as Grocy writes it.
+    var string: String {
+        let prefix =
+            switch entityType {
+            case .product: "p"
+            case .battery: "b"
+            case .chore: "c"
+            }
+        return ["grcy", prefix, String(entityID), stockID].compactMap { $0 }.joined(separator: ":")
+    }
+
     /// Reads a scanned code. Nil when it isn't a product or chore Grocycode.
     init?(string: String) {
         let codeComponents = string.components(separatedBy: ":")
