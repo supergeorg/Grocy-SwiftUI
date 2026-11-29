@@ -43,8 +43,22 @@ class GrocyUITestCase: XCTestCase {
 
     // MARK: - App
 
+    /// The settings of the Mac overviews' list or table switch (`TableLayout`).
+    static let macLayoutKeys = [
+        "StockView", "ShoppingListView", "ChoresView", "TasksView", "BatteriesView", "MDProductsView", "MDLocationsView",
+        "MDQuantityUnitsView", "MDProductGroupsView", "MDStoresView", "MDTaskCategoriesView", "MDChoresView", "MDBatteriesView",
+        "MDUserFieldsView", "MDUserEntitiesView", "UserObjectsView",
+    ].map { "\($0).macLayout" }
+
+    /// `macLayout` pins how the Mac overviews show their items, "list" or "table" (the app's default). As a launch
+    /// argument it isn't saved, so a test never changes the layout the installed app shows.
     @MainActor
-    func launchApp(loggedIn: Bool = true, phoneNavigationStyle: String = "smart", phoneTabs: String? = nil) -> XCUIApplication {
+    func launchApp(
+        loggedIn: Bool = true,
+        phoneNavigationStyle: String = "smart",
+        phoneTabs: String? = nil,
+        macLayout: String = "list"
+    ) -> XCUIApplication {
         let app = XCUIApplication()
         // Launch arguments go to UserDefaults' argument domain, which isn't persisted.
         app.launchArguments += [
@@ -62,6 +76,9 @@ class GrocyUITestCase: XCTestCase {
         ]
         if let phoneTabs {
             app.launchArguments += ["-phoneTabs", phoneTabs]
+        }
+        for key in Self.macLayoutKeys {
+            app.launchArguments += ["-\(key)", macLayout]
         }
         app.launchEnvironment["GROCY_UITEST_SERVER_URL"] = serverURL
         app.launchEnvironment["GROCY_UITEST_API_KEY"] = apiKey
@@ -213,12 +230,13 @@ class GrocyUITestCase: XCTestCase {
         return id
     }
 
-    /// Posts to any API endpoint, e.g. `stock/products/{id}/add`. Not cleaned up automatically.
+    /// Calls any API endpoint, e.g. a POST to `stock/products/{id}/add` or a PUT to `user/settings/{key}`.
+    /// Not cleaned up automatically.
     @discardableResult
-    func callAPI(_ path: String, _ body: [String: Any]) async throws -> Data {
-        let (data, response) = try await URLSession.shared.data(for: request(path, method: "POST", body: body))
+    func callAPI(_ path: String, _ body: [String: Any]? = nil, method: String = "POST") async throws -> Data {
+        let (data, response) = try await URLSession.shared.data(for: request(path, method: method, body: body))
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-        XCTAssertTrue((200..<300).contains(status), "POST \(path) failed: \(String(decoding: data, as: UTF8.self))")
+        XCTAssertTrue((200..<300).contains(status), "\(method) \(path) failed: \(String(decoding: data, as: UTF8.self))")
         return data
     }
 

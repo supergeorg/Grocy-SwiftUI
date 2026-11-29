@@ -81,11 +81,14 @@ final class MDMasterDataUITests: GrocyUITestCase {
         attachScreenshot(of: app, named: "\(listTitle) list")
 
         press(row)
-        if let formSection {
-            let section = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", formSection)).firstMatch
-            XCTAssertTrue(section.waitForExistence(timeout: 10), "No \"\(formSection)\" in the \(listTitle) form.", file: file, line: line)
-            press(section)
-        }
+        // The Mac's product form shows every part on one page.
+        #if !os(macOS)
+            if let formSection {
+                let section = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", formSection)).firstMatch
+                XCTAssertTrue(section.waitForExistence(timeout: 10), "No \"\(formSection)\" in the \(listTitle) form.", file: file, line: line)
+                press(section)
+            }
+        #endif
         let activeToggle = toggle(in: app, labeled: "Active")
         XCTAssertTrue(activeToggle.waitForExistence(timeout: 10), "No toggle labeled \"Active\" in the \(listTitle) form.", file: file, line: line)
         XCTAssertFalse(isOn(activeToggle), "The disabled entry should have \"Active\" switched off.", file: file, line: line)

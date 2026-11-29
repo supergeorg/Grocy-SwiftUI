@@ -28,6 +28,11 @@ struct MDUserFieldsView: View {
     @Environment(\.dismiss) var dismiss
 
     @State private var searchString: String = ""
+    #if os(macOS)
+        @AppStorage("MDUserFieldsView.macLayout") private var layout: TableLayout = .table
+        /// The ID of the userfield a double click in the table opens.
+        @State private var openedObjectID: Int?
+    #endif
     @State private var showAddUserField: Bool = false
     /// The form for a new object zooms out of the create button.
     @Namespace private var addTransition
@@ -78,6 +83,11 @@ struct MDUserFieldsView: View {
     var bodyContent: some View {
         content
             .toolbar {
+                #if os(macOS)
+                    ToolbarItem(placement: .navigation) {
+                        TableLayoutPicker(layout: $layout)
+                    }
+                #endif
                 ToolbarItem(placement: .primaryAction) {
                     Button(
                         action: {
@@ -109,7 +119,7 @@ struct MDUserFieldsView: View {
             )
     }
 
-    var content: some View {
+    private var objectsList: some View {
         List {
             ForEach(filteredUserFields) { userField in
                 NavigationLink(destination: MDUserFieldFormView(isNewUserField: false, userField: userField, showAddUserField: .constant(false))) {
@@ -128,6 +138,68 @@ struct MDUserFieldsView: View {
                 )
             }
         }
+    }
+
+    #if os(macOS)
+        /// The userfields as a table (experimental), with the same search: the columns of Grocy web's table.
+        private var objectsTable: some View {
+            MasterDataTableView(
+                items: filteredUserFields.map { field in
+                    MasterDataTableItem(
+                        id: field.id,
+                        name: field.name,
+                        values: [
+                            .text(field.entity),
+                            .text(field.caption),
+                            .localized(field.fieldType?.getDescription() ?? field.type),
+                            field.sortNumber.map { .number(Double($0)) } ?? .text(""),
+                        ]
+                    )
+                },
+                columns: [
+                    MasterDataTableColumn(id: "entity", title: "Entity", webIndex: 1),
+                    MasterDataTableColumn(id: "caption", title: "Caption", webIndex: 3),
+                    MasterDataTableColumn(id: "type", title: "Type", webIndex: 4),
+                    MasterDataTableColumn(id: "sortNumber", title: "Sort number", webIndex: 5, isNumeric: true),
+                ],
+                webTable: .userfields,
+                storageKey: "MDUserFieldsView.tableColumns",
+                nameWebIndex: 2,
+                onOpen: { id in openedObjectID = id },
+                onDelete: { id in
+                    if let object = grocyVM.mdUserFields.first(where: { $0.id == id }) {
+                        deleteItem(itemToDelete: object)
+                    }
+                }
+            )
+        }
+    #endif
+
+    @ViewBuilder
+    private var objectsContent: some View {
+        #if os(macOS)
+            if layout == .table {
+                objectsTable
+            } else {
+                objectsList
+            }
+        #else
+            objectsList
+        #endif
+    }
+
+    var content: some View {
+        // A group, so the list or the table gets the overlay, the search and the alert.
+        Group {
+            objectsContent
+        }
+        #if os(macOS)
+            .navigationDestination(item: $openedObjectID) { id in
+                if let object = grocyVM.mdUserFields.first(where: { $0.id == id }) {
+                    MDUserFieldFormView(isNewUserField: false, userField: object, showAddUserField: .constant(false))
+                }
+            }
+        #endif
         .overlay {
             if grocyVM.mdUserFields.isEmpty {
                 ContentUnavailableView("No userfields found.", systemImage: MySymbols.userfields)

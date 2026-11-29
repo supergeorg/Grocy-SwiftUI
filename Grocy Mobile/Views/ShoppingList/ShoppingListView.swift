@@ -96,6 +96,9 @@ struct ShoppingListView: View {
     @Query(sort: \MDQuantityUnit.id, order: .forward) var mdQuantityUnits: MDQuantityUnits
     @Query(sort: \MDQuantityUnitConversion.id, order: .forward) var mdQuantityUnitConversions: MDQuantityUnitConversions
     @Query var userSettingsList: GrocyUserSettingsList
+    #if os(macOS)
+        @Query(sort: \MDProductBarcode.barcode) var mdProductBarcodes: MDProductBarcodes
+    #endif
     /// The purchase form starts in the purchase unit, and Grocy stores the item's amount in the stock unit (#114).
     private func purchaseAmount(of item: ShoppingListItem) -> Double {
         item.purchaseAmount(product: mdProducts.first(where: { $0.id == item.productID }), conversions: mdQuantityUnitConversions)
@@ -117,6 +120,9 @@ struct ShoppingListView: View {
     @AppStorage("ShoppingListView.shoppingListGrouping") private var shoppingListGrouping: ShoppingListGrouping = .productGroup
     @AppStorage("ShoppingListView.sortOption") private var sortOption: ShoppingListSortOption = .byName
     @AppStorage("ShoppingListView.sortOrder") private var storageSortOrder: ShoppingListSortOrderStorage = .forward
+    #if os(macOS)
+        @AppStorage("ShoppingListView.macLayout") private var layout: TableLayout = .table
+    #endif
 
     private var numFilters: Int {
         var filterCount = 0
@@ -152,14 +158,21 @@ struct ShoppingListView: View {
         actionFailure = (title, (error as? APIError)?.displayMessage ?? error.localizedDescription)
     }
 
-    private let dataToUpdate: [ObjectEntities] = [
-        .products,
-        .product_groups,
-        .quantity_units,
-        .quantity_unit_conversions,
-        .shopping_lists,
-        .shopping_list,
-    ]
+    private let dataToUpdate: [ObjectEntities] = {
+        var objects: [ObjectEntities] = [
+            .products,
+            .product_groups,
+            .quantity_units,
+            .quantity_unit_conversions,
+            .shopping_lists,
+            .shopping_list,
+        ]
+        #if os(macOS)
+            // The table's last price and barcodes columns.
+            objects += [.products_last_purchased, .product_barcodes]
+        #endif
+        return objects
+    }()
     /// Selects the shopping list a widget link asked for.
     private func applyPendingShoppingList() {
         guard let deepLinkManager, let listID = deepLinkManager.pendingShoppingListID else { return }
@@ -403,7 +416,7 @@ struct ShoppingListView: View {
         }
     }
 
-    var body: some View {
+    private var shoppingListList: some View {
         List {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count > 0 {
                 ServerProblemView()
@@ -462,6 +475,84 @@ struct ShoppingListView: View {
                 }
             }
         }
+    }
+
+    #if os(macOS)
+        /// The shopping list as a table (experimental), with the same groups, filters and search as the list.
+        private var shoppingListTable: some View {
+            let lastPricesByProductID = Dictionary(
+                grocyVM.productsLastPurchased.compactMap { purchase in purchase.price.map { (purchase.productID, $0) } },
+                uniquingKeysWith: { first, _ in first }
+            )
+            let barcodesByProductID = Dictionary(grouping: mdProductBarcodes, by: \.productID).mapValues { $0.map(\.barcode) }
+            let groups = groupedShoppingList.sorted(by: { $0.key < $1.key }).map { groupName, groupElements in
+                TableItemGroup(
+                    id: groupName,
+                    header: shoppingListGrouping == .none
+                        ? nil
+                        : (shoppingListGrouping == .productGroup && groupName.isEmpty ? Text("Ungrouped").italic() : Text(groupName).bold()),
+                    items: groupElements.map { element in
+                        let item = element.shoppingListItem
+                        let amount = item.displayAmount(
+                            roundUp: userSettings?.shoppingListRoundUp ?? false,
+                            product: element.product,
+                            conversions: mdQuantityUnitConversions
+                        )
+                        return ShoppingListTableItem(
+                            item: item,
+                            product: element.product,
+                            amount: amount,
+                            quantityUnit: mdQuantityUnits.first(where: { $0.id == item.quID }),
+                            isBelowStock: checkBelowStock(item: item),
+                            productGroup: mdProductGroups.first(where: { $0.id == element.product?.productGroupID })?.name ?? "",
+                            defaultStore: mdStores.first(where: { $0.id == element.product?.storeID })?.name ?? "",
+                            // Grocy keeps the price per stock quantity unit; Grocy web shows it per the item's unit.
+                            lastPriceUnit: element.product.flatMap { product in
+                                lastPricesByProductID[product.id].map { price in
+                                    let resolver = QuantityUnitConversionResolver(product: product, conversions: mdQuantityUnitConversions)
+                                    return price * (item.quID.flatMap { resolver.factorToStock(from: $0) } ?? 1)
+                                }
+                            },
+                            barcodes: element.product.flatMap { barcodesByProductID[$0.id] } ?? []
+                        )
+                    }
+                )
+            }
+            return ShoppingListTableView(
+                groups: groups,
+                itemsByID: Dictionary(filteredShoppingListItems.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }),
+                userSettings: userSettings,
+                sortOption: $sortOption,
+                sortOrder: sortOrderBinding,
+                onToggleDone: changeDoneStatus,
+                onDelete: deleteItem
+            )
+            .overlay {
+                if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count > 0 {
+                    ServerProblemView()
+                }
+            }
+        }
+    #endif
+
+    @ViewBuilder
+    private var shoppingListContent: some View {
+        #if os(macOS)
+            if layout == .table {
+                shoppingListTable
+            } else {
+                shoppingListList
+            }
+        #else
+            shoppingListList
+        #endif
+    }
+
+    var body: some View {
+        // A group, so the list or the table gets the overlay, the toolbar and the sheets.
+        Group {
+            shoppingListContent
+        }
         .overlay {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 {
                 if filteredShoppingListItems.isEmpty {
@@ -500,6 +591,11 @@ struct ShoppingListView: View {
                     sortGroupMenu
                 }
             )
+            #if os(macOS)
+                ToolbarItem(placement: .navigation) {
+                    TableLayoutPicker(layout: $layout)
+                }
+            #endif
             ToolbarTitleMenu {
                 shoppingListActionContent
                 Divider()

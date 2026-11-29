@@ -28,6 +28,9 @@ struct TasksView: View {
     @State private var sortOption: TasksSortOption = .byDueDate
     @State private var sortOrder: SortOrder = .reverse
     @State private var showDoneTasks: Bool = false
+    #if os(macOS)
+        @AppStorage("TasksView.macLayout") private var layout: TableLayout = .table
+    #endif
 
     @State private var showCreateTask: Bool = false
     /// The form for a new object zooms out of the create button.
@@ -252,7 +255,7 @@ struct TasksView: View {
         )
     }
 
-    var body: some View {
+    private var tasksList: some View {
         List {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count > 0 {
                 ServerProblemView()
@@ -347,6 +350,64 @@ struct TasksView: View {
                     }
                 }
             }
+        }
+    }
+
+    #if os(macOS)
+        /// The tasks as a table (experimental), with the same filters and search as the list.
+        private var tasksTable: some View {
+            TasksTableView(
+                items: filteredTasks.map { task in
+                    TasksTableItem(
+                        task: task,
+                        category: mdTaskCategories.first(where: { $0.id == task.categoryID })?.name ?? "",
+                        assignedTo: grocyUsers.first(where: { $0.id == task.assignedToUserID })?.displayName ?? "",
+                        status: tableStatus(of: task)
+                    )
+                },
+                tasksByID: Dictionary(filteredTasks.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }),
+                sortOption: $sortOption,
+                sortOrder: $sortOrder,
+                onComplete: { id in await trackTask(taskID: id) },
+                onUndo: { id in await undoTask(taskID: id) },
+                onDelete: deleteItem
+            )
+            .overlay {
+                if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count > 0 {
+                    ServerProblemView()
+                }
+            }
+        }
+
+        /// The status the list shows with the row's color.
+        private func tableStatus(of task: GrocyTask) -> TaskStatus? {
+            guard !task.done, let diff = daysDifference(for: task.dueDate) else { return nil }
+            switch diff {
+            case ..<0: return .overdue
+            case 0: return .dueToday
+            case 0...(userSettings?.tasksDueSoonDays ?? 5): return .dueSoon
+            default: return nil
+            }
+        }
+    #endif
+
+    @ViewBuilder
+    private var tasksContent: some View {
+        #if os(macOS)
+            if layout == .table {
+                tasksTable
+            } else {
+                tasksList
+            }
+        #else
+            tasksList
+        #endif
+    }
+
+    var body: some View {
+        // A group, so the list or the table gets the overlay, the toolbar and the sheets.
+        Group {
+            tasksContent
         }
         .overlay {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 {
@@ -471,6 +532,11 @@ struct TasksView: View {
                     }
                 )
             }
+            #if os(macOS)
+                ToolbarItem(placement: .navigation) {
+                    TableLayoutPicker(layout: $layout)
+                }
+            #endif
         }
         .sheet(isPresented: $showingFilterSheet) {
             NavigationStack {

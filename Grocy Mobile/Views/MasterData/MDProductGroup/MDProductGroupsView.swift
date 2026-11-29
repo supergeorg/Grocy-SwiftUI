@@ -13,6 +13,11 @@ struct MDProductGroupsView: View {
     @Environment(\.modelContext) private var modelContext
 
     @State private var searchString: String = ""
+    #if os(macOS)
+        @AppStorage("MDProductGroupsView.macLayout") private var layout: TableLayout = .table
+        /// The object a double click in the table opens.
+        @State private var openedObject: MDProductGroup?
+    #endif
     @State private var showAddProductGroup: Bool = false
     /// The form for a new object zooms out of the create button.
     @Namespace private var addTransition
@@ -74,7 +79,7 @@ struct MDProductGroupsView: View {
         }
     }
 
-    var body: some View {
+    private var objectsList: some View {
         List {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count > 0 {
                 ServerProblemView()
@@ -99,6 +104,61 @@ struct MDProductGroupsView: View {
                 )
             }
         }
+    }
+
+    #if os(macOS)
+        /// The list as a table (experimental), with the same search.
+        private var objectsTable: some View {
+            // The products are synced by the stock overview and the products list.
+            let products = (try? modelContext.fetch(FetchDescriptor<MDProduct>())) ?? []
+            let productCounts = Dictionary(grouping: products.compactMap(\.productGroupID), by: { $0 }).mapValues(\.count)
+            return MasterDataTableView(
+                items: mdProductGroups.map { object in
+                    MasterDataTableItem(
+                        id: object.id,
+                        name: object.name,
+                        values: [.text(object.mdProductGroupDescription), .number(Double(productCounts[object.id] ?? 0))]
+                    )
+                },
+                columns: [
+                    MasterDataTableColumn(id: "description", title: "Description", webIndex: 2),
+                    MasterDataTableColumn(id: "productCount", title: "Product count", webIndex: 3, isNumeric: true),
+                ],
+                webTable: .productGroups,
+                storageKey: "MDProductGroupsView.tableColumns",
+                onOpen: { id in openedObject = mdProductGroups.first(where: { $0.id == id }) },
+                onDelete: { id in
+                    if let object = mdProductGroups.first(where: { $0.id == id }) {
+                        deleteItem(itemToDelete: object)
+                    }
+                }
+            )
+        }
+    #endif
+
+    @ViewBuilder
+    private var objectsContent: some View {
+        #if os(macOS)
+            if layout == .table {
+                objectsTable
+            } else {
+                objectsList
+            }
+        #else
+            objectsList
+        #endif
+    }
+
+    var body: some View {
+        // A group, so the list or the table gets the overlay, the toolbar and the sheets.
+        Group {
+            objectsContent
+        }
+        #if os(macOS)
+            .navigationDestination(item: $openedObject) { object in
+                MDProductGroupFormView(existingProductGroup: object)
+            }
+        #endif
         .overlay {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 {
                 if mdProductGroupsCount == 0 {
@@ -151,6 +211,11 @@ struct MDProductGroupsView: View {
             value: mdProductGroups.count
         )
         .toolbar {
+            #if os(macOS)
+                ToolbarItem(placement: .navigation) {
+                    TableLayoutPicker(layout: $layout)
+                }
+            #endif
             ToolbarItem(placement: .primaryAction) {
                 Button(
                     action: {

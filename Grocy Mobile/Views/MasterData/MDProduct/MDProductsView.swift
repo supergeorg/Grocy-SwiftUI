@@ -14,12 +14,22 @@ struct MDProductsView: View {
 
     @Query var mdLocations: MDLocations
     @Query var mdProductGroups: MDProductGroups
+    #if os(macOS)
+        /// For the table's columns.
+        @Query var mdQuantityUnits: MDQuantityUnits
+        @Query var mdStores: MDStores
+    #endif
     @Query var userSettingsList: GrocyUserSettingsList
     var userSettings: GrocyUserSettings? {
         userSettingsList.first
     }
 
     @State private var searchString: String = ""
+    #if os(macOS)
+        @AppStorage("MDProductsView.macLayout") private var layout: TableLayout = .table
+        /// The object a double click in the table opens.
+        @State private var openedObject: MDProduct?
+    #endif
     @State private var showAddProduct: Bool = false
     /// The form for a new object zooms out of the create button.
     @Namespace private var addTransition
@@ -28,6 +38,15 @@ struct MDProductsView: View {
     @State private var deleteErrorMessage: String? = nil
     @State private var copiedProduct: MDProduct? = nil
     @State private var copyErrorMessage: String? = nil
+    /// Shows a product's overview (and the stock actions it offers) in a sheet, like the stock overview.
+    @State private var stockInteractionRouter = StockInteractionNavigationRouter()
+    /// The product a merge starts from, as the product to keep.
+    @State private var productToMerge: MergeRequest?
+
+    private struct MergeRequest: Identifiable {
+        var productID: Int
+        var id: Int { productID }
+    }
 
     // Fetch the data with a dynamic predicate
     var mdProducts: MDProducts {
@@ -99,7 +118,16 @@ struct MDProductsView: View {
         }
     }
 
-    var body: some View {
+    /// Opens the product's overview, like the stock overview does; also for a product that isn't in stock.
+    private func showOverview(of product: MDProduct) {
+        let productID = product.id
+        let stockElement =
+            (try? modelContext.fetch(FetchDescriptor<StockElement>(predicate: #Predicate<StockElement> { $0.productID == productID })).first)
+            ?? StockElement(notInStock: product)
+        stockInteractionRouter.present(.productOverview(stockElement: stockElement))
+    }
+
+    private var objectsList: some View {
         List {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count > 0 {
                 ServerProblemView()
@@ -123,11 +151,23 @@ struct MDProductsView: View {
                         )
                     }
                 )
+                .swipeActions(edge: .leading) {
+                    Button("Product overview", systemImage: MySymbols.info) {
+                        showOverview(of: product)
+                    }
+                    .tint(.accentColor)
+                }
                 .contextMenu {
+                    Button("Product overview", systemImage: MySymbols.info) {
+                        showOverview(of: product)
+                    }
                     Button {
                         Task { await copyProduct(product) }
                     } label: {
                         Label("Copy", systemImage: MySymbols.duplicate)
+                    }
+                    Button("Merge", systemImage: MySymbols.merge) {
+                        productToMerge = MergeRequest(productID: product.id)
                     }
                     Button(role: .destructive) {
                         deleteItem(itemToDelete: product)
@@ -137,6 +177,90 @@ struct MDProductsView: View {
                 }
             }
         }
+    }
+
+    #if os(macOS)
+        /// The list as a table (experimental), with the same search.
+        private var objectsTable: some View {
+            MasterDataTableView(
+                items: mdProducts.map { object in
+                    MasterDataTableItem(
+                        id: object.id,
+                        name: object.name,
+                        values: [
+                            .text(mdLocations.first(where: { $0.id == object.locationID })?.name ?? ""),
+                            .number(object.minStockAmount),
+                            .text(mdQuantityUnits.first(where: { $0.id == object.quIDPurchase })?.name ?? ""),
+                            .text(mdQuantityUnits.first(where: { $0.id == object.quIDStock })?.name ?? ""),
+                            .text(mdProductGroups.first(where: { $0.id == object.productGroupID })?.name ?? ""),
+                            .text(mdStores.first(where: { $0.id == object.storeID })?.name ?? ""),
+                            .text(GrocyCode(entityType: .product, entityID: object.id, stockID: nil).string),
+                            .productPicture(object.pictureFileName ?? ""),
+                        ],
+                        nameBadge: (object.pictureFileName ?? "").isEmpty
+                            ? nil : MasterDataTableNameBadge(systemImage: MySymbols.picture, help: "This product has a picture")
+                    )
+                },
+                columns: [
+                    MasterDataTableColumn(id: "location", title: "Location", webIndex: 2),
+                    MasterDataTableColumn(id: "minStockAmount", title: "Min. stock amount", webIndex: 3, isNumeric: true),
+                    MasterDataTableColumn(id: "quantityUnitPurchase", title: "Default quantity unit purchase", webIndex: 4),
+                    MasterDataTableColumn(id: "quantityUnitStock", title: "Quantity unit stock", webIndex: 5),
+                    MasterDataTableColumn(id: "productGroup", title: "Product group", webIndex: 6),
+                    MasterDataTableColumn(id: "defaultStore", title: "Default store", webIndex: 7, isHiddenByDefault: true),
+                    MasterDataTableColumn(id: "grocycode", title: "Grocycode", webIndex: 8, isHiddenByDefault: true),
+                    MasterDataTableColumn(id: "picture", title: "Product picture", webIndex: 9, isHiddenByDefault: true),
+                ],
+                webTable: .products,
+                storageKey: "MDProductsView.tableColumns",
+                onOpen: { id in openedObject = mdProducts.first(where: { $0.id == id }) },
+                actions: [
+                    MasterDataTableAction(title: "Product overview", systemImage: MySymbols.info) { id in
+                        if let object = mdProducts.first(where: { $0.id == id }) {
+                            showOverview(of: object)
+                        }
+                    },
+                    MasterDataTableAction(title: "Merge", systemImage: MySymbols.merge) { id in
+                        productToMerge = MergeRequest(productID: id)
+                    },
+                ],
+                onCopy: { id in
+                    if let object = mdProducts.first(where: { $0.id == id }) {
+                        Task { await copyProduct(object) }
+                    }
+                },
+                onDelete: { id in
+                    if let object = mdProducts.first(where: { $0.id == id }) {
+                        deleteItem(itemToDelete: object)
+                    }
+                }
+            )
+        }
+    #endif
+
+    @ViewBuilder
+    private var objectsContent: some View {
+        #if os(macOS)
+            if layout == .table {
+                objectsTable
+            } else {
+                objectsList
+            }
+        #else
+            objectsList
+        #endif
+    }
+
+    var body: some View {
+        // A group, so the list or the table gets the overlay, the toolbar and the sheets.
+        Group {
+            objectsContent
+        }
+        #if os(macOS)
+            .navigationDestination(item: $openedObject) { object in
+                MDProductFormView(existingProduct: object, userSettings: userSettings)
+            }
+        #endif
         .overlay {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 {
                 if mdProductsCount == 0 {
@@ -208,6 +332,11 @@ struct MDProductsView: View {
             }
         )
         .toolbar(content: {
+            #if os(macOS)
+                ToolbarItem(placement: .navigation) {
+                    TableLayoutPicker(layout: $layout)
+                }
+            #endif
             ToolbarItem(
                 placement: .primaryAction,
                 content: {
@@ -227,6 +356,15 @@ struct MDProductsView: View {
             #endif
         })
         .navigationTitle("Products")
+        .stockInteractionSheet(router: stockInteractionRouter)
+        .sheet(item: $productToMerge) { request in
+            NavigationStack {
+                MDProductMergeView(productToKeepID: request.productID)
+            }
+            #if os(macOS)
+                .presentationSizing(.form)
+            #endif
+        }
         .sheet(
             isPresented: $showAddProduct,
             content: {

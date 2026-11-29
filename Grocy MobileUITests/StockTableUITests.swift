@@ -1,0 +1,263 @@
+//
+//  StockTableUITests.swift
+//  Grocy MobileUITests
+//
+//  Created by Georg Meißner on 29.11.26.
+//
+
+import XCTest
+
+/// The stock overview as a table on the Mac (experimental), against a local Grocy test server (see `GrocyUITestCase`).
+final class StockTableUITests: GrocyUITestCase {
+    #if os(macOS)
+        /// Grocy web's saved layout of its stock overview, which the table shares (`StockTableWebState`).
+        private let webStateKey = "user/settings/datatables_state_stock-overview-table"
+
+        @MainActor
+        func testStockTable() async throws {
+            // Start without a layout saved by Grocy web or an earlier test.
+            try await callAPI(webStateKey, method: "DELETE")
+            let suffix = UUID().uuidString.prefix(8)
+            let name = "UI test product A \(suffix)"
+            let otherName = "UI test product B \(suffix)"
+            for productName in [name, otherName] {
+                let product = try await createObject(
+                    "products",
+                    ["name": productName, "location_id": 2, "qu_id_purchase": 2, "qu_id_stock": 2, "qu_id_consume": 2, "qu_id_price": 2]
+                )
+                try await callAPI("stock/products/\(product)/add", ["amount": 3, "price": 2.5])
+                try await callAPI("stock/products/\(product)/open", ["amount": 1])
+                // Empty the stock again, so the product can be deleted.
+                addTeardownBlock {
+                    try await self.callAPI("stock/products/\(product)/consume", ["amount": 3])
+                }
+            }
+
+            let app = launchApp(macLayout: "table")
+            let sidebar = app.outlines["Sidebar"].firstMatch
+            XCTAssertTrue(sidebar.waitForExistence(timeout: 10), "No sidebar.")
+            let entry = sidebar.buttons.matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", "Stock overview", "Stock overview, ")).firstMatch
+            XCTAssertTrue(entry.waitForExistence(timeout: 10), "No \"Stock overview\" entry in the sidebar.")
+            entry.click()
+
+            let tableLayout = layoutButton(in: app, labeled: "Table (experimental)")
+            XCTAssertTrue(tableLayout.waitForExistence(timeout: 10), "No layout switch.\n\(app.debugDescription)")
+            // The table is the Mac's default, pinned by `launchApp`; a click would save the layout for the installed app.
+            XCTAssertTrue(tableLayout.isSelected || (tableLayout.value as? Int) == 1, "The table isn't the selected layout.")
+
+            // With its sections, the table is an outline, next to the sidebar's.
+            let table = app.outlines.matching(NSPredicate(format: "label != %@", "Sidebar")).firstMatch
+            XCTAssertTrue(table.waitForExistence(timeout: 10), "The stock isn't shown as a table.\n\(app.debugDescription)")
+            // The columns Grocy web shows at first, and the app's own.
+            for column in ["Product", "Status", "Amount", "Next due date"] {
+                XCTAssertTrue(table.buttons[column].firstMatch.exists, "No \"\(column)\" column.\n\(table.debugDescription)")
+            }
+            let row = table.outlineRows.containing(NSPredicate(format: "value CONTAINS %@ OR label CONTAINS %@", name, name)).firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: 15), "The product isn't in the table.\n\(table.debugDescription)")
+            // Like on the web, the amount column also shows the opened amount.
+            XCTAssertTrue(
+                row.descendants(matching: .any).matching(NSPredicate(format: "value CONTAINS %@ OR label CONTAINS %@", "1 opened", "1 opened")).firstMatch
+                    .exists,
+                "No opened amount in the amount column.\n\(row.debugDescription)"
+            )
+            attachScreenshot(of: app, named: "Stock table")
+
+            // Sorting by a column changes the overview's sort setting too. The product column is always visible;
+            // the others may be scrolled out of a small window.
+            let otherRow = table.outlineRows.containing(NSPredicate(format: "value CONTAINS %@ OR label CONTAINS %@", otherName, otherName)).firstMatch
+            XCTAssertTrue(otherRow.waitForExistence(timeout: 15), "The other product isn't in the table.")
+            var orders = [row.frame.minY < otherRow.frame.minY]
+            for _ in 1...2 {
+                // By coordinate: the header lies under the filter bar's safe area, which fails XCUI's hit test.
+                table.buttons["Product"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).click()
+                sleep(1)
+                orders.append(row.frame.minY < otherRow.frame.minY)
+            }
+            XCTAssertTrue(app.state == .runningForeground, "The app crashed after sorting.")
+            XCTAssertEqual(Set(orders).count, 2, "Clicking the product column didn't change the order.")
+            attachScreenshot(of: app, named: "Stock table sorted")
+
+            // The context menu has the product's actions.
+            // The row reaches left of the window (the sidebar's width), which fails XCUI's hit test: click its product cell.
+            let productCell = row.cells.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            productCell.rightClick()
+            let consume = app.menuItems.matching(NSPredicate(format: "title BEGINSWITH %@", "Consume")).firstMatch
+            XCTAssertTrue(consume.waitForExistence(timeout: 5), "No context menu.\n\(app.debugDescription)")
+            attachScreenshot(of: app, named: "Stock table context menu")
+            app.typeKey(.escape, modifierFlags: [])
+
+            // A double click opens the product's stock entries.
+            productCell.doubleClick()
+            let back = app.toolbars.buttons["Back"].firstMatch
+            XCTAssertTrue(back.waitForExistence(timeout: 10), "The stock entries didn't open.\n\(app.debugDescription)")
+            attachScreenshot(of: app, named: "Stock entries from the table")
+            back.click()
+            XCTAssertTrue(table.waitForExistence(timeout: 10), "The table didn't come back.")
+        }
+
+        /// The visible columns and the sort come from Grocy web's saved layout, and a change goes back to it.
+        @MainActor
+        func testStockTableSharesGrocyWebLayout() async throws {
+            let suffix = UUID().uuidString.prefix(8)
+            let name = "UI test product A \(suffix)"
+            let otherName = "UI test product B \(suffix)"
+            for (productName, amount) in [(name, 2), (otherName, 5)] {
+                let product = try await createObject(
+                    "products",
+                    ["name": productName, "location_id": 2, "qu_id_purchase": 2, "qu_id_stock": 2, "qu_id_consume": 2, "qu_id_price": 2]
+                )
+                try await callAPI("stock/products/\(product)/add", ["amount": amount, "price": 2.5])
+                addTeardownBlock {
+                    try await self.callAPI("stock/products/\(product)/consume", ["amount": amount])
+                }
+            }
+            // As Grocy web saves it: the value and the min. stock amount shown, the product group hidden, sorted by
+            // amount, descending. 20 columns, the test server has no userfields.
+            let visibleColumns: Set<Int> = [0, 1, 3, 4, 5, 13]
+            let columns = (0..<20).map { index in ["visible": visibleColumns.contains(index), "search": ["search": ""]] as [String: Any] }
+            let state: [String: Any] = ["time": 1_764_370_000_000, "start": 0, "length": 10, "order": [[3, "desc"]], "columns": columns]
+            let stateJSON = String(decoding: try JSONSerialization.data(withJSONObject: state), as: UTF8.self)
+            try await callAPI(webStateKey, ["value": stateJSON], method: "PUT")
+            addTeardownBlock {
+                try await self.callAPI(self.webStateKey, method: "DELETE")
+            }
+
+            let app = launchApp(macLayout: "table")
+            let sidebar = app.outlines["Sidebar"].firstMatch
+            XCTAssertTrue(sidebar.waitForExistence(timeout: 10), "No sidebar.")
+            let entry = sidebar.buttons.matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", "Stock overview", "Stock overview, ")).firstMatch
+            XCTAssertTrue(entry.waitForExistence(timeout: 10), "No \"Stock overview\" entry in the sidebar.")
+            entry.click()
+            let tableLayout = layoutButton(in: app, labeled: "Table (experimental)")
+            XCTAssertTrue(tableLayout.waitForExistence(timeout: 10), "No layout switch.\n\(app.debugDescription)")
+            // The table is the Mac's default, pinned by `launchApp`; a click would save the layout for the installed app.
+            XCTAssertTrue(tableLayout.isSelected || (tableLayout.value as? Int) == 1, "The table isn't the selected layout.")
+
+            let table = app.outlines.matching(NSPredicate(format: "label != %@", "Sidebar")).firstMatch
+            XCTAssertTrue(table.waitForExistence(timeout: 10), "The stock isn't shown as a table.\n\(app.debugDescription)")
+            let row = table.outlineRows.containing(NSPredicate(format: "value CONTAINS %@ OR label CONTAINS %@", name, name)).firstMatch
+            let otherRow = table.outlineRows.containing(NSPredicate(format: "value CONTAINS %@ OR label CONTAINS %@", otherName, otherName)).firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: 15), "The product isn't in the table.\n\(table.debugDescription)")
+            XCTAssertTrue(otherRow.waitForExistence(timeout: 15), "The other product isn't in the table.")
+            XCTAssertTrue(table.buttons["Value"].firstMatch.waitForExistence(timeout: 10), "The value column isn't shown.\n\(table.debugDescription)")
+            XCTAssertTrue(table.buttons["Min. stock amount"].firstMatch.exists, "The min. stock amount column isn't shown.")
+            XCTAssertFalse(table.buttons["Product group"].firstMatch.exists, "The product group column is shown.")
+            XCTAssertLessThan(otherRow.frame.minY, row.frame.minY, "Not sorted by amount, descending.")
+            attachScreenshot(of: app, named: "Stock table with Grocy web's layout")
+
+            // Hide the value column from the header's context menu: the change is saved for Grocy web.
+            table.buttons["Product"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).rightClick()
+            let valueItem = app.menuItems["Value"].firstMatch
+            XCTAssertTrue(valueItem.waitForExistence(timeout: 5), "No column menu.\n\(app.debugDescription)")
+            valueItem.click()
+            XCTAssertFalse(table.buttons["Value"].firstMatch.waitForExistence(timeout: 2), "The value column is still shown.")
+
+            var savedColumns: [[String: Any]] = []
+            for _ in 1...10 {
+                sleep(1)
+                let data = try await callAPI(webStateKey, method: "GET")
+                let setting = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+                let saved = (setting?["value"] as? String).flatMap { try? JSONSerialization.jsonObject(with: Data($0.utf8)) } as? [String: Any]
+                savedColumns = saved?["columns"] as? [[String: Any]] ?? []
+                if savedColumns.count == 20, savedColumns[4]["visible"] as? Bool == false { break }
+            }
+            guard savedColumns.count == 20 else {
+                XCTFail("The layout's columns changed: \(savedColumns)")
+                return
+            }
+            XCTAssertEqual(savedColumns[4]["visible"] as? Bool, false, "Hiding the value wasn't saved.")
+            XCTAssertEqual(savedColumns[13]["visible"] as? Bool, true, "The min. stock amount column was changed.")
+            XCTAssertEqual(savedColumns[2]["visible"] as? Bool, false, "The product group column was changed.")
+        }
+
+        /// The filter for products on a shopping list, which the table has instead of a shopping list column.
+        @MainActor
+        func testShoppingListFilter() async throws {
+            let suffix = UUID().uuidString.prefix(8)
+            let name = "UI test product A \(suffix)"
+            let otherName = "UI test product B \(suffix)"
+            var productIDs: [Int] = []
+            for productName in [name, otherName] {
+                let product = try await createObject(
+                    "products",
+                    ["name": productName, "location_id": 2, "qu_id_purchase": 2, "qu_id_stock": 2, "qu_id_consume": 2, "qu_id_price": 2]
+                )
+                productIDs.append(product)
+                try await callAPI("stock/products/\(product)/add", ["amount": 3, "price": 2.5])
+                addTeardownBlock {
+                    try await self.callAPI("stock/products/\(product)/consume", ["amount": 3])
+                }
+            }
+            try await createObject("shopping_list", ["product_id": productIDs[0], "amount": 1, "shopping_list_id": 1])
+
+            let app = launchApp(macLayout: "table")
+            let sidebar = app.outlines["Sidebar"].firstMatch
+            XCTAssertTrue(sidebar.waitForExistence(timeout: 10), "No sidebar.")
+            let entry = sidebar.buttons.matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", "Stock overview", "Stock overview, ")).firstMatch
+            XCTAssertTrue(entry.waitForExistence(timeout: 10), "No \"Stock overview\" entry in the sidebar.")
+            entry.click()
+            let tableLayout = layoutButton(in: app, labeled: "Table (experimental)")
+            XCTAssertTrue(tableLayout.waitForExistence(timeout: 10), "No layout switch.\n\(app.debugDescription)")
+            // The table is the Mac's default, pinned by `launchApp`; a click would save the layout for the installed app.
+            XCTAssertTrue(tableLayout.isSelected || (tableLayout.value as? Int) == 1, "The table isn't the selected layout.")
+
+            let table = app.outlines.matching(NSPredicate(format: "label != %@", "Sidebar")).firstMatch
+            let row = table.outlineRows.containing(NSPredicate(format: "value CONTAINS %@ OR label CONTAINS %@", name, name)).firstMatch
+            let otherRow = table.outlineRows.containing(NSPredicate(format: "value CONTAINS %@ OR label CONTAINS %@", otherName, otherName)).firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: 15), "The product isn't in the table.\n\(app.debugDescription)")
+            XCTAssertTrue(otherRow.waitForExistence(timeout: 15), "The other product isn't in the table.")
+
+            setShoppingListFilter("On a shopping list", in: app)
+            // Whatever happens, don't leave the filter set: it's stored in the app's settings.
+            addTeardownBlock { @MainActor in
+                self.setShoppingListFilter("All", in: app)
+            }
+            XCTAssertTrue(row.waitForExistence(timeout: 10), "The product on the shopping list is hidden.")
+            XCTAssertFalse(otherRow.waitForExistence(timeout: 3), "A product that isn't on a shopping list is shown.")
+            attachScreenshot(of: app, named: "Stock table filtered by shopping list")
+
+            setShoppingListFilter("Not on a shopping list", in: app)
+            XCTAssertTrue(otherRow.waitForExistence(timeout: 10), "The product that isn't on a shopping list is hidden.")
+            XCTAssertFalse(row.waitForExistence(timeout: 3), "A product on a shopping list is shown.")
+        }
+
+        /// Sets the shopping list filter in the filter sheet.
+        @MainActor
+        private func setShoppingListFilter(_ option: String, in app: XCUIApplication) {
+            let filterButton = app.toolbars.buttons["Filter"].firstMatch
+            guard filterButton.waitForExistence(timeout: 5) else { return }
+            filterButton.click()
+            let sheet = app.sheets.firstMatch
+            XCTAssertTrue(sheet.waitForExistence(timeout: 5), "No filter sheet.\n\(app.debugDescription)")
+            // On the Mac, the picker's label is a text of its own next to the pop-up button, in the same row.
+            let label = sheet.staticTexts["Shopping list"].firstMatch
+            XCTAssertTrue(label.waitForExistence(timeout: 5), "No shopping list filter.\n\(sheet.debugDescription)")
+            let pickers = sheet.popUpButtons.allElementsBoundByIndex
+            guard let picker = pickers.min(by: { abs($0.frame.midY - label.frame.midY) < abs($1.frame.midY - label.frame.midY) }) else {
+                XCTFail("No shopping list filter.\n\(sheet.debugDescription)")
+                return
+            }
+            picker.click()
+            let item = app.menuItems[option].firstMatch
+            XCTAssertTrue(item.waitForExistence(timeout: 5), "No \"\(option)\" option.\n\(app.debugDescription)")
+            item.click()
+            // The confirm button closes the sheet.
+            app.typeKey(.return, modifierFlags: [])
+            if sheet.waitForExistence(timeout: 1) {
+                sheet.buttons.element(boundBy: sheet.buttons.count - 1).click()
+            }
+        }
+
+        @MainActor
+        private func layoutButton(in app: XCUIApplication, labeled label: String) -> XCUIElement {
+            app.toolbars.descendants(matching: .any).matching(
+                NSPredicate(
+                    format: "label == %@ AND (elementType == %d OR elementType == %d)",
+                    label,
+                    XCUIElement.ElementType.radioButton.rawValue,
+                    XCUIElement.ElementType.button.rawValue
+                )
+            ).firstMatch
+        }
+    #endif
+}

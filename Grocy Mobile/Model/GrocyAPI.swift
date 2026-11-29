@@ -36,6 +36,9 @@ public enum ObjectEntities: String, CaseIterable {
     case stock_log
     case stock
     case stock_current_locations
+    /// Views of Grocy web's stock overview: a product's last purchase and its average price. Only kept in memory.
+    case products_last_purchased
+    case products_average_price
 }
 
 public enum AdditionalEntities: String, CaseIterable {
@@ -118,6 +121,7 @@ protocol GrocyAPI {
     func putStockEntry(entryID: Int, content: Data) async throws -> StockJournal
     func postStock<T: Codable>(id: Int, content: Data, stockModePost: StockProductPost) async throws -> T
     func copyProduct(id: Int) async throws -> SuccessfulCreationMessage
+    func mergeProducts(keepID: Int, removeID: Int) async throws
     func getBookingWithID(id: Int) async throws -> StockJournalEntry
     func undoBookingWithID(id: Int) async throws
     func getPictureURL(groupName: String, fileName: String) async throws -> String?
@@ -504,8 +508,10 @@ public class GrocyApi: GrocyAPI {
         if path.contains("{userId}") { path = path.replacingOccurrences(of: "{userId}", with: id!) }
         if path.contains("{entryId}") { path = path.replacingOccurrences(of: "{entryId}", with: id!) }
         if path.contains("{productId}") { path = path.replacingOccurrences(of: "{productId}", with: id!) }
-        if path.contains("{productIdToKeep}") { path = path.replacingOccurrences(of: "{productIdToKeep}", with: id!) }
-        if path.contains("{productIdToRemove}") { path = path.replacingOccurrences(of: "{productIdToRemove}", with: id!) }
+        // The merge takes two IDs, passed as "keep,remove".
+        if path.contains("{productIdToKeep}"), let ids = id?.split(separator: ","), ids.count == 2 {
+            path = path.replacingOccurrences(of: "{productIdToKeep}", with: ids[0]).replacingOccurrences(of: "{productIdToRemove}", with: ids[1])
+        }
         if path.contains("{bookingId}") { path = path.replacingOccurrences(of: "{bookingId}", with: id!) }
         if path.contains("{transactionId}") { path = path.replacingOccurrences(of: "{transactionId}", with: id!) }
         if path.contains("{barcode}") { path = path.replacingOccurrences(of: "{barcode}", with: id!) }
@@ -794,6 +800,10 @@ extension GrocyApi {
     /// Copies a product with its own unit conversions (Grocy 4.7.1). The copy is named "Copy of …" in the server's language.
     func copyProduct(id: Int) async throws -> SuccessfulCreationMessage {
         return try await call(.stockProductWithIDCopy, method: .POST, id: String(id))
+    }
+
+    func mergeProducts(keepID: Int, removeID: Int) async throws {
+        return try await callEmptyResponse(.stockProductMergeWithIDs, method: .POST, id: "\(keepID),\(removeID)")
     }
 
     func getBookingWithID(id: Int) async throws -> StockJournalEntry {

@@ -46,6 +46,10 @@ enum Sizes {
     static let productThumbnail: CGFloat = 75
     static let picturePreview: CGFloat = 300
     static let userfieldThumbnail: CGFloat = 32
+    /// The product picture in the Mac's product form.
+    static let productPictureThumbnail: CGFloat = 48
+    /// Line width of the highlight around a row that a dragged file can be dropped on.
+    static let dropTargetLineWidth: CGFloat = 2
     static let avatar: CGFloat = 40
     /// The user picture in the user form.
     static let userPicture: CGFloat = 120
@@ -107,6 +111,19 @@ enum Sizes {
         static let macOSJournalWindowHeight: CGFloat = 640
         static let macOSJournalWindowMinWidth: CGFloat = 480
         static let macOSJournalWindowMinHeight: CGFloat = 400
+        /// The first column of a table (the product, chore, task, …), wide enough for most names.
+        static let macOSTableNameColumnMinWidth: CGFloat = 150
+        static let macOSTableNameColumnIdealWidth: CGFloat = 240
+        /// A table's column of a date and its relative date.
+        static let macOSTableDateColumnIdealWidth: CGFloat = 170
+        /// A table's column of a checkbox, like the shopping list table's done column.
+        static let macOSTableCheckboxColumnWidth: CGFloat = 40
+        /// A product picture in a table, like Grocy web's (which fits it in 64 px).
+        static let macOSTablePicture: CGFloat = 32
+        /// The stock table's status column, wide enough for the longest status capsule.
+        static let macOSStockTableStatusColumnMinWidth: CGFloat = 130
+        /// The stock table's amount column: the amount, the opened and aggregated amounts and the shopping list icon.
+        static let macOSStockTableAmountColumnIdealWidth: CGFloat = 220
         /// The smallest sheet that shows a list (`listSheetSize()`). A Mac sheet takes its content's size, and a list has
         /// none of its own, so without it a journal's sheet shrinks to its toolbar.
         static let macOSSheetMinWidth: CGFloat = 560

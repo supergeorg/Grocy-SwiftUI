@@ -165,7 +165,11 @@ struct StockView: View {
     @Query(sort: \MDProduct.name, order: .forward) var mdProducts: MDProducts
     @Query(sort: \MDProductGroup.id, order: .forward) var mdProductGroups: MDProductGroups
     @Query(sort: \MDLocation.name, order: .forward) var mdLocations: MDLocations
+    @Query(sort: \MDStore.name, order: .forward) var mdStores: MDStores
     @Query(sort: \MDQuantityUnit.id, order: .forward) var mdQuantityUnits: MDQuantityUnits
+    #if os(macOS)
+        @Query var mdQuantityUnitConversions: MDQuantityUnitConversions
+    #endif
     @Query(sort: \ShoppingListItem.id, order: .forward) var shoppingList: [ShoppingListItem]
     @Query(sort: \StockEntry.id, order: .forward) var stockEntries: StockEntries
     @Query var volatileStockList: [VolatileStock]
@@ -193,7 +197,11 @@ struct StockView: View {
     @AppStorage("StockView.sortOrder") private var storageSortOrder: StockSortOrderStorage = .forward
     @AppStorage("StockView.filteredLocationID") private var filteredLocationID: Int?
     @AppStorage("StockView.filteredProductGroupID") private var filteredProductGroupID: Int?
+    @AppStorage("StockView.filteredShoppingList") private var filteredShoppingList: StockShoppingListFilter = .all
     @AppStorage("StockView.filteredStatus") private var storageFilteredStatus: StockProductStatusStorage = .all
+    #if os(macOS)
+        @AppStorage("StockView.macLayout") private var stockLayout: TableLayout = .table
+    #endif
 
     private var sortOrder: SortOrder {
         storageSortOrder.sortOrder
@@ -221,6 +229,7 @@ struct StockView: View {
         storageFilteredStatus = .all
         filteredLocationID = nil
         filteredProductGroupID = nil
+        filteredShoppingList = .all
     }
 
     private var numFilters: Int {
@@ -228,6 +237,7 @@ struct StockView: View {
         if filteredStatus != .all { filterCount += 1 }
         if features.locationTracking, filteredLocationID != nil { filterCount += 1 }
         if filteredProductGroupID != nil { filterCount += 1 }
+        if filteredShoppingList != .all { filterCount += 1 }
         return filterCount
     }
 
@@ -283,9 +293,16 @@ struct StockView: View {
     // Cached filtered/grouped results to prevent blocking during filter changes
     @State private var cachedStockList = StockListCache()
 
-    private let dataToUpdate: [ObjectEntities] = [
-        .products, .shopping_locations, .locations, .product_groups, .quantity_units, .shopping_lists, .shopping_list, .stock, .stock_current_locations,
-    ]
+    private let dataToUpdate: [ObjectEntities] = {
+        var objects: [ObjectEntities] = [
+            .products, .shopping_locations, .locations, .product_groups, .quantity_units, .shopping_lists, .shopping_list, .stock, .stock_current_locations,
+        ]
+        #if os(macOS)
+            // The stock table's last purchased, last price and average price columns.
+            objects += [.products_last_purchased, .products_average_price, .quantity_unit_conversions]
+        #endif
+        return objects
+    }()
     private let additionalDataToUpdate: [AdditionalEntities] = [.stock, .volatileStock, .system_config, .user_settings]
     private func updateData() async {
         await grocyVM.requestData(objects: dataToUpdate, additionalObjects: additionalDataToUpdate)
@@ -357,6 +374,8 @@ struct StockView: View {
         // A location filter stored before location tracking was turned off on the server no longer applies.
         let filteredLocationID = features.locationTracking ? self.filteredLocationID : nil
         let filteredProductGroupID = self.filteredProductGroupID
+        let filteredShoppingList = self.filteredShoppingList
+        let productIDsOnShoppingList = Set(shoppingList.compactMap(\.productID))
         let filteredStatus = self.filteredStatus
         let stockGrouping = self.stockGrouping
         let sortSetting = self.sortSetting
@@ -406,6 +425,13 @@ struct StockView: View {
             }
 
             // Product group filter
+            // Shopping list filter
+            switch filteredShoppingList {
+            case .all: break
+            case .onShoppingList: guard productIDsOnShoppingList.contains(element.productID) else { continue }
+            case .notOnShoppingList: guard !productIDsOnShoppingList.contains(element.productID) else { continue }
+            }
+
             if let groupID = filteredProductGroupID,
                 element.product?.productGroupID != groupID
             {
@@ -501,17 +527,37 @@ struct StockView: View {
         }
     }
 
-    var stockListContent: some View {
-        let groupNamesByID = self.groupNamesByID
-        // Built once for all rows, which look up their quantity unit, product group, parent product and status in it.
-        let rowLookups = StockRowLookups(
+    /// Built once for all rows, which look up their quantity unit, product group, parent product and status in it.
+    private var rowLookups: StockRowLookups {
+        var lookups = StockRowLookups(
             quantityUnits: mdQuantityUnits,
             productGroups: mdProductGroups,
             products: mdProducts,
             shoppingList: shoppingList,
             volatileStock: volatileStock,
-            dueDateTracking: features.dueDateTracking
+            dueDateTracking: features.dueDateTracking,
+            locations: mdLocations,
+            stores: mdStores
         )
+        #if os(macOS)
+            if stockLayout == .table {
+                lookups.lastPurchasedByProductID = Dictionary(
+                    grocyVM.productsLastPurchased.map { ($0.productID, $0) },
+                    uniquingKeysWith: { first, _ in first }
+                )
+                lookups.averagePriceByProductID = Dictionary(
+                    grocyVM.productsAveragePrice.compactMap { average in average.price.map { (average.productID, $0) } },
+                    uniquingKeysWith: { first, _ in first }
+                )
+                lookups.quantityUnitConversions = mdQuantityUnitConversions
+            }
+        #endif
+        return lookups
+    }
+
+    /// The groups of the stock in their order, each with its header (none when the stock isn't grouped).
+    private var sortedStockGroups: [(key: AnyHashable, header: Text?, elements: [StockElement])] {
+        let groupNamesByID = self.groupNamesByID
         let groupName: (AnyHashable) -> String? = { key in
             guard let id = key as? Int else { return nil }
             return groupNamesByID?[id]
@@ -532,52 +578,87 @@ struct StockView: View {
             }
             return String(describing: a.key) < String(describing: b.key)
         }
+        let dateFormatter = DateFormatter()
+        dateFormatter.dateStyle = .medium
+        dateFormatter.timeStyle = .none
 
-        return ForEach(sortedGroups, id: \.key) { groupKey, groupElements in
+        return sortedGroups.map { groupKey, groupElements in
+            let header: Text? = {
+                if isGroupedByObject {
+                    if let name = groupName(groupKey) {
+                        return Text(name).bold()
+                    } else {
+                        return Text("Ungrouped").italic()
+                    }
+                } else if stockGrouping == .none {
+                    return nil
+                } else if stockGrouping == .minStockAmount, let numValue = groupKey as? Double {
+                    return Text(numValue.formatted(.number.precision(.fractionLength(0)))).bold()
+                } else if stockGrouping == .nextDueDate || stockGrouping == .lastPurchased {
+                    if let date = groupKey as? Date {
+                        return Text(dateFormatter.string(from: date)).bold()
+                    } else if groupKey is NSNull {
+                        return Text("Unknown").italic()
+                    } else {
+                        return Text(String(describing: groupKey)).bold()
+                    }
+                } else {
+                    return Text(groupKey as? String ?? String(describing: groupKey)).bold()
+                }
+            }()
+            return (key: groupKey, header: header, elements: groupElements)
+        }
+    }
+
+    var stockListContent: some View {
+        let rowLookups = self.rowLookups
+        return ForEach(sortedStockGroups, id: \.key) { group in
             Section(
                 content: {
                     ForEach(
-                        groupElements,
+                        group.elements,
                         id: \.productID
                     ) { stockElement in
                         StockTableRow(stockElement: stockElement, lookups: rowLookups, userSettings: userSettings)
                     }
                 },
                 header: {
-                    let dateFormatter: DateFormatter = {
-                        let formatter = DateFormatter()
-                        formatter.dateStyle = .medium
-                        formatter.timeStyle = .none
-                        return formatter
-                    }()
-
-                    if isGroupedByObject {
-                        if let name = groupName(groupKey) {
-                            Text(name).bold()
-                        } else {
-                            Text("Ungrouped")
-                                .italic()
-                        }
-                    } else if stockGrouping == .none {
-                        EmptyView()
-                    } else if stockGrouping == .minStockAmount, let numValue = groupKey as? Double {
-                        Text(numValue.formatted(.number.precision(.fractionLength(0)))).bold()
-                    } else if stockGrouping == .nextDueDate || stockGrouping == .lastPurchased {
-                        if let date = groupKey as? Date {
-                            Text(dateFormatter.string(from: date)).bold()
-                        } else if groupKey is NSNull {
-                            Text("Unknown").italic()
-                        } else {
-                            Text(String(describing: groupKey)).bold()
-                        }
-                    } else {
-                        let groupName = groupKey as? String ?? String(describing: groupKey)
-                        Text(groupName).bold()
+                    if let header = group.header {
+                        header
                     }
                 }
             )
         }
     }
+
+    #if os(macOS)
+        /// The stock as a table (experimental), with the same groups, filters and search as the list.
+        private var stockTable: some View {
+            let rowLookups = self.rowLookups
+            let groups = sortedStockGroups.map { group in
+                StockTableGroup(
+                    id: group.key,
+                    header: group.header,
+                    items: group.elements.map { StockTableItem(stockElement: $0, lookups: rowLookups) }
+                )
+            }
+            return StockOverviewTableView(
+                groups: groups,
+                stockElementsByProductID: Dictionary(
+                    filteredAndSearchedStock.map { ($0.productID, $0) },
+                    uniquingKeysWith: { first, _ in first }
+                ),
+                lookups: rowLookups,
+                showsShoppingListIcon: userSettings?.showIconOnStockOverviewPageWhenProductIsOnShoppingList ?? true,
+                sortCategory: $sortCategory,
+                sortOrder: sortOrderBinding
+            )
+        }
+
+        private var layoutPicker: some View {
+            TableLayoutPicker(layout: $stockLayout)
+        }
+    #endif
 
     // The capsules float in a bar above the list (the navigation layer), so their glass isn't drawn inside a list row
     private var filterCapsules: some View {
@@ -619,12 +700,38 @@ struct StockView: View {
         }
     }
 
-    var body: some View {
+    private var stockList: some View {
         List {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count > 0 {
                 ServerProblemView()
             }
             stockListContent
+        }
+    }
+
+    @ViewBuilder
+    private var stockContent: some View {
+        #if os(macOS)
+            if stockLayout == .table {
+                stockTable
+                    .overlay {
+                        if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count > 0 {
+                            ServerProblemView()
+                        }
+                    }
+            } else {
+                stockList
+            }
+        #else
+            stockList
+        #endif
+    }
+
+    // The body is split in three parts, so the compiler can type-check each in reasonable time.
+    private var stockWithLifecycle: some View {
+        // A group, so the list or the table gets the overlay, the toolbar and the sheets.
+        Group {
+            stockContent
         }
         .overlay {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 {
@@ -684,156 +791,180 @@ struct StockView: View {
                 deepLinkManager.consume()
             }
         }
-        .onChange(of: filteredLocationID) { _, _ in
-            computeFilteredAndGroupedStock()
-        }
-        .onChange(of: filteredProductGroupID) { _, _ in
-            computeFilteredAndGroupedStock()
-        }
-        .onChange(of: storageFilteredStatus) { _, _ in
-            computeFilteredAndGroupedStock()
-        }
-        .onChange(of: searchString) { _, _ in
-            computeFilteredAndGroupedStock()
-        }
-        .onChange(of: stockGrouping) { _, _ in
-            computeFilteredAndGroupedStock()
-        }
-        .onChange(of: sortCategory) { _, _ in
-            computeFilteredAndGroupedStock()
-        }
-        .onChange(of: storageSortOrder) { _, _ in
-            computeFilteredAndGroupedStock()
-        }
-        // Observes a value snapshot, not the models: `onChange` keeps the previous value, and comparing models
-        // that a sync has deleted reads detached attributes, which crashes SwiftData.
-        .onChange(of: stock.map(StockSnapshot.init)) { _, _ in
-            // A product that leaves or enters the stock moves between the stock and the empty elements.
-            updateMissingStock()
-            computeFilteredAndGroupedStock()
-        }
-        .onChange(of: volatileStock) { _, _ in
-            updateMissingStock()
-            computeFilteredAndGroupedStock()
-        }
-        .onChange(of: showsAllOutOfStockProducts) { _, _ in
-            updateMissingStock()
-            computeFilteredAndGroupedStock()
-        }
-        // Adding, deleting or (de)activating a product changes which products are listed.
-        .onChange(of: mdProducts.filter(\.active).map(\.id)) { _, _ in
-            if showsAllOutOfStockProducts {
+    }
+
+    private var stockWithRefreshes: some View {
+        stockWithLifecycle
+            .onChange(of: filteredLocationID) { _, _ in
+                computeFilteredAndGroupedStock()
+            }
+            .onChange(of: filteredProductGroupID) { _, _ in
+                computeFilteredAndGroupedStock()
+            }
+            .onChange(of: filteredShoppingList) { _, _ in
+                computeFilteredAndGroupedStock()
+            }
+            // Adding to or removing from a shopping list changes what the shopping list filter shows.
+            .onChange(of: shoppingList.compactMap(\.productID)) { _, _ in
+                if filteredShoppingList != .all {
+                    computeFilteredAndGroupedStock()
+                }
+            }
+            .onChange(of: storageFilteredStatus) { _, _ in
+                computeFilteredAndGroupedStock()
+            }
+            .onChange(of: searchString) { _, _ in
+                computeFilteredAndGroupedStock()
+            }
+            .onChange(of: stockGrouping) { _, _ in
+                computeFilteredAndGroupedStock()
+            }
+            .onChange(of: sortCategory) { _, _ in
+                computeFilteredAndGroupedStock()
+            }
+            .onChange(of: storageSortOrder) { _, _ in
+                computeFilteredAndGroupedStock()
+            }
+            // Observes a value snapshot, not the models: `onChange` keeps the previous value, and comparing models
+            // that a sync has deleted reads detached attributes, which crashes SwiftData.
+            .onChange(of: stock.map(StockSnapshot.init)) { _, _ in
+                // A product that leaves or enters the stock moves between the stock and the empty elements.
                 updateMissingStock()
                 computeFilteredAndGroupedStock()
             }
-        }
-        .toolbar(content: {
-            ToolbarItemGroup(placement: .navigation) {
-                Button(action: { showingFilterSheet = true }) {
-                    Label("Filter", systemImage: MySymbols.filter)
-                        .macHelp("Filter")
+            .onChange(of: volatileStock) { _, _ in
+                updateMissingStock()
+                computeFilteredAndGroupedStock()
+            }
+            .onChange(of: showsAllOutOfStockProducts) { _, _ in
+                updateMissingStock()
+                computeFilteredAndGroupedStock()
+            }
+            // Adding, deleting or (de)activating a product changes which products are listed.
+            .onChange(of: mdProducts.filter(\.active).map(\.id)) { _, _ in
+                if showsAllOutOfStockProducts {
+                    updateMissingStock()
+                    computeFilteredAndGroupedStock()
                 }
-                .badge(numFilters)
-                sortMenu
             }
-            ToolbarSpacer(.fixed)
-            ToolbarItem(placement: .automatic) {
-                Button(
-                    action: {
-                        stockInteractionRouter.present(.stockJournal)
-                    },
-                    label: {
-                        Label("Stock journal", systemImage: MySymbols.stockJournal)
-                            .macHelp("Stock journal")
+    }
+
+    var body: some View {
+        stockWithRefreshes
+            .toolbar(content: {
+                ToolbarItemGroup(placement: .navigation) {
+                    Button(action: { showingFilterSheet = true }) {
+                        Label("Filter", systemImage: MySymbols.filter)
+                            .macHelp("Filter")
                     }
-                )
-            }
-            #if os(iOS)
-                .matchedTransitionSource(id: StockInteractionZoom.journalSourceID, in: stockInteractionTransition)
-            #endif
-            ToolbarSpacer(.fixed)
-            #if os(iOS)
-                // The iPhone bar has room for one button here: the four actions share a menu instead of
-                // spilling three of them into an overflow menu.
-                if horizontalSizeClass == .compact {
-                    ToolbarItem {
-                        Menu {
-                            ForEach(stockActions.reversed(), id: \.self) { interaction in
+                    .badge(numFilters)
+                    sortMenu
+                }
+                #if os(macOS)
+                    ToolbarItem(placement: .navigation) {
+                        layoutPicker
+                    }
+                #endif
+                ToolbarSpacer(.fixed)
+                ToolbarItem(placement: .automatic) {
+                    Button(
+                        action: {
+                            stockInteractionRouter.present(.stockJournal)
+                        },
+                        label: {
+                            Label("Stock journal", systemImage: MySymbols.stockJournal)
+                                .macHelp("Stock journal")
+                        }
+                    )
+                }
+                #if os(iOS)
+                    .matchedTransitionSource(id: StockInteractionZoom.journalSourceID, in: stockInteractionTransition)
+                #endif
+                ToolbarSpacer(.fixed)
+                #if os(iOS)
+                    // The iPhone bar has room for one button here: the four actions share a menu instead of
+                    // spilling three of them into an overflow menu.
+                    if horizontalSizeClass == .compact {
+                        ToolbarItem {
+                            Menu {
+                                ForEach(stockActions.reversed(), id: \.self) { interaction in
+                                    stockActionButton(interaction)
+                                }
+                            } label: {
+                                Label("Stock actions", systemImage: MySymbols.stockActions)
+                                    .macHelp("Stock actions")
+                            }
+                        }
+                        .matchedTransitionSource(id: StockInteractionZoom.actionsSourceID, in: stockInteractionTransition)
+                    } else {
+                        ToolbarItemGroup {
+                            ForEach(stockActions, id: \.self) { interaction in
                                 stockActionButton(interaction)
                             }
-                        } label: {
-                            Label("Stock actions", systemImage: MySymbols.stockActions)
-                                .macHelp("Stock actions")
                         }
                     }
-                    .matchedTransitionSource(id: StockInteractionZoom.actionsSourceID, in: stockInteractionTransition)
-                } else {
+                #else
                     ToolbarItemGroup {
                         ForEach(stockActions, id: \.self) { interaction in
                             stockActionButton(interaction)
                         }
                     }
-                }
+                #endif
+            })
+            #if os(iOS)
+                .stockInteractionSheet(
+                    router: stockInteractionRouter,
+                    zoom: horizontalSizeClass == .compact ? StockInteractionZoom(namespace: stockInteractionTransition) : nil
+                )
             #else
-                ToolbarItemGroup {
-                    ForEach(stockActions, id: \.self) { interaction in
-                        stockActionButton(interaction)
+                .stockInteractionSheet(router: stockInteractionRouter)
+            #endif
+            .stockEntriesDestination()
+            .sheet(isPresented: $showingFilterSheet) {
+                NavigationStack {
+                    StockFilterView(
+                        filteredLocationID: $filteredLocationID,
+                        filteredProductGroupID: $filteredProductGroupID,
+                        filteredStatus: filteredStatusBinding,
+                        filteredShoppingList: $filteredShoppingList
+                    )
+                    .navigationTitle("Filter")
+                    #if os(iOS)
+                        .navigationBarTitleDisplayMode(.inline)
+                    #endif
+                    .toolbar {
+                        ToolbarItem(
+                            placement: .confirmationAction,
+                            content: {
+                                Button(
+                                    role: .confirm,
+                                    action: {
+                                        showingFilterSheet = false
+                                    }
+                                )
+                            }
+                        )
+                        ToolbarItem(
+                            placement: .cancellationAction,
+                            content: {
+                                Button(
+                                    role: .destructive,
+                                    action: {
+                                        filteredLocationID = nil
+                                        filteredProductGroupID = nil
+                                        storageFilteredStatus = .all
+                                        filteredShoppingList = .all
+                                        showingFilterSheet = false
+                                    }
+                                )
+                            }
+                        )
                     }
                 }
-            #endif
-        })
-        #if os(iOS)
-            .stockInteractionSheet(
-                router: stockInteractionRouter,
-                zoom: horizontalSizeClass == .compact ? StockInteractionZoom(namespace: stockInteractionTransition) : nil
-            )
-        #else
-            .stockInteractionSheet(router: stockInteractionRouter)
-        #endif
-        .stockEntriesDestination()
-        .sheet(isPresented: $showingFilterSheet) {
-            NavigationStack {
-                StockFilterView(
-                    filteredLocationID: $filteredLocationID,
-                    filteredProductGroupID: $filteredProductGroupID,
-                    filteredStatus: filteredStatusBinding
-                )
-                .navigationTitle("Filter")
-                #if os(iOS)
-                    .navigationBarTitleDisplayMode(.inline)
-                #endif
-                .toolbar {
-                    ToolbarItem(
-                        placement: .confirmationAction,
-                        content: {
-                            Button(
-                                role: .confirm,
-                                action: {
-                                    showingFilterSheet = false
-                                }
-                            )
-                        }
-                    )
-                    ToolbarItem(
-                        placement: .cancellationAction,
-                        content: {
-                            Button(
-                                role: .destructive,
-                                action: {
-                                    filteredLocationID = nil
-                                    filteredProductGroupID = nil
-                                    storageFilteredStatus = .all
-                                    showingFilterSheet = false
-                                }
-                            )
-                        }
-                    )
-                }
+                .presentationDetents([.medium])
+                // The filter is a list of pickers.
+                .filterSheetSize()
             }
-            .presentationDetents([.medium])
-            // The filter is a list of pickers.
-            .filterSheetSize()
-        }
     }
 
     var sortMenu: some View {

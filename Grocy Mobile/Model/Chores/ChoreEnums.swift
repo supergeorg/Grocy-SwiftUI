@@ -15,6 +15,11 @@ enum ChorePeriodType: String, Codable, CaseIterable {
     case hourly = "hourly"
     case adaptive = "adaptive"
 
+    /// The key of `localizedName` in the String Catalog.
+    var localizationKey: String {
+        rawValue.capitalized
+    }
+
     var localizedName: LocalizedStringKey {
         switch self {
         case .manually:

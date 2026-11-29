@@ -26,6 +26,13 @@ struct MDUserEntitiesView: View {
     @Environment(\.dismiss) var dismiss
 
     @State private var searchString: String = ""
+    #if os(macOS)
+        @AppStorage("MDUserEntitiesView.macLayout") private var layout: TableLayout = .table
+        /// The ID of the user entity whose records a double click in the table opens.
+        @State private var openedObjectID: Int?
+        /// The ID of the user entity the table's context menu edits.
+        @State private var editedObjectID: Int?
+    #endif
     @State private var showAddUserEntity: Bool = false
     /// The form for a new object zooms out of the create button.
     @Namespace private var addTransition
@@ -75,6 +82,11 @@ struct MDUserEntitiesView: View {
     var bodyContent: some View {
         content
             .toolbar {
+                #if os(macOS)
+                    ToolbarItem(placement: .navigation) {
+                        TableLayoutPicker(layout: $layout)
+                    }
+                #endif
                 ToolbarItem(placement: .primaryAction) {
                     Button(
                         action: {
@@ -106,7 +118,7 @@ struct MDUserEntitiesView: View {
             )
     }
 
-    var content: some View {
+    private var objectsList: some View {
         List {
             ForEach(filteredUserEntities) { userEntity in
                 NavigationLink(destination: UserObjectsView(userEntity: userEntity)) {
@@ -125,6 +137,63 @@ struct MDUserEntitiesView: View {
                 )
             }
         }
+    }
+
+    #if os(macOS)
+        /// The user entities as a table (experimental), with the same search: the columns of Grocy web's table.
+        private var objectsTable: some View {
+            MasterDataTableView(
+                items: filteredUserEntities.map { entity in
+                    MasterDataTableItem(id: entity.id, name: entity.name, values: [.text(entity.caption)])
+                },
+                columns: [
+                    MasterDataTableColumn(id: "caption", title: "Caption", webIndex: 2)
+                ],
+                webTable: .userEntities,
+                storageKey: "MDUserEntitiesView.tableColumns",
+                openTitle: "Open",
+                openSystemImage: MySymbols.userEntities,
+                onOpen: { id in openedObjectID = id },
+                onEdit: { id in editedObjectID = id },
+                onDelete: { id in
+                    if let object = grocyVM.mdUserEntities.first(where: { $0.id == id }) {
+                        deleteItem(itemToDelete: object)
+                    }
+                }
+            )
+        }
+    #endif
+
+    @ViewBuilder
+    private var objectsContent: some View {
+        #if os(macOS)
+            if layout == .table {
+                objectsTable
+            } else {
+                objectsList
+            }
+        #else
+            objectsList
+        #endif
+    }
+
+    var content: some View {
+        // A group, so the list or the table gets the overlay, the search and the alert.
+        Group {
+            objectsContent
+        }
+        #if os(macOS)
+            .navigationDestination(item: $openedObjectID) { id in
+                if let object = grocyVM.mdUserEntities.first(where: { $0.id == id }) {
+                    UserObjectsView(userEntity: object)
+                }
+            }
+            .navigationDestination(item: $editedObjectID) { id in
+                if let object = grocyVM.mdUserEntities.first(where: { $0.id == id }) {
+                    MDUserEntityFormView(isNewUserEntity: false, userEntity: object, showAddUserEntity: .constant(false))
+                }
+            }
+        #endif
         .overlay {
             if grocyVM.mdUserEntities.isEmpty {
                 ContentUnavailableView("No userentities found.", systemImage: MySymbols.userEntities)

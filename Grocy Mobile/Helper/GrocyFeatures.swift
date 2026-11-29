@@ -19,6 +19,8 @@ struct GrocyFeatures: Equatable {
     var dueDateTracking = true
     /// Opening products: the open action, opened amounts and due days after opening.
     var openedTracking = true
+    /// Prices: the stock's value, prices and default stores.
+    var stockPriceTracking = true
     /// Freezing: freezer locations and due days after freezing and thawing.
     var freezing = true
     /// More than one shopping list.
@@ -37,6 +39,7 @@ struct GrocyFeatures: Equatable {
         locationTracking = config.featureFlagStockLocationTracking
         dueDateTracking = config.featureFlagStockBestBeforeDateTracking
         openedTracking = config.featureFlagStockProductOpenedTracking
+        stockPriceTracking = config.featureFlagStockPriceTracking
         freezing = config.featureFlagStockProductFreezing
         multipleShoppingLists = config.featureFlagShoppinglistMultipleLists
         choreAssignments = config.featureFlagChoresAssignments

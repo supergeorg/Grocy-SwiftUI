@@ -14,6 +14,11 @@ struct UserObjectsView: View {
     var userEntity: MDUserEntity
 
     @State private var searchString: String = ""
+    #if os(macOS)
+        @AppStorage("UserObjectsView.macLayout") private var layout: TableLayout = .table
+        /// The ID of the record a double click in the table opens.
+        @State private var openedObjectID: Int?
+    #endif
     @State private var showAddUserObject: Bool = false
     /// The form for a new object zooms out of the create button.
     @Namespace private var addTransition
@@ -76,7 +81,7 @@ struct UserObjectsView: View {
         }
     }
 
-    var content: some View {
+    private var objectsList: some View {
         List {
             ForEach(filteredUserObjects) { userObject in
                 NavigationLink {
@@ -92,6 +97,87 @@ struct UserObjectsView: View {
                 }
             }
         }
+    }
+
+    #if os(macOS)
+        /// The userfields Grocy web's table shows as columns.
+        private var tableFields: MDUserFields {
+            GrocyWebTable.tableUserfields(fields)
+        }
+
+        /// The records as a table (experimental), with the same search: like Grocy web's table, a column for each
+        /// userfield shown in tables. The first one is the name column.
+        @ViewBuilder
+        private var objectsTable: some View {
+            if let nameField = tableFields.first {
+                let otherFields = Array(tableFields.dropFirst())
+                MasterDataTableView(
+                    items: filteredUserObjects.map { userObject in
+                        let objectValues = values[userObject.id, default: [:]]
+                        return MasterDataTableItem(
+                            id: userObject.id,
+                            name: nameField.displayValue(objectValues[nameField.name] ?? ""),
+                            values: otherFields.map { field in
+                                let value = field.displayValue(objectValues[field.name] ?? "")
+                                if field.isNumeric, let number = Double(value) {
+                                    return .number(number)
+                                }
+                                return .text(value)
+                            }
+                        )
+                    },
+                    columns: otherFields.enumerated().map { offset, field in
+                        MasterDataTableColumn(
+                            id: "userfield-\(field.name)",
+                            title: "",
+                            verbatimTitle: field.caption,
+                            webIndex: 2 + offset,
+                            isNumeric: field.isNumeric
+                        )
+                    },
+                    webTable: .userObjects(of: userEntity),
+                    storageKey: "UserObjectsView.\(userEntity.id).tableColumns",
+                    nameTitle: Text(verbatim: nameField.caption),
+                    onOpen: { id in openedObjectID = id },
+                    onDelete: { id in
+                        if let userObject = userObjects.first(where: { $0.id == id }) {
+                            userObjectToDelete = userObject
+                            showDeleteConfirmation = true
+                        }
+                    }
+                )
+            } else {
+                // Without userfields shown in tables, Grocy web's table has no columns either.
+                objectsList
+            }
+        }
+    #endif
+
+    @ViewBuilder
+    private var objectsContent: some View {
+        #if os(macOS)
+            if layout == .table {
+                objectsTable
+            } else {
+                objectsList
+            }
+        #else
+            objectsList
+        #endif
+    }
+
+    var content: some View {
+        // A group, so the list or the table gets the overlay, the toolbar and the sheet.
+        Group {
+            objectsContent
+        }
+        #if os(macOS)
+            .navigationDestination(item: $openedObjectID) { id in
+                if let userObject = userObjects.first(where: { $0.id == id }) {
+                    UserObjectFormView(userEntity: userEntity, existingUserObject: userObject)
+                }
+            }
+        #endif
         .overlay {
             if fields.isEmpty {
                 ContentUnavailableView(
@@ -107,6 +193,11 @@ struct UserObjectsView: View {
         }
         .navigationTitle(userEntity.caption)
         .toolbar {
+            #if os(macOS)
+                ToolbarItem(placement: .navigation) {
+                    TableLayoutPicker(layout: $layout)
+                }
+            #endif
             ToolbarItem(placement: .primaryAction) {
                 NavigationLink {
                     MDUserEntityFormView(isNewUserEntity: false, userEntity: userEntity, showAddUserEntity: .constant(false))
