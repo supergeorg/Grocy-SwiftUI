@@ -28,6 +28,7 @@ nonisolated struct StockTableItem: Identifiable, Sendable {
     var quantityUnit: String
     var amountOpened: Double
     var amountAggregated: Double?
+    var amountOpenedAggregated: Double
     var quantityUnitAggregated: String
     var value: Double
     /// Nil without a due date; `Date.neverOverdue` for products that never expire.
@@ -61,6 +62,7 @@ nonisolated struct StockTableItem: Identifiable, Sendable {
         amountOpened = stockElement.amountOpened
         amountAggregated = stockElement.amount != stockElement.amountAggregated ? stockElement.amountAggregated : nil
         quantityUnitAggregated = quantityUnit?.getName(amount: stockElement.amountAggregated) ?? ""
+        amountOpenedAggregated = stockElement.amountOpenedAggregated
         value = stockElement.value
         dueDate = stockElement.bestBeforeDate
         isOnShoppingList = lookups.productIDsOnShoppingList.contains(stockElement.productID)
@@ -84,8 +86,8 @@ struct StockTableGroup: Identifiable {
     /// can be hidden from the header's context menu. The first column (the product) is the one that's always shown.
     ///
     /// The visible columns and the sorted column are shared with Grocy web's stock overview through its saved table
-    /// layout (`StockTableWebState`), so they're the same on the web and on every Mac. Columns Grocy web doesn't have
-    /// (status, opened, shopping list), the order and the widths stay on this Mac.
+    /// layout (`StockTableWebState`), so they're the same on the web and on every Mac. The status column, which Grocy web
+    /// doesn't have, the order and the widths stay on this Mac.
     struct StockOverviewTableView: View {
         @Environment(\.grocyFeatures) private var features
         @Environment(GrocyViewModel.self) private var grocyVM
@@ -204,22 +206,14 @@ struct StockTableGroup: Identifiable {
                     statusCapsule(status)
                 }
             }
+            .width(min: Sizes.macOSStockTableStatusColumnMinWidth)
             .customizationID("status")
 
             TableColumn("Amount", value: \.amount) { item in
                 amountText(item)
             }
+            .width(ideal: Sizes.macOSStockTableAmountColumnIdealWidth)
             .customizationID(StockTableWebColumn.amount.customizationID)
-
-            if features.openedTracking {
-                TableColumn("Opened", value: \.amountOpened) { item in
-                    if item.amountOpened > 0 {
-                        Text(item.amountOpened.formattedAmount)
-                    }
-                }
-                .customizationID("opened")
-                .alignment(.numeric)
-            }
 
             TableColumn("Product group", value: \.productGroup) { item in
                 Text(item.productGroup)
@@ -245,7 +239,7 @@ struct StockTableGroup: Identifiable {
             }
         }
 
-        /// Hidden at first, like in Grocy web, except the shopping list.
+        /// Hidden at first, like in Grocy web.
         @TableColumnBuilder<StockTableItem, KeyPathComparator<StockTableItem>>
         private var moreColumns: some TableColumnContent<StockTableItem, KeyPathComparator<StockTableItem>> {
             TableColumn(Text("\(energyUnit) (\(Text("Per stock quantity unit")))"), value: \.caloriesPerStockQU) { item in
@@ -287,19 +281,6 @@ struct StockTableGroup: Identifiable {
                 }
                 .customizationID(StockTableWebColumn.defaultLocation.customizationID)
                 .defaultVisibility(.hidden)
-            }
-
-            if showsShoppingListIcon {
-                TableColumn("Shopping list") { item in
-                    if item.isOnShoppingList {
-                        Image(systemName: MySymbols.shoppingList)
-                            .foregroundStyle(Color(.GrocyColors.grocyGray))
-                            .accessibilityLabel(Text("This product is currently on a shopping list."))
-                            .macHelp("This product is currently on a shopping list.")
-                    }
-                }
-                .customizationID("shoppingList")
-                .alignment(.center)
             }
         }
 
@@ -427,6 +408,8 @@ struct StockTableGroup: Identifiable {
                     .accessibilityHidden(true)
                 Text(status.rawValue)
             }
+            .lineLimit(1)
+            .fixedSize()
             .padding(.horizontal, Spacing.small)
             .padding(.vertical, Spacing.hairline)
             .background(statusBackground(status), in: .capsule)
@@ -453,12 +436,33 @@ struct StockTableGroup: Identifiable {
             }
         }
 
+        /// Like Grocy web's amount column: the amount with the opened amount, the aggregated amount of a parent product,
+        /// and whether the product is on a shopping list.
         private func amountText(_ item: StockTableItem) -> some View {
             HStack(spacing: Spacing.small) {
                 Text("\(item.amount.formattedAmount) \(item.quantityUnit)")
+                    // The amount itself is cut last when the column is narrow.
+                    .layoutPriority(1)
+                if features.openedTracking, item.amountOpened > 0 {
+                    Text("\(item.amountOpened.formattedAmount) opened")
+                        .font(.caption)
+                        .italic()
+                }
                 if let amountAggregated = item.amountAggregated {
                     Text("Σ \(amountAggregated.formattedAmount) \(item.quantityUnitAggregated)")
                         .foregroundStyle(Color(.GrocyColors.grocyGray))
+                    if features.openedTracking, item.amountOpenedAggregated > 0 {
+                        Text("\(item.amountOpenedAggregated.formattedAmount) opened")
+                            .foregroundStyle(Color(.GrocyColors.grocyGray))
+                            .font(.caption)
+                            .italic()
+                    }
+                }
+                if showsShoppingListIcon, item.isOnShoppingList {
+                    Image(systemName: MySymbols.shoppingList)
+                        .foregroundStyle(Color(.GrocyColors.grocyGray))
+                        .accessibilityLabel(Text("This product is currently on a shopping list."))
+                        .macHelp("This product is currently on a shopping list.")
                 }
             }
         }
@@ -472,6 +476,8 @@ struct StockTableGroup: Identifiable {
                 } else {
                     HStack(spacing: Spacing.small) {
                         Text(formatDateAsString(dueDate, showTime: false, localizationKey: localizationKey) ?? "")
+                            // The date is cut last, after the relative date.
+                            .layoutPriority(1)
                         Text(getRelativeDateAsText(dueDate, localizationKey: localizationKey) ?? "")
                             .foregroundStyle(.secondary)
                     }

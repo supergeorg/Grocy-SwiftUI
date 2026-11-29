@@ -26,6 +26,7 @@ final class StockTableUITests: GrocyUITestCase {
                     ["name": productName, "location_id": 2, "qu_id_purchase": 2, "qu_id_stock": 2, "qu_id_consume": 2, "qu_id_price": 2]
                 )
                 try await callAPI("stock/products/\(product)/add", ["amount": 3, "price": 2.5])
+                try await callAPI("stock/products/\(product)/open", ["amount": 1])
                 // Empty the stock again, so the product can be deleted.
                 addTeardownBlock {
                     try await self.callAPI("stock/products/\(product)/consume", ["amount": 3])
@@ -59,6 +60,12 @@ final class StockTableUITests: GrocyUITestCase {
             }
             let row = table.outlineRows.containing(NSPredicate(format: "value CONTAINS %@ OR label CONTAINS %@", name, name)).firstMatch
             XCTAssertTrue(row.waitForExistence(timeout: 15), "The product isn't in the table.\n\(table.debugDescription)")
+            // Like on the web, the amount column also shows the opened amount.
+            XCTAssertTrue(
+                row.descendants(matching: .any).matching(NSPredicate(format: "value CONTAINS %@ OR label CONTAINS %@", "1 opened", "1 opened")).firstMatch
+                    .exists,
+                "No opened amount in the amount column.\n\(row.debugDescription)"
+            )
             attachScreenshot(of: app, named: "Stock table")
 
             // Sorting by a column changes the overview's sort setting too. The product column is always visible;

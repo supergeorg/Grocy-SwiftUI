@@ -112,6 +112,10 @@ enum Sizes {
         static let macOSStockTableProductColumnIdealWidth: CGFloat = 240
         /// The stock table's due date column: the date and the relative date.
         static let macOSStockTableDueDateColumnIdealWidth: CGFloat = 170
+        /// The stock table's status column, wide enough for the longest status capsule.
+        static let macOSStockTableStatusColumnMinWidth: CGFloat = 130
+        /// The stock table's amount column: the amount, the opened and aggregated amounts and the shopping list icon.
+        static let macOSStockTableAmountColumnIdealWidth: CGFloat = 220
         /// The smallest sheet that shows a list (`listSheetSize()`). A Mac sheet takes its content's size, and a list has
         /// none of its own, so without it a journal's sheet shrinks to its toolbar.
         static let macOSSheetMinWidth: CGFloat = 560
