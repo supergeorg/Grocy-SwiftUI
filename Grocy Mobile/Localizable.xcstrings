@@ -24498,6 +24498,16 @@
     "Couldn't save the change" : {
 
     },
+    "Couldn't save the product picture" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Produktbild konnte nicht gesichert werden"
+          }
+        }
+      }
+    },
     "Couldn't sync \"%@\" with Reminders" : {
 
     },

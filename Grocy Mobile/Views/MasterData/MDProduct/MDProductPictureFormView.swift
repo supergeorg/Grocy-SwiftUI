@@ -106,22 +106,16 @@ struct MDProductPictureFormView: View {
             if let pictureFileName = pictureFileName, !pictureFileName.isEmpty {
                 Section("Existing product picture") {
                     PictureView(pictureFileName: pictureFileName, pictureType: .productPictures)
-                        .clipShape(.rect(cornerRadius: 5.0))
+                        .clipShape(.rect(cornerRadius: Spacing.small))
                         .frame(maxWidth: Sizes.picturePreview, maxHeight: Sizes.picturePreview)
                     Text(pictureFileName)
                         .font(.caption)
                     if let pictureFileNameData = pictureFileName.data(using: .utf8) {
-                        Button(
-                            action: {
-                                Task {
-                                    await deletePicture(savedPictureFileNameData: pictureFileNameData)
-                                }
-                            },
-                            label: {
-                                Label("Delete product picture", systemImage: MySymbols.delete)
-                                    .foregroundStyle(.red)
+                        Button("Delete product picture", systemImage: MySymbols.delete, role: .destructive) {
+                            Task {
+                                await deletePicture(savedPictureFileNameData: pictureFileNameData)
                             }
-                        )
+                        }
                         .disabled(isProcessing)
                     }
                 }

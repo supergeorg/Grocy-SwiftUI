@@ -188,14 +188,28 @@ final class OverviewTablesUITests: GrocyUITestCase {
             for _ in 1...2 {
                 let editButtons = app.buttons.matching(NSPredicate(format: "label == %@", "Edit…"))
                 XCTAssertTrue(editButtons.firstMatch.waitForExistence(timeout: 10), "\(layout): no \"Edit…\" button.\n\(app.debugDescription)")
-                // The picture's button comes first, the barcodes' last.
-                editButtons.element(boundBy: editButtons.count - 1).click()
+                editButtons.firstMatch.click()
                 let sheet = app.sheets.firstMatch
                 XCTAssertTrue(sheet.waitForExistence(timeout: 10), "\(layout): the barcodes didn't open.")
                 attachScreenshot(of: app, named: "Product barcodes from the \(layout)")
                 sheet.buttons["Done"].firstMatch.click()
                 XCTAssertTrue(sheet.waitForNonExistence(timeout: 5), "\(layout): the barcodes didn't close.")
             }
+
+            // The picture is chosen from a file (or a photo) in the row's menu.
+            let pictureMenu = app.menuButtons["Edit"].firstMatch
+            XCTAssertTrue(pictureMenu.waitForExistence(timeout: 10), "\(layout): no picture menu.\n\(app.debugDescription)")
+            pictureMenu.click()
+            let selectFile = app.menuItems["Select file"].firstMatch
+            XCTAssertTrue(selectFile.waitForExistence(timeout: 5), "\(layout): the picture menu has no \"Select file\".")
+            XCTAssertTrue(app.menuItems["Select product picture from gallery"].exists, "\(layout): the picture menu has no gallery entry.")
+            attachScreenshot(of: app, named: "Product picture menu from the \(layout)")
+            selectFile.click()
+            let openPanel = app.sheets.firstMatch
+            XCTAssertTrue(openPanel.waitForExistence(timeout: 10), "\(layout): the file chooser didn't open.\n\(app.debugDescription)")
+            attachScreenshot(of: app, named: "Product picture file chooser from the \(layout)")
+            app.typeKey(.escape, modifierFlags: [])
+            XCTAssertTrue(openPanel.waitForNonExistence(timeout: 5), "\(layout): the file chooser didn't close.")
         }
 
         // MARK: - Helpers

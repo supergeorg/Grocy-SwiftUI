@@ -41,7 +41,6 @@ struct MDProductFormView: View {
     @State private var userfieldChanges = UserfieldChanges()
     #if os(macOS)
         @State private var showBarcodesSheet = false
-        @State private var showPictureSheet = false
     #endif
 
     /// Suggestions that started before the form opened, e.g. in the recipe import.
@@ -316,19 +315,6 @@ struct MDProductFormView: View {
                             ToolbarItem(placement: .confirmationAction) {
                                 Button("Done") {
                                     showBarcodesSheet = false
-                                }
-                            }
-                        }
-                }
-                .presentationSizing(.form)
-            }
-            .sheet(isPresented: $showPictureSheet) {
-                NavigationStack {
-                    MDProductPictureFormView(existingProduct: existingProduct, pictureFileName: $product.pictureFileName)
-                        .toolbar {
-                            ToolbarItem(placement: .confirmationAction) {
-                                Button("Done") {
-                                    showPictureSheet = false
                                 }
                             }
                         }
@@ -777,19 +763,8 @@ struct MDProductFormView: View {
 
         // Product picture
         #if os(macOS)
-            // The Mac's form has no sub-pages: the picture is edited in a sheet.
-            LabeledContent {
-                Button("Edit…") {
-                    showPictureSheet = true
-                }
-                .disabled(existingProduct == nil)
-            } label: {
-                MyLabelWithSubtitle(
-                    title: "Product picture",
-                    subTitle: (product.pictureFileName ?? "").isEmpty ? "No product picture" : "Product picture found",
-                    systemImage: MySymbols.picture
-                )
-            }
+            // The Mac's form has no sub-pages: the picture is chosen from a file, a photo or a drop on the row.
+            MDProductPictureRow(existingProduct: existingProduct, pictureFileName: $product.pictureFileName)
         #else
             NavigationLink(
                 value: MDProductFormPart.productPicture,

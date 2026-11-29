@@ -46,6 +46,10 @@ enum Sizes {
     static let productThumbnail: CGFloat = 75
     static let picturePreview: CGFloat = 300
     static let userfieldThumbnail: CGFloat = 32
+    /// The product picture in the Mac's product form.
+    static let productPictureThumbnail: CGFloat = 48
+    /// Line width of the highlight around a row that a dragged file can be dropped on.
+    static let dropTargetLineWidth: CGFloat = 2
     static let avatar: CGFloat = 40
     /// The user picture in the user form.
     static let userPicture: CGFloat = 120
