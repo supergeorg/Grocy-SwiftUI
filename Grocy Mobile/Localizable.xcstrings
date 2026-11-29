@@ -56054,6 +56054,16 @@
         }
       }
     },
+    "Not on a shopping list" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht auf einem Einkaufszettel"
+          }
+        }
+      }
+    },
     "Not opened" : {
       "localizations" : {
         "ca" : {
@@ -56918,6 +56928,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
+          }
+        }
+      }
+    },
+    "On a shopping list" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf einem Einkaufszettel"
           }
         }
       }

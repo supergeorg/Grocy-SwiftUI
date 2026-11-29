@@ -193,6 +193,7 @@ struct StockView: View {
     @AppStorage("StockView.sortOrder") private var storageSortOrder: StockSortOrderStorage = .forward
     @AppStorage("StockView.filteredLocationID") private var filteredLocationID: Int?
     @AppStorage("StockView.filteredProductGroupID") private var filteredProductGroupID: Int?
+    @AppStorage("StockView.filteredShoppingList") private var filteredShoppingList: StockShoppingListFilter = .all
     @AppStorage("StockView.filteredStatus") private var storageFilteredStatus: StockProductStatusStorage = .all
     #if os(macOS)
         @AppStorage("StockView.macLayout") private var stockLayout: StockLayout = .list
@@ -224,6 +225,7 @@ struct StockView: View {
         storageFilteredStatus = .all
         filteredLocationID = nil
         filteredProductGroupID = nil
+        filteredShoppingList = .all
     }
 
     private var numFilters: Int {
@@ -231,6 +233,7 @@ struct StockView: View {
         if filteredStatus != .all { filterCount += 1 }
         if features.locationTracking, filteredLocationID != nil { filterCount += 1 }
         if filteredProductGroupID != nil { filterCount += 1 }
+        if filteredShoppingList != .all { filterCount += 1 }
         return filterCount
     }
 
@@ -360,6 +363,8 @@ struct StockView: View {
         // A location filter stored before location tracking was turned off on the server no longer applies.
         let filteredLocationID = features.locationTracking ? self.filteredLocationID : nil
         let filteredProductGroupID = self.filteredProductGroupID
+        let filteredShoppingList = self.filteredShoppingList
+        let productIDsOnShoppingList = Set(shoppingList.compactMap(\.productID))
         let filteredStatus = self.filteredStatus
         let stockGrouping = self.stockGrouping
         let sortSetting = self.sortSetting
@@ -409,6 +414,13 @@ struct StockView: View {
             }
 
             // Product group filter
+            // Shopping list filter
+            switch filteredShoppingList {
+            case .all: break
+            case .onShoppingList: guard productIDsOnShoppingList.contains(element.productID) else { continue }
+            case .notOnShoppingList: guard !productIDsOnShoppingList.contains(element.productID) else { continue }
+            }
+
             if let groupID = filteredProductGroupID,
                 element.product?.productGroupID != groupID
             {
@@ -767,6 +779,15 @@ struct StockView: View {
         .onChange(of: filteredProductGroupID) { _, _ in
             computeFilteredAndGroupedStock()
         }
+        .onChange(of: filteredShoppingList) { _, _ in
+            computeFilteredAndGroupedStock()
+        }
+        // Adding to or removing from a shopping list changes what the shopping list filter shows.
+        .onChange(of: shoppingList.compactMap(\.productID)) { _, _ in
+            if filteredShoppingList != .all {
+                computeFilteredAndGroupedStock()
+            }
+        }
         .onChange(of: storageFilteredStatus) { _, _ in
             computeFilteredAndGroupedStock()
         }
@@ -878,7 +899,8 @@ struct StockView: View {
                 StockFilterView(
                     filteredLocationID: $filteredLocationID,
                     filteredProductGroupID: $filteredProductGroupID,
-                    filteredStatus: filteredStatusBinding
+                    filteredStatus: filteredStatusBinding,
+                    filteredShoppingList: $filteredShoppingList
                 )
                 .navigationTitle("Filter")
                 #if os(iOS)
@@ -905,6 +927,7 @@ struct StockView: View {
                                     filteredLocationID = nil
                                     filteredProductGroupID = nil
                                     storageFilteredStatus = .all
+                                    filteredShoppingList = .all
                                     showingFilterSheet = false
                                 }
                             )

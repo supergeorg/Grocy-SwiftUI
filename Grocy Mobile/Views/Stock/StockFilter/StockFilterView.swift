@@ -8,6 +8,11 @@
 import SwiftData
 import SwiftUI
 
+/// Filters the stock overview by whether a product is on a shopping list.
+enum StockShoppingListFilter: String {
+    case all, onShoppingList, notOnShoppingList
+}
+
 struct StockFilterView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.grocyFeatures) private var features
@@ -18,6 +23,7 @@ struct StockFilterView: View {
     @Binding var filteredLocationID: Int?
     @Binding var filteredProductGroupID: Int?
     @Binding var filteredStatus: ProductStatus
+    @Binding var filteredShoppingList: StockShoppingListFilter
 
     private var rowBackground: Color? {
         switch filteredStatus {
@@ -85,6 +91,19 @@ struct StockFilterView: View {
                 .id(filteredStatus)
                 .listRowBackground(rowBackground)
             #endif
+
+            Picker(
+                selection: $filteredShoppingList,
+                content: {
+                    Text("All").tag(StockShoppingListFilter.all)
+                    Text("On a shopping list").tag(StockShoppingListFilter.onShoppingList)
+                    Text("Not on a shopping list").tag(StockShoppingListFilter.notOnShoppingList)
+                },
+                label: {
+                    Label("Shopping list", systemImage: MySymbols.shoppingList)
+                        .foregroundStyle(.primary)
+                }
+            )
         }
     }
 }
@@ -93,6 +112,12 @@ struct StockFilterView: View {
     @Previewable @State var filteredStatus: ProductStatus = .all
     @Previewable @State var filteredLocationID: Int? = nil
     @Previewable @State var filteredProductGroupID: Int? = nil
+    @Previewable @State var filteredShoppingList: StockShoppingListFilter = .all
 
-    StockFilterView(filteredLocationID: $filteredLocationID, filteredProductGroupID: $filteredProductGroupID, filteredStatus: $filteredStatus)
+    StockFilterView(
+        filteredLocationID: $filteredLocationID,
+        filteredProductGroupID: $filteredProductGroupID,
+        filteredStatus: $filteredStatus,
+        filteredShoppingList: $filteredShoppingList
+    )
 }
