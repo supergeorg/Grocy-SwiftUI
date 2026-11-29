@@ -201,12 +201,7 @@ struct StockTableGroup: Identifiable {
 
             TableColumn("Status", value: \.statusRank) { item in
                 if let status = item.status {
-                    Label {
-                        Text(status.rawValue)
-                    } icon: {
-                        Image(systemName: status.getIconName())
-                            .foregroundStyle(statusColor(status))
-                    }
+                    statusCapsule(status)
                 }
             }
             .customizationID("status")
@@ -420,6 +415,31 @@ struct StockTableGroup: Identifiable {
             case .name: [KeyPathComparator(\StockTableItem.name, order: order)]
             case .amount: [KeyPathComparator(\StockTableItem.amount, order: order)]
             case .dueDate: [KeyPathComparator(\StockTableItem.dueDate, order: order)]
+            }
+        }
+
+        /// The status in a capsule tinted like the list's row background: a table can't color its rows, and a tinted
+        /// row would be hard to tell apart from a selected one. Spelled out too, so color isn't the only signal.
+        private func statusCapsule(_ status: ProductStatus) -> some View {
+            HStack(spacing: Spacing.xxSmall) {
+                Image(systemName: status.getIconName())
+                    .foregroundStyle(statusColor(status))
+                    .accessibilityHidden(true)
+                Text(status.rawValue)
+            }
+            .padding(.horizontal, Spacing.small)
+            .padding(.vertical, Spacing.hairline)
+            .background(statusBackground(status), in: .capsule)
+        }
+
+        /// The same colors as the rows of the stock list (`StockTableRow`).
+        private func statusBackground(_ status: ProductStatus) -> Color {
+            switch status {
+            case .expiringSoon: Color(.GrocyColors.grocyYellowBackground)
+            case .expired: Color(.GrocyColors.grocyRedBackground)
+            case .overdue: Color(.GrocyColors.grocyGrayBackground)
+            case .belowMinStock: Color(.GrocyColors.grocyBlueBackground)
+            default: .clear
             }
         }
 
