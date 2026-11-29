@@ -117,6 +117,9 @@ struct ShoppingListView: View {
     @AppStorage("ShoppingListView.shoppingListGrouping") private var shoppingListGrouping: ShoppingListGrouping = .productGroup
     @AppStorage("ShoppingListView.sortOption") private var sortOption: ShoppingListSortOption = .byName
     @AppStorage("ShoppingListView.sortOrder") private var storageSortOrder: ShoppingListSortOrderStorage = .forward
+    #if os(macOS)
+        @AppStorage("ShoppingListView.macLayout") private var layout: TableLayout = .list
+    #endif
 
     private var numFilters: Int {
         var filterCount = 0
@@ -403,7 +406,7 @@ struct ShoppingListView: View {
         }
     }
 
-    var body: some View {
+    private var shoppingListList: some View {
         List {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count > 0 {
                 ServerProblemView()
@@ -462,6 +465,71 @@ struct ShoppingListView: View {
                 }
             }
         }
+    }
+
+    #if os(macOS)
+        /// The shopping list as a table (experimental), with the same groups, filters and search as the list.
+        private var shoppingListTable: some View {
+            let groups = groupedShoppingList.sorted(by: { $0.key < $1.key }).map { groupName, groupElements in
+                TableItemGroup(
+                    id: groupName,
+                    header: shoppingListGrouping == .none
+                        ? nil
+                        : (shoppingListGrouping == .productGroup && groupName.isEmpty ? Text("Ungrouped").italic() : Text(groupName).bold()),
+                    items: groupElements.map { element in
+                        let item = element.shoppingListItem
+                        let amount = item.displayAmount(
+                            roundUp: userSettings?.shoppingListRoundUp ?? false,
+                            product: element.product,
+                            conversions: mdQuantityUnitConversions
+                        )
+                        return ShoppingListTableItem(
+                            item: item,
+                            product: element.product,
+                            amount: amount,
+                            quantityUnit: mdQuantityUnits.first(where: { $0.id == item.quID }),
+                            isBelowStock: checkBelowStock(item: item),
+                            productGroup: mdProductGroups.first(where: { $0.id == element.product?.productGroupID })?.name ?? "",
+                            defaultStore: mdStores.first(where: { $0.id == element.product?.storeID })?.name ?? ""
+                        )
+                    }
+                )
+            }
+            return ShoppingListTableView(
+                groups: groups,
+                itemsByID: Dictionary(filteredShoppingListItems.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }),
+                userSettings: userSettings,
+                sortOption: $sortOption,
+                sortOrder: sortOrderBinding,
+                onToggleDone: changeDoneStatus,
+                onDelete: deleteItem
+            )
+            .overlay {
+                if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count > 0 {
+                    ServerProblemView()
+                }
+            }
+        }
+    #endif
+
+    @ViewBuilder
+    private var shoppingListContent: some View {
+        #if os(macOS)
+            if layout == .table {
+                shoppingListTable
+            } else {
+                shoppingListList
+            }
+        #else
+            shoppingListList
+        #endif
+    }
+
+    var body: some View {
+        // A group, so the list or the table gets the overlay, the toolbar and the sheets.
+        Group {
+            shoppingListContent
+        }
         .overlay {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 {
                 if filteredShoppingListItems.isEmpty {
@@ -500,6 +568,11 @@ struct ShoppingListView: View {
                     sortGroupMenu
                 }
             )
+            #if os(macOS)
+                ToolbarItem(placement: .navigation) {
+                    TableLayoutPicker(layout: $layout)
+                }
+            #endif
             ToolbarTitleMenu {
                 shoppingListActionContent
                 Divider()

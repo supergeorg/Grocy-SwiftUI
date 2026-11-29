@@ -107,11 +107,13 @@ enum Sizes {
         static let macOSJournalWindowHeight: CGFloat = 640
         static let macOSJournalWindowMinWidth: CGFloat = 480
         static let macOSJournalWindowMinHeight: CGFloat = 400
-        /// The stock table's product column, wide enough for most names.
-        static let macOSStockTableProductColumnMinWidth: CGFloat = 150
-        static let macOSStockTableProductColumnIdealWidth: CGFloat = 240
-        /// The stock table's due date column: the date and the relative date.
-        static let macOSStockTableDueDateColumnIdealWidth: CGFloat = 170
+        /// The first column of a table (the product, chore, task, …), wide enough for most names.
+        static let macOSTableNameColumnMinWidth: CGFloat = 150
+        static let macOSTableNameColumnIdealWidth: CGFloat = 240
+        /// A table's column of a date and its relative date.
+        static let macOSTableDateColumnIdealWidth: CGFloat = 170
+        /// A table's column of a checkbox, like the shopping list table's done column.
+        static let macOSTableCheckboxColumnWidth: CGFloat = 40
         /// The stock table's status column, wide enough for the longest status capsule.
         static let macOSStockTableStatusColumnMinWidth: CGFloat = 130
         /// The stock table's amount column: the amount, the opened and aggregated amounts and the shopping list icon.

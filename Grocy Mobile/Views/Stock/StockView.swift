@@ -196,7 +196,7 @@ struct StockView: View {
     @AppStorage("StockView.filteredShoppingList") private var filteredShoppingList: StockShoppingListFilter = .all
     @AppStorage("StockView.filteredStatus") private var storageFilteredStatus: StockProductStatusStorage = .all
     #if os(macOS)
-        @AppStorage("StockView.macLayout") private var stockLayout: StockLayout = .list
+        @AppStorage("StockView.macLayout") private var stockLayout: TableLayout = .list
     #endif
 
     private var sortOrder: SortOrder {
@@ -629,17 +629,8 @@ struct StockView: View {
             )
         }
 
-        /// Switches between the list and the table, like the view switcher of Finder.
         private var layoutPicker: some View {
-            Picker("Layout", selection: $stockLayout.animation()) {
-                Label("List", systemImage: MySymbols.layoutList)
-                    .tag(StockLayout.list)
-                Label("Table (experimental)", systemImage: MySymbols.tableColumn)
-                    .tag(StockLayout.table)
-            }
-            .pickerStyle(.segmented)
-            .labelStyle(.iconOnly)
-            .macHelp("Layout")
+            TableLayoutPicker(layout: $stockLayout)
         }
     #endif
 

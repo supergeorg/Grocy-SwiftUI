@@ -60,6 +60,9 @@ struct ChoresView: View {
     @State private var filteredUserID: Int? = nil
     @State private var sortOption: ChoresSortOption = .byName
     @State private var sortOrder: SortOrder = .forward
+    #if os(macOS)
+        @AppStorage("ChoresView.macLayout") private var layout: TableLayout = .list
+    #endif
 
     @State private var choreInteractionRouter = ChoreInteractionNavigationRouter()
 
@@ -224,7 +227,7 @@ struct ChoresView: View {
         )
     }
 
-    var body: some View {
+    private var choresList: some View {
         List {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count > 0 {
                 ServerProblemView()
@@ -317,6 +320,67 @@ struct ChoresView: View {
                 }
             }
         }
+    }
+
+    #if os(macOS)
+        /// The chores as a table (experimental), with the same filters and search as the list.
+        private var choresTable: some View {
+            ChoresTableView(
+                items: filteredChores.map { chore in
+                    ChoresTableItem(
+                        chore: chore,
+                        assignedTo: grocyUsers.first(where: { $0.id == chore.nextExecutionAssignedToUserID })?.displayName ?? "",
+                        status: tableStatus(of: chore)
+                    )
+                },
+                sortOption: $sortOption,
+                sortOrder: $sortOrder,
+                onTrack: { id, skipped in await trackChore(choreID: id, skipped: skipped) },
+                onOverview: { choreID in choreInteractionRouter.present(.choreOverview(choreID: choreID)) },
+                onJournal: { choreID in choreInteractionRouter.present(.choreLog(choreID: choreID)) },
+                onEdit: { choreID in
+                    if let mdChore = mdChores.first(where: { $0.id == choreID }) {
+                        choreInteractionRouter.present(.editChore(mdChore: mdChore))
+                    }
+                }
+            )
+            .overlay {
+                if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count > 0 {
+                    ServerProblemView()
+                }
+            }
+        }
+
+        /// The status the list shows with the row's color.
+        private func tableStatus(of chore: Chore) -> ChoreStatus? {
+            guard let diff = daysDifference(for: chore.nextEstimatedExecutionTime) else { return nil }
+            switch diff {
+            case ..<0: return .overdue
+            case 0: return .dueToday
+            case 0...(userSettings?.choresDueSoonDays ?? 5): return .dueSoon
+            default: return nil
+            }
+        }
+    #endif
+
+    @ViewBuilder
+    private var choresContent: some View {
+        #if os(macOS)
+            if layout == .table {
+                choresTable
+            } else {
+                choresList
+            }
+        #else
+            choresList
+        #endif
+    }
+
+    var body: some View {
+        // A group, so the list or the table gets the overlay, the toolbar and the sheets.
+        Group {
+            choresContent
+        }
         .overlay {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 {
                 if choresCount == 0 {
@@ -382,6 +446,11 @@ struct ChoresView: View {
                 .badge(numFilters)
                 sortGroupMenu
             }
+            #if os(macOS)
+                ToolbarItem(placement: .navigation) {
+                    TableLayoutPicker(layout: $layout)
+                }
+            #endif
             ToolbarItem(placement: .primaryAction) {
                 Button(
                     action: {

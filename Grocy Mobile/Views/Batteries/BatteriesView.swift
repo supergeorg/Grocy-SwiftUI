@@ -59,6 +59,9 @@ struct BatteriesView: View {
     @State private var showAddBattery = false
     @State private var sortOption: BatteriesSortOption = .byName
     @State private var sortOrder: SortOrder = .forward
+    #if os(macOS)
+        @AppStorage("BatteriesView.macLayout") private var layout: TableLayout = .list
+    #endif
     @State private var trackedCount: Int = 0
     @State private var errorMessage: String? = nil
 
@@ -163,7 +166,7 @@ struct BatteriesView: View {
         )
     }
 
-    var body: some View {
+    private var batteriesList: some View {
         List {
             if grocyVM.failedToLoadAdditionalObjects.filter({ additionalDataToUpdate.contains($0) }).count > 0 {
                 ServerProblemView()
@@ -220,6 +223,53 @@ struct BatteriesView: View {
                         .accessibilityLabel("Track charge cycle")
                     }
             }
+        }
+    }
+
+    #if os(macOS)
+        /// The batteries as a table (experimental), with the same filters and search as the list.
+        private var batteriesTable: some View {
+            BatteriesTableView(
+                items: filteredBatteries.map { battery in
+                    BatteriesTableItem(battery: battery, status: BatteryStatus.status(of: battery, dueSoonDays: dueSoonDays))
+                },
+                sortOption: $sortOption,
+                sortOrder: $sortOrder,
+                onTrack: { batteryID in await trackChargeCycle(batteryID: batteryID) },
+                onTrackAt: { batteryID in batteryInteractionRouter.present(.trackChargeCycle(batteryID: batteryID)) },
+                onOverview: { batteryID in batteryInteractionRouter.present(.batteryOverview(batteryID: batteryID)) },
+                onJournal: { batteryID in batteryInteractionRouter.present(.batteryJournal(batteryID: batteryID)) },
+                onEdit: { batteryID in
+                    if let mdBattery = mdBatteries.first(where: { $0.id == batteryID }) {
+                        batteryInteractionRouter.present(.editBattery(mdBattery: mdBattery))
+                    }
+                }
+            )
+            .overlay {
+                if grocyVM.failedToLoadAdditionalObjects.filter({ additionalDataToUpdate.contains($0) }).count > 0 {
+                    ServerProblemView()
+                }
+            }
+        }
+    #endif
+
+    @ViewBuilder
+    private var batteriesContent: some View {
+        #if os(macOS)
+            if layout == .table {
+                batteriesTable
+            } else {
+                batteriesList
+            }
+        #else
+            batteriesList
+        #endif
+    }
+
+    var body: some View {
+        // A group, so the list or the table gets the overlay, the toolbar and the sheets.
+        Group {
+            batteriesContent
         }
         .overlay {
             if grocyVM.failedToLoadAdditionalObjects.filter({ additionalDataToUpdate.contains($0) }).count == 0 {
@@ -300,6 +350,11 @@ struct BatteriesView: View {
                 .badge(numFilters)
                 sortGroupMenu
             }
+            #if os(macOS)
+                ToolbarItem(placement: .navigation) {
+                    TableLayoutPicker(layout: $layout)
+                }
+            #endif
             ToolbarItem(placement: .primaryAction) {
                 Button {
                     batteryInteractionRouter.present(.batteryJournal(batteryID: nil))

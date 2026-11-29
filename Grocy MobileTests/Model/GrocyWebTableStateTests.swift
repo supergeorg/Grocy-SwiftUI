@@ -1,5 +1,5 @@
 //
-//  StockTableWebStateTests.swift
+//  GrocyWebTableStateTests.swift
 //  Grocy MobileTests
 //
 //  Created by Georg Meißner on 29.11.26.
@@ -10,8 +10,8 @@ import Testing
 
 @testable import Grocy_Mobile
 
-@Suite("Stock table layout shared with Grocy web")
-struct StockTableWebStateTests {
+@Suite("Table layouts shared with Grocy web")
+struct GrocyWebTableStateTests {
     /// A state as Grocy web saves it (DataTables 1.10 with ColReorder): 20 columns and one userfield, the product group
     /// and the value shown, sorted by amount, descending, the product group dragged before the product.
     private let webState = """
@@ -39,30 +39,31 @@ struct StockTableWebStateTests {
 
     @Test("Reads the visible columns and the sort")
     func reads() {
-        let visibilities = StockTableWebState.visibilities(in: webState)
-        #expect(visibilities[.productGroup] == true)
-        #expect(visibilities[.value] == true)
-        #expect(visibilities[.minStockAmount] == false)
-        #expect(visibilities[.parentProduct] == false)
-        let sort = StockTableWebState.sort(in: webState)
-        #expect(sort?.column == .amount)
+        let visibilities = GrocyWebTableState.visibilities(in: webState)
+        #expect(visibilities[2] == true)
+        #expect(visibilities[4] == true)
+        #expect(visibilities[13] == false)
+        #expect(visibilities[15] == false)
+        #expect(visibilities[20] == true)
+        let sort = GrocyWebTableState.sort(in: webState)
+        #expect(sort?.column == 3)
         #expect(sort?.ascending == false)
     }
 
-    @Test("Nothing saved, or a column Grocy web's table doesn't have")
+    @Test("Nothing saved")
     func readsNothing() {
-        #expect(StockTableWebState.visibilities(in: nil).isEmpty)
-        #expect(StockTableWebState.sort(in: nil) == nil)
-        // Sorted by the hidden status column (7), which the app's table can't match.
-        #expect(StockTableWebState.sort(in: #"{"time":1,"order":[[7,"asc"]],"columns":[]}"#) == nil)
+        #expect(GrocyWebTableState.visibilities(in: nil).isEmpty)
+        #expect(GrocyWebTableState.sort(in: nil) == nil)
+        #expect(GrocyWebTableState.sort(in: #"{"time":1,"order":[],"columns":[]}"#) == nil)
     }
 
     @Test("Writes the app's columns and sort, keeps everything else")
     func writes() throws {
-        let updated = StockTableWebState.updated(
+        let updated = GrocyWebTableState.updated(
             webState,
-            visibilities: [.value: false, .minStockAmount: true],
-            sort: (.nextDueDate, true),
+            table: .stockOverview,
+            visibilities: [4: false, 13: true],
+            sort: (5, true),
             columnCount: 21,
             now: Date(timeIntervalSince1970: 1_764_400_000)
         )
@@ -81,35 +82,35 @@ struct StockTableWebStateTests {
         let order = try #require(state["order"] as? [[Any]])
         #expect(order.first?.first as? Int == 5)
         #expect(order.first?.last as? String == "asc")
-        #expect(StockTableWebState.sort(in: updated)?.column == .nextDueDate)
+        #expect(GrocyWebTableState.sort(in: updated)?.column == 5)
     }
 
     @Test("A sort by an app-only column keeps the web's sort")
     func keepsSort() {
-        let updated = StockTableWebState.updated(webState, visibilities: [:], sort: nil, columnCount: 21)
-        #expect(StockTableWebState.sort(in: updated)?.column == .amount)
-        #expect(StockTableWebState.isEquivalent(updated, webState))
+        let updated = GrocyWebTableState.updated(webState, table: .stockOverview, visibilities: [:], sort: nil, columnCount: 21)
+        #expect(GrocyWebTableState.sort(in: updated)?.column == 3)
+        #expect(GrocyWebTableState.isEquivalent(updated, webState))
     }
 
     @Test("Without a saved layout, a new one like Grocy web's defaults")
     func createsState() throws {
-        let updated = StockTableWebState.updated(nil, visibilities: [.productGroup: true], sort: nil, columnCount: 22)
+        let updated = GrocyWebTableState.updated(nil, table: .stockOverview, visibilities: [2: true], sort: nil, columnCount: 22)
         let state = try json(updated)
         let columns = try #require(state["columns"] as? [[String: Any]])
         #expect(columns.count == 22)
         let visible = columns.indices.filter { columns[$0]["visible"] as? Bool == true }
-        // Actions, product, product group (set here), amount and next due date.
-        #expect(visible == [0, 1, 2, 3, 5])
-        #expect(StockTableWebState.sort(in: updated)?.column == .nextDueDate)
+        // Actions, product, product group (set here), amount, next due date and the two userfields.
+        #expect(visible == [0, 1, 2, 3, 5, 20, 21])
+        #expect(GrocyWebTableState.sort(in: updated)?.column == 5)
         #expect(state["time"] as? Int != nil)
     }
 
     @Test("Saving again only when something changed")
     func equivalence() {
-        let later = StockTableWebState.updated(webState, visibilities: [.value: true], sort: (.amount, false), columnCount: 21)
-        #expect(StockTableWebState.isEquivalent(later, webState))
-        let changed = StockTableWebState.updated(webState, visibilities: [.value: false], sort: (.amount, false), columnCount: 21)
-        #expect(!StockTableWebState.isEquivalent(changed, webState))
-        #expect(StockTableWebState.updated("not json", visibilities: [:], sort: nil, columnCount: 21) == nil)
+        let later = GrocyWebTableState.updated(webState, table: .stockOverview, visibilities: [4: true], sort: (3, false), columnCount: 21)
+        #expect(GrocyWebTableState.isEquivalent(later, webState))
+        let changed = GrocyWebTableState.updated(webState, table: .stockOverview, visibilities: [4: false], sort: (3, false), columnCount: 21)
+        #expect(!GrocyWebTableState.isEquivalent(changed, webState))
+        #expect(GrocyWebTableState.updated("not json", table: .stockOverview, visibilities: [:], sort: nil, columnCount: 21) == nil)
     }
 }
