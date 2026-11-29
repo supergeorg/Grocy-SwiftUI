@@ -38,6 +38,8 @@ struct RecipeFormView: View {
     @State private var continueEditing: Bool = false
 
     @State private var showAddRecipeIngredient: Bool = false
+    /// The ingredient or included recipe edited in a sheet on the Mac.
+    @State private var interactionToEdit: RecipeFormInteraction?
     @State private var showAddNestedRecipe: Bool = false
     @State private var showPreparationEditor: Bool = false
 
@@ -158,6 +160,17 @@ struct RecipeFormView: View {
         }
     }
 
+    /// The form of an ingredient or included recipe: pushed on iPhone and iPad, in a sheet on the Mac.
+    @ViewBuilder
+    private func interactionForm(_ interaction: RecipeFormInteraction) -> some View {
+        switch interaction {
+        case .editIngredient(let ingredient, let recipe):
+            RecipeIngredientFormView(existingIngredient: ingredient, recipe: recipe)
+        case .editNesting(let nesting, let recipeID):
+            NestedRecipeFormView(existingRecipeNesting: nesting, recipeID: recipeID)
+        }
+    }
+
     var body: some View {
         Form {
             if isSuccessful == false, let errorMessage = errorMessage {
@@ -209,32 +222,18 @@ struct RecipeFormView: View {
                         ForEach(groupedRecipes.sorted(by: { $0.key < $1.key }), id: \.key) { (groupName, ingredients) in
                             Section {
                                 ForEach(ingredients, id: \.id) { ingredient in
-                                    NavigationLink(
+                                    FormItemRow(
                                         value: RecipeFormInteraction.editIngredient(ingredient: ingredient, recipe: recipe),
-                                        label: {
-                                            RecipeFormIngredientRowView(
-                                                recipePos: ingredient,
-                                                product: mdProducts.first(where: { $0.id == ingredient.productID }),
-                                                quantityUnit: mdQuantityUnits.first(where: { $0.id == ingredient.quID }),
-                                                quantityUnitConversions: mdQuantityUnitConversions
-                                            )
-                                        }
-                                    )
-                                    .swipeActions(
-                                        edge: .trailing,
-                                        allowsFullSwipe: true,
-                                        content: {
-                                            Button(
-                                                role: .destructive,
-                                                action: {
-                                                    Task {
-                                                        await deleteIngredient(ingredientToDelete: ingredient)
-                                                    }
-                                                },
-                                                label: { Label("Delete", systemImage: MySymbols.delete) }
-                                            )
-                                        }
-                                    )
+                                        onEdit: { interactionToEdit = .editIngredient(ingredient: ingredient, recipe: recipe) },
+                                        onDelete: { Task { await deleteIngredient(ingredientToDelete: ingredient) } }
+                                    ) {
+                                        RecipeFormIngredientRowView(
+                                            recipePos: ingredient,
+                                            product: mdProducts.first(where: { $0.id == ingredient.productID }),
+                                            quantityUnit: mdQuantityUnits.first(where: { $0.id == ingredient.quID }),
+                                            quantityUnitConversions: mdQuantityUnitConversions
+                                        )
+                                    }
                                 }
                             } header: {
                                 if !groupName.isEmpty {
@@ -266,27 +265,13 @@ struct RecipeFormView: View {
                 Section(
                     content: {
                         ForEach(nestedRecipes.sorted(by: { $0.recipeID < $1.recipeID }), id: \.id) { nesting in
-                            NavigationLink(
+                            FormItemRow(
                                 value: RecipeFormInteraction.editNesting(nesting: nesting, recipeID: nesting.includesRecipeID),
-                                label: {
-                                    NestedRecipeRowView(nesting: nesting, recipe: recipes.first(where: { $0.id == nesting.includesRecipeID }))
-                                }
-                            )
-                            .swipeActions(
-                                edge: .trailing,
-                                allowsFullSwipe: true,
-                                content: {
-                                    Button(
-                                        role: .destructive,
-                                        action: {
-                                            Task {
-                                                await deleteNesting(nestingToDelete: nesting)
-                                            }
-                                        },
-                                        label: { Label("Delete", systemImage: MySymbols.delete) }
-                                    )
-                                }
-                            )
+                                onEdit: { interactionToEdit = .editNesting(nesting: nesting, recipeID: nesting.includesRecipeID) },
+                                onDelete: { Task { await deleteNesting(nestingToDelete: nesting) } }
+                            ) {
+                                NestedRecipeRowView(nesting: nesting, recipe: recipes.first(where: { $0.id == nesting.includesRecipeID }))
+                            }
                         }
                     },
                     header: {
@@ -343,14 +328,18 @@ struct RecipeFormView: View {
             UserfieldsSection(entity: ObjectEntities.recipes.rawValue, objectID: existingRecipe?.id, changes: $userfieldChanges)
         }
         .formStyle(.grouped)
-        .navigationDestination(for: RecipeFormInteraction.self) { interaction in
-            switch interaction {
-            case .editIngredient(let ingredient, let recipe):
-                RecipeIngredientFormView(existingIngredient: ingredient, recipe: recipe)
-            case .editNesting(let nesting, let recipeID):
-                NestedRecipeFormView(existingRecipeNesting: nesting, recipeID: recipeID)
+        #if os(macOS)
+            .sheet(item: $interactionToEdit) { interaction in
+                NavigationStack {
+                    interactionForm(interaction)
+                }
+                .presentationSizing(.form)
             }
-        }
+        #else
+            .navigationDestination(for: RecipeFormInteraction.self) { interaction in
+                interactionForm(interaction)
+            }
+        #endif
         .task {
             await updateData()
             self.isFormCorrect = checkFormCorrect()
@@ -362,6 +351,9 @@ struct RecipeFormView: View {
                 NavigationStack {
                     RecipeIngredientFormView(recipe: recipe)
                 }
+                #if os(macOS)
+                    .presentationSizing(.form)
+                #endif
             }
         )
         .sheet(
@@ -370,6 +362,9 @@ struct RecipeFormView: View {
                 NavigationStack {
                     NestedRecipeFormView(recipeID: recipe.id)
                 }
+                #if os(macOS)
+                    .presentationSizing(.form)
+                #endif
             }
         )
         .sheet(

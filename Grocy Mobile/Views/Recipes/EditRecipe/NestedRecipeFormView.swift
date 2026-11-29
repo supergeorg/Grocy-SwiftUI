@@ -111,7 +111,7 @@ struct NestedRecipeFormView: View {
         }
         .navigationTitle(existingRecipeNesting == nil ? "Add included recipe" : "Edit included recipe")
         .toolbar(content: {
-            if existingRecipeNesting == nil {
+            if existingRecipeNesting == nil || FormItemPresentation.editsInSheet {
                 ToolbarItem(
                     placement: .cancellationAction,
                     content: {

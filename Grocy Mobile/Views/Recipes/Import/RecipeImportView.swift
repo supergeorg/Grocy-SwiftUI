@@ -10,8 +10,10 @@ import SwiftData
 import SwiftUI
 import UniformTypeIdentifiers
 
-enum RecipeImportInteraction: Hashable {
+enum RecipeImportInteraction: Hashable, Identifiable {
     case editIngredient(id: UUID)
+
+    var id: Self { self }
 }
 
 /// Imports a recipe from a website (schema.org/Recipe JSON-LD) as a Grocy recipe,
@@ -19,6 +21,8 @@ enum RecipeImportInteraction: Hashable {
 struct RecipeImportView: View {
     @Environment(GrocyViewModel.self) private var grocyVM
     @Environment(\.dismiss) private var dismiss
+    /// The ingredient edited in a sheet on the Mac, whose forms have no sub-pages.
+    @State private var interactionToEdit: RecipeImportInteraction?
 
     @Query(sort: \MDProduct.name, order: .forward) var mdProducts: MDProducts
     @Query(sort: \MDQuantityUnit.id, order: .forward) var mdQuantityUnits: MDQuantityUnits
@@ -316,6 +320,43 @@ struct RecipeImportView: View {
 
     // MARK: - Body
 
+    /// An ingredient's form, which edits the draft directly: pushed on iPhone and iPad, in a sheet on the Mac.
+    @ViewBuilder
+    private func interactionForm(_ interaction: RecipeImportInteraction) -> some View {
+        switch interaction {
+        case .editIngredient(let id):
+            if let ingredient = draft?.ingredients.first(where: { $0.id == id }) {
+                RecipeImportIngredientFormView(ingredient: ingredientBinding(id: id, fallback: ingredient))
+            }
+        }
+    }
+
+    /// An ingredient's row: a link on iPhone and iPad, an "Edit…" button on the Mac.
+    @ViewBuilder
+    private func ingredientLink(for ingredient: ImportedIngredient) -> some View {
+        let row = RecipeImportIngredientRowView(
+            ingredient: ingredient,
+            product: mdProducts.first(where: { $0.id == ingredient.productID }),
+            quantityUnit: mdQuantityUnits.first(where: { $0.id == ingredient.quID }),
+            isMatching: intelligenceProgress?.currentIngredientID == ingredient.id
+        )
+        #if os(macOS)
+            LabeledContent {
+                Button("Edit…") {
+                    interactionToEdit = .editIngredient(id: ingredient.id)
+                }
+                .disabled(ingredient.isSaved)
+            } label: {
+                row
+            }
+        #else
+            NavigationLink(value: RecipeImportInteraction.editIngredient(id: ingredient.id)) {
+                row
+            }
+            .disabled(ingredient.isSaved)
+        #endif
+    }
+
     var body: some View {
         Form {
             if isSuccessful == false, let errorMessage {
@@ -338,14 +379,26 @@ struct RecipeImportView: View {
         }
         .formStyle(.grouped)
         .navigationTitle("Import recipe")
-        .navigationDestination(for: RecipeImportInteraction.self) { interaction in
-            switch interaction {
-            case .editIngredient(let id):
-                if let ingredient = draft?.ingredients.first(where: { $0.id == id }) {
-                    RecipeImportIngredientFormView(ingredient: ingredientBinding(id: id, fallback: ingredient))
+        #if os(macOS)
+            .sheet(item: $interactionToEdit) { interaction in
+                NavigationStack {
+                    interactionForm(interaction)
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button("Done") {
+                                interactionToEdit = nil
+                            }
+                            .keyboardShortcut(.defaultAction)
+                        }
+                    }
                 }
+                .presentationSizing(.form)
             }
-        }
+        #else
+            .navigationDestination(for: RecipeImportInteraction.self) { interaction in
+                interactionForm(interaction)
+            }
+        #endif
         .task {
             await updateData()
         }
@@ -518,33 +571,32 @@ struct RecipeImportView: View {
 
         Section {
             ForEach(draft.wrappedValue.ingredients) { ingredient in
-                NavigationLink(value: RecipeImportInteraction.editIngredient(id: ingredient.id)) {
-                    RecipeImportIngredientRowView(
-                        ingredient: ingredient,
-                        product: mdProducts.first(where: { $0.id == ingredient.productID }),
-                        quantityUnit: mdQuantityUnits.first(where: { $0.id == ingredient.quID }),
-                        isMatching: intelligenceProgress?.currentIngredientID == ingredient.id
-                    )
-                }
-                .disabled(ingredient.isSaved)
-                .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                    if !ingredient.isSaved {
-                        includeButton(for: ingredient, in: draft)
+                ingredientLink(for: ingredient)
+                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                        if !ingredient.isSaved {
+                            includeButton(for: ingredient, in: draft)
+                        }
                     }
-                }
-                .swipeActions(edge: .leading) {
-                    if mapper.canSplit(ingredient, language: draft.wrappedValue.language) {
-                        splitButton(for: ingredient, in: draft)
+                    .swipeActions(edge: .leading) {
+                        if mapper.canSplit(ingredient, language: draft.wrappedValue.language) {
+                            splitButton(for: ingredient, in: draft)
+                        }
                     }
-                }
-                .contextMenu {
-                    if !ingredient.isSaved {
-                        includeButton(for: ingredient, in: draft)
+                    .contextMenu {
+                        #if os(macOS)
+                            if !ingredient.isSaved {
+                                Button("Edit…", systemImage: MySymbols.edit) {
+                                    interactionToEdit = .editIngredient(id: ingredient.id)
+                                }
+                            }
+                        #endif
+                        if !ingredient.isSaved {
+                            includeButton(for: ingredient, in: draft)
+                        }
+                        if mapper.canSplit(ingredient, language: draft.wrappedValue.language) {
+                            splitButton(for: ingredient, in: draft)
+                        }
                     }
-                    if mapper.canSplit(ingredient, language: draft.wrappedValue.language) {
-                        splitButton(for: ingredient, in: draft)
-                    }
-                }
             }
         } header: {
             Text("Ingredients list")

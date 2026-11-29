@@ -221,7 +221,7 @@ struct MDQuantityUnitConversionFormView: View {
         }
         .navigationTitle(existingQuantityUnitConversion == nil ? "Create QU conversion" : "Edit QU conversion")
         .toolbar(content: {
-            if existingQuantityUnitConversion == nil {
+            if existingQuantityUnitConversion == nil || FormItemPresentation.editsInSheet {
                 ToolbarItem(
                     placement: .cancellationAction,
                     content: {
