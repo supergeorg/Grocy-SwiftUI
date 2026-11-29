@@ -15,6 +15,7 @@ struct MDStoresView: View {
     @State private var searchString: String = ""
     #if os(macOS)
         @AppStorage("MDStoresView.macLayout") private var layout: TableLayout = .table
+        @Environment(\.pushNavigationValue) private var pushNavigationValue
         /// The object a double click in the table opens.
         @State private var openedObject: MDStore?
     #endif
@@ -114,7 +115,15 @@ struct MDStoresView: View {
                 ],
                 webTable: .stores,
                 storageKey: "MDStoresView.tableColumns",
-                onOpen: { id in openedObject = mdStores.first(where: { $0.id == id }) },
+                onOpen: { id in
+                    // Pushed onto the path, so value links inside the form open too; without a path, as an item.
+                    let object = mdStores.first(where: { $0.id == id })
+                    if let object, let pushNavigationValue {
+                        pushNavigationValue(object)
+                    } else {
+                        openedObject = object
+                    }
+                },
                 onDelete: { id in
                     if let object = mdStores.first(where: { $0.id == id }) {
                         deleteItem(itemToDelete: object)

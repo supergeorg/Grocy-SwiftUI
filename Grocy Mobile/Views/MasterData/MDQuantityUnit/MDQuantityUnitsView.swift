@@ -15,6 +15,7 @@ struct MDQuantityUnitsView: View {
     @State private var searchString: String = ""
     #if os(macOS)
         @AppStorage("MDQuantityUnitsView.macLayout") private var layout: TableLayout = .table
+        @Environment(\.pushNavigationValue) private var pushNavigationValue
         /// The object a double click in the table opens.
         @State private var openedObject: MDQuantityUnit?
     #endif
@@ -113,7 +114,15 @@ struct MDQuantityUnitsView: View {
                 ],
                 webTable: .quantityUnits,
                 storageKey: "MDQuantityUnitsView.tableColumns",
-                onOpen: { id in openedObject = mdQuantityUnits.first(where: { $0.id == id }) },
+                onOpen: { id in
+                    // Pushed onto the path, so value links inside the form open too; without a path, as an item.
+                    let object = mdQuantityUnits.first(where: { $0.id == id })
+                    if let object, let pushNavigationValue {
+                        pushNavigationValue(object)
+                    } else {
+                        openedObject = object
+                    }
+                },
                 onDelete: { id in
                     if let object = mdQuantityUnits.first(where: { $0.id == id }) {
                         deleteItem(itemToDelete: object)

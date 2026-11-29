@@ -140,6 +140,38 @@ final class OverviewTablesUITests: GrocyUITestCase {
             }
         }
 
+        /// A product opened from the products table shows the sub-pages of its form.
+        @MainActor
+        func testProductFormSubPagesFromTable() async throws {
+            let suffix = UUID().uuidString.prefix(8)
+            let name = "UI test product \(suffix)"
+            let locationID = try await createObject("locations", ["name": "UI test location \(suffix)"])
+            let unitID = try await createObject("quantity_units", ["name": "UI test unit \(suffix)"])
+            _ = try await createObject(
+                "products",
+                ["name": name, "location_id": locationID, "qu_id_purchase": unitID, "qu_id_stock": unitID, "qu_id_consume": unitID, "qu_id_price": unitID]
+            )
+
+            let app = launchApp(macLayout: "table")
+            openMasterData("Products", in: app)
+            let table = showTable(in: app)
+            let row = table.descendants(matching: .any).matching(NSPredicate(format: "value CONTAINS %@ OR label CONTAINS %@", name, name)).firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: 15), "The product isn't in the table.\n\(table.debugDescription)")
+            row.doubleClick()
+
+            for (part, field) in [("Amount", "Minimum stock amount"), ("Optional properties", "Active")] {
+                let link = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", part)).firstMatch
+                XCTAssertTrue(link.waitForExistence(timeout: 10), "No \"\(part)\" in the product form.\n\(app.debugDescription)")
+                link.click()
+                let fieldElement = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@ OR value BEGINSWITH %@", field, field))
+                    .firstMatch
+                XCTAssertTrue(fieldElement.waitForExistence(timeout: 10), "\"\(part)\" didn't open.\n\(app.debugDescription)")
+                attachScreenshot(of: app, named: "Product form – \(part)")
+                // Back to the form.
+                app.toolbars.buttons["Back"].firstMatch.click()
+            }
+        }
+
         // MARK: - Helpers
 
         @MainActor

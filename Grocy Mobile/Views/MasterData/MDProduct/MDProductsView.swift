@@ -36,6 +36,7 @@ struct MDProductsView: View {
     @State private var productToDelete: MDProduct? = nil
     @State private var showDeleteConfirmation: Bool = false
     @State private var deleteErrorMessage: String? = nil
+    @Environment(\.pushNavigationValue) private var pushNavigationValue
     @State private var copiedProduct: MDProduct? = nil
     @State private var copyErrorMessage: String? = nil
 
@@ -98,7 +99,13 @@ struct MDProductsView: View {
             GrocyLogger.info("Copying product \(product.id) was successful.")
             // The copy brings its own unit conversions.
             await grocyVM.requestData(objects: [.products, .quantity_unit_conversions])
-            copiedProduct = try? modelContext.fetch(FetchDescriptor<MDProduct>(predicate: #Predicate<MDProduct> { $0.id == copyID })).first
+            let copy = try? modelContext.fetch(FetchDescriptor<MDProduct>(predicate: #Predicate<MDProduct> { $0.id == copyID })).first
+            // Pushed onto the path, so the form's sub-pages open too; without a path, as an item.
+            if let copy, let pushNavigationValue {
+                pushNavigationValue(copy)
+            } else {
+                copiedProduct = copy
+            }
         } catch {
             GrocyLogger.error("Copying product failed. \(error)")
             if let apiError = error as? APIError {
@@ -179,7 +186,15 @@ struct MDProductsView: View {
                 ],
                 webTable: .products,
                 storageKey: "MDProductsView.tableColumns",
-                onOpen: { id in openedObject = mdProducts.first(where: { $0.id == id }) },
+                onOpen: { id in
+                    // Pushed onto the path, so value links inside the form open too; without a path, as an item.
+                    let object = mdProducts.first(where: { $0.id == id })
+                    if let object, let pushNavigationValue {
+                        pushNavigationValue(object)
+                    } else {
+                        openedObject = object
+                    }
+                },
                 onCopy: { id in
                     if let object = mdProducts.first(where: { $0.id == id }) {
                         Task { await copyProduct(object) }

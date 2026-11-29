@@ -90,6 +90,9 @@ import SwiftUI
                                 .accountNavigationDestinations()
                                 .phonePlaceDestinations()
                         }
+                        .environment(\.pushNavigationValue) { value in
+                            paths[place, default: NavigationPath()].append(value)
+                        }
                     }
                     .badge(place == .due ? urgentDueCount : 0)
                     .hidden(!place.isEnabled(in: systemConfig))
