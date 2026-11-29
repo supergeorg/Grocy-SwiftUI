@@ -23,6 +23,16 @@
         }
       }
     },
+    "\"%@\" will be deleted. This can't be undone." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ wird gelöscht. Das kann nicht rückgängig gemacht werden."
+          }
+        }
+      }
+    },
     "(%@)" : {
       "localizations" : {
         "de" : {
@@ -33,16 +43,6 @@
         }
       },
       "shouldTranslate" : false
-    },
-    "\"%@\" will be deleted. This can't be undone." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„%@“ wird gelöscht. Das kann nicht rückgängig gemacht werden."
-          }
-        }
-      }
     },
     "%.1f" : {
 
@@ -116,6 +116,17 @@
       "shouldTranslate" : false
     },
     "%@ (kcal)" : {
+      "shouldTranslate" : false
+    },
+    "%@ / %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ / %2$@"
+          }
+        }
+      },
       "shouldTranslate" : false
     },
     "%@ %@" : {
@@ -7732,6 +7743,12 @@
             "value" : "Uma quantidade/unidade diferente pode então ser usada abaixo, enquanto para verificação de preenchimento de estoque é suficiente quando qualquer quantidade do produto em estoque"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En annan mängd eller enhet kan då användas nedan. Vid kontroll av lagertillgång räcker det att någon mängd av produkten finns i lager"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7748,12 +7765,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不核对数量和单位，产品有库存即满足库存检查，可以在下面输入任意的数量/单位"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En annan mängd eller enhet kan då användas nedan. Vid kontroll av lagertillgång räcker det att någon mängd av produkten finns i lager"
           }
         }
       }
@@ -9335,12 +9346,6 @@
     },
     "Add all list items to stock" : {
       "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle Einträge zum Bestand hinzufügen"
-          }
-        },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9357,6 +9362,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tilføj alle viste varer til lagerbeholdningen"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Einträge zum Bestand hinzufügen"
           }
         },
         "el" : {
@@ -11004,6 +11015,12 @@
             "value" : "Dodaj v načrt obrokov"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lägg till i måltidsplanen"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11014,12 +11031,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "添加到饮食计划"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lägg till i måltidsplanen"
           }
         }
       }
@@ -13920,6 +13931,12 @@
             "value" : "Ar tikrai norite pašalinti šį susirašinėjimą?"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er du sikker på at du vil slette denne konverteringen?"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13944,22 +13961,16 @@
             "value" : "Ali res želiš odstraniti to pretvorbo?"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "您确定要删除此转换吗?"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Er du sikker på at du vil slette denne konverteringen?"
-          }
-        },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Är du säker på att du vill ta bort den här omvandlingen?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您确定要删除此转换吗?"
           }
         }
       }
@@ -15134,12 +15145,6 @@
     },
     "Auto reprint stock entry label" : {
       "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Etikett für Bestandseinträge automatisch neu drucken"
-          }
-        },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15150,6 +15155,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Auto genprint lager indtastningslabel"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etikett für Bestandseinträge automatisch neu drucken"
           }
         },
         "en-GB" : {
@@ -15508,6 +15519,12 @@
             "value" : "Efectuați automat rezervarea folosind ultimul preț și cantitatea produsului din lista de cumpărături, dacă produsul are setat „Termen implicit”"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bokför automatiskt med det senaste priset och mängden för posten på inköpslistan om produkten har \"Standardantal dagar till förfallodatum\" angivet"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15524,12 +15541,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "如果物品設定了“預設到期天數”，則使用上次價格和購物清單項目的數量自動進行預訂"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bokför automatiskt med det senaste priset och mängden för posten på inköpslistan om produkten har \"Standardantal dagar till förfallodatum\" angivet"
           }
         }
       }
@@ -15662,6 +15673,12 @@
             "value" : "Povprečna frekvenca izvršitve"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genomsnittlig utförandefrekvens"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15684,12 +15701,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "平均執行頻率"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Genomsnittlig utförandefrekvens"
           }
         }
       }
@@ -16530,28 +16541,28 @@
             "value" : "Remiantis numatytosios vartojimo taisyklės kainomis (iš pradžių atidaroma, tada pirmiausia turi būti sumokėta, tada pirmiausia išleidžiama) sandėlyje esančioms sudedamosioms dalims ir paskutinei trūkstamų ingredientų kainai."
           }
         },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Com base nos preços da regra de consumo padrão (aberto primeiro, próximo a vencer, primeiro a entrar é o primeiro a sair) para ingredientes em estoque e no último preço para os que faltam"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "基于在库食材默认消耗规则的价格(先开封、先到期、先进先出)，缺货食材的最近价格"
-          }
-        },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Basert på prisene fra den standard konsumentrekkefølgen (Åpnet først, deretter først utgått, deretter først inn først ut) for lagerførte ingredienser og basert på den siste prisen for manglende"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com base nos preços da regra de consumo padrão (aberto primeiro, próximo a vencer, primeiro a entrar é o primeiro a sair) para ingredientes em estoque e no último preço para os que faltam"
+          }
+        },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Baserat på priserna enligt standardregeln för förbrukning (öppnade först, sedan tidigast förfallodatum, sedan först in, först ut) för ingredienser i lager och på det senaste priset för dem som saknas"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "基于在库食材默认消耗规则的价格(先开封、先到期、先进先出)，缺货食材的最近价格"
           }
         }
       }
@@ -21325,6 +21336,12 @@
             "value" : "Excluir itens selecionados"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rensa klara poster"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21335,12 +21352,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "清除已购买的"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rensa klara poster"
           }
         }
       }
@@ -29107,6 +29118,12 @@
             "value" : "Dovoljena decimalna mesta za cene (prikaz)"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tillåtet antal decimaler för priser (visning)"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -29129,12 +29146,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "顯示價格時的小數位數"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tillåtet antal decimaler för priser (visning)"
           }
         }
       }
@@ -29255,6 +29266,12 @@
             "value" : "Dovoljena decimalna mesta za cene (vnos)"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tillåtet antal decimaler för priser (inmatning)"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -29277,12 +29294,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "輸入價格時的小數位數"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tillåtet antal decimaler för priser (inmatning)"
           }
         }
       }
@@ -29787,6 +29798,12 @@
             "value" : "Privzeta lokacija uporabe"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standardplats för förbrukning"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -29809,12 +29826,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "預設消耗位置"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Standardplats för förbrukning"
           }
         }
       }
@@ -30989,6 +31000,12 @@
             "value" : "Privzeta enota količine porabe"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standardmängdenhet för förbrukning"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -30999,12 +31016,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "默认消耗数量单位"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Standardmängdenhet för förbrukning"
           }
         }
       }
@@ -31183,16 +31194,16 @@
     },
     "Default stock entry label" : {
       "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Standard-Etikett für Bestandseinträge"
-          }
-        },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jak se změna množství produktu projeví v Seznamu zásob – výchozí nastavení"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standard-Etikett für Bestandseinträge"
           }
         },
         "en-GB" : {
@@ -33017,6 +33028,12 @@
             "value" : "Onemogoči lastno zalogo"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inaktivera eget lagersaldo"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -33033,12 +33050,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "停用獨立庫存"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inaktivera eget lagersaldo"
           }
         }
       }
@@ -34831,6 +34842,12 @@
             "value" : "Contagem prevista"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Förfallopoäng"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -34847,12 +34864,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "到期分數"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Förfallopoäng"
           }
         }
       }
@@ -42185,12 +42196,6 @@
     },
     "Gallery" : {
       "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Galerie"
-          }
-        },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
@@ -42207,6 +42212,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Galleri"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Galerie"
           }
         },
         "el" : {
@@ -45422,6 +45433,16 @@
         }
       }
     },
+    "Journal" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Journal"
+          }
+        }
+      }
+    },
     "Justify" : {
       "localizations" : {
         "de" : {
@@ -45440,12 +45461,6 @@
     },
     "Label per unit" : {
       "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Etikett pro Einheit"
-          }
-        },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
@@ -45462,6 +45477,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Label pr. enhed"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etikett pro Einheit"
           }
         },
         "en-GB" : {
@@ -47146,12 +47167,6 @@
     },
     "List" : {
       "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Liste"
-          }
-        },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
@@ -47165,6 +47180,12 @@
           }
         },
         "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liste"
+          }
+        },
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Liste"
@@ -51061,6 +51082,12 @@
             "value" : "Múltiplos campos de usuário serão ordenados pelo número no formulário de entrada"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flera användarfält sorteras efter det här numret i inmatningsformuläret"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -51077,12 +51104,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "多個自定義欄位將按輸入格式編號排序"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Flera användarfält sorteras efter det här numret i inmatningsformuläret"
           }
         }
       }
@@ -53250,12 +53271,6 @@
     },
     "No label" : {
       "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kein Etikett"
-          }
-        },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
@@ -53272,6 +53287,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ingen label"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Etikett"
           }
         },
         "en-GB" : {
@@ -53592,12 +53613,6 @@
     },
     "No price history available" : {
       "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kein Preisverlauf verfügbar"
-          }
-        },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
@@ -53614,6 +53629,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ingen prishistorik tilgængelig"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Preisverlauf verfügbar"
           }
         },
         "el" : {
@@ -57194,6 +57215,12 @@
             "value" : "Presunutím tohto výrobku z mrazničky (a teda jeho rozmrazením), bude jeho dátum spotreby nahradený dnešným dátumom + tento počet dní"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "När produkten flyttas från en frysplats (det vill säga när den tinas) ersätts förfallodatumet med dagens datum + detta antal dagar"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -57210,12 +57237,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "將此物品移出冷凍庫時（將其解凍時），到期日期將由今天加上此天數代替"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "När produkten flyttas från en frysplats (det vill säga när den tinas) ersätts förfallodatumet med dagens datum + detta antal dagar"
           }
         }
       }
@@ -57342,6 +57363,12 @@
             "value" : "Presunutím tohto výrobku do mrazničky (a teda jeho zazmrazením), bude jeho dátum spotreby nahradený dnešným dátumom + tento počet dní"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "När produkten flyttas till en frysplats (det vill säga när den fryses in) ersätts förfallodatumet med dagens datum + detta antal dagar"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -57358,12 +57385,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "將此物品移至冷凍庫時（將其冷凍時），到期日期將由今天加上此天數代替"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "När produkten flyttas till en frysplats (det vill säga när den fryses in) ersätts förfallodatumet med dagens datum + detta antal dagar"
           }
         }
       }
@@ -64867,6 +64888,12 @@
             "value" : "Valor de abertura rápida"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snabböppningsmängd"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -64877,12 +64904,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "快速开封数量"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Snabböppningsmängd"
           }
         }
       }
@@ -66019,6 +66040,12 @@
             "value" : "Remarcar a próxima execução"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schemalägg om nästa utförande"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -66041,12 +66068,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "重新安排下次執行的時間"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schemalägg om nästa utförande"
           }
         }
       }
@@ -68502,6 +68523,12 @@
             "value" : "Postavi na 0 če želiš skriti filtre/označbe"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ange 0 för att dölja filter och markering för sådant som snart förfaller"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -68518,12 +68545,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "設為0以隱藏即將到期的篩選器和強調顯示"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ange 0 för att dölja filter och markering för sådant som snart förfaller"
           }
         }
       }
@@ -70387,12 +70408,6 @@
     },
     "Show less" : {
       "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Weniger anzeigen"
-          }
-        },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
@@ -70409,6 +70424,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vis mindre"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weniger anzeigen"
           }
         },
         "el" : {
@@ -70571,12 +70592,6 @@
     },
     "Show more" : {
       "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mehr anzeigen"
-          }
-        },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
@@ -70593,6 +70608,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vis mere"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr anzeigen"
           }
         },
         "el" : {
@@ -70872,6 +70893,12 @@
             "value" : "Afișați data achiziției pe pagina de achiziție și de inventar (în caz contrar, data achiziției este implicită astăzi)"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visa inköpsdatum på inköps- och inventeringssidan (annars används dagens datum som inköpsdatum)"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -70888,12 +70915,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在購買和庫存頁面顯示購買日期欄位(否則預設購買日期為今天)"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Visa inköpsdatum på inköps- och inventeringssidan (annars används dagens datum som inköpsdatum)"
           }
         }
       }
@@ -70992,12 +71013,6 @@
     },
     "Single label" : {
       "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Einzelnes Etikett"
-          }
-        },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
@@ -71014,6 +71029,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enkelt label"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einzelnes Etikett"
           }
         },
         "en-GB" : {
@@ -71438,6 +71459,12 @@
             "value" : "Preskoči naslednj razpored obveznosti"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppa över nästa schemalagda utförande"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -71460,12 +71487,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "跳過下次執行"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hoppa över nästa schemalagda utförande"
           }
         }
       }
@@ -73014,12 +73035,6 @@
     },
     "Stock entries" : {
       "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bestandseinträge"
-          }
-        },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
@@ -73036,6 +73051,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vareposteringer"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bestandseinträge"
           }
         },
         "el" : {
@@ -73312,6 +73333,12 @@
             "value" : "Entradas do stock nesta localização serão consumidas primeiro"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lagerposter på denna plats kommer att förbrukas först"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -73334,12 +73361,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在以下位置的庫存將會先被消耗"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lagerposter på denna plats kommer att förbrukas först"
           }
         }
       }
@@ -76344,12 +76365,6 @@
     },
     "The current picture will be deleted on save" : {
       "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das aktuelle Bild wird beim Speichern gelöscht"
-          }
-        },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
@@ -76366,6 +76381,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Det nuværende billede slettes når du gemmer"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das aktuelle Bild wird beim Speichern gelöscht"
           }
         },
         "en-GB" : {
@@ -77370,6 +77391,12 @@
             "value" : "Ni možno spreminjati začetnega datuma, potem ko se obveznost že spremlja"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Startdatumet kan inte ändras efter att sysslan har registrerats som utförd"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -77386,12 +77413,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "家務一旦被追蹤就不能修改開始日期"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Startdatumet kan inte ändras efter att sysslan har registrerats som utförd"
           }
         }
       }
@@ -77600,6 +77621,12 @@
             "value" : "Esse valor é usado para o \"botão de consumo rápido\" na página de 'Visão Geral' de estoque (relacionado à quantidade de estoque da unidade)"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här mängden används av knappen för snabbförbrukning på lageröversikten (avser lagrets mängdenhet)"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -77610,12 +77637,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此数量用于库存总览页面上的“快速消耗”按钮（使用库存数量单位）"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Den här mängden används av knappen för snabbförbrukning på lageröversikten (avser lagrets mängdenhet)"
           }
         }
       }
@@ -77706,6 +77727,12 @@
             "value" : "Ši suma naudojama atsargų apžvalgos puslapyje esančiam „greito atidarymo mygtukui“ (susijusiam su atsargų kiekio vienetais)"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dette antallet er brukt for \"quick open button\" på lagerbeholdningsiden (relatert til antall enheter på lager)"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -77718,6 +77745,12 @@
             "value" : "Esse valor é usado para o \"botão de abertura rápida\" na página de 'Visão Geral' de estoque (relacionado à quantidade de estoque da unidade)"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här mängden används av knappen för snabböppning på lageröversikten (avser lagrets mängdenhet)"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -77728,18 +77761,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此数量用于库存总览页面上的“快速打开”按钮（使用库存数量单位）"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dette antallet er brukt for \"quick open button\" på lagerbeholdningsiden (relatert til antall enheter på lager)"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Den här mängden används av knappen för snabböppning på lageröversikten (avser lagrets mängdenhet)"
           }
         }
       }
@@ -79533,6 +79554,12 @@
             "value" : "To je uporabljeno za prikaz polja v vmesniku"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detta används för att visa fältet i användargränssnittet"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -79549,12 +79576,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "用於前端顯示欄位"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Detta används för att visa fältet i användargränssnittet"
           }
         }
       }
@@ -81299,6 +81320,12 @@
             "value" : "Isto significa que a próxima execução desta tarefa é agendada dinamicamente com base na média de frequência de execução no passado"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detta innebär att nästa utförande av sysslan schemaläggs dynamiskt utifrån den tidigare genomsnittliga utförandefrekvensen"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -81321,12 +81348,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這代表此家務下一次執行將根據過去的平均執行頻率被動態安排"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Detta innebär att nästa utförande av sysslan schemaläggs dynamiskt utifrån den tidigare genomsnittliga utförandefrekvensen"
           }
         }
       }
@@ -85493,6 +85514,12 @@
             "value" : "Acompanhe a execução da tarefa doméstica agora"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrera sysslan som utförd nu"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -85503,12 +85530,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "立即追踪家务执行"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registrera sysslan som utförd nu"
           }
         }
       }
@@ -85811,6 +85832,12 @@
             "value" : "Acompanhe o cronograma da próxima tarefa doméstica"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrera nästa schemalagda utförande"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -85821,12 +85848,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "追踪下次家务计划"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registrera nästa schemalagda utförande"
           }
         }
       }
@@ -92756,6 +92777,12 @@
             "value" : "Quando um produto é selecionado, uma unidade (por porção em unidade de quantidade em estoque) será adicionada ao estoque ao consumir esta receita"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "När en produkt har valts läggs en enhet per portion, uttryckt i lagrets mängdenhet, till i lagret när receptet förbrukas"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -92778,12 +92805,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "當選擇一項物品後，在消耗此食譜時將一單位(一份庫存數量單位)加到庫存中。"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "När en produkt har valts läggs en enhet per portion, uttryckt i lagrets mängdenhet, till i lagret när receptet förbrukas"
           }
         }
       }
@@ -93370,6 +93391,12 @@
             "value" : "Quando ativado, ao assinalar este produto como aberto, a quantidade correspondente será movida para o local padrão de consumo"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "När detta är aktiverat flyttas motsvarande mängd till standardplatsen för förbrukning när produkten markeras som öppnad"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -93392,12 +93419,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "啟用後，當此物品被標記為已開封，對應數量的物品將被移動到預設消耗位置"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "När detta är aktiverat flyttas motsvarande mängd till standardplatsen för förbrukning när produkten markeras som öppnad"
           }
         }
       }
@@ -93518,6 +93539,12 @@
             "value" : "Ko je ta možnost omogočena, se ob premikanju tega izdelka v zamrzovalnik (torej pri zamrzovanju) prikaže opozorilo"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "När detta är aktiverat visas en varning om produkten flyttas till en frysplats (det vill säga när den fryses in)"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -93534,12 +93561,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "啟用後，將此物品移至冷凍庫時（將其冷凍時），將顯示警告"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "När detta är aktiverat visas en varning om produkten flyttas till en frysplats (det vill säga när den fryses in)"
           }
         }
       }
@@ -93648,6 +93669,12 @@
             "value" : "Quando ativado, os itens abertos serão contados como ausentes para calcular se este produto está abaixo do estoque mínimo"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "När detta är aktiverat räknas öppnade poster som saknade när det beräknas om produkten understiger sitt minsta lagersaldo"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -93664,12 +93691,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "啟用後，已開封的物品將在計算庫存數量時被排除"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "När detta är aktiverat räknas öppnade poster som saknade när det beräknas om produkten understiger sitt minsta lagersaldo"
           }
         }
       }
@@ -93926,6 +93947,12 @@
             "value" : "Quando ativado, você sempre deve inserir o valor incluindo casas decimais, o separador decimal será adicionado automaticamente com base na quantidade de casas decimais permitidas"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "När detta är aktiverat måste du alltid ange värdet inklusive decimaler. Decimaltecknet läggs till automatiskt utifrån antalet tillåtna decimaler"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -93942,12 +93969,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "啟用後，輸入的數值必須包含小數位數，小數點將根據設定的小數位數被自動加入"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "När detta är aktiverat måste du alltid ange värdet inklusive decimaler. Decimaltecknet läggs till automatiskt utifrån antalet tillåtna decimaler"
           }
         }
       }
