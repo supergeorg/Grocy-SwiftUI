@@ -16,8 +16,6 @@ struct AppSidebarNavigation: View {
 
     /// The stock overview at launch, which the detail shows without a selection too, so the sidebar marks it.
     @State private var selection: NavigationItem? = .stockOverview
-    /// The detail's path, so screens can push values onto it (`pushNavigationValue`).
-    @State private var detailPath = NavigationPath()
 
     var body: some View {
         NavigationSplitView(
@@ -27,15 +25,8 @@ struct AppSidebarNavigation: View {
                     .serverStatusBar(isShown: grocyVM.connectionProblem != nil)
             },
             detail: {
-                NavigationStack(path: $detailPath) {
+                NavigationStack {
                     Navigation(selection: $selection)
-                }
-                .environment(\.pushNavigationValue) { value in
-                    detailPath.append(value)
-                }
-                // Another place starts at its root.
-                .onChange(of: selection) {
-                    detailPath = NavigationPath()
                 }
                 #if os(iOS)
                     // Collapsed (iPhone), the sidebar isn't visible on the screens opened from it, so they show it too.

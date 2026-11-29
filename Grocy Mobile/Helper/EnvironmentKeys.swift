@@ -28,14 +28,6 @@ extension EnvironmentValues {
     }
 }
 
-extension EnvironmentValues {
-    /// Pushes a value onto the surrounding navigation stack's path, like a `NavigationLink(value:)`, for screens that
-    /// open a value without a link (a double click in a Mac table, a copied product). A view pushed with
-    /// `navigationDestination(item:)` isn't on the path, so value links inside it (the product form's sub-pages)
-    /// wouldn't open. Nil outside a stack with a path.
-    @Entry var pushNavigationValue: ((any Hashable) -> Void)? = nil
-}
-
 func isRunningOnSimulator() -> Bool {
     #if targetEnvironment(simulator)
         return true

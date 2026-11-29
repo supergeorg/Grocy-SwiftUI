@@ -39,6 +39,10 @@ struct MDProductFormView: View {
     @State private var isSuccessful: Bool? = nil
     @State private var errorMessage: String? = nil
     @State private var userfieldChanges = UserfieldChanges()
+    #if os(macOS)
+        @State private var showBarcodesSheet = false
+        @State private var showPictureSheet = false
+    #endif
 
     /// Suggestions that started before the form opened, e.g. in the recipe import.
     private var suggester: ProductPropertySuggester?
@@ -297,139 +301,220 @@ struct MDProductFormView: View {
         }
     }
 
-    var body: some View {
-        List {
-            if isSuccessful == false, let errorMessage {
-                ErrorMessageView(errorMessage: errorMessage)
+    /// A list with links to the sub-pages on iPhone and iPad, one grouped form with every part on the Mac.
+    @ViewBuilder
+    private var formContainer: some View {
+        #if os(macOS)
+            Form {
+                formContent
             }
-            MyTextField(
-                textToEdit: $product.name,
-                description: "Name",
-                isCorrect: $isNameCorrect,
-                leadingIcon: MySymbols.name,
-                emptyMessage: "A name is required",
-                errorMessage: "Name already exists"
-            )
-            .onChange(of: product.name) {
-                isNameCorrect = checkNameCorrect()
-            }
-
-            if useAppleIntelligence && AppleIntelligenceStatus.isAppleIntelligenceAvailable {
-                appleIntelligenceSection
-            }
-
-            if !queuedBarcode.isEmpty && existingProduct == nil {
-                Section("Barcode") {
-                    MyTextField(
-                        textToEdit: $queuedBarcode,
-                        description: "Barcode",
-                        isCorrect: $isBarcodeCorrect,
-                        leadingIcon: MySymbols.barcode,
-                        errorMessage: "The barcode is invalid or already in use."
-                    )
-                    .onChange(of: queuedBarcode) {
-                        isBarcodeCorrect = checkBarcodeCorrect()
-                    }
-                    .disabled(true)
-                    if foundExternalBarcode == nil && (externalBarcodeState == nil || externalBarcodeState == .error) {
-                        Button(
-                            action: {
-                                Task {
-                                    barcodeLookupApplied = false
-                                    externalBarcodeState = .searching
-                                    do {
-                                        foundExternalBarcode = try await grocyVM.externalBarcodeLookup(barcode: queuedBarcode)
-                                        if foundExternalBarcode != nil {
-                                            externalBarcodeState = .success
-                                        } else {
-                                            externalBarcodeState = .notFound
-                                        }
-                                    } catch {
-                                        GrocyLogger.error("\(error)")
-                                        externalBarcodeState = .error
-                                    }
+            .formStyle(.grouped)
+            .sheet(isPresented: $showBarcodesSheet) {
+                NavigationStack {
+                    barcodePropertiesView
+                        .toolbar {
+                            ToolbarItem(placement: .confirmationAction) {
+                                Button("Done") {
+                                    showBarcodesSheet = false
                                 }
-                            },
-                            label: {
-                                Label("External barcode lookup", systemImage: MySymbols.search)
                             }
-                        )
-                    }
-                    if !barcodeLookupApplied {
-                        switch externalBarcodeState {
-                        case .searching:
-                            ProgressView()
-                                .progressViewStyle(.circular)
-                        case .success:
-                            if let foundExternalBarcode {
-                                DisclosureGroup(
-                                    content: {
-                                        if let locationID = foundExternalBarcode.locationID {
-                                            LabeledContent(
-                                                content: {
-                                                    Text(mdLocations.first(where: { $0.id == locationID })?.name ?? String(locationID))
-                                                },
-                                                label: {
-                                                    Label("Default location", systemImage: MySymbols.location)
-                                                }
-                                            )
-                                            .foregroundStyle(.primary)
-                                        }
-                                        if let quIDStock = foundExternalBarcode.quIDStock {
-                                            LabeledContent(
-                                                content: {
-                                                    Text(mdQuantityUnits.first(where: { $0.id == quIDStock })?.name ?? String(quIDStock))
-                                                },
-                                                label: {
-                                                    Label("Quantity unit stock", systemImage: MySymbols.quantityUnit)
-                                                }
-                                            )
-                                            .foregroundStyle(.primary)
-                                        }
-                                        if let quIDPurchase = foundExternalBarcode.quIDPurchase {
-                                            LabeledContent(
-                                                content: {
-                                                    Text(mdQuantityUnits.first(where: { $0.id == quIDPurchase })?.name ?? String(quIDPurchase))
-                                                },
-                                                label: {
-                                                    Label("Default quantity unit purchase", systemImage: MySymbols.quantityUnit)
-                                                }
-                                            )
-                                            .foregroundStyle(.primary)
-                                        }
-                                        if let imageURL = foundExternalBarcode.imageURL {
-                                            AsyncImage(url: URL(string: imageURL))
-                                        }
-                                    },
-                                    label: {
-                                        Text(foundExternalBarcode.name)
-                                    }
-                                )
-                                Button(
-                                    action: {
-                                        barcodeLookupApplied = true
-                                        product.name = foundExternalBarcode.name
-                                        product.locationID = foundExternalBarcode.locationID ?? product.locationID
-                                        product.quIDPurchase = foundExternalBarcode.quIDPurchase ?? product.quIDPurchase
-                                        product.quIDStock = foundExternalBarcode.quIDStock ?? product.quIDStock
-                                        product.quIDPrice = foundExternalBarcode.quIDStock ?? product.quIDPrice
-                                        product.quIDConsume = foundExternalBarcode.quIDStock ?? product.quIDConsume
-                                    },
-                                    label: {
-                                        Label("Apply", systemImage: MySymbols.save)
-                                    }
-                                )
-                            }
-                        case .error:
-                            Text("Error while executing the barcode lookup plugin").foregroundStyle(.red)
-                        case .notFound:
-                            Text("Nothing was found for the given barcode").foregroundStyle(.red)
-                        default: EmptyView()
                         }
+                }
+                .presentationSizing(.form)
+            }
+            .sheet(isPresented: $showPictureSheet) {
+                NavigationStack {
+                    MDProductPictureFormView(existingProduct: existingProduct, pictureFileName: $product.pictureFileName)
+                        .toolbar {
+                            ToolbarItem(placement: .confirmationAction) {
+                                Button("Done") {
+                                    showPictureSheet = false
+                                }
+                            }
+                        }
+                }
+                .presentationSizing(.form)
+            }
+        #else
+            List {
+                formContent
+            }
+        #endif
+    }
+
+    @ViewBuilder
+    private var formContent: some View {
+        if isSuccessful == false, let errorMessage {
+            ErrorMessageView(errorMessage: errorMessage)
+        }
+        MyTextField(
+            textToEdit: $product.name,
+            description: "Name",
+            isCorrect: $isNameCorrect,
+            leadingIcon: MySymbols.name,
+            emptyMessage: "A name is required",
+            errorMessage: "Name already exists"
+        )
+        .onChange(of: product.name) {
+            isNameCorrect = checkNameCorrect()
+        }
+
+        if useAppleIntelligence && AppleIntelligenceStatus.isAppleIntelligenceAvailable {
+            appleIntelligenceSection
+        }
+
+        if !queuedBarcode.isEmpty && existingProduct == nil {
+            Section("Barcode") {
+                MyTextField(
+                    textToEdit: $queuedBarcode,
+                    description: "Barcode",
+                    isCorrect: $isBarcodeCorrect,
+                    leadingIcon: MySymbols.barcode,
+                    errorMessage: "The barcode is invalid or already in use."
+                )
+                .onChange(of: queuedBarcode) {
+                    isBarcodeCorrect = checkBarcodeCorrect()
+                }
+                .disabled(true)
+                if foundExternalBarcode == nil && (externalBarcodeState == nil || externalBarcodeState == .error) {
+                    Button(
+                        action: {
+                            Task {
+                                barcodeLookupApplied = false
+                                externalBarcodeState = .searching
+                                do {
+                                    foundExternalBarcode = try await grocyVM.externalBarcodeLookup(barcode: queuedBarcode)
+                                    if foundExternalBarcode != nil {
+                                        externalBarcodeState = .success
+                                    } else {
+                                        externalBarcodeState = .notFound
+                                    }
+                                } catch {
+                                    GrocyLogger.error("\(error)")
+                                    externalBarcodeState = .error
+                                }
+                            }
+                        },
+                        label: {
+                            Label("External barcode lookup", systemImage: MySymbols.search)
+                        }
+                    )
+                }
+                if !barcodeLookupApplied {
+                    switch externalBarcodeState {
+                    case .searching:
+                        ProgressView()
+                            .progressViewStyle(.circular)
+                    case .success:
+                        if let foundExternalBarcode {
+                            DisclosureGroup(
+                                content: {
+                                    if let locationID = foundExternalBarcode.locationID {
+                                        LabeledContent(
+                                            content: {
+                                                Text(mdLocations.first(where: { $0.id == locationID })?.name ?? String(locationID))
+                                            },
+                                            label: {
+                                                Label("Default location", systemImage: MySymbols.location)
+                                            }
+                                        )
+                                        .foregroundStyle(.primary)
+                                    }
+                                    if let quIDStock = foundExternalBarcode.quIDStock {
+                                        LabeledContent(
+                                            content: {
+                                                Text(mdQuantityUnits.first(where: { $0.id == quIDStock })?.name ?? String(quIDStock))
+                                            },
+                                            label: {
+                                                Label("Quantity unit stock", systemImage: MySymbols.quantityUnit)
+                                            }
+                                        )
+                                        .foregroundStyle(.primary)
+                                    }
+                                    if let quIDPurchase = foundExternalBarcode.quIDPurchase {
+                                        LabeledContent(
+                                            content: {
+                                                Text(mdQuantityUnits.first(where: { $0.id == quIDPurchase })?.name ?? String(quIDPurchase))
+                                            },
+                                            label: {
+                                                Label("Default quantity unit purchase", systemImage: MySymbols.quantityUnit)
+                                            }
+                                        )
+                                        .foregroundStyle(.primary)
+                                    }
+                                    if let imageURL = foundExternalBarcode.imageURL {
+                                        AsyncImage(url: URL(string: imageURL))
+                                    }
+                                },
+                                label: {
+                                    Text(foundExternalBarcode.name)
+                                }
+                            )
+                            Button(
+                                action: {
+                                    barcodeLookupApplied = true
+                                    product.name = foundExternalBarcode.name
+                                    product.locationID = foundExternalBarcode.locationID ?? product.locationID
+                                    product.quIDPurchase = foundExternalBarcode.quIDPurchase ?? product.quIDPurchase
+                                    product.quIDStock = foundExternalBarcode.quIDStock ?? product.quIDStock
+                                    product.quIDPrice = foundExternalBarcode.quIDStock ?? product.quIDPrice
+                                    product.quIDConsume = foundExternalBarcode.quIDStock ?? product.quIDConsume
+                                },
+                                label: {
+                                    Label("Apply", systemImage: MySymbols.save)
+                                }
+                            )
+                        }
+                    case .error:
+                        Text("Error while executing the barcode lookup plugin").foregroundStyle(.red)
+                    case .notFound:
+                        Text("Nothing was found for the given barcode").foregroundStyle(.red)
+                    default: EmptyView()
                     }
                 }
             }
+        }
 
+        #if os(macOS)
+            // The Mac shows every part on one page, like Grocy web's product form: sub-pages drilled into are
+            // an iPhone pattern.
+            Section("Optional properties") {
+                optionalPropertiesContent
+            }
+            Section(features.locationTracking ? LocalizedStringKey("Default location") : LocalizedStringKey("Default store")) {
+                locationPropertiesContent
+            }
+            if features.dueDateTracking || features.openedTracking || features.freezing {
+                Section("Due date") {
+                    dueDatePropertiesContent
+                }
+            }
+            Section("Quantity units") {
+                quantityUnitPropertiesContent
+            }
+            Section("Amounts") {
+                amountPropertiesContent
+            }
+            Section("Barcodes") {
+                if queuedBarcode.isEmpty || createBarcode == false {
+                    LabeledContent {
+                        Button("Edit…") {
+                            showBarcodesSheet = true
+                        }
+                        .disabled(existingProduct == nil)
+                    } label: {
+                        MyLabelWithSubtitle(
+                            title: "Barcodes",
+                            subTitle: existingProduct == nil ? "Product is not on server" : "",
+                            systemImage: MySymbols.barcode,
+                            hideSubtitle: existingProduct != nil
+                        )
+                    }
+                } else {
+                    MyLabelWithSubtitle(title: "\(Text("Barcode")): \(queuedBarcode)", systemImage: MySymbols.barcode)
+                }
+            }
+        #else
             Section {
                 NavigationLink(
                     value: MDProductFormPart.optional,
@@ -503,181 +588,209 @@ struct MDProductFormView: View {
                     MyLabelWithSubtitle(title: "\(Text("Barcode")): \(queuedBarcode)", systemImage: MySymbols.barcode)
                 }
             }
-            UserfieldsSection(entity: ObjectEntities.products.rawValue, objectID: existingProduct?.id, changes: $userfieldChanges)
-        }
-        .task {
-            await updateData()
-            useFirstLocationWithoutLocationTracking()
-            self.isNameCorrect = checkNameCorrect()
-            // Suggestions that were ready before the form opened
-            applySuggestions()
-        }
-        .onChange(of: activeSuggester.suggestions) {
-            applySuggestions()
-        }
+        #endif
+        UserfieldsSection(entity: ObjectEntities.products.rawValue, objectID: existingProduct?.id, changes: $userfieldChanges)
+    }
 
-        .navigationTitle(existingProduct == nil ? "Create product" : "Edit product")
-        .toolbar(content: {
-            if existingProduct == nil {
-                ToolbarItem(
-                    placement: .cancellationAction,
-                    content: {
-                        Button(
-                            role: .cancel,
-                            action: {
-                                finishForm()
-                            }
-                        )
-                        .keyboardShortcut(.cancelAction)
-                    }
-                )
+    var body: some View {
+        formContainer
+            .task {
+                await updateData()
+                useFirstLocationWithoutLocationTracking()
+                self.isNameCorrect = checkNameCorrect()
+                // Suggestions that were ready before the form opened
+                applySuggestions()
             }
-            ToolbarItem(placement: .confirmationAction) {
-                Button(
-                    role: .confirm,
-                    action: {
-                        Task {
-                            await saveProduct()
+            .onChange(of: activeSuggester.suggestions) {
+                applySuggestions()
+            }
+
+            .navigationTitle(existingProduct == nil ? "Create product" : "Edit product")
+            .toolbar(content: {
+                if existingProduct == nil {
+                    ToolbarItem(
+                        placement: .cancellationAction,
+                        content: {
+                            Button(
+                                role: .cancel,
+                                action: {
+                                    finishForm()
+                                }
+                            )
+                            .keyboardShortcut(.cancelAction)
                         }
-                    },
-                    label: {
-                        // Label style is left to the system, so the confirm button gets the standard Liquid Glass look.
-                        // While it runs, the icon becomes an animated progress symbol. It stays an image: with a ProgressView as its icon,
-                        // the item loses its icon and leaves iPhone Duo's vertical bar for a text-only button at the bottom.
-                        Label("Save", systemImage: isProcessing ? MySymbols.progress : MySymbols.save)
-                            .symbolEffect(.variableColor.iterative, isActive: isProcessing)
+                    )
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(
+                        role: .confirm,
+                        action: {
+                            Task {
+                                await saveProduct()
+                            }
+                        },
+                        label: {
+                            // Label style is left to the system, so the confirm button gets the standard Liquid Glass look.
+                            // While it runs, the icon becomes an animated progress symbol. It stays an image: with a ProgressView as its icon,
+                            // the item loses its icon and leaves iPhone Duo's vertical bar for a text-only button at the bottom.
+                            Label("Save", systemImage: isProcessing ? MySymbols.progress : MySymbols.save)
+                                .symbolEffect(.variableColor.iterative, isActive: isProcessing)
+                        }
+                    )
+                    .disabled(!isFormValid || isProcessing)
+                    .keyboardShortcut(.defaultAction)
+                }
+            })
+            .navigationDestination(
+                for: MDProductFormPart.self,
+                destination: { formPart in
+                    switch formPart {
+                    case .optional:
+                        optionalPropertiesView
+                    case .location:
+                        locationPropertiesView
+                    case .dueDate:
+                        dueDatePropertiesView
+                    case .quantityUnit:
+                        quantityUnitPropertiesView
+                    case .amount:
+                        amountPropertiesView
+                    case .barcode:
+                        barcodePropertiesView
+                    case .productPicture:
+                        MDProductPictureFormView(existingProduct: existingProduct, pictureFileName: $product.pictureFileName)
                     }
-                )
-                .disabled(!isFormValid || isProcessing)
-                .keyboardShortcut(.defaultAction)
-            }
-        })
-        .navigationDestination(
-            for: MDProductFormPart.self,
-            destination: { formPart in
-                switch formPart {
-                case .optional:
-                    optionalPropertiesView
-                case .location:
-                    locationPropertiesView
-                case .dueDate:
-                    dueDatePropertiesView
-                case .quantityUnit:
-                    quantityUnitPropertiesView
-                case .amount:
-                    amountPropertiesView
-                case .barcode:
-                    barcodePropertiesView
-                case .productPicture:
-                    MDProductPictureFormView(existingProduct: existingProduct, pictureFileName: $product.pictureFileName)
+                }
+            )
+            .onChange(of: isSuccessful) {
+                if isSuccessful == true {
+                    finishForm()
                 }
             }
-        )
-        .onChange(of: isSuccessful) {
-            if isSuccessful == true {
-                finishForm()
-            }
-        }
-        .sensoryFeedback(.success, trigger: isSuccessful == true)
-        .sensoryFeedback(.error, trigger: isSuccessful == false)
+            .sensoryFeedback(.success, trigger: isSuccessful == true)
+            .sensoryFeedback(.error, trigger: isSuccessful == false)
     }
 
     var optionalPropertiesView: some View {
         Form {
-            // Active
-            MyToggle(isOn: $product.active, description: "Active", descriptionInfo: nil, icon: MySymbols.active)
+            optionalPropertiesContent
+        }
+        .formStyle(.grouped)
+        .navigationTitle("Optional properties")
+    }
 
-            // Parent Product
-            ProductField(productID: $product.parentProductID, description: "Parent product", icon: MySymbols.parentProduct)
+    /// The fields of the sub-page, also a section of the Mac's one-page form.
+    @ViewBuilder
+    private var optionalPropertiesContent: some View {
+        // Active
+        MyToggle(isOn: $product.active, description: "Active", descriptionInfo: nil, icon: MySymbols.active)
 
-            // Product Description
-            MyTextField(
-                textToEdit: $product.mdProductDescription,
-                description: "Description",
-                isCorrect: Binding.constant(true),
-                leadingIcon: MySymbols.description
+        // Parent Product
+        ProductField(productID: $product.parentProductID, description: "Parent product", icon: MySymbols.parentProduct)
+
+        // Product Description
+        MyTextField(
+            textToEdit: $product.mdProductDescription,
+            description: "Description",
+            isCorrect: Binding.constant(true),
+            leadingIcon: MySymbols.description
+        )
+
+        // Product group
+        Picker(
+            selection: $product.productGroupID,
+            label: Label {
+                Text("Product group")
+            } icon: {
+                Image(systemName: MySymbols.productGroup).foregroundStyle(.primary)
+            },
+            content: {
+                Text("").tag(nil as Int?)
+                ForEach(mdProductGroups.filter({ $0.active }), id: \.id) { grocyProductGroup in
+                    Text(grocyProductGroup.name).tag(grocyProductGroup.id as Int?)
+                }
+            }
+        )
+
+        // Energy
+        MyDoubleStepperOptional(
+            amount: $product.calories,
+            description: "\(Text("Energy")) (kcal)",
+            descriptionInfo: "Per stock quantity unit",
+            minAmount: 0,
+            amountStep: 1,
+            amountName: "kcal",
+            systemImage: MySymbols.energy
+        )
+
+        // Don't show on stock overview
+        MyToggle(
+            isOn: $product.hideOnStockOverview,
+            description: "Never show on stock overview",
+            descriptionInfo:
+                "The stock overview page lists all products which are currently in-stock or below their min. stock amount - enable this to hide this product there always",
+            icon: MySymbols.stockOverview
+        )
+
+        // Disable own stock
+        MyToggle(
+            isOn: $product.noOwnStock,
+            description: "Disable own stock",
+            descriptionInfo:
+                "When enabled, this product can't have own stock, means it will not be selectable on purchase (useful for parent products which are just used as a summary/total view of the child products)",
+            icon: MySymbols.stockOverview
+        )
+
+        // Product should not be frozen
+        if features.freezing {
+            MyToggle(
+                isOn: $product.shouldNotBeFrozen,
+                description: "Should not be frozen",
+                descriptionInfo: "When enabled, on moving this product to a freezer location (so when freezing it), a warning will be shown",
+                icon: MySymbols.freezing
             )
+        }
 
-            // Product group
+        // Stock entry labels, printed by the server
+        if features.labelPrinter {
             Picker(
-                selection: $product.productGroupID,
-                label: Label {
-                    Text("Product group")
-                } icon: {
-                    Image(systemName: MySymbols.productGroup).foregroundStyle(.primary)
-                },
+                selection: Binding(
+                    get: { product.defaultStockLabelType ?? 0 },
+                    set: { product.defaultStockLabelType = $0 }
+                ),
+                label: Label("Default stock entry label", systemImage: MySymbols.stockLabel)
+                    .foregroundStyle(.primary),
                 content: {
-                    Text("").tag(nil as Int?)
-                    ForEach(mdProductGroups.filter({ $0.active }), id: \.id) { grocyProductGroup in
-                        Text(grocyProductGroup.name).tag(grocyProductGroup.id as Int?)
-                    }
+                    Text("No label").tag(0)
+                    Text("Single label").tag(1)
+                    Text("Label per unit").tag(2)
                 }
             )
 
-            // Energy
-            MyDoubleStepperOptional(
-                amount: $product.calories,
-                description: "\(Text("Energy")) (kcal)",
-                descriptionInfo: "Per stock quantity unit",
-                minAmount: 0,
-                amountStep: 1,
-                amountName: "kcal",
-                systemImage: MySymbols.energy
-            )
-
-            // Don't show on stock overview
             MyToggle(
-                isOn: $product.hideOnStockOverview,
-                description: "Never show on stock overview",
-                descriptionInfo:
-                    "The stock overview page lists all products which are currently in-stock or below their min. stock amount - enable this to hide this product there always",
-                icon: MySymbols.stockOverview
+                isOn: $product.autoReprintStockLabel,
+                description: "Auto reprint stock entry label",
+                descriptionInfo: "When enabled, a new stock entry label is printed when a stock entry of this product is changed",
+                icon: MySymbols.printLabel
             )
+        }
 
-            // Disable own stock
-            MyToggle(
-                isOn: $product.noOwnStock,
-                description: "Disable own stock",
-                descriptionInfo:
-                    "When enabled, this product can't have own stock, means it will not be selectable on purchase (useful for parent products which are just used as a summary/total view of the child products)",
-                icon: MySymbols.stockOverview
-            )
-
-            // Product should not be frozen
-            if features.freezing {
-                MyToggle(
-                    isOn: $product.shouldNotBeFrozen,
-                    description: "Should not be frozen",
-                    descriptionInfo: "When enabled, on moving this product to a freezer location (so when freezing it), a warning will be shown",
-                    icon: MySymbols.freezing
+        // Product picture
+        #if os(macOS)
+            // The Mac's form has no sub-pages: the picture is edited in a sheet.
+            LabeledContent {
+                Button("Edit…") {
+                    showPictureSheet = true
+                }
+                .disabled(existingProduct == nil)
+            } label: {
+                MyLabelWithSubtitle(
+                    title: "Product picture",
+                    subTitle: (product.pictureFileName ?? "").isEmpty ? "No product picture" : "Product picture found",
+                    systemImage: MySymbols.picture
                 )
             }
-
-            // Stock entry labels, printed by the server
-            if features.labelPrinter {
-                Picker(
-                    selection: Binding(
-                        get: { product.defaultStockLabelType ?? 0 },
-                        set: { product.defaultStockLabelType = $0 }
-                    ),
-                    label: Label("Default stock entry label", systemImage: MySymbols.stockLabel)
-                        .foregroundStyle(.primary),
-                    content: {
-                        Text("No label").tag(0)
-                        Text("Single label").tag(1)
-                        Text("Label per unit").tag(2)
-                    }
-                )
-
-                MyToggle(
-                    isOn: $product.autoReprintStockLabel,
-                    description: "Auto reprint stock entry label",
-                    descriptionInfo: "When enabled, a new stock entry label is printed when a stock entry of this product is changed",
-                    icon: MySymbols.printLabel
-                )
-            }
-
-            // Product picture
+        #else
             NavigationLink(
                 value: MDProductFormPart.productPicture,
                 label: {
@@ -689,397 +802,419 @@ struct MDProductFormView: View {
                 }
             )
             .disabled(existingProduct == nil)
-        }
-        .formStyle(.grouped)
-        .navigationTitle("Optional properties")
+        #endif
     }
 
     var locationPropertiesView: some View {
         Form {
-            if features.locationTracking {
-                // Default Location - REQUIRED
-                Picker(
-                    selection: $product.locationID,
-                    content: {
-                        Text("").tag(-1)
-                        ForEach(mdLocations.filter({ $0.active }), id: \.id) { grocyLocation in
-                            Text(grocyLocation.name).tag(grocyLocation.id)
-                        }
-                    },
-                    label: {
-                        Label("Default location", systemImage: MySymbols.location)
-                            .foregroundStyle(.primary)
-                        if product.locationID == -1 {
-                            Text("A location is required")
-                                .foregroundStyle(.red)
-                        }
-                    }
-                )
-                // Default consume location
-                Picker(
-                    selection: $product.defaultConsumeLocationID,
-                    content: {
-                        // Nil, not -1: Grocy stores the empty field as no location.
-                        Text("").tag(nil as Int?)
-                        ForEach(mdLocations.filter({ $0.active }), id: \.id) { grocyLocation in
-                            Text(grocyLocation.name).tag(grocyLocation.id as Int?)
-                        }
-                    },
-                    label: {
-                        Label {
-                            HStack {
-                                Text("Default consume location")
-                                FieldDescription(description: "Stock entries at this location will be consumed first")
-                            }
-                        } icon: {
-                            Image(systemName: MySymbols.location)
-                                .foregroundStyle(.primary)
-                        }
-                    }
-                )
-
-                // Move on open
-                if features.openedTracking, product.defaultConsumeLocationID != nil {
-                    MyToggle(
-                        isOn: $product.moveOnOpen,
-                        description: "Move on open",
-                        descriptionInfo:
-                            "When enabled, on marking this product as opened, the corresponding amount will be moved to the default consume location",
-                        icon: MySymbols.transfer
-                    )
-                }
-            }
-
-            // Default Store
-            Picker(
-                selection: $product.storeID,
-                content: {
-                    Text("").tag(nil as Int?)
-                    ForEach(mdStores.filter({ $0.active }), id: \.id) { grocyStore in
-                        Text(grocyStore.name).tag(grocyStore.id as Int?)
-                    }
-                },
-                label: {
-                    Label("Default store", systemImage: MySymbols.store)
-                        .foregroundStyle(.primary)
-                }
-            )
-
-            // The price type the purchase form starts with
-            Picker(
-                selection: $product.defaultPurchasePriceType,
-                content: {
-                    Text("Unspecified").tag(PurchasePriceType.unspecified)
-                    Text("Unit price").tag(PurchasePriceType.unitPrice)
-                    Text("Total price").tag(PurchasePriceType.totalPrice)
-                },
-                label: {
-                    Label("Default purchase price type", systemImage: MySymbols.price)
-                        .foregroundStyle(.primary)
-                }
-            )
+            locationPropertiesContent
         }
         .formStyle(.grouped)
         .navigationTitle(features.locationTracking ? LocalizedStringKey("Default location") : LocalizedStringKey("Default store"))
     }
 
+    /// The fields of the sub-page, also a section of the Mac's one-page form.
+    @ViewBuilder
+    private var locationPropertiesContent: some View {
+        if features.locationTracking {
+            // Default Location - REQUIRED
+            Picker(
+                selection: $product.locationID,
+                content: {
+                    Text("").tag(-1)
+                    ForEach(mdLocations.filter({ $0.active }), id: \.id) { grocyLocation in
+                        Text(grocyLocation.name).tag(grocyLocation.id)
+                    }
+                },
+                label: {
+                    Label("Default location", systemImage: MySymbols.location)
+                        .foregroundStyle(.primary)
+                    if product.locationID == -1 {
+                        Text("A location is required")
+                            .foregroundStyle(.red)
+                    }
+                }
+            )
+            // Default consume location
+            Picker(
+                selection: $product.defaultConsumeLocationID,
+                content: {
+                    // Nil, not -1: Grocy stores the empty field as no location.
+                    Text("").tag(nil as Int?)
+                    ForEach(mdLocations.filter({ $0.active }), id: \.id) { grocyLocation in
+                        Text(grocyLocation.name).tag(grocyLocation.id as Int?)
+                    }
+                },
+                label: {
+                    Label {
+                        HStack {
+                            Text("Default consume location")
+                            FieldDescription(description: "Stock entries at this location will be consumed first")
+                        }
+                    } icon: {
+                        Image(systemName: MySymbols.location)
+                            .foregroundStyle(.primary)
+                    }
+                }
+            )
+
+            // Move on open
+            if features.openedTracking, product.defaultConsumeLocationID != nil {
+                MyToggle(
+                    isOn: $product.moveOnOpen,
+                    description: "Move on open",
+                    descriptionInfo:
+                        "When enabled, on marking this product as opened, the corresponding amount will be moved to the default consume location",
+                    icon: MySymbols.transfer
+                )
+            }
+        }
+
+        // Default Store
+        Picker(
+            selection: $product.storeID,
+            content: {
+                Text("").tag(nil as Int?)
+                ForEach(mdStores.filter({ $0.active }), id: \.id) { grocyStore in
+                    Text(grocyStore.name).tag(grocyStore.id as Int?)
+                }
+            },
+            label: {
+                Label("Default store", systemImage: MySymbols.store)
+                    .foregroundStyle(.primary)
+            }
+        )
+
+        // The price type the purchase form starts with
+        Picker(
+            selection: $product.defaultPurchasePriceType,
+            content: {
+                Text("Unspecified").tag(PurchasePriceType.unspecified)
+                Text("Unit price").tag(PurchasePriceType.unitPrice)
+                Text("Total price").tag(PurchasePriceType.totalPrice)
+            },
+            label: {
+                Label("Default purchase price type", systemImage: MySymbols.price)
+                    .foregroundStyle(.primary)
+            }
+        )
+    }
+
     var dueDatePropertiesView: some View {
         Form {
-            if features.dueDateTracking {
-                VStack(alignment: .leading) {
-                    Text("Due date type")
-                        .font(.headline)
-                    // Due Type, default best before
-                    Picker(
-                        "",
-                        selection: $product.dueType,
-                        content: {
-                            Text("Best before date")
-                                .tag(DueType.bestBefore)
-                            Text("Expiration date")
-                                .tag(DueType.expires)
-                        }
-                    )
-                    .pickerStyle(.segmented)
-                }
-
-                // Default due days
-                MyIntStepper(
-                    amount: $product.defaultDueDays,
-                    description: "Default due days",
-                    helpText:
-                        "For purchases this amount of days will be added to today for the due date suggestion (-1 means that this product will be never overdue)",
-                    minAmount: -1,
-                    amountName: product.defaultDueDays == 1 ? "Day" : "Days",
-                    systemImage: MySymbols.date
-                )
-            }
-
-            // Default due days afer opening
-            if features.openedTracking {
-                MyIntStepper(
-                    amount: $product.defaultDueDaysAfterOpen,
-                    description: "Default due days after opened",
-                    helpText:
-                        "When this product was marked as opened, the due date will be replaced by today + this amount of days (a value of 0 disables this)",
-                    minAmount: 0,
-                    amountName: product.defaultDueDaysAfterOpen == 1 ? "Day" : "Days",
-                    systemImage: MySymbols.date
-                )
-            }
-
-            // Default due days after freezing
-            if features.freezing {
-                MyIntStepper(
-                    amount: $product.defaultDueDaysAfterFreezing,
-                    description: "Default due days after freezing",
-                    helpText:
-                        "On moving this product to a freezer location (so when freezing it), the due date will be replaced by today + this amount of days",
-                    minAmount: -1,
-                    amountName: product.defaultDueDaysAfterFreezing == 1 ? "Day" : "Days",
-                    errorMessage:
-                        "This cannot be lower than \(Double(-1.0).formatted(.number.precision(.fractionLength(0...4)))) and needs to be a valid number with max. \(Int(0)) decimal places",
-                    systemImage: MySymbols.freezing
-                )
-
-                // Default due days after thawing
-                MyIntStepper(
-                    amount: $product.defaultDueDaysAfterThawing,
-                    description: "Default due days after thawing",
-                    helpText:
-                        "On moving this product from a freezer location (so when thawing it), the due date will be replaced by today + this amount of days",
-                    minAmount: 0,
-                    amountName: product.defaultDueDaysAfterThawing == 1 ? "Day" : "Days",
-                    errorMessage:
-                        "This cannot be lower than \(Double(0.0).formatted(.number.precision(.fractionLength(0...4)))) and needs to be a valid number with max. \(Int(0)) decimal places",
-                    systemImage: MySymbols.thawing
-                )
-            }
+            dueDatePropertiesContent
         }
         .formStyle(.grouped)
         .navigationTitle("Due date")
     }
 
-    var quantityUnitPropertiesView: some View {
-        Form {
-            // Default Quantity Unit Stock - REQUIRED
-            Picker(
-                selection: $product.quIDStock,
-                content: {
-                    Text("").tag(-1)
-                    ForEach(mdQuantityUnits.filter({ $0.active }), id: \.id) { grocyQuantityUnit in
-                        Text(grocyQuantityUnit.name).tag(grocyQuantityUnit.id)
+    /// The fields of the sub-page, also a section of the Mac's one-page form.
+    @ViewBuilder
+    private var dueDatePropertiesContent: some View {
+        if features.dueDateTracking {
+            VStack(alignment: .leading) {
+                Text("Due date type")
+                    .font(.headline)
+                // Due Type, default best before
+                Picker(
+                    "",
+                    selection: $product.dueType,
+                    content: {
+                        Text("Best before date")
+                            .tag(DueType.bestBefore)
+                        Text("Expiration date")
+                            .tag(DueType.expires)
                     }
-                },
-                label: {
-                    Label {
-                        HStack {
-                            Text("Quantity unit stock")
-                            FieldDescription(description: "Quantity unit stock cannot be changed after first purchase")
-                        }
-                    } icon: {
-                        Image(systemName: MySymbols.quantityUnit).foregroundStyle(.primary)
-                    }
-
-                    if product.quIDStock == -1 {
-                        Text("A quantity unit is required")
-                            .foregroundStyle(.red)
-                    }
-                }
-            )
-            // Like Grocy's web form: the other units follow the stock unit while they're unset or still the same as it (#199).
-            .onChange(of: product.quIDStock) { oldQuIDStock, newQuIDStock in
-                guard newQuIDStock != -1 else { return }
-                if product.quIDPurchase == -1 || product.quIDPurchase == oldQuIDStock {
-                    product.quIDPurchase = newQuIDStock
-                }
-                if product.quIDConsume == -1 || product.quIDConsume == oldQuIDStock {
-                    product.quIDConsume = newQuIDStock
-                }
-                if product.quIDPrice == -1 || product.quIDPrice == oldQuIDStock {
-                    product.quIDPrice = newQuIDStock
-                }
+                )
+                .pickerStyle(.segmented)
             }
 
-            // Default Quantity Unit Purchase - REQUIRED
-            Picker(
-                selection: $product.quIDPurchase,
-                content: {
-                    Text("")
-                        .tag(-1)
-                    ForEach(mdQuantityUnits.filter({ $0.active }), id: \.id) { grocyQuantityUnit in
-                        Text(grocyQuantityUnit.name)
-                            .tag(grocyQuantityUnit.id)
-                    }
-                },
-                label: {
-                    Label {
-                        HStack {
-                            Text("Default quantity unit purchase")
-                            FieldDescription(description: "This is the default quantity unit used when adding this product to the shopping list")
-                        }
-                    } icon: {
-                        Image(systemName: MySymbols.quantityUnit).foregroundStyle(.primary)
-                    }
-                    if product.quIDPurchase == -1 {
-                        Text("A quantity unit is required")
-                            .foregroundStyle(.red)
-                    }
-                }
+            // Default due days
+            MyIntStepper(
+                amount: $product.defaultDueDays,
+                description: "Default due days",
+                helpText:
+                    "For purchases this amount of days will be added to today for the due date suggestion (-1 means that this product will be never overdue)",
+                minAmount: -1,
+                amountName: product.defaultDueDays == 1 ? "Day" : "Days",
+                systemImage: MySymbols.date
+            )
+        }
+
+        // Default due days afer opening
+        if features.openedTracking {
+            MyIntStepper(
+                amount: $product.defaultDueDaysAfterOpen,
+                description: "Default due days after opened",
+                helpText:
+                    "When this product was marked as opened, the due date will be replaced by today + this amount of days (a value of 0 disables this)",
+                minAmount: 0,
+                amountName: product.defaultDueDaysAfterOpen == 1 ? "Day" : "Days",
+                systemImage: MySymbols.date
+            )
+        }
+
+        // Default due days after freezing
+        if features.freezing {
+            MyIntStepper(
+                amount: $product.defaultDueDaysAfterFreezing,
+                description: "Default due days after freezing",
+                helpText:
+                    "On moving this product to a freezer location (so when freezing it), the due date will be replaced by today + this amount of days",
+                minAmount: -1,
+                amountName: product.defaultDueDaysAfterFreezing == 1 ? "Day" : "Days",
+                errorMessage:
+                    "This cannot be lower than \(Double(-1.0).formatted(.number.precision(.fractionLength(0...4)))) and needs to be a valid number with max. \(Int(0)) decimal places",
+                systemImage: MySymbols.freezing
             )
 
-            // Default Quantity Unit Consume - REQUIRED
-            Picker(
-                selection: $product.quIDConsume,
-                content: {
-                    Text("")
-                        .tag(-1)
-                    ForEach(mdQuantityUnits.filter({ $0.active }), id: \.id) { grocyQuantityUnit in
-                        Text(grocyQuantityUnit.name)
-                            .tag(grocyQuantityUnit.id)
-                    }
-                },
-                label: {
-                    Label {
-                        HStack {
-                            Text("Default quantity unit consume")
-                            FieldDescription(description: "This is the default quantity unit used when consuming this product")
-                        }
-                    } icon: {
-                        Image(systemName: MySymbols.quantityUnit).foregroundStyle(.primary)
-                    }
-                    if product.quIDConsume == -1 {
-                        Text("A quantity unit is required")
-                            .foregroundStyle(.red)
-                    }
-                }
+            // Default due days after thawing
+            MyIntStepper(
+                amount: $product.defaultDueDaysAfterThawing,
+                description: "Default due days after thawing",
+                helpText:
+                    "On moving this product from a freezer location (so when thawing it), the due date will be replaced by today + this amount of days",
+                minAmount: 0,
+                amountName: product.defaultDueDaysAfterThawing == 1 ? "Day" : "Days",
+                errorMessage:
+                    "This cannot be lower than \(Double(0.0).formatted(.number.precision(.fractionLength(0...4)))) and needs to be a valid number with max. \(Int(0)) decimal places",
+                systemImage: MySymbols.thawing
             )
+        }
+    }
 
-            // Default Quantity Unit Price - REQUIRED
-            Picker(
-                selection: $product.quIDPrice,
-                content: {
-                    Text("")
-                        .tag(-1)
-                    ForEach(mdQuantityUnits.filter({ $0.active }), id: \.id) { grocyQuantityUnit in
-                        Text(grocyQuantityUnit.name)
-                            .tag(grocyQuantityUnit.id)
-                    }
-                },
-                label: {
-                    Label {
-                        HStack {
-                            Text("Quantity unit for prices")
-                            FieldDescription(description: "When displaying prices for this product, they will be related to this quantity unit")
-                        }
-                    } icon: {
-                        Image(systemName: MySymbols.quantityUnit).foregroundStyle(.primary)
-                    }
-                    if product.quIDPrice == -1 {
-                        Text("A quantity unit is required")
-                            .foregroundStyle(.red)
-                    }
-
-                }
-            )
-
+    var quantityUnitPropertiesView: some View {
+        Form {
+            quantityUnitPropertiesContent
         }
         .formStyle(.grouped)
         .navigationTitle("Quantity units")
     }
 
-    var amountPropertiesView: some View {
-        Form {
-            // Min Stock amount
-            MyDoubleStepper(
-                amount: $product.minStockAmount,
-                description: "Minimum stock amount",
-                minAmount: 0,
-                amountStep: 1,
-                amountName: currentQUStock?.name ?? "QU",
-                systemImage: MySymbols.amount
-            )
+    /// The fields of the sub-page, also a section of the Mac's one-page form.
+    @ViewBuilder
+    private var quantityUnitPropertiesContent: some View {
+        // Default Quantity Unit Stock - REQUIRED
+        Picker(
+            selection: $product.quIDStock,
+            content: {
+                Text("").tag(-1)
+                ForEach(mdQuantityUnits.filter({ $0.active }), id: \.id) { grocyQuantityUnit in
+                    Text(grocyQuantityUnit.name).tag(grocyQuantityUnit.id)
+                }
+            },
+            label: {
+                Label {
+                    HStack {
+                        Text("Quantity unit stock")
+                        FieldDescription(description: "Quantity unit stock cannot be changed after first purchase")
+                    }
+                } icon: {
+                    Image(systemName: MySymbols.quantityUnit).foregroundStyle(.primary)
+                }
 
-            // Accumulate sub products min stock amount
-            MyToggle(
-                isOn: $product.cumulateMinStockAmountOfSubProducts,
-                description: "Accumulate sub products min. stock amount",
-                descriptionInfo:
-                    "If enabled, the min. stock amount of sub products will be accumulated into this product, means the sub product will never be \"missing\", only this product",
-                icon: MySymbols.accumulate
-            )
-
-            // Treat opened as out of stock
-            if features.openedTracking {
-                MyToggle(
-                    isOn: $product.treatOpenedAsOutOfStock,
-                    description: "Treat opened as out of stock",
-                    descriptionInfo: "When enabled, opened items will be counted as missing for calculating if this product is below its minimum stock amount",
-                    icon: MySymbols.stockOverview
-                )
-            }
-
-            // Quick consume amount
-            MyDoubleStepperOptional(
-                amount: $product.quickConsumeAmount,
-                description: "Quick consume amount",
-                descriptionInfo: "This amount is used for the \"quick consume button\" on the stock overview page (related to quantity unit stock)",
-                minAmount: 0.0001,
-                amountStep: 1.0,
-                amountName: nil,
-                systemImage: MySymbols.consume
-            )
-
-            // Can't be opened
-            if features.openedTracking {
-                MyToggle(isOn: $product.disableOpen, description: "Can't be opened", icon: MySymbols.open)
-            }
-
-            // Quick open amount
-            if features.openedTracking && !product.disableOpen {
-                MyDoubleStepperOptional(
-                    amount: $product.quickOpenAmount,
-                    description: "Quick open amount",
-                    descriptionInfo: "This amount is used for the \"quick open button\" on the stock overview page (related to quantity unit stock)",
-                    minAmount: 0.0001,
-                    amountStep: 1.0,
-                    amountName: nil,
-                    systemImage: MySymbols.open
-                )
-            }
-
-            // Tare weight
-            Group {
-                MyToggle(
-                    isOn: $product.enableTareWeightHandling,
-                    description: "Enable tare weight handling",
-                    descriptionInfo:
-                        "This is useful e.g. for flour in jars - on purchase/consume/inventory you always weigh the whole jar, the amount to be posted is then automatically calculated based on what is in stock and the tare weight defined below",
-                    icon: MySymbols.tareWeight
-                )
-
-                if product.enableTareWeightHandling {
-                    MyDoubleStepperOptional(
-                        amount: $product.tareWeight,
-                        description: "Tare weight",
-                        minAmount: 0,
-                        amountStep: 1,
-                        amountName: currentQUStock?.name ?? "QU",
-                        systemImage: MySymbols.tareWeight
-                    )
+                if product.quIDStock == -1 {
+                    Text("A quantity unit is required")
+                        .foregroundStyle(.red)
                 }
             }
+        )
+        // Like Grocy's web form: the other units follow the stock unit while they're unset or still the same as it (#199).
+        .onChange(of: product.quIDStock) { oldQuIDStock, newQuIDStock in
+            guard newQuIDStock != -1 else { return }
+            if product.quIDPurchase == -1 || product.quIDPurchase == oldQuIDStock {
+                product.quIDPurchase = newQuIDStock
+            }
+            if product.quIDConsume == -1 || product.quIDConsume == oldQuIDStock {
+                product.quIDConsume = newQuIDStock
+            }
+            if product.quIDPrice == -1 || product.quIDPrice == oldQuIDStock {
+                product.quIDPrice = newQuIDStock
+            }
+        }
 
-            // Check stock fulfillment for recipes
-            MyToggle(
-                isOn: $product.notCheckStockFulfillmentForRecipes,
-                description: "Disable stock fulfillment checking for this ingredient",
-                descriptionInfo: "This will be used as the default setting when adding this product as a recipe ingredient",
-                icon: MySymbols.recipe
-            )
+        // Default Quantity Unit Purchase - REQUIRED
+        Picker(
+            selection: $product.quIDPurchase,
+            content: {
+                Text("")
+                    .tag(-1)
+                ForEach(mdQuantityUnits.filter({ $0.active }), id: \.id) { grocyQuantityUnit in
+                    Text(grocyQuantityUnit.name)
+                        .tag(grocyQuantityUnit.id)
+                }
+            },
+            label: {
+                Label {
+                    HStack {
+                        Text("Default quantity unit purchase")
+                        FieldDescription(description: "This is the default quantity unit used when adding this product to the shopping list")
+                    }
+                } icon: {
+                    Image(systemName: MySymbols.quantityUnit).foregroundStyle(.primary)
+                }
+                if product.quIDPurchase == -1 {
+                    Text("A quantity unit is required")
+                        .foregroundStyle(.red)
+                }
+            }
+        )
+
+        // Default Quantity Unit Consume - REQUIRED
+        Picker(
+            selection: $product.quIDConsume,
+            content: {
+                Text("")
+                    .tag(-1)
+                ForEach(mdQuantityUnits.filter({ $0.active }), id: \.id) { grocyQuantityUnit in
+                    Text(grocyQuantityUnit.name)
+                        .tag(grocyQuantityUnit.id)
+                }
+            },
+            label: {
+                Label {
+                    HStack {
+                        Text("Default quantity unit consume")
+                        FieldDescription(description: "This is the default quantity unit used when consuming this product")
+                    }
+                } icon: {
+                    Image(systemName: MySymbols.quantityUnit).foregroundStyle(.primary)
+                }
+                if product.quIDConsume == -1 {
+                    Text("A quantity unit is required")
+                        .foregroundStyle(.red)
+                }
+            }
+        )
+
+        // Default Quantity Unit Price - REQUIRED
+        Picker(
+            selection: $product.quIDPrice,
+            content: {
+                Text("")
+                    .tag(-1)
+                ForEach(mdQuantityUnits.filter({ $0.active }), id: \.id) { grocyQuantityUnit in
+                    Text(grocyQuantityUnit.name)
+                        .tag(grocyQuantityUnit.id)
+                }
+            },
+            label: {
+                Label {
+                    HStack {
+                        Text("Quantity unit for prices")
+                        FieldDescription(description: "When displaying prices for this product, they will be related to this quantity unit")
+                    }
+                } icon: {
+                    Image(systemName: MySymbols.quantityUnit).foregroundStyle(.primary)
+                }
+                if product.quIDPrice == -1 {
+                    Text("A quantity unit is required")
+                        .foregroundStyle(.red)
+                }
+
+            }
+        )
+
+    }
+
+    var amountPropertiesView: some View {
+        Form {
+            amountPropertiesContent
         }
         .formStyle(.grouped)
         .navigationTitle("Amounts")
+    }
+
+    /// The fields of the sub-page, also a section of the Mac's one-page form.
+    @ViewBuilder
+    private var amountPropertiesContent: some View {
+        // Min Stock amount
+        MyDoubleStepper(
+            amount: $product.minStockAmount,
+            description: "Minimum stock amount",
+            minAmount: 0,
+            amountStep: 1,
+            amountName: currentQUStock?.name ?? "QU",
+            systemImage: MySymbols.amount
+        )
+
+        // Accumulate sub products min stock amount
+        MyToggle(
+            isOn: $product.cumulateMinStockAmountOfSubProducts,
+            description: "Accumulate sub products min. stock amount",
+            descriptionInfo:
+                "If enabled, the min. stock amount of sub products will be accumulated into this product, means the sub product will never be \"missing\", only this product",
+            icon: MySymbols.accumulate
+        )
+
+        // Treat opened as out of stock
+        if features.openedTracking {
+            MyToggle(
+                isOn: $product.treatOpenedAsOutOfStock,
+                description: "Treat opened as out of stock",
+                descriptionInfo: "When enabled, opened items will be counted as missing for calculating if this product is below its minimum stock amount",
+                icon: MySymbols.stockOverview
+            )
+        }
+
+        // Quick consume amount
+        MyDoubleStepperOptional(
+            amount: $product.quickConsumeAmount,
+            description: "Quick consume amount",
+            descriptionInfo: "This amount is used for the \"quick consume button\" on the stock overview page (related to quantity unit stock)",
+            minAmount: 0.0001,
+            amountStep: 1.0,
+            amountName: nil,
+            systemImage: MySymbols.consume
+        )
+
+        // Can't be opened
+        if features.openedTracking {
+            MyToggle(isOn: $product.disableOpen, description: "Can't be opened", icon: MySymbols.open)
+        }
+
+        // Quick open amount
+        if features.openedTracking && !product.disableOpen {
+            MyDoubleStepperOptional(
+                amount: $product.quickOpenAmount,
+                description: "Quick open amount",
+                descriptionInfo: "This amount is used for the \"quick open button\" on the stock overview page (related to quantity unit stock)",
+                minAmount: 0.0001,
+                amountStep: 1.0,
+                amountName: nil,
+                systemImage: MySymbols.open
+            )
+        }
+
+        // Tare weight
+        Group {
+            MyToggle(
+                isOn: $product.enableTareWeightHandling,
+                description: "Enable tare weight handling",
+                descriptionInfo:
+                    "This is useful e.g. for flour in jars - on purchase/consume/inventory you always weigh the whole jar, the amount to be posted is then automatically calculated based on what is in stock and the tare weight defined below",
+                icon: MySymbols.tareWeight
+            )
+
+            if product.enableTareWeightHandling {
+                MyDoubleStepperOptional(
+                    amount: $product.tareWeight,
+                    description: "Tare weight",
+                    minAmount: 0,
+                    amountStep: 1,
+                    amountName: currentQUStock?.name ?? "QU",
+                    systemImage: MySymbols.tareWeight
+                )
+            }
+        }
+
+        // Check stock fulfillment for recipes
+        MyToggle(
+            isOn: $product.notCheckStockFulfillmentForRecipes,
+            description: "Disable stock fulfillment checking for this ingredient",
+            descriptionInfo: "This will be used as the default setting when adding this product as a recipe ingredient",
+            icon: MySymbols.recipe
+        )
     }
 
     var barcodePropertiesView: some View {

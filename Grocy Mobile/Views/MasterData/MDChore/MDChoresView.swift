@@ -15,7 +15,6 @@ struct MDChoresView: View {
     @State private var searchString: String = ""
     #if os(macOS)
         @AppStorage("MDChoresView.macLayout") private var layout: TableLayout = .table
-        @Environment(\.pushNavigationValue) private var pushNavigationValue
         /// The object a double click in the table opens.
         @State private var openedObject: MDChore?
     #endif
@@ -112,15 +111,7 @@ struct MDChoresView: View {
                 ],
                 webTable: .chores,
                 storageKey: "MDChoresView.tableColumns",
-                onOpen: { id in
-                    // Pushed onto the path, so value links inside the form open too; without a path, as an item.
-                    let object = mdChores.first(where: { $0.id == id })
-                    if let object, let pushNavigationValue {
-                        pushNavigationValue(object)
-                    } else {
-                        openedObject = object
-                    }
-                },
+                onOpen: { id in openedObject = mdChores.first(where: { $0.id == id }) },
                 onDelete: { id in
                     if let object = mdChores.first(where: { $0.id == id }) {
                         deleteItem(itemToDelete: object)

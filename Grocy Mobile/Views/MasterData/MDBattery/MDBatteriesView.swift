@@ -15,7 +15,6 @@ struct MDBatteriesView: View {
     @State private var searchString: String = ""
     #if os(macOS)
         @AppStorage("MDBatteriesView.macLayout") private var layout: TableLayout = .table
-        @Environment(\.pushNavigationValue) private var pushNavigationValue
         /// The object a double click in the table opens.
         @State private var openedObject: MDBattery?
     #endif
@@ -100,15 +99,7 @@ struct MDBatteriesView: View {
                 ],
                 webTable: .batteries,
                 storageKey: "MDBatteriesView.tableColumns",
-                onOpen: { id in
-                    // Pushed onto the path, so value links inside the form open too; without a path, as an item.
-                    let object = mdBatteries.first(where: { $0.id == id })
-                    if let object, let pushNavigationValue {
-                        pushNavigationValue(object)
-                    } else {
-                        openedObject = object
-                    }
-                },
+                onOpen: { id in openedObject = mdBatteries.first(where: { $0.id == id }) },
                 onDelete: { id in
                     if let object = mdBatteries.first(where: { $0.id == id }) {
                         deleteItem(itemToDelete: object)

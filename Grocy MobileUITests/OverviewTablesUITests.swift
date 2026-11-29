@@ -140,9 +140,20 @@ final class OverviewTablesUITests: GrocyUITestCase {
             }
         }
 
-        /// A product opened from the products table shows the sub-pages of its form.
+        /// A product opened from the products table shows its whole form on one page, the barcodes in a sheet.
         @MainActor
-        func testProductFormSubPagesFromTable() async throws {
+        func testProductFormFromTable() async throws {
+            try await checkProductForm(layout: "table")
+        }
+
+        /// The same from the products list.
+        @MainActor
+        func testProductFormFromList() async throws {
+            try await checkProductForm(layout: "list")
+        }
+
+        @MainActor
+        private func checkProductForm(layout: String) async throws {
             let suffix = UUID().uuidString.prefix(8)
             let name = "UI test product \(suffix)"
             let locationID = try await createObject("locations", ["name": "UI test location \(suffix)"])
@@ -152,23 +163,38 @@ final class OverviewTablesUITests: GrocyUITestCase {
                 ["name": name, "location_id": locationID, "qu_id_purchase": unitID, "qu_id_stock": unitID, "qu_id_consume": unitID, "qu_id_price": unitID]
             )
 
-            let app = launchApp(macLayout: "table")
+            let app = launchApp(macLayout: layout)
             openMasterData("Products", in: app)
-            let table = showTable(in: app)
-            let row = table.descendants(matching: .any).matching(NSPredicate(format: "value CONTAINS %@ OR label CONTAINS %@", name, name)).firstMatch
-            XCTAssertTrue(row.waitForExistence(timeout: 15), "The product isn't in the table.\n\(table.debugDescription)")
-            row.doubleClick()
+            if layout == "table" {
+                let table = showTable(in: app)
+                let row = table.descendants(matching: .any).matching(NSPredicate(format: "value CONTAINS %@ OR label CONTAINS %@", name, name)).firstMatch
+                XCTAssertTrue(row.waitForExistence(timeout: 15), "The product isn't in the table.\n\(table.debugDescription)")
+                row.doubleClick()
+            } else {
+                let row = element(in: app, labelContaining: name)
+                XCTAssertTrue(row.waitForExistence(timeout: 15), "The product isn't in the list.")
+                row.click()
+            }
 
-            for (part, field) in [("Amount", "Minimum stock amount"), ("Optional properties", "Active")] {
-                let link = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", part)).firstMatch
-                XCTAssertTrue(link.waitForExistence(timeout: 10), "No \"\(part)\" in the product form.\n\(app.debugDescription)")
-                link.click()
+            // Every part is on the form's page, no sub-page to open.
+            for field in ["Active", "Default location", "Quantity unit stock", "Minimum stock amount"] {
                 let fieldElement = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@ OR value BEGINSWITH %@", field, field))
                     .firstMatch
-                XCTAssertTrue(fieldElement.waitForExistence(timeout: 10), "\"\(part)\" didn't open.\n\(app.debugDescription)")
-                attachScreenshot(of: app, named: "Product form – \(part)")
-                // Back to the form.
-                app.toolbars.buttons["Back"].firstMatch.click()
+                XCTAssertTrue(fieldElement.waitForExistence(timeout: 10), "\(layout): no \"\(field)\" on the product form.\n\(app.debugDescription)")
+            }
+            attachScreenshot(of: app, named: "Product form from the \(layout)")
+
+            // The barcodes open in a sheet, as often as asked.
+            for _ in 1...2 {
+                let editButtons = app.buttons.matching(NSPredicate(format: "label == %@", "Edit…"))
+                XCTAssertTrue(editButtons.firstMatch.waitForExistence(timeout: 10), "\(layout): no \"Edit…\" button.\n\(app.debugDescription)")
+                // The picture's button comes first, the barcodes' last.
+                editButtons.element(boundBy: editButtons.count - 1).click()
+                let sheet = app.sheets.firstMatch
+                XCTAssertTrue(sheet.waitForExistence(timeout: 10), "\(layout): the barcodes didn't open.")
+                attachScreenshot(of: app, named: "Product barcodes from the \(layout)")
+                sheet.buttons["Done"].firstMatch.click()
+                XCTAssertTrue(sheet.waitForNonExistence(timeout: 5), "\(layout): the barcodes didn't close.")
             }
         }
 
