@@ -34,6 +34,16 @@
       },
       "shouldTranslate" : false
     },
+    "\"%@\" will be deleted. This can't be undone." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ wird gelöscht. Das kann nicht rückgängig gemacht werden."
+          }
+        }
+      }
+    },
     "%.1f" : {
 
     },
@@ -11221,6 +11231,26 @@
     "Adds this place as a tab" : {
 
     },
+    "After merging, all occurences of this product will be replaced by the kept product (means this product will not exist anymore)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach dem Zusammenführen werden alle Referenzen auf dieses Produkt durch das zu behaltende Produkt ersetzt (d. h. dieses Produkt existiert dann nicht mehr)"
+          }
+        }
+      }
+    },
+    "After merging, this product will be kept" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach der Zusammenführung wird dieses Produkt erhalten bleiben"
+          }
+        }
+      }
+    },
     "Align left" : {
       "localizations" : {
         "de" : {
@@ -19709,6 +19739,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wähle die smarte Navigation, eigene Tabs oder die Seitenleiste. Die Suche findet Bestand, Produkte, Rezepte und Stammdaten."
+          }
+        }
+      }
+    },
+    "Choose two different products" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle zwei verschiedene Produkte"
           }
         }
       }
@@ -46292,6 +46332,26 @@
         }
       }
     },
+    "Last price (Total)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzter Preis (Gesamt)"
+          }
+        }
+      }
+    },
+    "Last price (Unit)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzter Preis (Einheit)"
+          }
+        }
+      }
+    },
     "Last purchased" : {
       "localizations" : {
         "ca" : {
@@ -46332,26 +46392,6 @@
         },
         "es" : {
           "stringUnit" : {
-    "Last price (Total)" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Letzter Preis (Gesamt)"
-          }
-        }
-      }
-    },
-    "Last price (Unit)" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Letzter Preis (Einheit)"
-          }
-        }
-      }
-    },
             "state" : "translated",
             "value" : "Última compra"
           }
@@ -49958,6 +49998,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "代表每 %@ 包含 %@"
+          }
+        }
+      }
+    },
+    "Merge" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zusammenführen"
+          }
+        }
+      }
+    },
+    "Merge \"%@\" into \"%@\"?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ mit „%@“ zusammenführen?"
+          }
+        }
+      }
+    },
+    "Merge products" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Produkte zusammenführen"
           }
         }
       }
@@ -62496,6 +62566,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "找到物品图片"
+          }
+        }
+      }
+    },
+    "Product to keep" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Produkt, das behalten werden soll"
+          }
+        }
+      }
+    },
+    "Product to remove" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Produkt, das entfernt werden soll"
           }
         }
       }

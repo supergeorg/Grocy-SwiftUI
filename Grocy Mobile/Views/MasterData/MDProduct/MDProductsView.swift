@@ -40,6 +40,13 @@ struct MDProductsView: View {
     @State private var copyErrorMessage: String? = nil
     /// Shows a product's overview (and the stock actions it offers) in a sheet, like the stock overview.
     @State private var stockInteractionRouter = StockInteractionNavigationRouter()
+    /// The product a merge starts from, as the product to keep.
+    @State private var productToMerge: MergeRequest?
+
+    private struct MergeRequest: Identifiable {
+        var productID: Int
+        var id: Int { productID }
+    }
 
     // Fetch the data with a dynamic predicate
     var mdProducts: MDProducts {
@@ -159,6 +166,9 @@ struct MDProductsView: View {
                     } label: {
                         Label("Copy", systemImage: MySymbols.duplicate)
                     }
+                    Button("Merge", systemImage: MySymbols.merge) {
+                        productToMerge = MergeRequest(productID: product.id)
+                    }
                     Button(role: .destructive) {
                         deleteItem(itemToDelete: product)
                     } label: {
@@ -185,6 +195,7 @@ struct MDProductsView: View {
                             .text(mdProductGroups.first(where: { $0.id == object.productGroupID })?.name ?? ""),
                             .text(mdStores.first(where: { $0.id == object.storeID })?.name ?? ""),
                             .text(GrocyCode(entityType: .product, entityID: object.id, stockID: nil).string),
+                            .productPicture(object.pictureFileName ?? ""),
                         ]
                     )
                 },
@@ -195,8 +206,8 @@ struct MDProductsView: View {
                     MasterDataTableColumn(id: "quantityUnitStock", title: "Quantity unit stock", webIndex: 5),
                     MasterDataTableColumn(id: "productGroup", title: "Product group", webIndex: 6),
                     MasterDataTableColumn(id: "defaultStore", title: "Default store", webIndex: 7, isHiddenByDefault: true),
-                            .productPicture(object.pictureFileName ?? ""),
                     MasterDataTableColumn(id: "grocycode", title: "Grocycode", webIndex: 8, isHiddenByDefault: true),
+                    MasterDataTableColumn(id: "picture", title: "Product picture", webIndex: 9, isHiddenByDefault: true),
                 ],
                 webTable: .products,
                 storageKey: "MDProductsView.tableColumns",
@@ -206,8 +217,10 @@ struct MDProductsView: View {
                         if let object = mdProducts.first(where: { $0.id == id }) {
                             showOverview(of: object)
                         }
-                    }
-                    MasterDataTableColumn(id: "picture", title: "Product picture", webIndex: 9, isHiddenByDefault: true),
+                    },
+                    MasterDataTableAction(title: "Merge", systemImage: MySymbols.merge) { id in
+                        productToMerge = MergeRequest(productID: id)
+                    },
                 ],
                 onCopy: { id in
                     if let object = mdProducts.first(where: { $0.id == id }) {
@@ -342,6 +355,14 @@ struct MDProductsView: View {
         })
         .navigationTitle("Products")
         .stockInteractionSheet(router: stockInteractionRouter)
+        .sheet(item: $productToMerge) { request in
+            NavigationStack {
+                MDProductMergeView(productToKeepID: request.productID)
+            }
+            #if os(macOS)
+                .presentationSizing(.form)
+            #endif
+        }
         .sheet(
             isPresented: $showAddProduct,
             content: {

@@ -270,6 +270,65 @@ final class OverviewTablesUITests: GrocyUITestCase {
             try await checkProductOverview(layout: "list")
         }
 
+        /// The products table merges a product into another one, from the kept product's context menu.
+        @MainActor
+        func testProductMergeFromTable() async throws {
+            let suffix = UUID().uuidString.prefix(8)
+            let keepName = "UI test keep \(suffix)"
+            let removeName = "UI test remove \(suffix)"
+            let locationID = try await createObject("locations", ["name": "UI test location \(suffix)"])
+            let unitID = try await createObject("quantity_units", ["name": "UI test unit \(suffix)"])
+            let units: [String: Any] = [
+                "location_id": locationID, "qu_id_purchase": unitID, "qu_id_stock": unitID, "qu_id_consume": unitID, "qu_id_price": unitID,
+            ]
+            let keepID = try await createObject("products", units.merging(["name": keepName]) { $1 })
+            let removeID = try await createObject("products", units.merging(["name": removeName]) { $1 })
+            _ = try await createObject("product_barcodes", ["product_id": removeID, "barcode": "ui-merge-\(suffix)"])
+
+            let app = launchApp(macLayout: "table")
+            openMasterData("Products", in: app)
+            let table = showTable(in: app)
+            let row = table.descendants(matching: .any).matching(NSPredicate(format: "value CONTAINS %@ OR label CONTAINS %@", keepName, keepName)).firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: 15), "The product isn't shown.\n\(app.debugDescription)")
+            row.rightClick()
+            let merge = app.menuItems["Merge"].firstMatch
+            XCTAssertTrue(merge.waitForExistence(timeout: 5), "No \"Merge\" in the context menu.\n\(app.debugDescription)")
+            merge.click()
+
+            let sheet = app.sheets.firstMatch
+            XCTAssertTrue(sheet.waitForExistence(timeout: 10), "The merge form didn't open.\n\(app.debugDescription)")
+            // The product the merge started from is the one to keep.
+            let kept = sheet.descendants(matching: .any).matching(NSPredicate(format: "value CONTAINS %@ OR label CONTAINS %@", keepName, keepName)).firstMatch
+            XCTAssertTrue(kept.waitForExistence(timeout: 5), "The product to keep isn't preset.\n\(sheet.debugDescription)")
+            // On the Mac, the product fields are pop-up buttons; the second is the product to remove.
+            let removeField = sheet.popUpButtons.element(boundBy: 1)
+            XCTAssertTrue(removeField.waitForExistence(timeout: 5), "No product to remove.\n\(sheet.debugDescription)")
+            removeField.click()
+            let choice = app.menuItems[removeName].firstMatch
+            XCTAssertTrue(choice.waitForExistence(timeout: 10), "The product to remove can't be chosen.\n\(app.debugDescription)")
+            choice.click()
+            attachScreenshot(of: app, named: "Merge products")
+
+            let confirm = sheet.buttons["Merge"].firstMatch
+            XCTAssertTrue(confirm.waitForExistence(timeout: 10), "No merge button.\n\(sheet.debugDescription)")
+            confirm.click()
+            let alertMerge = app.descendants(matching: .any).matching(
+                NSPredicate(format: "elementType == %d AND label == %@", XCUIElement.ElementType.button.rawValue, "Merge")
+            )
+            .allElementsBoundByIndex.last
+            let alertButton = try XCTUnwrap(alertMerge, "The merge isn't confirmed.\n\(app.debugDescription)")
+            alertButton.click()
+            XCTAssertTrue(sheet.waitForNonExistence(timeout: 15), "The merge form didn't close.\n\(app.debugDescription)")
+
+            let products = try JSONSerialization.jsonObject(with: try await callAPI("objects/products", method: "GET")) as? [[String: Any]] ?? []
+            let ids = products.compactMap { ($0["id"] as? Int) ?? Int("\($0["id"] ?? "")") }
+            XCTAssertTrue(ids.contains(keepID), "The kept product is gone.")
+            XCTAssertFalse(ids.contains(removeID), "The removed product still exists.")
+            let barcodes = try JSONSerialization.jsonObject(with: try await callAPI("objects/product_barcodes", method: "GET")) as? [[String: Any]] ?? []
+            let barcode = barcodes.first { ($0["barcode"] as? String) == "ui-merge-\(suffix)" }
+            XCTAssertEqual(barcode.flatMap { ($0["product_id"] as? Int) ?? Int("\($0["product_id"] ?? "")") }, keepID, "The barcode didn't move.")
+        }
+
         @MainActor
         private func checkProductOverview(layout: String) async throws {
             let suffix = UUID().uuidString.prefix(8)

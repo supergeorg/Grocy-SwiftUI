@@ -122,6 +122,8 @@ nonisolated struct MySymbols {
     static let warning = "exclamationmark.triangle.fill"
     static let error = "xmark.circle.fill"
     static let duplicate = "document.on.document"
+    /// Merging two objects into one, like products.
+    static let merge = "arrow.triangle.merge"
 
     static let qrScan = "qrcode.viewfinder"
     static let barcodeScan = "barcode.viewfinder"

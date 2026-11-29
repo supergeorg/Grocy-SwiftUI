@@ -1407,4 +1407,10 @@ class GrocyViewModel {
     func copyProduct(productID: Int) async throws -> Int {
         try await grocyApi.copyProduct(id: productID).createdObjectID
     }
+
+    /// Merges a product into another, like Grocy web: its stock, journal, barcodes, conversions, recipe ingredients,
+    /// meal plan and shopping list entries go to the kept product, then it's deleted.
+    func mergeProducts(keepID: Int, removeID: Int) async throws {
+        try await grocyApi.mergeProducts(keepID: keepID, removeID: removeID)
+    }
 }
