@@ -13,6 +13,11 @@ struct MDTaskCategoriesView: View {
     @Environment(\.modelContext) private var modelContext
 
     @State private var searchString: String = ""
+    #if os(macOS)
+        @AppStorage("MDTaskCategoriesView.macLayout") private var layout: TableLayout = .list
+        /// The object a double click in the table opens.
+        @State private var openedObject: MDTaskCategory?
+    #endif
     @State private var showAddTaskCategory: Bool = false
     /// The form for a new object zooms out of the create button.
     @Namespace private var addTransition
@@ -74,7 +79,7 @@ struct MDTaskCategoriesView: View {
         }
     }
 
-    var body: some View {
+    private var objectsList: some View {
         List {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count > 0 {
                 ServerProblemView()
@@ -96,6 +101,53 @@ struct MDTaskCategoriesView: View {
                 )
             }
         }
+    }
+
+    #if os(macOS)
+        /// The list as a table (experimental), with the same search.
+        private var objectsTable: some View {
+            MasterDataTableView(
+                items: mdTaskCategories.map { object in
+                    MasterDataTableItem(id: object.id, name: object.name, values: [.text(object.mdTaskCategoryDescription)])
+                },
+                columns: [
+                    MasterDataTableColumn(id: "description", title: "Description", webIndex: 2)
+                ],
+                webTable: .taskCategories,
+                storageKey: "MDTaskCategoriesView.tableColumns",
+                onOpen: { id in openedObject = mdTaskCategories.first(where: { $0.id == id }) },
+                onDelete: { id in
+                    if let object = mdTaskCategories.first(where: { $0.id == id }) {
+                        deleteItem(itemToDelete: object)
+                    }
+                }
+            )
+        }
+    #endif
+
+    @ViewBuilder
+    private var objectsContent: some View {
+        #if os(macOS)
+            if layout == .table {
+                objectsTable
+            } else {
+                objectsList
+            }
+        #else
+            objectsList
+        #endif
+    }
+
+    var body: some View {
+        // A group, so the list or the table gets the overlay, the toolbar and the sheets.
+        Group {
+            objectsContent
+        }
+        #if os(macOS)
+            .navigationDestination(item: $openedObject) { object in
+                MDTaskCategoryFormView(existingTaskCategory: object)
+            }
+        #endif
         .overlay {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 {
                 if mdTaskCategoriesCount == 0 {
@@ -141,6 +193,11 @@ struct MDTaskCategoriesView: View {
         }
         .searchable(text: $searchString, prompt: "Search")
         .toolbar(content: {
+            #if os(macOS)
+                ToolbarItem(placement: .navigation) {
+                    TableLayoutPicker(layout: $layout)
+                }
+            #endif
             ToolbarItem(
                 placement: .primaryAction,
                 content: {

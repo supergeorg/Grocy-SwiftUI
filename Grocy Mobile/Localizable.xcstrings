@@ -19496,6 +19496,16 @@
     "Charge cycle interval" : {
 
     },
+    "Charge cycle interval (days)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ladezyklusintervall (Tage)"
+          }
+        }
+      }
+    },
     "Charge cycles count" : {
       "localizations" : {
         "ca" : {
@@ -61334,6 +61344,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "物品"
+          }
+        }
+      }
+    },
+    "Product count" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Produktanzahl"
           }
         }
       }

@@ -1,0 +1,157 @@
+//
+//  OverviewTablesUITests.swift
+//  Grocy MobileUITests
+//
+//  Created by Georg Meißner on 29.11.26.
+//
+
+import XCTest
+
+/// The shopping list, the chores, tasks and batteries overviews and the master data lists as tables on the Mac
+/// (experimental), against a local Grocy test server (see `GrocyUITestCase`).
+final class OverviewTablesUITests: GrocyUITestCase {
+    #if os(macOS)
+        @MainActor
+        func testOverviewTables() async throws {
+            let suffix = UUID().uuidString.prefix(8)
+            let note = "UI test note \(suffix)"
+            let chore = "UI test chore \(suffix)"
+            let task = "UI test task \(suffix)"
+            let battery = "UI test battery \(suffix)"
+            _ = try await createObject("shopping_list", ["note": note, "amount": 2, "shopping_list_id": 1])
+            _ = try await createObject("chores", ["name": chore, "period_type": "manually"])
+            _ = try await createObject("tasks", ["name": task])
+            _ = try await createObject("batteries", ["name": battery, "charge_interval_days": 0])
+
+            let app = launchApp()
+            let overviews: [(entry: String, name: String, columns: [String])] = [
+                ("Shopping list", note, ["Done", "Amount"]),
+                ("Chores overview", chore, ["Chore", "Status", "Next estimated tracking", "Last tracked"]),
+                ("Tasks", task, ["Done", "Task", "Status", "Due", "Category", "Assigned to"]),
+                ("Batteries overview", battery, ["Battery", "Status", "Used in", "Last charged", "Next planned charge cycle"]),
+            ]
+            for overview in overviews {
+                openSidebarEntry(overview.entry, in: app)
+                let table = showTable(in: app)
+                for column in overview.columns {
+                    XCTAssertTrue(
+                        table.buttons[column].firstMatch.waitForExistence(timeout: 5),
+                        "\(overview.entry): no \"\(column)\" column.\n\(table.debugDescription)"
+                    )
+                }
+                let row = table.descendants(matching: .any).matching(
+                    NSPredicate(format: "value CONTAINS %@ OR label CONTAINS %@", overview.name, overview.name)
+                )
+                .firstMatch
+                XCTAssertTrue(row.waitForExistence(timeout: 15), "\(overview.entry): \"\(overview.name)\" isn't in the table.\n\(table.debugDescription)")
+                attachScreenshot(of: app, named: "\(overview.entry) table")
+                // The context menu has the row's actions.
+                row.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).rightClick()
+                XCTAssertTrue(app.menuItems.firstMatch.waitForExistence(timeout: 5), "\(overview.entry): no context menu.")
+                attachScreenshot(of: app, named: "\(overview.entry) table context menu")
+                app.typeKey(.escape, modifierFlags: [])
+                showList(in: app)
+            }
+        }
+
+        /// A master data list as a table, with the columns of Grocy web's saved layout, and a change saved back to it.
+        @MainActor
+        func testMasterDataTableSharesGrocyWebLayout() async throws {
+            let webStateKey = "user/settings/datatables_state_locations-table"
+            let name = "UI test location \(UUID().uuidString.prefix(8))"
+            _ = try await createObject("locations", ["name": name, "description": "Shelf by the door"])
+            // As Grocy web saves it: the description hidden. 3 columns, the test server has no userfields.
+            let state: [String: Any] = [
+                "time": 1_764_370_000_000, "start": 0, "length": 10, "order": [[1, "asc"]],
+                "columns": [["visible": true], ["visible": true], ["visible": false]],
+            ]
+            try await callAPI(webStateKey, ["value": String(decoding: try JSONSerialization.data(withJSONObject: state), as: UTF8.self)], method: "PUT")
+            addTeardownBlock {
+                try await self.callAPI(webStateKey, method: "DELETE")
+            }
+
+            let app = launchApp()
+            openMasterData("Locations", in: app)
+            let table = showTable(in: app)
+            XCTAssertTrue(table.buttons["Name"].firstMatch.waitForExistence(timeout: 5), "No name column.\n\(table.debugDescription)")
+            let row = table.descendants(matching: .any).matching(NSPredicate(format: "value CONTAINS %@ OR label CONTAINS %@", name, name)).firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: 15), "The location isn't in the table.\n\(table.debugDescription)")
+            XCTAssertFalse(table.buttons["Description"].firstMatch.waitForExistence(timeout: 3), "The description column is shown.")
+            attachScreenshot(of: app, named: "Locations table with Grocy web's layout")
+
+            // Show the description from the header's context menu: the change is saved for Grocy web.
+            table.buttons["Name"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).rightClick()
+            let descriptionItem = app.menuItems["Description"].firstMatch
+            XCTAssertTrue(descriptionItem.waitForExistence(timeout: 5), "No column menu.\n\(app.debugDescription)")
+            descriptionItem.click()
+            XCTAssertTrue(table.buttons["Description"].firstMatch.waitForExistence(timeout: 5), "The description column isn't shown.")
+            attachScreenshot(of: app, named: "Locations table with the description")
+
+            var savedColumns: [[String: Any]] = []
+            for _ in 1...10 {
+                sleep(1)
+                let data = try await callAPI(webStateKey, method: "GET")
+                let setting = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+                let saved = (setting?["value"] as? String).flatMap { try? JSONSerialization.jsonObject(with: Data($0.utf8)) } as? [String: Any]
+                savedColumns = saved?["columns"] as? [[String: Any]] ?? []
+                if savedColumns.count == 3, savedColumns[2]["visible"] as? Bool == true { break }
+            }
+            XCTAssertEqual(savedColumns.count, 3, "The layout wasn't saved with Grocy web's columns.")
+            XCTAssertEqual(savedColumns.last?["visible"] as? Bool, true, "The description isn't saved as shown.")
+            showList(in: app)
+        }
+
+        // MARK: - Helpers
+
+        @MainActor
+        private func openSidebarEntry(_ title: String, in app: XCUIApplication) {
+            let sidebar = app.outlines["Sidebar"].firstMatch
+            XCTAssertTrue(sidebar.waitForExistence(timeout: 10), "No sidebar.")
+            let entry = sidebar.buttons.matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", title, "\(title), ")).firstMatch
+            XCTAssertTrue(entry.waitForExistence(timeout: 10), "No \"\(title)\" entry in the sidebar.")
+            entry.click()
+        }
+
+        /// Switches the shown overview to the table and returns it (an outline when it has sections).
+        @MainActor
+        private func showTable(in app: XCUIApplication) -> XCUIElement {
+            let tableLayout = layoutButton(in: app, labeled: "Table (experimental)")
+            XCTAssertTrue(tableLayout.waitForExistence(timeout: 10), "No layout switch.\n\(app.debugDescription)")
+            tableLayout.click()
+            // The layout is stored in the app's settings: switch back to the list, whatever happens.
+            addTeardownBlock { @MainActor in
+                self.showList(in: app)
+            }
+            let table = app.descendants(matching: .any).matching(
+                NSPredicate(
+                    format: "(elementType == %d OR elementType == %d) AND label != %@",
+                    XCUIElement.ElementType.table.rawValue,
+                    XCUIElement.ElementType.outline.rawValue,
+                    "Sidebar"
+                )
+            ).firstMatch
+            XCTAssertTrue(table.waitForExistence(timeout: 10), "No table.\n\(app.debugDescription)")
+            return table
+        }
+
+        @MainActor
+        private func showList(in app: XCUIApplication) {
+            let listLayout = layoutButton(in: app, labeled: "List")
+            if listLayout.exists {
+                listLayout.click()
+            }
+        }
+
+        @MainActor
+        private func layoutButton(in app: XCUIApplication, labeled label: String) -> XCUIElement {
+            app.toolbars.descendants(matching: .any).matching(
+                NSPredicate(
+                    format: "label == %@ AND (elementType == %d OR elementType == %d)",
+                    label,
+                    XCUIElement.ElementType.radioButton.rawValue,
+                    XCUIElement.ElementType.button.rawValue
+                )
+            ).firstMatch
+        }
+    #endif
+}

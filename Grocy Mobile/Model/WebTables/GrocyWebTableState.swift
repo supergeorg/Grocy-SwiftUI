@@ -80,6 +80,79 @@ extension GrocyWebTable {
         hiddenColumns: [],
         defaultOrder: (4, true)
     )
+
+    /// `views/locations.blade.php`: actions, name and description.
+    static let locations = GrocyWebTable(
+        id: "locations-table",
+        fixedColumnCount: 3,
+        userfieldEntities: ["locations"],
+        hiddenColumns: [],
+        defaultOrder: (1, true)
+    )
+
+    /// `views/quantityunits.blade.php`: actions, name and description.
+    static let quantityUnits = GrocyWebTable(
+        id: "quantityunits-table",
+        fixedColumnCount: 3,
+        userfieldEntities: ["quantity_units"],
+        hiddenColumns: [],
+        defaultOrder: (1, true)
+    )
+
+    /// `views/productgroups.blade.php`: actions, name, description and product count.
+    static let productGroups = GrocyWebTable(
+        id: "productgroups-table",
+        fixedColumnCount: 4,
+        userfieldEntities: ["product_groups"],
+        hiddenColumns: [],
+        defaultOrder: (1, true)
+    )
+
+    /// `views/shoppinglocations.blade.php` (stores): actions, name and description.
+    static let stores = GrocyWebTable(
+        id: "shoppinglocations-table",
+        fixedColumnCount: 3,
+        userfieldEntities: ["shopping_locations"],
+        hiddenColumns: [],
+        defaultOrder: (1, true)
+    )
+
+    /// `views/taskcategories.blade.php`: actions, name and description.
+    static let taskCategories = GrocyWebTable(
+        id: "taskcategories-table",
+        fixedColumnCount: 3,
+        userfieldEntities: ["task_categories"],
+        hiddenColumns: [],
+        defaultOrder: (1, true)
+    )
+
+    /// `views/chores.blade.php`: actions, name, period type and description.
+    static let chores = GrocyWebTable(
+        id: "chores-table",
+        fixedColumnCount: 4,
+        userfieldEntities: ["chores"],
+        hiddenColumns: [],
+        defaultOrder: (1, true)
+    )
+
+    /// `views/batteries.blade.php`: actions, name, description, used in and charge cycle interval.
+    static let batteries = GrocyWebTable(
+        id: "batteries-table",
+        fixedColumnCount: 5,
+        userfieldEntities: ["batteries"],
+        hiddenColumns: [],
+        defaultOrder: (1, true)
+    )
+
+    /// `views/products.blade.php`: actions, name, location, min. stock amount, default quantity unit purchase, quantity
+    /// unit stock, product group, default store, Grocycode and picture.
+    static let products = GrocyWebTable(
+        id: "products-table",
+        fixedColumnCount: 10,
+        userfieldEntities: ["products"],
+        hiddenColumns: [7, 8, 9],
+        defaultOrder: (1, true)
+    )
 }
 
 /// Grocy web saves the layout of each table as a user setting, so it's the same on every device: the DataTables state

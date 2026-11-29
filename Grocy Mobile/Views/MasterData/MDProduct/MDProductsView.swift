@@ -14,12 +14,22 @@ struct MDProductsView: View {
 
     @Query var mdLocations: MDLocations
     @Query var mdProductGroups: MDProductGroups
+    #if os(macOS)
+        /// For the table's columns.
+        @Query var mdQuantityUnits: MDQuantityUnits
+        @Query var mdStores: MDStores
+    #endif
     @Query var userSettingsList: GrocyUserSettingsList
     var userSettings: GrocyUserSettings? {
         userSettingsList.first
     }
 
     @State private var searchString: String = ""
+    #if os(macOS)
+        @AppStorage("MDProductsView.macLayout") private var layout: TableLayout = .list
+        /// The object a double click in the table opens.
+        @State private var openedObject: MDProduct?
+    #endif
     @State private var showAddProduct: Bool = false
     /// The form for a new object zooms out of the create button.
     @Namespace private var addTransition
@@ -99,7 +109,7 @@ struct MDProductsView: View {
         }
     }
 
-    var body: some View {
+    private var objectsList: some View {
         List {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count > 0 {
                 ServerProblemView()
@@ -137,6 +147,74 @@ struct MDProductsView: View {
                 }
             }
         }
+    }
+
+    #if os(macOS)
+        /// The list as a table (experimental), with the same search.
+        private var objectsTable: some View {
+            MasterDataTableView(
+                items: mdProducts.map { object in
+                    MasterDataTableItem(
+                        id: object.id,
+                        name: object.name,
+                        values: [
+                            .text(mdLocations.first(where: { $0.id == object.locationID })?.name ?? ""),
+                            .number(object.minStockAmount),
+                            .text(mdQuantityUnits.first(where: { $0.id == object.quIDPurchase })?.name ?? ""),
+                            .text(mdQuantityUnits.first(where: { $0.id == object.quIDStock })?.name ?? ""),
+                            .text(mdProductGroups.first(where: { $0.id == object.productGroupID })?.name ?? ""),
+                            .text(mdStores.first(where: { $0.id == object.storeID })?.name ?? ""),
+                        ]
+                    )
+                },
+                columns: [
+                    MasterDataTableColumn(id: "location", title: "Location", webIndex: 2),
+                    MasterDataTableColumn(id: "minStockAmount", title: "Min. stock amount", webIndex: 3, isNumeric: true),
+                    MasterDataTableColumn(id: "quantityUnitPurchase", title: "Default quantity unit purchase", webIndex: 4),
+                    MasterDataTableColumn(id: "quantityUnitStock", title: "Quantity unit stock", webIndex: 5),
+                    MasterDataTableColumn(id: "productGroup", title: "Product group", webIndex: 6),
+                    MasterDataTableColumn(id: "defaultStore", title: "Default store", webIndex: 7, isHiddenByDefault: true),
+                ],
+                webTable: .products,
+                storageKey: "MDProductsView.tableColumns",
+                onOpen: { id in openedObject = mdProducts.first(where: { $0.id == id }) },
+                onCopy: { id in
+                    if let object = mdProducts.first(where: { $0.id == id }) {
+                        Task { await copyProduct(object) }
+                    }
+                },
+                onDelete: { id in
+                    if let object = mdProducts.first(where: { $0.id == id }) {
+                        deleteItem(itemToDelete: object)
+                    }
+                }
+            )
+        }
+    #endif
+
+    @ViewBuilder
+    private var objectsContent: some View {
+        #if os(macOS)
+            if layout == .table {
+                objectsTable
+            } else {
+                objectsList
+            }
+        #else
+            objectsList
+        #endif
+    }
+
+    var body: some View {
+        // A group, so the list or the table gets the overlay, the toolbar and the sheets.
+        Group {
+            objectsContent
+        }
+        #if os(macOS)
+            .navigationDestination(item: $openedObject) { object in
+                MDProductFormView(existingProduct: object, userSettings: userSettings)
+            }
+        #endif
         .overlay {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 {
                 if mdProductsCount == 0 {
@@ -208,6 +286,11 @@ struct MDProductsView: View {
             }
         )
         .toolbar(content: {
+            #if os(macOS)
+                ToolbarItem(placement: .navigation) {
+                    TableLayoutPicker(layout: $layout)
+                }
+            #endif
             ToolbarItem(
                 placement: .primaryAction,
                 content: {
