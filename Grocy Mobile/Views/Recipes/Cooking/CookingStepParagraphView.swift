@@ -21,7 +21,10 @@ struct CookingStepParagraphView: View {
         styledText
             .font(.title2)
             .fixedSize(horizontal: false, vertical: true)
-            .textSelection(.enabled)
+            // Selectable on the Mac only: on iOS, the selection's gestures take the taps on the marks.
+            #if os(macOS)
+                .textSelection(.enabled)
+            #endif
             .backgroundPreferenceValue(Text.LayoutKey.self) { layouts in
                 GeometryReader { proxy in
                     ForEach(marks(in: layouts, proxy: proxy)) { mark in
@@ -145,17 +148,19 @@ struct CookingStepParagraphView: View {
     }
 
     private func durationTarget(_ frame: MarkFrame, duration: CookingDuration) -> some View {
-        Color.clear
-            .contentShape(.rect(cornerRadius: Sizes.ingredientMarkCornerRadius))
-            .frame(width: frame.rect.width, height: frame.rect.height)
-            #if os(macOS)
-                .pointerStyle(.link)
-            #endif
-            .onTapGesture {
-                onStartTimer?(duration)
-            }
-            .macHelp("Start a timer")
-            .position(x: frame.rect.midX, y: frame.rect.midY)
+        Button {
+            onStartTimer?(duration)
+        } label: {
+            Color.clear
+                .frame(width: frame.rect.width, height: frame.rect.height)
+                .contentShape(.rect(cornerRadius: Sizes.ingredientMarkCornerRadius))
+        }
+        .buttonStyle(.plain)
+        #if os(macOS)
+            .pointerStyle(.link)
+        #endif
+        .macHelp("Start a timer")
+        .position(x: frame.rect.midX, y: frame.rect.midY)
     }
 
     private func ingredientTarget(_ frame: MarkFrame, ingredient: CookingIngredient) -> some View {
