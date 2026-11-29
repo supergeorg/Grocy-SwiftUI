@@ -69,14 +69,14 @@ import SwiftUI
             }
         }
 
-        /// A pane of a fixed size, so the window doesn't jump between panes. In its own navigation stack,
-        /// so a page that opens a detail (the server information, the user) pushes it inside the pane.
+        /// A pane of a fixed size, so the window doesn't jump between panes.
+        ///
+        /// Without a navigation stack: the tabs are the window's toolbar, and a page pushed in a pane put its title
+        /// and back button there as well, so it looked like another tab, and going back jumped to the first pane.
+        /// A pane that opens a detail (the account's user and server information) shows it in a sheet instead.
         private func pane<Content: View>(@ViewBuilder content: () -> Content) -> some View {
-            NavigationStack {
-                content()
-                    .settingsDestinations()
-            }
-            .frame(width: Sizes.macOSSettingsWidth, height: Sizes.macOSSettingsHeight)
+            content()
+                .frame(width: Sizes.macOSSettingsWidth, height: Sizes.macOSSettingsHeight)
         }
     }
 
