@@ -38,6 +38,14 @@ nonisolated struct MasterDataTableItem: Identifiable, Sendable {
     var id: Int
     var name: String
     var values: [MasterDataTableValue]
+    /// A hint after the name, like Grocy web's icon for a product with a picture.
+    var nameBadge: MasterDataTableNameBadge? = nil
+}
+
+/// A small symbol after an item's name in a master data table, with a tooltip.
+nonisolated struct MasterDataTableNameBadge: Sendable {
+    var systemImage: String
+    var help: LocalizedStringResource
 }
 
 /// A column of a master data table after the name.
@@ -185,8 +193,16 @@ struct MasterDataTableAction: Identifiable {
         var body: some View {
             Table(rows.sorted(using: tableSortOrder), selection: $selection, sortOrder: $tableSortOrder, columnCustomization: $columnCustomization) {
                 TableColumn(nameTitle, value: \.name) { item in
-                    Text(item.name)
-                        .fontWeight(.semibold)
+                    HStack(spacing: Spacing.xSmall) {
+                        Text(item.name)
+                            .fontWeight(.semibold)
+                        if let badge = item.nameBadge {
+                            Image(systemName: badge.systemImage)
+                                .foregroundStyle(.secondary)
+                                .help(Text(badge.help))
+                                .accessibilityLabel(Text(badge.help))
+                        }
+                    }
                 }
                 .width(min: Sizes.macOSTableNameColumnMinWidth, ideal: Sizes.macOSTableNameColumnIdealWidth)
                 .customizationID("name")

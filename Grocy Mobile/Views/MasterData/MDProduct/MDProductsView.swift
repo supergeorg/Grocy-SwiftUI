@@ -196,7 +196,9 @@ struct MDProductsView: View {
                             .text(mdStores.first(where: { $0.id == object.storeID })?.name ?? ""),
                             .text(GrocyCode(entityType: .product, entityID: object.id, stockID: nil).string),
                             .productPicture(object.pictureFileName ?? ""),
-                        ]
+                        ],
+                        nameBadge: (object.pictureFileName ?? "").isEmpty
+                            ? nil : MasterDataTableNameBadge(systemImage: MySymbols.picture, help: "This product has a picture")
                     )
                 },
                 columns: [

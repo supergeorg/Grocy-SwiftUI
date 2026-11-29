@@ -270,6 +270,38 @@ final class OverviewTablesUITests: GrocyUITestCase {
             try await checkProductOverview(layout: "list")
         }
 
+        /// The products table marks a product with a picture with an icon after its name, like Grocy web.
+        @MainActor
+        func testProductPictureIcon() async throws {
+            let suffix = UUID().uuidString.prefix(8)
+            let withPicture = "UI test picture \(suffix)"
+            let withoutPicture = "UI test no picture \(suffix)"
+            let locationID = try await createObject("locations", ["name": "UI test location \(suffix)"])
+            let unitID = try await createObject("quantity_units", ["name": "UI test unit \(suffix)"])
+            let units: [String: Any] = [
+                "location_id": locationID, "qu_id_purchase": unitID, "qu_id_stock": unitID, "qu_id_consume": unitID, "qu_id_price": unitID,
+            ]
+            // Only the file name decides the icon, so no file is uploaded.
+            _ = try await createObject("products", units.merging(["name": withPicture, "picture_file_name": "ui-test-\(suffix).jpg"]) { $1 })
+            _ = try await createObject("products", units.merging(["name": withoutPicture]) { $1 })
+
+            let app = launchApp(macLayout: "table")
+            openMasterData("Products", in: app)
+            let table = showTable(in: app)
+            let row = table.outlineRows.containing(NSPredicate(format: "value CONTAINS %@ OR label CONTAINS %@", withPicture, withPicture)).firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: 15), "The product isn't shown.\n\(app.debugDescription)")
+            let icon = row.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "This product has a picture")).firstMatch
+            XCTAssertTrue(icon.waitForExistence(timeout: 5), "No picture icon.\n\(row.debugDescription)")
+            let otherRow = table.outlineRows.containing(NSPredicate(format: "value CONTAINS %@ OR label CONTAINS %@", withoutPicture, withoutPicture))
+                .firstMatch
+            XCTAssertTrue(otherRow.waitForExistence(timeout: 5), "The other product isn't shown.")
+            XCTAssertFalse(
+                otherRow.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "This product has a picture")).firstMatch.exists,
+                "A product without a picture has the icon."
+            )
+            attachScreenshot(of: app, named: "Product picture icon")
+        }
+
         /// The products table merges a product into another one, from the kept product's context menu.
         @MainActor
         func testProductMergeFromTable() async throws {
