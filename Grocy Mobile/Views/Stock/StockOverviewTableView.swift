@@ -5,6 +5,7 @@
 //  Created by Georg Meißner on 29.11.26.
 //
 
+import SwiftData
 import SwiftUI
 
 /// How the stock overview shows the stock on the Mac: the list of every platform, or a table (experimental).
@@ -32,6 +33,11 @@ nonisolated struct StockTableItem: Identifiable, Sendable {
     /// Nil without a due date; `Date.neverOverdue` for products that never expire.
     var dueDate: Date?
     var isOnShoppingList: Bool
+    /// The product's energy per stock quantity unit, and of the amount in stock.
+    var caloriesPerStockQU: Double
+    var calories: Double
+    var minStockAmount: Double
+    var defaultLocation: String
 
     @MainActor
     init(stockElement: StockElement, lookups: StockRowLookups) {
@@ -58,6 +64,10 @@ nonisolated struct StockTableItem: Identifiable, Sendable {
         value = stockElement.value
         dueDate = stockElement.bestBeforeDate
         isOnShoppingList = lookups.productIDsOnShoppingList.contains(stockElement.productID)
+        caloriesPerStockQU = product?.calories ?? 0
+        calories = caloriesPerStockQU * stockElement.amount
+        minStockAmount = product?.minStockAmount ?? 0
+        defaultLocation = product.flatMap { lookups.locationNamesByID[$0.locationID] } ?? ""
     }
 }
 
@@ -72,6 +82,10 @@ struct StockTableGroup: Identifiable {
 #if os(macOS)
     /// The stock overview as a table on the Mac (experimental): sortable, resizable and reorderable columns, which
     /// can be hidden from the header's context menu. The first column (the product) is the one that's always shown.
+    ///
+    /// The visible columns and the sorted column are shared with Grocy web's stock overview through its saved table
+    /// layout (`StockTableWebState`), so they're the same on the web and on every Mac. Columns Grocy web doesn't have
+    /// (status, opened, shopping list), the order and the widths stay on this Mac.
     struct StockOverviewTableView: View {
         @Environment(\.grocyFeatures) private var features
         @Environment(GrocyViewModel.self) private var grocyVM
@@ -90,6 +104,17 @@ struct StockTableGroup: Identifiable {
         @State private var tableSortOrder: [KeyPathComparator<StockTableItem>] = []
         @State private var openedProduct: StockEntriesDestination?
         @SceneStorage("StockOverviewTableView.columns") private var columnCustomization: TableColumnCustomization<StockTableItem>
+        @Query private var systemConfigList: [SystemConfig]
+
+        /// Grocy web's saved layout of its stock overview, as last loaded or saved. Nothing is saved before it's loaded,
+        /// so a layout that couldn't be loaded isn't overwritten.
+        @State private var webState: String?
+        @State private var webStateLoaded = false
+        @State private var webStateSaveTask: Task<Void, Never>?
+
+        private var energyUnit: String {
+            systemConfigList.first?.energyUnit ?? "kcal"
+        }
 
         private var sortedGroups: [StockTableGroup] {
             groups.map { group in
@@ -101,92 +126,11 @@ struct StockTableGroup: Identifiable {
 
         var body: some View {
             Table(selection: $selection, sortOrder: $tableSortOrder, columnCustomization: $columnCustomization) {
-                TableColumn("Product", value: \.name) { item in
-                    Text(item.name)
-                        .fontWeight(.semibold)
-                }
-                .width(min: Sizes.macOSStockTableProductColumnMinWidth, ideal: Sizes.macOSStockTableProductColumnIdealWidth)
-                .customizationID("product")
-                .disabledCustomizationBehavior(.visibility)
-
-                TableColumn("Status", value: \.statusRank) { item in
-                    if let status = item.status {
-                        Label {
-                            Text(status.rawValue)
-                        } icon: {
-                            Image(systemName: status.getIconName())
-                                .foregroundStyle(statusColor(status))
-                        }
-                    }
-                }
-                .customizationID("status")
-
-                TableColumn("Amount", value: \.amount) { item in
-                    amountText(item)
-                }
-                .customizationID("amount")
-
-                if features.openedTracking {
-                    TableColumn("Opened", value: \.amountOpened) { item in
-                        if item.amountOpened > 0 {
-                            Text(item.amountOpened.formattedAmount)
-                        }
-                    }
-                    .customizationID("opened")
-                    .alignment(.numeric)
-                }
-
-                TableColumn("Product group", value: \.productGroup) { item in
-                    Text(item.productGroup)
-                }
-                .customizationID("productGroup")
-
-                TableColumn("Parent product", value: \.parentProduct) { item in
-                    Text(item.parentProduct)
-                }
-                .customizationID("parentProduct")
-                .defaultVisibility(.hidden)
-
-                TableColumn("Value", value: \.value) { item in
-                    if item.value > 0 {
-                        Text("\(item.value.formatted(.number.precision(.fractionLength(0...2)))) \(grocyVM.getCurrencySymbol())")
-                    }
-                }
-                .customizationID("value")
-                .alignment(.numeric)
-
-                if features.dueDateTracking {
-                    TableColumn("Next due date", sortUsing: KeyPathComparator(\StockTableItem.dueDate)) { item in
-                        dueDateText(item)
-                    }
-                    .width(ideal: Sizes.macOSStockTableDueDateColumnIdealWidth)
-                    .customizationID("dueDate")
-                }
-
-                if showsShoppingListIcon {
-                    TableColumn("Shopping list") { item in
-                        if item.isOnShoppingList {
-                            Image(systemName: MySymbols.shoppingList)
-                                .foregroundStyle(Color(.GrocyColors.grocyGray))
-                                .accessibilityLabel(Text("This product is currently on a shopping list."))
-                                .macHelp("This product is currently on a shopping list.")
-                        }
-                    }
-                    .customizationID("shoppingList")
-                    .alignment(.center)
-                }
+                // Two parts, because a builder takes at most ten columns and one large table is too slow to type-check.
+                mainColumns
+                moreColumns
             } rows: {
-                ForEach(sortedGroups) { group in
-                    if let header = group.header {
-                        Section {
-                            ForEach(group.items)
-                        } header: {
-                            header
-                        }
-                    } else {
-                        ForEach(group.items)
-                    }
-                }
+                tableRows
             }
             .tableStyle(.inset)
             .alternatingRowBackgrounds()
@@ -209,7 +153,14 @@ struct StockTableGroup: Identifiable {
             .onAppear {
                 tableSortOrder = comparators(category: sortCategory, order: sortOrder)
             }
+            .task {
+                await loadWebState()
+            }
+            .onChange(of: columnCustomization) {
+                saveWebState()
+            }
             .onChange(of: tableSortOrder) { _, newValue in
+                saveWebState()
                 // A column the sort menu also knows sets the overview's sort, so the list sorts the same way.
                 guard let first = newValue.first else { return }
                 let category: StockSortCategory? =
@@ -232,6 +183,234 @@ struct StockTableGroup: Identifiable {
             .onChange(of: sortOrder) { _, newValue in
                 if tableSortOrder != comparators(category: sortCategory, order: newValue) {
                     tableSortOrder = comparators(category: sortCategory, order: newValue)
+                }
+            }
+        }
+
+        // MARK: - Columns and rows
+
+        @TableColumnBuilder<StockTableItem, KeyPathComparator<StockTableItem>>
+        private var mainColumns: some TableColumnContent<StockTableItem, KeyPathComparator<StockTableItem>> {
+            TableColumn("Product", value: \.name) { item in
+                Text(item.name)
+                    .fontWeight(.semibold)
+            }
+            .width(min: Sizes.macOSStockTableProductColumnMinWidth, ideal: Sizes.macOSStockTableProductColumnIdealWidth)
+            .customizationID(StockTableWebColumn.product.customizationID)
+            .disabledCustomizationBehavior(.visibility)
+
+            TableColumn("Status", value: \.statusRank) { item in
+                if let status = item.status {
+                    Label {
+                        Text(status.rawValue)
+                    } icon: {
+                        Image(systemName: status.getIconName())
+                            .foregroundStyle(statusColor(status))
+                    }
+                }
+            }
+            .customizationID("status")
+
+            TableColumn("Amount", value: \.amount) { item in
+                amountText(item)
+            }
+            .customizationID(StockTableWebColumn.amount.customizationID)
+
+            if features.openedTracking {
+                TableColumn("Opened", value: \.amountOpened) { item in
+                    if item.amountOpened > 0 {
+                        Text(item.amountOpened.formattedAmount)
+                    }
+                }
+                .customizationID("opened")
+                .alignment(.numeric)
+            }
+
+            TableColumn("Product group", value: \.productGroup) { item in
+                Text(item.productGroup)
+            }
+            .customizationID(StockTableWebColumn.productGroup.customizationID)
+            .defaultVisibility(.hidden)
+
+            TableColumn("Value", value: \.value) { item in
+                if item.value > 0 {
+                    Text("\(item.value.formatted(.number.precision(.fractionLength(0...2)))) \(grocyVM.getCurrencySymbol())")
+                }
+            }
+            .customizationID(StockTableWebColumn.value.customizationID)
+            .alignment(.numeric)
+            .defaultVisibility(.hidden)
+
+            if features.dueDateTracking {
+                TableColumn("Next due date", sortUsing: KeyPathComparator(\StockTableItem.dueDate)) { item in
+                    dueDateText(item)
+                }
+                .width(ideal: Sizes.macOSStockTableDueDateColumnIdealWidth)
+                .customizationID(StockTableWebColumn.nextDueDate.customizationID)
+            }
+        }
+
+        /// Hidden at first, like in Grocy web, except the shopping list.
+        @TableColumnBuilder<StockTableItem, KeyPathComparator<StockTableItem>>
+        private var moreColumns: some TableColumnContent<StockTableItem, KeyPathComparator<StockTableItem>> {
+            TableColumn(Text("\(energyUnit) (\(Text("Per stock quantity unit")))"), value: \.caloriesPerStockQU) { item in
+                if item.caloriesPerStockQU > 0 {
+                    Text(item.caloriesPerStockQU.formattedAmount)
+                }
+            }
+            .customizationID(StockTableWebColumn.caloriesPerStockQU.customizationID)
+            .alignment(.numeric)
+            .defaultVisibility(.hidden)
+
+            TableColumn(Text(energyUnit), value: \.calories) { item in
+                if item.calories > 0 {
+                    Text(item.calories.formattedAmount)
+                }
+            }
+            .customizationID(StockTableWebColumn.calories.customizationID)
+            .alignment(.numeric)
+            .defaultVisibility(.hidden)
+
+            TableColumn("Min. stock amount", value: \.minStockAmount) { item in
+                if item.minStockAmount > 0 {
+                    Text(item.minStockAmount.formattedAmount)
+                }
+            }
+            .customizationID(StockTableWebColumn.minStockAmount.customizationID)
+            .alignment(.numeric)
+            .defaultVisibility(.hidden)
+
+            TableColumn("Parent product", value: \.parentProduct) { item in
+                Text(item.parentProduct)
+            }
+            .customizationID(StockTableWebColumn.parentProduct.customizationID)
+            .defaultVisibility(.hidden)
+
+            if features.locationTracking {
+                TableColumn("Default location", value: \.defaultLocation) { item in
+                    Text(item.defaultLocation)
+                }
+                .customizationID(StockTableWebColumn.defaultLocation.customizationID)
+                .defaultVisibility(.hidden)
+            }
+
+            if showsShoppingListIcon {
+                TableColumn("Shopping list") { item in
+                    if item.isOnShoppingList {
+                        Image(systemName: MySymbols.shoppingList)
+                            .foregroundStyle(Color(.GrocyColors.grocyGray))
+                            .accessibilityLabel(Text("This product is currently on a shopping list."))
+                            .macHelp("This product is currently on a shopping list.")
+                    }
+                }
+                .customizationID("shoppingList")
+                .alignment(.center)
+            }
+        }
+
+        @TableRowBuilder<StockTableItem>
+        private var tableRows: some TableRowContent<StockTableItem> {
+            ForEach(sortedGroups) { group in
+                if let header = group.header {
+                    Section {
+                        ForEach(group.items)
+                    } header: {
+                        header
+                    }
+                } else {
+                    ForEach(group.items)
+                }
+            }
+        }
+
+        // MARK: - Grocy web's table layout
+
+        /// The table's key path for a column of Grocy web's table, to sort by.
+        private func comparator(for column: StockTableWebColumn, ascending: Bool) -> KeyPathComparator<StockTableItem> {
+            let order: SortOrder = ascending ? .forward : .reverse
+            return switch column {
+            case .product: KeyPathComparator(\StockTableItem.name, order: order)
+            case .productGroup: KeyPathComparator(\StockTableItem.productGroup, order: order)
+            case .amount: KeyPathComparator(\StockTableItem.amount, order: order)
+            case .value: KeyPathComparator(\StockTableItem.value, order: order)
+            case .nextDueDate: KeyPathComparator(\StockTableItem.dueDate, order: order)
+            case .caloriesPerStockQU: KeyPathComparator(\StockTableItem.caloriesPerStockQU, order: order)
+            case .calories: KeyPathComparator(\StockTableItem.calories, order: order)
+            case .minStockAmount: KeyPathComparator(\StockTableItem.minStockAmount, order: order)
+            case .parentProduct: KeyPathComparator(\StockTableItem.parentProduct, order: order)
+            case .defaultLocation: KeyPathComparator(\StockTableItem.defaultLocation, order: order)
+            }
+        }
+
+        /// The sorted column, if Grocy web has it.
+        private var webSort: (column: StockTableWebColumn, ascending: Bool)? {
+            guard let first = tableSortOrder.first else { return nil }
+            let column = StockTableWebColumn.allCases.first { comparator(for: $0, ascending: true).keyPath == first.keyPath }
+            return column.map { ($0, first.order == .forward) }
+        }
+
+        /// The columns this table shows (some depend on the server's features), without the product column, which is
+        /// always shown here but can be hidden on the web.
+        private var webColumns: [StockTableWebColumn] {
+            StockTableWebColumn.allCases.filter { column in
+                switch column {
+                case .product: false
+                case .nextDueDate: features.dueDateTracking
+                case .defaultLocation: features.locationTracking
+                default: true
+                }
+            }
+        }
+
+        private func loadWebState() async {
+            do {
+                // The product userfields are columns of the web table too, needed to save a new layout.
+                await grocyVM.requestData(objects: [.userfields])
+                let setting: GrocyUserSettingsString = try await grocyVM.getUserSettingsEntry(settingKey: StockTableWebState.settingKey)
+                webState = setting.value
+                for (column, visible) in StockTableWebState.visibilities(in: setting.value) where webColumns.contains(column) {
+                    columnCustomization[visibility: column.customizationID] = visible ? .visible : .hidden
+                }
+                if let sort = StockTableWebState.sort(in: setting.value), (webColumns + [.product]).contains(sort.column) {
+                    tableSortOrder = [comparator(for: sort.column, ascending: sort.ascending)]
+                }
+                webStateLoaded = true
+                GrocyLogger.info("Loading the stock table layout of Grocy web was successful.")
+            } catch {
+                GrocyLogger.error("Loading the stock table layout of Grocy web failed. \(error)")
+            }
+        }
+
+        /// Saves the visible columns and the sort for Grocy web, a moment after the last change.
+        private func saveWebState() {
+            guard webStateLoaded else { return }
+            var visibilities: [StockTableWebColumn: Bool] = [:]
+            for column in webColumns {
+                visibilities[column] =
+                    switch columnCustomization[visibility: column.customizationID] {
+                    case .visible: true
+                    case .hidden: false
+                    default: column.isVisibleByDefault
+                    }
+            }
+            let columnCount = StockTableWebState.fixedColumnCount + grocyVM.userfields(for: "products").filter(\.showAsColumnInTables).count
+            guard
+                let newState = StockTableWebState.updated(webState, visibilities: visibilities, sort: webSort, columnCount: columnCount),
+                !StockTableWebState.isEquivalent(newState, webState)
+            else { return }
+            webStateSaveTask?.cancel()
+            webStateSaveTask = Task {
+                try? await Task.sleep(for: .seconds(1))
+                guard !Task.isCancelled else { return }
+                do {
+                    try await grocyVM.putUserSettingsEntry(
+                        settingKey: StockTableWebState.settingKey,
+                        content: GrocyUserSettingsString(value: newState)
+                    )
+                    webState = newState
+                    GrocyLogger.info("Saving the stock table layout for Grocy web was successful.")
+                } catch {
+                    GrocyLogger.error("Saving the stock table layout for Grocy web failed. \(error)")
                 }
             }
         }

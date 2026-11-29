@@ -10,8 +10,13 @@ import XCTest
 /// The stock overview as a table on the Mac (experimental), against a local Grocy test server (see `GrocyUITestCase`).
 final class StockTableUITests: GrocyUITestCase {
     #if os(macOS)
+        /// Grocy web's saved layout of its stock overview, which the table shares (`StockTableWebState`).
+        private let webStateKey = "user/settings/datatables_state_stock-overview-table"
+
         @MainActor
         func testStockTable() async throws {
+            // Start without a layout saved by Grocy web or an earlier test.
+            try await callAPI(webStateKey, method: "DELETE")
             let suffix = UUID().uuidString.prefix(8)
             let name = "UI test product A \(suffix)"
             let otherName = "UI test product B \(suffix)"
@@ -48,7 +53,8 @@ final class StockTableUITests: GrocyUITestCase {
             // With its sections, the table is an outline, next to the sidebar's.
             let table = app.outlines.matching(NSPredicate(format: "label != %@", "Sidebar")).firstMatch
             XCTAssertTrue(table.waitForExistence(timeout: 10), "The stock isn't shown as a table.\n\(app.debugDescription)")
-            for column in ["Product", "Status", "Amount", "Value", "Next due date"] {
+            // The columns Grocy web shows at first, and the app's own.
+            for column in ["Product", "Status", "Amount", "Next due date"] {
                 XCTAssertTrue(table.buttons[column].firstMatch.exists, "No \"\(column)\" column.\n\(table.debugDescription)")
             }
             let row = table.outlineRows.containing(NSPredicate(format: "value CONTAINS %@ OR label CONTAINS %@", name, name)).firstMatch
@@ -86,6 +92,86 @@ final class StockTableUITests: GrocyUITestCase {
             attachScreenshot(of: app, named: "Stock entries from the table")
             back.click()
             XCTAssertTrue(table.waitForExistence(timeout: 10), "The table didn't come back.")
+        }
+
+        /// The visible columns and the sort come from Grocy web's saved layout, and a change goes back to it.
+        @MainActor
+        func testStockTableSharesGrocyWebLayout() async throws {
+            let suffix = UUID().uuidString.prefix(8)
+            let name = "UI test product A \(suffix)"
+            let otherName = "UI test product B \(suffix)"
+            for (productName, amount) in [(name, 2), (otherName, 5)] {
+                let product = try await createObject(
+                    "products",
+                    ["name": productName, "location_id": 2, "qu_id_purchase": 2, "qu_id_stock": 2, "qu_id_consume": 2, "qu_id_price": 2]
+                )
+                try await callAPI("stock/products/\(product)/add", ["amount": amount, "price": 2.5])
+                addTeardownBlock {
+                    try await self.callAPI("stock/products/\(product)/consume", ["amount": amount])
+                }
+            }
+            // As Grocy web saves it: the value and the min. stock amount shown, the product group hidden, sorted by
+            // amount, descending. 20 columns, the test server has no userfields.
+            let visibleColumns: Set<Int> = [0, 1, 3, 4, 5, 13]
+            let columns = (0..<20).map { index in ["visible": visibleColumns.contains(index), "search": ["search": ""]] as [String: Any] }
+            let state: [String: Any] = ["time": 1_764_370_000_000, "start": 0, "length": 10, "order": [[3, "desc"]], "columns": columns]
+            let stateJSON = String(decoding: try JSONSerialization.data(withJSONObject: state), as: UTF8.self)
+            try await callAPI(webStateKey, ["value": stateJSON], method: "PUT")
+            addTeardownBlock {
+                try await self.callAPI(self.webStateKey, method: "DELETE")
+            }
+
+            let app = launchApp()
+            let sidebar = app.outlines["Sidebar"].firstMatch
+            XCTAssertTrue(sidebar.waitForExistence(timeout: 10), "No sidebar.")
+            let entry = sidebar.buttons.matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", "Stock overview", "Stock overview, ")).firstMatch
+            XCTAssertTrue(entry.waitForExistence(timeout: 10), "No \"Stock overview\" entry in the sidebar.")
+            entry.click()
+            let tableLayout = layoutButton(in: app, labeled: "Table (experimental)")
+            XCTAssertTrue(tableLayout.waitForExistence(timeout: 10), "No layout switch.\n\(app.debugDescription)")
+            tableLayout.click()
+            addTeardownBlock { @MainActor in
+                let listLayout = self.layoutButton(in: app, labeled: "List")
+                if listLayout.exists {
+                    listLayout.click()
+                }
+            }
+
+            let table = app.outlines.matching(NSPredicate(format: "label != %@", "Sidebar")).firstMatch
+            XCTAssertTrue(table.waitForExistence(timeout: 10), "The stock isn't shown as a table.\n\(app.debugDescription)")
+            let row = table.outlineRows.containing(NSPredicate(format: "value CONTAINS %@ OR label CONTAINS %@", name, name)).firstMatch
+            let otherRow = table.outlineRows.containing(NSPredicate(format: "value CONTAINS %@ OR label CONTAINS %@", otherName, otherName)).firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: 15), "The product isn't in the table.\n\(table.debugDescription)")
+            XCTAssertTrue(otherRow.waitForExistence(timeout: 15), "The other product isn't in the table.")
+            XCTAssertTrue(table.buttons["Value"].firstMatch.waitForExistence(timeout: 10), "The value column isn't shown.\n\(table.debugDescription)")
+            XCTAssertTrue(table.buttons["Min. stock amount"].firstMatch.exists, "The min. stock amount column isn't shown.")
+            XCTAssertFalse(table.buttons["Product group"].firstMatch.exists, "The product group column is shown.")
+            XCTAssertLessThan(otherRow.frame.minY, row.frame.minY, "Not sorted by amount, descending.")
+            attachScreenshot(of: app, named: "Stock table with Grocy web's layout")
+
+            // Hide the value column from the header's context menu: the change is saved for Grocy web.
+            table.buttons["Product"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).rightClick()
+            let valueItem = app.menuItems["Value"].firstMatch
+            XCTAssertTrue(valueItem.waitForExistence(timeout: 5), "No column menu.\n\(app.debugDescription)")
+            valueItem.click()
+            XCTAssertFalse(table.buttons["Value"].firstMatch.waitForExistence(timeout: 2), "The value column is still shown.")
+
+            var savedColumns: [[String: Any]] = []
+            for _ in 1...10 {
+                sleep(1)
+                let data = try await callAPI(webStateKey, method: "GET")
+                let setting = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+                let saved = (setting?["value"] as? String).flatMap { try? JSONSerialization.jsonObject(with: Data($0.utf8)) } as? [String: Any]
+                savedColumns = saved?["columns"] as? [[String: Any]] ?? []
+                if savedColumns.count == 20, savedColumns[4]["visible"] as? Bool == false { break }
+            }
+            guard savedColumns.count == 20 else {
+                XCTFail("The layout's columns changed: \(savedColumns)")
+                return
+            }
+            XCTAssertEqual(savedColumns[4]["visible"] as? Bool, false, "Hiding the value wasn't saved.")
+            XCTAssertEqual(savedColumns[13]["visible"] as? Bool, true, "The min. stock amount column was changed.")
+            XCTAssertEqual(savedColumns[2]["visible"] as? Bool, false, "The product group column was changed.")
         }
 
         @MainActor

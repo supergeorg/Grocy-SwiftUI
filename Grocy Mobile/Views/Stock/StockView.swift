@@ -512,7 +512,8 @@ struct StockView: View {
             products: mdProducts,
             shoppingList: shoppingList,
             volatileStock: volatileStock,
-            dueDateTracking: features.dueDateTracking
+            dueDateTracking: features.dueDateTracking,
+            locations: mdLocations
         )
     }
 

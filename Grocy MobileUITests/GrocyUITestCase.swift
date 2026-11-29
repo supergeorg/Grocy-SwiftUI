@@ -213,12 +213,13 @@ class GrocyUITestCase: XCTestCase {
         return id
     }
 
-    /// Posts to any API endpoint, e.g. `stock/products/{id}/add`. Not cleaned up automatically.
+    /// Calls any API endpoint, e.g. a POST to `stock/products/{id}/add` or a PUT to `user/settings/{key}`.
+    /// Not cleaned up automatically.
     @discardableResult
-    func callAPI(_ path: String, _ body: [String: Any]) async throws -> Data {
-        let (data, response) = try await URLSession.shared.data(for: request(path, method: "POST", body: body))
+    func callAPI(_ path: String, _ body: [String: Any]? = nil, method: String = "POST") async throws -> Data {
+        let (data, response) = try await URLSession.shared.data(for: request(path, method: method, body: body))
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-        XCTAssertTrue((200..<300).contains(status), "POST \(path) failed: \(String(decoding: data, as: UTF8.self))")
+        XCTAssertTrue((200..<300).contains(status), "\(method) \(path) failed: \(String(decoding: data, as: UTF8.self))")
         return data
     }
 

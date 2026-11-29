@@ -15,6 +15,7 @@ struct StockRowLookups {
     var productGroupsByID: [Int: MDProductGroup] = [:]
     var productsByID: [Int: MDProduct] = [:]
     var productIDsOnShoppingList: Set<Int> = []
+    var locationNamesByID: [Int: String] = [:]
     /// The status a row is highlighted for: due soon wins over expired, overdue and below min. stock.
     var statusByProductID: [Int: ProductStatus] = [:]
 
@@ -26,12 +27,14 @@ struct StockRowLookups {
         products: MDProducts,
         shoppingList: [ShoppingListItem],
         volatileStock: VolatileStock?,
-        dueDateTracking: Bool
+        dueDateTracking: Bool,
+        locations: MDLocations = []
     ) {
         quantityUnitsByID = Dictionary(quantityUnits.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         productGroupsByID = Dictionary(productGroups.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         productsByID = Dictionary(products.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         productIDsOnShoppingList = Set(shoppingList.compactMap(\.productID))
+        locationNamesByID = Dictionary(locations.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
 
         // From the lowest priority to the highest, so a higher one overwrites a lower one.
         // Without due date tracking, only "below min. stock" applies.
