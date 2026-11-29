@@ -194,6 +194,9 @@ struct StockView: View {
     @AppStorage("StockView.filteredLocationID") private var filteredLocationID: Int?
     @AppStorage("StockView.filteredProductGroupID") private var filteredProductGroupID: Int?
     @AppStorage("StockView.filteredStatus") private var storageFilteredStatus: StockProductStatusStorage = .all
+    #if os(macOS)
+        @AppStorage("StockView.macLayout") private var stockLayout: StockLayout = .list
+    #endif
 
     private var sortOrder: SortOrder {
         storageSortOrder.sortOrder
@@ -501,10 +504,9 @@ struct StockView: View {
         }
     }
 
-    var stockListContent: some View {
-        let groupNamesByID = self.groupNamesByID
-        // Built once for all rows, which look up their quantity unit, product group, parent product and status in it.
-        let rowLookups = StockRowLookups(
+    /// Built once for all rows, which look up their quantity unit, product group, parent product and status in it.
+    private var rowLookups: StockRowLookups {
+        StockRowLookups(
             quantityUnits: mdQuantityUnits,
             productGroups: mdProductGroups,
             products: mdProducts,
@@ -512,6 +514,11 @@ struct StockView: View {
             volatileStock: volatileStock,
             dueDateTracking: features.dueDateTracking
         )
+    }
+
+    /// The groups of the stock in their order, each with its header (none when the stock isn't grouped).
+    private var sortedStockGroups: [(key: AnyHashable, header: Text?, elements: [StockElement])] {
+        let groupNamesByID = self.groupNamesByID
         let groupName: (AnyHashable) -> String? = { key in
             guard let id = key as? Int else { return nil }
             return groupNamesByID?[id]
@@ -532,52 +539,96 @@ struct StockView: View {
             }
             return String(describing: a.key) < String(describing: b.key)
         }
+        let dateFormatter = DateFormatter()
+        dateFormatter.dateStyle = .medium
+        dateFormatter.timeStyle = .none
 
-        return ForEach(sortedGroups, id: \.key) { groupKey, groupElements in
+        return sortedGroups.map { groupKey, groupElements in
+            let header: Text? = {
+                if isGroupedByObject {
+                    if let name = groupName(groupKey) {
+                        return Text(name).bold()
+                    } else {
+                        return Text("Ungrouped").italic()
+                    }
+                } else if stockGrouping == .none {
+                    return nil
+                } else if stockGrouping == .minStockAmount, let numValue = groupKey as? Double {
+                    return Text(numValue.formatted(.number.precision(.fractionLength(0)))).bold()
+                } else if stockGrouping == .nextDueDate || stockGrouping == .lastPurchased {
+                    if let date = groupKey as? Date {
+                        return Text(dateFormatter.string(from: date)).bold()
+                    } else if groupKey is NSNull {
+                        return Text("Unknown").italic()
+                    } else {
+                        return Text(String(describing: groupKey)).bold()
+                    }
+                } else {
+                    return Text(groupKey as? String ?? String(describing: groupKey)).bold()
+                }
+            }()
+            return (key: groupKey, header: header, elements: groupElements)
+        }
+    }
+
+    var stockListContent: some View {
+        let rowLookups = self.rowLookups
+        return ForEach(sortedStockGroups, id: \.key) { group in
             Section(
                 content: {
                     ForEach(
-                        groupElements,
+                        group.elements,
                         id: \.productID
                     ) { stockElement in
                         StockTableRow(stockElement: stockElement, lookups: rowLookups, userSettings: userSettings)
                     }
                 },
                 header: {
-                    let dateFormatter: DateFormatter = {
-                        let formatter = DateFormatter()
-                        formatter.dateStyle = .medium
-                        formatter.timeStyle = .none
-                        return formatter
-                    }()
-
-                    if isGroupedByObject {
-                        if let name = groupName(groupKey) {
-                            Text(name).bold()
-                        } else {
-                            Text("Ungrouped")
-                                .italic()
-                        }
-                    } else if stockGrouping == .none {
-                        EmptyView()
-                    } else if stockGrouping == .minStockAmount, let numValue = groupKey as? Double {
-                        Text(numValue.formatted(.number.precision(.fractionLength(0)))).bold()
-                    } else if stockGrouping == .nextDueDate || stockGrouping == .lastPurchased {
-                        if let date = groupKey as? Date {
-                            Text(dateFormatter.string(from: date)).bold()
-                        } else if groupKey is NSNull {
-                            Text("Unknown").italic()
-                        } else {
-                            Text(String(describing: groupKey)).bold()
-                        }
-                    } else {
-                        let groupName = groupKey as? String ?? String(describing: groupKey)
-                        Text(groupName).bold()
+                    if let header = group.header {
+                        header
                     }
                 }
             )
         }
     }
+
+    #if os(macOS)
+        /// The stock as a table (experimental), with the same groups, filters and search as the list.
+        private var stockTable: some View {
+            let rowLookups = self.rowLookups
+            let groups = sortedStockGroups.map { group in
+                StockTableGroup(
+                    id: group.key,
+                    header: group.header,
+                    items: group.elements.map { StockTableItem(stockElement: $0, lookups: rowLookups) }
+                )
+            }
+            return StockOverviewTableView(
+                groups: groups,
+                stockElementsByProductID: Dictionary(
+                    filteredAndSearchedStock.map { ($0.productID, $0) },
+                    uniquingKeysWith: { first, _ in first }
+                ),
+                lookups: rowLookups,
+                showsShoppingListIcon: userSettings?.showIconOnStockOverviewPageWhenProductIsOnShoppingList ?? true,
+                sortCategory: $sortCategory,
+                sortOrder: sortOrderBinding
+            )
+        }
+
+        /// Switches between the list and the table, like the view switcher of Finder.
+        private var layoutPicker: some View {
+            Picker("Layout", selection: $stockLayout.animation()) {
+                Label("List", systemImage: MySymbols.layoutList)
+                    .tag(StockLayout.list)
+                Label("Table (experimental)", systemImage: MySymbols.tableColumn)
+                    .tag(StockLayout.table)
+            }
+            .pickerStyle(.segmented)
+            .labelStyle(.iconOnly)
+            .macHelp("Layout")
+        }
+    #endif
 
     // The capsules float in a bar above the list (the navigation layer), so their glass isn't drawn inside a list row
     private var filterCapsules: some View {
@@ -619,12 +670,37 @@ struct StockView: View {
         }
     }
 
-    var body: some View {
+    private var stockList: some View {
         List {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count > 0 {
                 ServerProblemView()
             }
             stockListContent
+        }
+    }
+
+    @ViewBuilder
+    private var stockContent: some View {
+        #if os(macOS)
+            if stockLayout == .table {
+                stockTable
+                    .overlay {
+                        if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count > 0 {
+                            ServerProblemView()
+                        }
+                    }
+            } else {
+                stockList
+            }
+        #else
+            stockList
+        #endif
+    }
+
+    var body: some View {
+        // A group, so the list or the table gets the overlay, the toolbar and the sheets.
+        Group {
+            stockContent
         }
         .overlay {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 {
@@ -736,6 +812,11 @@ struct StockView: View {
                 .badge(numFilters)
                 sortMenu
             }
+            #if os(macOS)
+                ToolbarItem(placement: .navigation) {
+                    layoutPicker
+                }
+            #endif
             ToolbarSpacer(.fixed)
             ToolbarItem(placement: .automatic) {
                 Button(
