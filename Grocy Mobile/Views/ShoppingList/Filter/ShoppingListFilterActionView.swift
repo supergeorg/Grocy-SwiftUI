@@ -33,8 +33,10 @@ struct ShoppingListFilterActionView: View {
                     num: numDone,
                     filteredStatus: $filteredStatus,
                     ownFilteredStatus: ShoppingListStatus.done,
-                    color: .white,
-                    backgroundColor: Color(.GrocyColors.grocyGreen)
+                    // Like the other capsules: a colored text on a light tint. White text on the green tint was
+                    // unreadable on the Mac, where the glass shows little of its tint.
+                    color: Color(.GrocyColors.grocyGreen),
+                    backgroundColor: Color(.GrocyColors.grocyGreenBackground)
                 )
                 .animation(.default, value: numDone)
             }

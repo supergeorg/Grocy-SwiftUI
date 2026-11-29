@@ -19,6 +19,8 @@ final class OverviewTablesUITests: GrocyUITestCase {
             let task = "UI test task \(suffix)"
             let battery = "UI test battery \(suffix)"
             _ = try await createObject("shopping_list", ["note": note, "amount": 2, "shopping_list_id": 1])
+            // A done item, so the filter bar shows the done capsule.
+            _ = try await createObject("shopping_list", ["note": "\(note) done", "amount": 1, "shopping_list_id": 1, "done": 1])
             _ = try await createObject("chores", ["name": chore, "period_type": "manually"])
             _ = try await createObject("tasks", ["name": task])
             _ = try await createObject("batteries", ["name": battery, "charge_interval_days": 0])
