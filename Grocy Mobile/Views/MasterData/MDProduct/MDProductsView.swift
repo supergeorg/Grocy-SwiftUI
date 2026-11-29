@@ -38,6 +38,8 @@ struct MDProductsView: View {
     @State private var deleteErrorMessage: String? = nil
     @State private var copiedProduct: MDProduct? = nil
     @State private var copyErrorMessage: String? = nil
+    /// Shows a product's overview (and the stock actions it offers) in a sheet, like the stock overview.
+    @State private var stockInteractionRouter = StockInteractionNavigationRouter()
 
     // Fetch the data with a dynamic predicate
     var mdProducts: MDProducts {
@@ -109,6 +111,15 @@ struct MDProductsView: View {
         }
     }
 
+    /// Opens the product's overview, like the stock overview does; also for a product that isn't in stock.
+    private func showOverview(of product: MDProduct) {
+        let productID = product.id
+        let stockElement =
+            (try? modelContext.fetch(FetchDescriptor<StockElement>(predicate: #Predicate<StockElement> { $0.productID == productID })).first)
+            ?? StockElement(notInStock: product)
+        stockInteractionRouter.present(.productOverview(stockElement: stockElement))
+    }
+
     private var objectsList: some View {
         List {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count > 0 {
@@ -133,7 +144,16 @@ struct MDProductsView: View {
                         )
                     }
                 )
+                .swipeActions(edge: .leading) {
+                    Button("Product overview", systemImage: MySymbols.info) {
+                        showOverview(of: product)
+                    }
+                    .tint(.accentColor)
+                }
                 .contextMenu {
+                    Button("Product overview", systemImage: MySymbols.info) {
+                        showOverview(of: product)
+                    }
                     Button {
                         Task { await copyProduct(product) }
                     } label: {
@@ -180,6 +200,13 @@ struct MDProductsView: View {
                 webTable: .products,
                 storageKey: "MDProductsView.tableColumns",
                 onOpen: { id in openedObject = mdProducts.first(where: { $0.id == id }) },
+                actions: [
+                    MasterDataTableAction(title: "Product overview", systemImage: MySymbols.info) { id in
+                        if let object = mdProducts.first(where: { $0.id == id }) {
+                            showOverview(of: object)
+                        }
+                    }
+                ],
                 onCopy: { id in
                     if let object = mdProducts.first(where: { $0.id == id }) {
                         Task { await copyProduct(object) }
@@ -312,6 +339,7 @@ struct MDProductsView: View {
             #endif
         })
         .navigationTitle("Products")
+        .stockInteractionSheet(router: stockInteractionRouter)
         .sheet(
             isPresented: $showAddProduct,
             content: {

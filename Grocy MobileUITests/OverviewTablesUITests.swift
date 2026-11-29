@@ -152,6 +152,55 @@ final class OverviewTablesUITests: GrocyUITestCase {
             try await checkProductForm(layout: "list")
         }
 
+        /// The products table opens a product's overview from its context menu.
+        @MainActor
+        func testProductOverviewFromTable() async throws {
+            try await checkProductOverview(layout: "table")
+        }
+
+        /// The same from the products list.
+        @MainActor
+        func testProductOverviewFromList() async throws {
+            try await checkProductOverview(layout: "list")
+        }
+
+        @MainActor
+        private func checkProductOverview(layout: String) async throws {
+            let suffix = UUID().uuidString.prefix(8)
+            let name = "UI test product \(suffix)"
+            let locationID = try await createObject("locations", ["name": "UI test location \(suffix)"])
+            let unitID = try await createObject("quantity_units", ["name": "UI test unit \(suffix)"])
+            _ = try await createObject(
+                "products",
+                ["name": name, "location_id": locationID, "qu_id_purchase": unitID, "qu_id_stock": unitID, "qu_id_consume": unitID, "qu_id_price": unitID]
+            )
+
+            let app = launchApp(macLayout: layout)
+            openMasterData("Products", in: app)
+            let row: XCUIElement
+            if layout == "table" {
+                let table = showTable(in: app)
+                row = table.descendants(matching: .any).matching(NSPredicate(format: "value CONTAINS %@ OR label CONTAINS %@", name, name)).firstMatch
+            } else {
+                row = element(in: app, labelContaining: name)
+            }
+            XCTAssertTrue(row.waitForExistence(timeout: 15), "\(layout): the product isn't shown.\n\(app.debugDescription)")
+            row.rightClick()
+            let overview = app.menuItems["Product overview"].firstMatch
+            XCTAssertTrue(overview.waitForExistence(timeout: 5), "\(layout): no \"Product overview\" in the context menu.\n\(app.debugDescription)")
+            overview.click()
+
+            let sheet = app.sheets.firstMatch
+            XCTAssertTrue(sheet.waitForExistence(timeout: 10), "\(layout): the overview didn't open.\n\(app.debugDescription)")
+            let title = sheet.descendants(matching: .any).matching(NSPredicate(format: "value CONTAINS %@ OR label CONTAINS %@", name, name)).firstMatch
+            XCTAssertTrue(title.waitForExistence(timeout: 10), "\(layout): the overview doesn't show the product.\n\(sheet.debugDescription)")
+            // The details (stock, statistics) load also for a product that isn't in stock.
+            let stockSection = sheet.descendants(matching: .any).matching(NSPredicate(format: "value == %@ OR label == %@", "Stock", "Stock")).firstMatch
+            XCTAssertTrue(stockSection.waitForExistence(timeout: 10), "\(layout): the overview has no stock details.\n\(sheet.debugDescription)")
+            XCTAssertFalse(sheet.staticTexts["Retrieving Details failed."].exists, "\(layout): the details didn't load.")
+            attachScreenshot(of: app, named: "Product overview from the \(layout)")
+        }
+
         @MainActor
         private func checkProductForm(layout: String) async throws {
             let suffix = UUID().uuidString.prefix(8)

@@ -108,9 +108,10 @@ class StockProductDetails: Codable {
             self.currentPrice = try container.decodeFlexibleDoubleIfPresent(forKey: .currentPrice)
             self.lastStoreID = try container.decodeFlexibleIntIfPresent(forKey: .lastStoreID)
             self.defaultStoreID = try container.decodeFlexibleIntIfPresent(forKey: .defaultStoreID)
-            self.nextDueDate = try container.decode(String.self, forKey: .nextDueDate)
-            let location = try container.decode(MDLocation.self, forKey: .location)
-            self.locationID = location.id
+            // A product that isn't in stock has no due date, and no location when its default location is gone.
+            self.nextDueDate = try container.decodeIfPresent(String.self, forKey: .nextDueDate) ?? ""
+            let location = try container.decodeIfPresent(MDLocation.self, forKey: .location)
+            self.locationID = location?.id ?? product.locationID
             self.averageShelfLifeDays = try container.decodeFlexibleIntIfPresent(forKey: .averageShelfLifeDays)
             self.spoilRatePercent = try container.decodeFlexibleDouble(forKey: .spoilRatePercent)
             self.isAggregatedAmount = try container.decodeFlexibleBool(forKey: .isAggregatedAmount)

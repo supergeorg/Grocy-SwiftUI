@@ -51,6 +51,15 @@ struct MasterDataTableColumn: Identifiable {
     var isNumeric: Bool = false
 }
 
+/// A further entry of a master data table's context menu, after "Edit", like a product's overview.
+struct MasterDataTableAction: Identifiable {
+    var title: LocalizedStringKey
+    var systemImage: String
+    var perform: (_ id: Int) -> Void
+
+    var id: String { systemImage }
+}
+
 #if os(macOS)
     /// A master data list as a table on the Mac (experimental), with the search of the list: the name, the columns of
     /// Grocy web's table and its userfields shown in tables. The visible columns and the sorted column are shared with
@@ -69,6 +78,8 @@ struct MasterDataTableColumn: Identifiable {
         var onOpen: (_ id: Int) -> Void
         /// Edits the object, if opening it doesn't (user entities open their records).
         var onEdit: ((_ id: Int) -> Void)?
+        /// Further entries of the context menu, after "Edit".
+        var actions: [MasterDataTableAction]
         /// Copies the object (products), if the list can.
         var onCopy: ((_ id: Int) -> Void)?
         var onDelete: (_ id: Int) -> Void
@@ -91,6 +102,7 @@ struct MasterDataTableColumn: Identifiable {
             openSystemImage: String = MySymbols.edit,
             onOpen: @escaping (_ id: Int) -> Void,
             onEdit: ((_ id: Int) -> Void)? = nil,
+            actions: [MasterDataTableAction] = [],
             onCopy: ((_ id: Int) -> Void)? = nil,
             onDelete: @escaping (_ id: Int) -> Void
         ) {
@@ -103,6 +115,7 @@ struct MasterDataTableColumn: Identifiable {
             self.openSystemImage = openSystemImage
             self.onOpen = onOpen
             self.onEdit = onEdit
+            self.actions = actions
             self.onCopy = onCopy
             self.onDelete = onDelete
             _columnCustomization = SceneStorage(storageKey)
@@ -203,6 +216,13 @@ struct MasterDataTableColumn: Identifiable {
                             onEdit(id)
                         } label: {
                             Label("Edit", systemImage: MySymbols.edit)
+                        }
+                    }
+                    ForEach(actions) { action in
+                        Button {
+                            action.perform(id)
+                        } label: {
+                            Label(action.title, systemImage: action.systemImage)
                         }
                     }
                     if let onCopy {
