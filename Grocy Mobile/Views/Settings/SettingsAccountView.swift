@@ -7,20 +7,27 @@ import SwiftUI
 
 /// The signed-in user and the server, with resetting the cache and logging out at the end,
 /// like the account page of the system settings.
+///
+/// On the Mac it's a pane of the settings window, which can't push pages: its tabs are the window's toolbar,
+/// and a pushed page puts its title and back button there too, so it looked like another tab, and going back
+/// jumped to the first pane. There the user and the server information open in sheets instead.
 struct SettingsAccountView: View {
     @Environment(GrocyViewModel.self) private var grocyVM
 
     @State private var showLogoutConfirmation: Bool = false
+    #if os(macOS)
+        @State private var presentedDetail: SettingsNavigationItem? = nil
+    #endif
 
     var body: some View {
         Form {
             Section {
                 if let currentUser = grocyVM.currentUser {
-                    NavigationLink(value: SettingsNavigationItem.userInfo) {
+                    detailRow(.userInfo) {
                         ListRowLabel("Logged in as user \(currentUser.displayName)", systemImage: MySymbols.user)
                     }
                 }
-                NavigationLink(value: SettingsNavigationItem.serverInfo) {
+                detailRow(.serverInfo) {
                     ListRowLabel("Information about Grocy Server", systemImage: MySymbols.info)
                 }
             } footer: {
@@ -57,11 +64,58 @@ struct SettingsAccountView: View {
         } message: {
             Text("The data saved on this device is deleted. You can log in again at any time.")
         }
+        #if os(macOS)
+            .sheet(item: $presentedDetail) { detail in
+                NavigationStack {
+                    Group {
+                        switch detail {
+                        case .userInfo:
+                            GrocyUserInfoView(grocyUser: grocyVM.currentUser)
+                        default:
+                            GrocyInfoView(systemInfo: grocyVM.systemInfo)
+                        }
+                    }
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button(role: .close) {
+                                presentedDetail = nil
+                            }
+                            .keyboardShortcut(.cancelAction)
+                        }
+                    }
+                }
+                .frame(minWidth: Sizes.macOSSheetMinWidth, minHeight: Sizes.macOSSheetMinHeight)
+            }
+        #endif
         .task {
             await grocyVM.requestData(additionalObjects: [.system_info, .current_user])
         }
     }
+
+    /// A row that opens a page: pushed on iOS, in a sheet on the Mac.
+    @ViewBuilder
+    private func detailRow<RowLabel: View>(_ item: SettingsNavigationItem, @ViewBuilder label: () -> RowLabel) -> some View {
+        #if os(macOS)
+            LabeledContent {
+                Button("Details") {
+                    presentedDetail = item
+                }
+            } label: {
+                label()
+            }
+        #else
+            NavigationLink(value: item) {
+                label()
+            }
+        #endif
+    }
 }
+
+#if os(macOS)
+    extension SettingsNavigationItem: Identifiable {
+        var id: Self { self }
+    }
+#endif
 
 #Preview(traits: .previewData) {
     NavigationStack {
