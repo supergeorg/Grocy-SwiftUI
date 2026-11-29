@@ -56,6 +56,9 @@ class GrocyViewModel {
     var stock: Stock = []
     var stockEntries: StockEntries = []
     var stockCurrentLocations: StockLocations = []
+    /// Each product's last purchase and average price, for the stock table (kept in memory only).
+    var productsLastPurchased: ProductsLastPurchased = []
+    var productsAveragePrice: ProductsAveragePrice = []
     var volatileStock: VolatileStock? = nil
     var stockJournal: StockJournal = []
     var shoppingListDescriptions: ShoppingListDescriptions = []
@@ -513,6 +516,10 @@ class GrocyViewModel {
                         case .stock_current_locations:
                             self.stockCurrentLocations = try await grocyApi.getObject(object: object)
                             try swiftDataSync.syncPersistentCollection(self.stockCurrentLocations)
+                        case .products_last_purchased:
+                            self.productsLastPurchased = try await grocyApi.getObject(object: object)
+                        case .products_average_price:
+                            self.productsAveragePrice = try await grocyApi.getObject(object: object)
                         case .tasks:
                             self.grocyTasks = try await grocyApi.getObject(object: object)
                             try swiftDataSync.syncPersistentCollection(self.grocyTasks)
@@ -775,6 +782,8 @@ class GrocyViewModel {
         self.mdUserFields = []
         self.mdUserEntities = []
         self.mdUserObjects = []
+        self.productsLastPurchased = []
+        self.productsAveragePrice = []
         self.mdMealPlanSections = []
 
         self.stockProductDetails = [:]

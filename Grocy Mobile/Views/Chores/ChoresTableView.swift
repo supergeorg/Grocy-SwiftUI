@@ -9,9 +9,15 @@ import SwiftUI
 
 /// One chore of the chores table, with the values its columns show and sort by (values, not the model, which a sync
 /// can delete while the table still shows it).
-nonisolated struct ChoresTableItem: Identifiable, Sendable {
+nonisolated struct ChoresTableItem: UserfieldTableRow {
     /// The chore's ID in the chores overview (`Chore.id`).
     var id: Int
+    var userfieldValues: [MasterDataTableValue] = []
+
+    func userfieldObjectID(for entity: String) -> Int? {
+        entity == "chores" ? choreID : nil
+    }
+
     /// The chore's master data ID.
     var choreID: Int
     var name: String
@@ -62,6 +68,8 @@ nonisolated struct ChoresTableItem: Identifiable, Sendable {
         var onJournal: (_ choreID: Int) -> Void
         var onEdit: (_ choreID: Int) -> Void
 
+        @Environment(GrocyViewModel.self) private var grocyVM
+        @State private var userfields = TableUserfieldColumns(.choresOverview)
         @State private var selection: Set<ChoresTableItem.ID> = []
         @State private var tableSortOrder: [KeyPathComparator<ChoresTableItem>] = []
         @SceneStorage("ChoresTableView.columns") private var columnCustomization: TableColumnCustomization<ChoresTableItem>
@@ -74,11 +82,18 @@ nonisolated struct ChoresTableItem: Identifiable, Sendable {
             if features.choreAssignments {
                 columns.append(GrocyWebTableColumn(4, "assignedTo", sortedBy: \.assignedTo))
             }
-            return columns
+            return columns + userfields.webColumns(grocyVM: grocyVM)
+        }
+
+        /// The items with the values of their userfield columns.
+        private var rows: [ChoresTableItem] {
+            let userfields = self.userfields
+            guard !userfields.fields(grocyVM: grocyVM).isEmpty else { return items }
+            return items.map { userfields.filled($0, grocyVM: grocyVM) }
         }
 
         var body: some View {
-            Table(items.sorted(using: tableSortOrder), selection: $selection, sortOrder: $tableSortOrder, columnCustomization: $columnCustomization) {
+            Table(rows.sorted(using: tableSortOrder), selection: $selection, sortOrder: $tableSortOrder, columnCustomization: $columnCustomization) {
                 TableColumn("Chore", value: \.name) { item in
                     Text(item.name)
                         .fontWeight(.semibold)
@@ -121,6 +136,8 @@ nonisolated struct ChoresTableItem: Identifiable, Sendable {
                     }
                     .customizationID("assignedTo")
                 }
+
+                userfieldTableColumns(userfields.columns(grocyVM: grocyVM))
             }
             .tableStyle(.inset)
             .alternatingRowBackgrounds()
@@ -137,6 +154,7 @@ nonisolated struct ChoresTableItem: Identifiable, Sendable {
             .onAppear {
                 tableSortOrder = comparators(option: sortOption, order: sortOrder)
             }
+            .tableUserfieldValues($userfields, objectIDs: items.map(\.id))
             .grocyWebTableLayout(
                 .choresOverview,
                 columns: webColumns,

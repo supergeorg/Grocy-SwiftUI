@@ -55,6 +55,112 @@ final class OverviewTablesUITests: GrocyUITestCase {
             }
         }
 
+        /// The columns of Grocy web's overviews that need more than the overview's own data: the stock's last purchase and
+        /// prices, the shopping list's last price and barcodes, the products' picture and the userfields shown in tables.
+        /// Hidden at first, like on the web; shown here from the header's context menu.
+        @MainActor
+        func testGrocyWebColumns() async throws {
+            let suffix = UUID().uuidString.prefix(8)
+            let letters = suffix.lowercased().filter(\.isLetter)
+            let product = "UI test product \(suffix)"
+            let barcode = "40\(suffix.filter(\.isNumber))4711"
+            let productField = "UI test product field \(suffix)"
+            let choreField = "UI test chore field \(suffix)"
+            let chore = "UI test chore \(suffix)"
+            let locationID = try await createObject("locations", ["name": "UI test location \(suffix)"])
+            let unitID = try await createObject("quantity_units", ["name": "UI test unit \(suffix)"])
+            let productID = try await createObject(
+                "products",
+                ["name": product, "location_id": locationID, "qu_id_purchase": unitID, "qu_id_stock": unitID, "qu_id_consume": unitID, "qu_id_price": unitID]
+            )
+            _ = try await createObject("product_barcodes", ["product_id": productID, "barcode": barcode])
+            _ = try await createObject(
+                "userfields",
+                ["entity": "products", "name": "uitestproduct\(letters)", "caption": productField, "type": "text-single-line", "show_as_column_in_tables": 1]
+            )
+            try await callAPI("userfields/products/\(productID)", ["uitestproduct\(letters)": "Crunchy"], method: "PUT")
+            let choreID = try await createObject("chores", ["name": chore, "period_type": "manually"])
+            _ = try await createObject(
+                "userfields",
+                ["entity": "chores", "name": "uitestchore\(letters)", "caption": choreField, "type": "text-single-line", "show_as_column_in_tables": 1]
+            )
+            try await callAPI("userfields/chores/\(choreID)", ["uitestchore\(letters)": "Weekly"], method: "PUT")
+            _ = try await createObject("shopping_list", ["product_id": productID, "amount": 3, "shopping_list_id": 1])
+            try await callAPI("stock/products/\(productID)/add", ["amount": 2, "price": 1.25])
+            // Run before the fixtures are deleted: a product in stock can't be deleted. Showing a column saves the layout
+            // for Grocy web, so the saved layouts go too.
+            addTeardownBlock {
+                try await self.callAPI("stock/products/\(productID)/consume", ["amount": 2])
+                for table in ["stock-overview-table", "shoppinglist-table", "chores-overview-table"] {
+                    _ = try? await self.callAPI("user/settings/datatables_state_\(table)", method: "DELETE")
+                }
+            }
+
+            let app = launchApp(macLayout: "table")
+
+            openSidebarEntry("Stock overview", in: app)
+            var table = showTable(in: app)
+            XCTAssertTrue(
+                table.descendants(matching: .any).matching(NSPredicate(format: "value CONTAINS %@ OR label CONTAINS %@", product, product)).firstMatch
+                    .waitForExistence(timeout: 15),
+                "The product isn't in the stock table.\n\(table.debugDescription)"
+            )
+            for column in ["Last purchased", "Last price", "Average price", "Product picture", productField] {
+                showColumn(column, of: table, header: "Amount", in: app)
+            }
+            for value in ["Crunchy", "per UI test unit"] {
+                XCTAssertTrue(
+                    table.descendants(matching: .any).matching(NSPredicate(format: "value CONTAINS %@ OR label CONTAINS %@", value, value)).firstMatch
+                        .waitForExistence(timeout: 15),
+                    "The stock table doesn't show \"\(value)\".\n\(table.debugDescription)"
+                )
+            }
+            attachScreenshot(of: app, named: "Stock table with Grocy web's columns")
+
+            openSidebarEntry("Shopping list", in: app)
+            table = showTable(in: app)
+            for column in ["Last price (Unit)", "Last price (Total)", "Barcodes", productField] {
+                showColumn(column, of: table, header: "Amount", in: app)
+            }
+            for value in [barcode, "Crunchy"] {
+                XCTAssertTrue(
+                    table.descendants(matching: .any).matching(NSPredicate(format: "value CONTAINS %@ OR label CONTAINS %@", value, value)).firstMatch
+                        .waitForExistence(timeout: 15),
+                    "The shopping list table doesn't show \"\(value)\".\n\(table.debugDescription)"
+                )
+            }
+            attachScreenshot(of: app, named: "Shopping list table with Grocy web's columns")
+
+            openSidebarEntry("Chores overview", in: app)
+            table = showTable(in: app)
+            showColumn(choreField, of: table, header: "Chore", in: app)
+            XCTAssertTrue(
+                table.descendants(matching: .any).matching(NSPredicate(format: "value == %@ OR label == %@", "Weekly", "Weekly")).firstMatch
+                    .waitForExistence(timeout: 15),
+                "The chores table doesn't show the userfield.\n\(table.debugDescription)"
+            )
+            attachScreenshot(of: app, named: "Chores table with a userfield")
+
+            openMasterData("Products", in: app)
+            table = showTable(in: app)
+            table.buttons["Name"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).rightClick()
+            XCTAssertTrue(app.menuItems["Product picture"].firstMatch.waitForExistence(timeout: 5), "The products table has no picture column.")
+            app.typeKey(.escape, modifierFlags: [])
+        }
+
+        /// Shows a hidden column from the table header's context menu (a shown column stays shown).
+        @MainActor
+        private func showColumn(_ column: String, of table: XCUIElement, header: String, in app: XCUIApplication) {
+            let headerButton = table.buttons[header].firstMatch
+            XCTAssertTrue(headerButton.waitForExistence(timeout: 10), "No \"\(header)\" column.\n\(table.debugDescription)")
+            if table.buttons[column].firstMatch.exists { return }
+            headerButton.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).rightClick()
+            let item = app.menuItems[column].firstMatch
+            XCTAssertTrue(item.waitForExistence(timeout: 5), "No \"\(column)\" in the column menu.\n\(app.debugDescription)")
+            item.click()
+            XCTAssertTrue(table.buttons[column].firstMatch.waitForExistence(timeout: 5), "The \"\(column)\" column isn't shown.")
+        }
+
         /// A master data list as a table, with the columns of Grocy web's saved layout, and a change saved back to it.
         @MainActor
         func testMasterDataTableSharesGrocyWebLayout() async throws {

@@ -13,6 +13,8 @@ nonisolated enum MasterDataTableValue: Comparable, Sendable {
     case number(Double)
     /// A key of the String Catalog, like a chore's period type, shown translated.
     case localized(String)
+    /// A product picture's file name (empty without a picture), shown as a thumbnail. Sorted by the file name.
+    case productPicture(String)
 
     static func < (lhs: Self, rhs: Self) -> Bool {
         switch (lhs, rhs) {
@@ -25,7 +27,7 @@ nonisolated enum MasterDataTableValue: Comparable, Sendable {
 
     private var sortText: String {
         switch self {
-        case .text(let text), .localized(let text): text
+        case .text(let text), .localized(let text), .productPicture(let text): text
         case .number(let number): String(number)
         }
     }
@@ -278,17 +280,8 @@ struct MasterDataTableAction: Identifiable {
             userfieldValues = values
         }
 
-        @ViewBuilder
         private func valueText(_ value: MasterDataTableValue) -> some View {
-            switch value {
-            case .text(let text):
-                Text(text)
-                    .lineLimit(1)
-            case .number(let number):
-                Text(number.formattedAmount)
-            case .localized(let key):
-                Text(LocalizedStringKey(key))
-            }
+            TableValueText(value: value)
         }
     }
 

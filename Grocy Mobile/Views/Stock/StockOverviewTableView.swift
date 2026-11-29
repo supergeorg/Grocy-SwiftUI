@@ -10,7 +10,7 @@ import SwiftUI
 
 /// One product in the stock table, with the values its columns show and sort by. Values, not the stock element:
 /// a sync can delete the element while the table still shows it, and reading a deleted model crashes SwiftData.
-nonisolated struct StockTableItem: Identifiable, Sendable {
+nonisolated struct StockTableItem: UserfieldTableRow {
     /// The product's ID.
     var id: Int
     var name: String
@@ -37,6 +37,17 @@ nonisolated struct StockTableItem: Identifiable, Sendable {
     var productDescription: String
     var defaultLocation: String
     var defaultStore: String
+    var lastPurchased: Date?
+    /// The last and the average price per price quantity unit (`priceQuantityUnit`), like Grocy web shows them.
+    var lastPrice: Double?
+    var averagePrice: Double?
+    var priceQuantityUnit: String
+    var pictureFileName: String?
+    var userfieldValues: [MasterDataTableValue] = []
+
+    func userfieldObjectID(for entity: String) -> Int? {
+        entity == "products" ? id : nil
+    }
 
     @MainActor
     init(stockElement: StockElement, lookups: StockRowLookups) {
@@ -70,6 +81,17 @@ nonisolated struct StockTableItem: Identifiable, Sendable {
         productDescription = product?.mdProductDescription.strippingHTML.collapsingWhitespace ?? ""
         defaultLocation = product.flatMap { lookups.locationNamesByID[$0.locationID] } ?? ""
         defaultStore = product?.storeID.flatMap { lookups.storeNamesByID[$0] } ?? ""
+        let lastPurchase = lookups.lastPurchasedByProductID[stockElement.productID]
+        lastPurchased = lastPurchase?.purchasedDate
+        // Grocy keeps prices per stock quantity unit; one price quantity unit is `priceFactor` stock quantity units.
+        let priceFactor =
+            product.flatMap { product in
+                QuantityUnitConversionResolver(product: product, conversions: lookups.quantityUnitConversions).factorToStock(from: product.quIDPrice)
+            } ?? 1
+        lastPrice = lastPurchase?.price.map { $0 * priceFactor }
+        averagePrice = lookups.averagePriceByProductID[stockElement.productID].map { $0 * priceFactor }
+        priceQuantityUnit = product.flatMap { lookups.quantityUnitsByID[$0.quIDPrice]?.name } ?? ""
+        pictureFileName = product?.pictureFileName.flatMap { $0.isEmpty ? nil : $0 }
     }
 }
 
@@ -100,6 +122,7 @@ typealias StockTableGroup = TableItemGroup<StockTableItem>
         @State private var selection: Set<StockTableItem.ID> = []
         @State private var tableSortOrder: [KeyPathComparator<StockTableItem>] = []
         @State private var openedProduct: StockEntriesDestination?
+        @State private var userfields = TableUserfieldColumns(.stockOverview)
         @SceneStorage("StockOverviewTableView.columns") private var columnCustomization: TableColumnCustomization<StockTableItem>
         @Query private var systemConfigList: [SystemConfig]
 
@@ -108,8 +131,13 @@ typealias StockTableGroup = TableItemGroup<StockTableItem>
         }
 
         private var sortedGroups: [StockTableGroup] {
-            groups.map { group in
+            let userfields = self.userfields
+            let hasUserfields = !userfields.fields(grocyVM: grocyVM).isEmpty
+            return groups.map { group in
                 var group = group
+                if hasUserfields {
+                    group.items = group.items.map { userfields.filled($0, grocyVM: grocyVM) }
+                }
                 group.items.sort(using: tableSortOrder)
                 return group
             }
@@ -120,6 +148,8 @@ typealias StockTableGroup = TableItemGroup<StockTableItem>
                 // Two parts, because a builder takes at most ten columns and one large table is too slow to type-check.
                 mainColumns
                 moreColumns
+                priceColumns
+                userfieldTableColumns(userfields.columns(grocyVM: grocyVM))
             } rows: {
                 tableRows
             }
@@ -144,6 +174,7 @@ typealias StockTableGroup = TableItemGroup<StockTableItem>
             .onAppear {
                 tableSortOrder = comparators(category: sortCategory, order: sortOrder)
             }
+            .tableUserfieldValues($userfields, objectIDs: groups.flatMap { $0.items.map(\.id) })
             .grocyWebTableLayout(
                 .stockOverview,
                 columns: webColumns,
@@ -291,6 +322,59 @@ typealias StockTableGroup = TableItemGroup<StockTableItem>
             }
         }
 
+        /// Last purchased, the prices and the picture, hidden at first like in Grocy web.
+        @TableColumnBuilder<StockTableItem, KeyPathComparator<StockTableItem>>
+        private var priceColumns: some TableColumnContent<StockTableItem, KeyPathComparator<StockTableItem>> {
+            TableColumn("Last purchased", sortUsing: KeyPathComparator(\StockTableItem.lastPurchased)) { item in
+                if let lastPurchased = item.lastPurchased {
+                    HStack(spacing: Spacing.small) {
+                        Text(formatDateAsString(lastPurchased, showTime: false, localizationKey: localizationKey) ?? "")
+                            .layoutPriority(1)
+                        Text(getRelativeDateAsText(lastPurchased, localizationKey: localizationKey) ?? "")
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .width(ideal: Sizes.macOSTableDateColumnIdealWidth)
+            .customizationID("lastPurchased")
+            .defaultVisibility(.hidden)
+
+            if features.stockPriceTracking {
+                TableColumn("Last price", sortUsing: KeyPathComparator(\StockTableItem.lastPrice)) { item in
+                    priceText(item.lastPrice, quantityUnit: item.priceQuantityUnit)
+                }
+                .customizationID("lastPrice")
+                .alignment(.numeric)
+                .defaultVisibility(.hidden)
+
+                TableColumn("Average price", sortUsing: KeyPathComparator(\StockTableItem.averagePrice)) { item in
+                    priceText(item.averagePrice, quantityUnit: item.priceQuantityUnit)
+                }
+                .customizationID("averagePrice")
+                .alignment(.numeric)
+                .defaultVisibility(.hidden)
+            }
+
+            TableColumn("Product picture") { item in
+                if let pictureFileName = item.pictureFileName {
+                    PictureView(pictureFileName: pictureFileName, pictureType: .productPictures)
+                        .frame(width: Sizes.macOSTablePicture, height: Sizes.macOSTablePicture)
+                        .clipShape(.rect(cornerRadius: Spacing.xxSmall))
+                        .accessibilityLabel(Text("Product picture"))
+                }
+            }
+            .width(ideal: Sizes.macOSTablePicture)
+            .customizationID("picture")
+            .defaultVisibility(.hidden)
+        }
+
+        @ViewBuilder
+        private func priceText(_ price: Double?, quantityUnit: String) -> some View {
+            if let price {
+                Text("\(grocyVM.getFormattedCurrency(amount: price)) per \(quantityUnit)")
+            }
+        }
+
         @TableRowBuilder<StockTableItem>
         private var tableRows: some TableRowContent<StockTableItem> {
             ForEach(sortedGroups) { group in
@@ -319,7 +403,10 @@ typealias StockTableGroup = TableItemGroup<StockTableItem>
                 GrocyWebTableColumn(13, "minStockAmount", sortedBy: \.minStockAmount),
                 GrocyWebTableColumn(14, "productDescription", sortedBy: \.productDescription),
                 GrocyWebTableColumn(15, "parentProduct", sortedBy: \.parentProduct),
+                GrocyWebTableColumn(11, "lastPurchased", sortedBy: \.lastPurchased),
+                GrocyWebTableColumn(17, "picture"),
             ]
+            columns += userfields.webColumns(grocyVM: grocyVM)
             if features.dueDateTracking {
                 columns.append(GrocyWebTableColumn(5, "dueDate", sortedBy: \.dueDate))
             }
@@ -329,6 +416,8 @@ typealias StockTableGroup = TableItemGroup<StockTableItem>
             if features.stockPriceTracking {
                 columns.append(GrocyWebTableColumn(4, "value", sortedBy: \.value))
                 columns.append(GrocyWebTableColumn(19, "defaultStore", sortedBy: \.defaultStore))
+                columns.append(GrocyWebTableColumn(12, "lastPrice", sortedBy: \.lastPrice))
+                columns.append(GrocyWebTableColumn(18, "averagePrice", sortedBy: \.averagePrice))
             }
             return columns
         }

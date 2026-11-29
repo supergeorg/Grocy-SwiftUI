@@ -9,8 +9,14 @@ import SwiftUI
 
 /// One task of the tasks table, with the values its columns show and sort by (values, not the model, which a sync
 /// can delete while the table still shows it).
-nonisolated struct TasksTableItem: Identifiable, Sendable {
+nonisolated struct TasksTableItem: UserfieldTableRow {
     var id: Int
+    var userfieldValues: [MasterDataTableValue] = []
+
+    func userfieldObjectID(for entity: String) -> Int? {
+        entity == "tasks" ? id : nil
+    }
+
     var name: String
     var isDone: Bool
     /// Orders the done column: open tasks first.
@@ -58,13 +64,22 @@ nonisolated struct TasksTableItem: Identifiable, Sendable {
         var onUndo: (_ id: Int) async -> Void
         var onDelete: (GrocyTask) -> Void
 
+        @Environment(GrocyViewModel.self) private var grocyVM
+        @State private var userfields = TableUserfieldColumns(.tasks)
         @State private var selection: Set<TasksTableItem.ID> = []
         @State private var tableSortOrder: [KeyPathComparator<TasksTableItem>] = []
         @State private var openedTask: GrocyTask?
         @SceneStorage("TasksTableView.columns") private var columnCustomization: TableColumnCustomization<TasksTableItem>
 
+        /// The items with the values of their userfield columns.
+        private var rows: [TasksTableItem] {
+            let userfields = self.userfields
+            guard !userfields.fields(grocyVM: grocyVM).isEmpty else { return items }
+            return items.map { userfields.filled($0, grocyVM: grocyVM) }
+        }
+
         var body: some View {
-            Table(items.sorted(using: tableSortOrder), selection: $selection, sortOrder: $tableSortOrder, columnCustomization: $columnCustomization) {
+            Table(rows.sorted(using: tableSortOrder), selection: $selection, sortOrder: $tableSortOrder, columnCustomization: $columnCustomization) {
                 TableColumn("Done", value: \.doneRank) { item in
                     Toggle(
                         "Done",
@@ -124,6 +139,8 @@ nonisolated struct TasksTableItem: Identifiable, Sendable {
                     Text(item.assignedTo)
                 }
                 .customizationID("assignedTo")
+
+                userfieldTableColumns(userfields.columns(grocyVM: grocyVM))
             }
             .tableStyle(.inset)
             .alternatingRowBackgrounds()
@@ -143,13 +160,14 @@ nonisolated struct TasksTableItem: Identifiable, Sendable {
             .onAppear {
                 tableSortOrder = comparators(option: sortOption, order: sortOrder)
             }
+            .tableUserfieldValues($userfields, objectIDs: items.map(\.id))
             .grocyWebTableLayout(
                 .tasks,
                 columns: [
                     GrocyWebTableColumn(2, "due", sortedBy: \.dueDate),
                     GrocyWebTableColumn(3, "category", sortedBy: \.category),
                     GrocyWebTableColumn(4, "assignedTo", sortedBy: \.assignedTo),
-                ],
+                ] + userfields.webColumns(grocyVM: grocyVM),
                 sortOnlyColumns: [GrocyWebTableColumn(1, "task", sortedBy: \.name)],
                 customization: $columnCustomization,
                 sortOrder: $tableSortOrder

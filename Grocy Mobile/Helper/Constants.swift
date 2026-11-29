@@ -118,6 +118,8 @@ enum Sizes {
         static let macOSTableDateColumnIdealWidth: CGFloat = 170
         /// A table's column of a checkbox, like the shopping list table's done column.
         static let macOSTableCheckboxColumnWidth: CGFloat = 40
+        /// A product picture in a table, like Grocy web's (which fits it in 64 px).
+        static let macOSTablePicture: CGFloat = 32
         /// The stock table's status column, wide enough for the longest status capsule.
         static let macOSStockTableStatusColumnMinWidth: CGFloat = 130
         /// The stock table's amount column: the amount, the opened and aggregated amounts and the shopping list icon.

@@ -36,6 +36,9 @@ public enum ObjectEntities: String, CaseIterable {
     case stock_log
     case stock
     case stock_current_locations
+    /// Views of Grocy web's stock overview: a product's last purchase and its average price. Only kept in memory.
+    case products_last_purchased
+    case products_average_price
 }
 
 public enum AdditionalEntities: String, CaseIterable {

@@ -17,6 +17,11 @@ struct StockRowLookups {
     var productIDsOnShoppingList: Set<Int> = []
     var locationNamesByID: [Int: String] = [:]
     var storeNamesByID: [Int: String] = [:]
+    /// For the stock table: each product's last purchase and average price per stock quantity unit, and the quantity
+    /// unit conversions, to show the prices per price quantity unit like Grocy web.
+    var lastPurchasedByProductID: [Int: ProductLastPurchased] = [:]
+    var averagePriceByProductID: [Int: Double] = [:]
+    var quantityUnitConversions: MDQuantityUnitConversions = []
     /// The status a row is highlighted for: due soon wins over expired, overdue and below min. stock.
     var statusByProductID: [Int: ProductStatus] = [:]
 

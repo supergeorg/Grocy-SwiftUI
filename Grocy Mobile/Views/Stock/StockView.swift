@@ -167,6 +167,9 @@ struct StockView: View {
     @Query(sort: \MDLocation.name, order: .forward) var mdLocations: MDLocations
     @Query(sort: \MDStore.name, order: .forward) var mdStores: MDStores
     @Query(sort: \MDQuantityUnit.id, order: .forward) var mdQuantityUnits: MDQuantityUnits
+    #if os(macOS)
+        @Query var mdQuantityUnitConversions: MDQuantityUnitConversions
+    #endif
     @Query(sort: \ShoppingListItem.id, order: .forward) var shoppingList: [ShoppingListItem]
     @Query(sort: \StockEntry.id, order: .forward) var stockEntries: StockEntries
     @Query var volatileStockList: [VolatileStock]
@@ -290,9 +293,16 @@ struct StockView: View {
     // Cached filtered/grouped results to prevent blocking during filter changes
     @State private var cachedStockList = StockListCache()
 
-    private let dataToUpdate: [ObjectEntities] = [
-        .products, .shopping_locations, .locations, .product_groups, .quantity_units, .shopping_lists, .shopping_list, .stock, .stock_current_locations,
-    ]
+    private let dataToUpdate: [ObjectEntities] = {
+        var objects: [ObjectEntities] = [
+            .products, .shopping_locations, .locations, .product_groups, .quantity_units, .shopping_lists, .shopping_list, .stock, .stock_current_locations,
+        ]
+        #if os(macOS)
+            // The stock table's last purchased, last price and average price columns.
+            objects += [.products_last_purchased, .products_average_price, .quantity_unit_conversions]
+        #endif
+        return objects
+    }()
     private let additionalDataToUpdate: [AdditionalEntities] = [.stock, .volatileStock, .system_config, .user_settings]
     private func updateData() async {
         await grocyVM.requestData(objects: dataToUpdate, additionalObjects: additionalDataToUpdate)
@@ -519,7 +529,7 @@ struct StockView: View {
 
     /// Built once for all rows, which look up their quantity unit, product group, parent product and status in it.
     private var rowLookups: StockRowLookups {
-        StockRowLookups(
+        var lookups = StockRowLookups(
             quantityUnits: mdQuantityUnits,
             productGroups: mdProductGroups,
             products: mdProducts,
@@ -529,6 +539,20 @@ struct StockView: View {
             locations: mdLocations,
             stores: mdStores
         )
+        #if os(macOS)
+            if stockLayout == .table {
+                lookups.lastPurchasedByProductID = Dictionary(
+                    grocyVM.productsLastPurchased.map { ($0.productID, $0) },
+                    uniquingKeysWith: { first, _ in first }
+                )
+                lookups.averagePriceByProductID = Dictionary(
+                    grocyVM.productsAveragePrice.compactMap { average in average.price.map { (average.productID, $0) } },
+                    uniquingKeysWith: { first, _ in first }
+                )
+                lookups.quantityUnitConversions = mdQuantityUnitConversions
+            }
+        #endif
+        return lookups
     }
 
     /// The groups of the stock in their order, each with its header (none when the stock isn't grouped).

@@ -96,6 +96,9 @@ struct ShoppingListView: View {
     @Query(sort: \MDQuantityUnit.id, order: .forward) var mdQuantityUnits: MDQuantityUnits
     @Query(sort: \MDQuantityUnitConversion.id, order: .forward) var mdQuantityUnitConversions: MDQuantityUnitConversions
     @Query var userSettingsList: GrocyUserSettingsList
+    #if os(macOS)
+        @Query(sort: \MDProductBarcode.barcode) var mdProductBarcodes: MDProductBarcodes
+    #endif
     /// The purchase form starts in the purchase unit, and Grocy stores the item's amount in the stock unit (#114).
     private func purchaseAmount(of item: ShoppingListItem) -> Double {
         item.purchaseAmount(product: mdProducts.first(where: { $0.id == item.productID }), conversions: mdQuantityUnitConversions)
@@ -155,14 +158,21 @@ struct ShoppingListView: View {
         actionFailure = (title, (error as? APIError)?.displayMessage ?? error.localizedDescription)
     }
 
-    private let dataToUpdate: [ObjectEntities] = [
-        .products,
-        .product_groups,
-        .quantity_units,
-        .quantity_unit_conversions,
-        .shopping_lists,
-        .shopping_list,
-    ]
+    private let dataToUpdate: [ObjectEntities] = {
+        var objects: [ObjectEntities] = [
+            .products,
+            .product_groups,
+            .quantity_units,
+            .quantity_unit_conversions,
+            .shopping_lists,
+            .shopping_list,
+        ]
+        #if os(macOS)
+            // The table's last price and barcodes columns.
+            objects += [.products_last_purchased, .product_barcodes]
+        #endif
+        return objects
+    }()
     /// Selects the shopping list a widget link asked for.
     private func applyPendingShoppingList() {
         guard let deepLinkManager, let listID = deepLinkManager.pendingShoppingListID else { return }
@@ -470,6 +480,11 @@ struct ShoppingListView: View {
     #if os(macOS)
         /// The shopping list as a table (experimental), with the same groups, filters and search as the list.
         private var shoppingListTable: some View {
+            let lastPricesByProductID = Dictionary(
+                grocyVM.productsLastPurchased.compactMap { purchase in purchase.price.map { (purchase.productID, $0) } },
+                uniquingKeysWith: { first, _ in first }
+            )
+            let barcodesByProductID = Dictionary(grouping: mdProductBarcodes, by: \.productID).mapValues { $0.map(\.barcode) }
             let groups = groupedShoppingList.sorted(by: { $0.key < $1.key }).map { groupName, groupElements in
                 TableItemGroup(
                     id: groupName,
@@ -490,7 +505,15 @@ struct ShoppingListView: View {
                             quantityUnit: mdQuantityUnits.first(where: { $0.id == item.quID }),
                             isBelowStock: checkBelowStock(item: item),
                             productGroup: mdProductGroups.first(where: { $0.id == element.product?.productGroupID })?.name ?? "",
-                            defaultStore: mdStores.first(where: { $0.id == element.product?.storeID })?.name ?? ""
+                            defaultStore: mdStores.first(where: { $0.id == element.product?.storeID })?.name ?? "",
+                            // Grocy keeps the price per stock quantity unit; Grocy web shows it per the item's unit.
+                            lastPriceUnit: element.product.flatMap { product in
+                                lastPricesByProductID[product.id].map { price in
+                                    let resolver = QuantityUnitConversionResolver(product: product, conversions: mdQuantityUnitConversions)
+                                    return price * (item.quID.flatMap { resolver.factorToStock(from: $0) } ?? 1)
+                                }
+                            },
+                            barcodes: element.product.flatMap { barcodesByProductID[$0.id] } ?? []
                         )
                     }
                 )

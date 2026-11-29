@@ -9,9 +9,15 @@ import SwiftUI
 
 /// One battery of the batteries table, with the values its columns show and sort by (values, not the model, which a
 /// sync can delete while the table still shows it).
-nonisolated struct BatteriesTableItem: Identifiable, Sendable {
+nonisolated struct BatteriesTableItem: UserfieldTableRow {
     /// The battery's ID in the batteries overview (`Battery.id`).
     var id: Int
+    var userfieldValues: [MasterDataTableValue] = []
+
+    func userfieldObjectID(for entity: String) -> Int? {
+        entity == "batteries" ? batteryID : nil
+    }
+
     /// The battery's master data ID.
     var batteryID: Int
     var name: String
@@ -57,12 +63,21 @@ nonisolated struct BatteriesTableItem: Identifiable, Sendable {
         var onJournal: (_ batteryID: Int) -> Void
         var onEdit: (_ batteryID: Int) -> Void
 
+        @Environment(GrocyViewModel.self) private var grocyVM
+        @State private var userfields = TableUserfieldColumns(.batteriesOverview)
         @State private var selection: Set<BatteriesTableItem.ID> = []
         @State private var tableSortOrder: [KeyPathComparator<BatteriesTableItem>] = []
         @SceneStorage("BatteriesTableView.columns") private var columnCustomization: TableColumnCustomization<BatteriesTableItem>
 
+        /// The items with the values of their userfield columns.
+        private var rows: [BatteriesTableItem] {
+            let userfields = self.userfields
+            guard !userfields.fields(grocyVM: grocyVM).isEmpty else { return items }
+            return items.map { userfields.filled($0, grocyVM: grocyVM) }
+        }
+
         var body: some View {
-            Table(items.sorted(using: tableSortOrder), selection: $selection, sortOrder: $tableSortOrder, columnCustomization: $columnCustomization) {
+            Table(rows.sorted(using: tableSortOrder), selection: $selection, sortOrder: $tableSortOrder, columnCustomization: $columnCustomization) {
                 TableColumn("Battery", value: \.name) { item in
                     Text(item.name)
                         .fontWeight(.semibold)
@@ -104,6 +119,8 @@ nonisolated struct BatteriesTableItem: Identifiable, Sendable {
                 }
                 .width(ideal: Sizes.macOSTableDateColumnIdealWidth)
                 .customizationID("nextChargeCycle")
+
+                userfieldTableColumns(userfields.columns(grocyVM: grocyVM))
             }
             .tableStyle(.inset)
             .alternatingRowBackgrounds()
@@ -120,13 +137,14 @@ nonisolated struct BatteriesTableItem: Identifiable, Sendable {
             .onAppear {
                 tableSortOrder = comparators(option: sortOption, order: sortOrder)
             }
+            .tableUserfieldValues($userfields, objectIDs: items.map(\.id))
             .grocyWebTableLayout(
                 .batteriesOverview,
                 columns: [
                     GrocyWebTableColumn(2, "usedIn", sortedBy: \.usedIn),
                     GrocyWebTableColumn(3, "lastCharged", sortedBy: \.lastCharged),
                     GrocyWebTableColumn(4, "nextChargeCycle", sortedBy: \.nextChargeCycle),
-                ],
+                ] + userfields.webColumns(grocyVM: grocyVM),
                 sortOnlyColumns: [GrocyWebTableColumn(1, "battery", sortedBy: \.name)],
                 customization: $columnCustomization,
                 sortOrder: $tableSortOrder

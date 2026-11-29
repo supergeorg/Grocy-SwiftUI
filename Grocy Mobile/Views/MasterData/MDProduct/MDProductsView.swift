@@ -195,6 +195,7 @@ struct MDProductsView: View {
                     MasterDataTableColumn(id: "quantityUnitStock", title: "Quantity unit stock", webIndex: 5),
                     MasterDataTableColumn(id: "productGroup", title: "Product group", webIndex: 6),
                     MasterDataTableColumn(id: "defaultStore", title: "Default store", webIndex: 7, isHiddenByDefault: true),
+                            .productPicture(object.pictureFileName ?? ""),
                     MasterDataTableColumn(id: "grocycode", title: "Grocycode", webIndex: 8, isHiddenByDefault: true),
                 ],
                 webTable: .products,
@@ -206,6 +207,7 @@ struct MDProductsView: View {
                             showOverview(of: object)
                         }
                     }
+                    MasterDataTableColumn(id: "picture", title: "Product picture", webIndex: 9, isHiddenByDefault: true),
                 ],
                 onCopy: { id in
                     if let object = mdProducts.first(where: { $0.id == id }) {

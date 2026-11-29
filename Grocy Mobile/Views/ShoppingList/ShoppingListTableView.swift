@@ -9,7 +9,7 @@ import SwiftUI
 
 /// One item of the shopping list table, with the values its columns show and sort by. Values, not the model: a sync
 /// can delete the item while the table still shows it, and reading a deleted model crashes SwiftData.
-nonisolated struct ShoppingListTableItem: Identifiable, Sendable {
+nonisolated struct ShoppingListTableItem: UserfieldTableRow {
     /// The shopping list item's ID.
     var id: Int
     /// The product's name, or the note of an item without a product.
@@ -25,6 +25,21 @@ nonisolated struct ShoppingListTableItem: Identifiable, Sendable {
     var quantityUnit: String
     var productGroup: String
     var defaultStore: String
+    var productID: Int?
+    /// The product's last price per the item's quantity unit, and for the item's amount, like Grocy web.
+    var lastPriceUnit: Double?
+    var lastPriceTotal: Double?
+    /// The product's barcodes, comma separated like Grocy web's `product_barcodes`.
+    var barcodes: String
+    var userfieldValues: [MasterDataTableValue] = []
+
+    func userfieldObjectID(for entity: String) -> Int? {
+        switch entity {
+        case "shopping_list": id
+        case "products": productID
+        default: nil
+        }
+    }
 
     @MainActor
     init(
@@ -34,9 +49,15 @@ nonisolated struct ShoppingListTableItem: Identifiable, Sendable {
         quantityUnit: MDQuantityUnit?,
         isBelowStock: Bool,
         productGroup: String,
-        defaultStore: String
+        defaultStore: String,
+        lastPriceUnit: Double? = nil,
+        barcodes: [String] = []
     ) {
         id = item.id
+        productID = product?.id
+        self.lastPriceUnit = lastPriceUnit
+        lastPriceTotal = lastPriceUnit.map { $0 * amount }
+        self.barcodes = barcodes.joined(separator: ", ")
         name = product?.name ?? item.note
         note = product != nil ? item.note : ""
         hasProduct = product != nil
@@ -70,11 +91,19 @@ nonisolated struct ShoppingListTableItem: Identifiable, Sendable {
         @State private var selection: Set<ShoppingListTableItem.ID> = []
         @State private var tableSortOrder: [KeyPathComparator<ShoppingListTableItem>] = []
         @State private var openedItem: ShoppingListItem?
+        @Environment(GrocyViewModel.self) private var grocyVM
+        @Environment(\.grocyFeatures) private var features
+        @State private var userfields = TableUserfieldColumns(.shoppingList)
         @SceneStorage("ShoppingListTableView.columns") private var columnCustomization: TableColumnCustomization<ShoppingListTableItem>
 
         private var sortedGroups: [TableItemGroup<ShoppingListTableItem>] {
-            groups.map { group in
+            let userfields = self.userfields
+            let hasUserfields = !userfields.fields(grocyVM: grocyVM).isEmpty
+            return groups.map { group in
                 var group = group
+                if hasUserfields {
+                    group.items = group.items.map { userfields.filled($0, grocyVM: grocyVM) }
+                }
                 group.items.sort(using: tableSortOrder)
                 return group
             }
@@ -120,11 +149,8 @@ nonisolated struct ShoppingListTableItem: Identifiable, Sendable {
                 .customizationID("productGroup")
                 .defaultVisibility(.hidden)
 
-                TableColumn("Default store", value: \.defaultStore) { item in
-                    Text(item.defaultStore)
-                }
-                .customizationID("defaultStore")
-                .defaultVisibility(.hidden)
+                moreColumns
+                userfieldTableColumns(userfields.columns(grocyVM: grocyVM))
             } rows: {
                 ForEach(sortedGroups) { group in
                     if let header = group.header {
@@ -156,13 +182,10 @@ nonisolated struct ShoppingListTableItem: Identifiable, Sendable {
             .onAppear {
                 tableSortOrder = comparators(option: sortOption, order: sortOrder)
             }
+            .tableUserfieldValues($userfields, objectIDs: groups.flatMap { $0.items.map(\.id) })
             .grocyWebTableLayout(
                 .shoppingList,
-                columns: [
-                    GrocyWebTableColumn(2, "amount", sortedBy: \.amount),
-                    GrocyWebTableColumn(3, "productGroup", sortedBy: \.productGroup),
-                    GrocyWebTableColumn(7, "defaultStore", sortedBy: \.defaultStore),
-                ],
+                columns: webColumns,
                 sortOnlyColumns: [GrocyWebTableColumn(1, "product", sortedBy: \.name)],
                 customization: $columnCustomization,
                 sortOrder: $tableSortOrder
@@ -191,6 +214,62 @@ nonisolated struct ShoppingListTableItem: Identifiable, Sendable {
                     tableSortOrder = comparators(option: sortOption, order: newValue)
                 }
             }
+        }
+
+        /// Hidden at first, like in Grocy web.
+        @TableColumnBuilder<ShoppingListTableItem, KeyPathComparator<ShoppingListTableItem>>
+        private var moreColumns: some TableColumnContent<ShoppingListTableItem, KeyPathComparator<ShoppingListTableItem>> {
+            if features.stockPriceTracking {
+                TableColumn("Last price (Unit)", sortUsing: KeyPathComparator(\ShoppingListTableItem.lastPriceUnit)) { item in
+                    if let lastPriceUnit = item.lastPriceUnit {
+                        Text(grocyVM.getFormattedCurrency(amount: lastPriceUnit))
+                    }
+                }
+                .customizationID("lastPriceUnit")
+                .alignment(.numeric)
+                .defaultVisibility(.hidden)
+
+                TableColumn("Last price (Total)", sortUsing: KeyPathComparator(\ShoppingListTableItem.lastPriceTotal)) { item in
+                    if let lastPriceTotal = item.lastPriceTotal {
+                        Text(grocyVM.getFormattedCurrency(amount: lastPriceTotal))
+                    }
+                }
+                .customizationID("lastPriceTotal")
+                .alignment(.numeric)
+                .defaultVisibility(.hidden)
+
+                TableColumn("Default store", value: \.defaultStore) { item in
+                    Text(item.defaultStore)
+                }
+                .customizationID("defaultStore")
+                .defaultVisibility(.hidden)
+            }
+
+            TableColumn("Barcodes", value: \.barcodes) { item in
+                Text(item.barcodes)
+                    .monospaced()
+                    .lineLimit(1)
+                    .help(item.barcodes)
+            }
+            .customizationID("barcodes")
+            .defaultVisibility(.hidden)
+        }
+
+        /// The columns Grocy web's shopping list has too, without the product column, which is always shown here.
+        private var webColumns: [GrocyWebTableColumn<ShoppingListTableItem>] {
+            var columns: [GrocyWebTableColumn<ShoppingListTableItem>] = [
+                GrocyWebTableColumn(2, "amount", sortedBy: \.amount),
+                GrocyWebTableColumn(3, "productGroup", sortedBy: \.productGroup),
+                GrocyWebTableColumn(8, "barcodes", sortedBy: \.barcodes),
+            ]
+            if features.stockPriceTracking {
+                columns += [
+                    GrocyWebTableColumn(5, "lastPriceUnit", sortedBy: \.lastPriceUnit),
+                    GrocyWebTableColumn(6, "lastPriceTotal", sortedBy: \.lastPriceTotal),
+                    GrocyWebTableColumn(7, "defaultStore", sortedBy: \.defaultStore),
+                ]
+            }
+            return columns + userfields.webColumns(grocyVM: grocyVM)
         }
 
         private func nameText(_ item: ShoppingListTableItem) -> some View {

@@ -46332,6 +46332,26 @@
         },
         "es" : {
           "stringUnit" : {
+    "Last price (Total)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzter Preis (Gesamt)"
+          }
+        }
+      }
+    },
+    "Last price (Unit)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzter Preis (Einheit)"
+          }
+        }
+      }
+    },
             "state" : "translated",
             "value" : "Última compra"
           }
