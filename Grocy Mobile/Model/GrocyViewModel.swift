@@ -6,7 +6,6 @@
 //
 
 import AppIntents
-internal import Combine
 import Foundation
 import Network
 import OSLog
@@ -127,8 +126,6 @@ class GrocyViewModel {
     var productPictures: [String: Data] = [:]
     var userPictures: [String: Data] = [:]
     var recipePictures: [String: Data] = [:]
-
-    var cancellables = Set<AnyCancellable>()
 
     var jsonEncoder: JSONEncoder
 
@@ -964,15 +961,6 @@ class GrocyViewModel {
         }.value
     }
 
-    func getAttributedStringFromHTML(htmlString: String) async -> AttributedString {
-        do {
-            let attributedString = try await NSAttributedString.fromHTML(htmlString)
-            return AttributedString(attributedString.0)
-        } catch {
-            return AttributedString(htmlString)
-        }
-    }
-
     //MARK: - SYSTEM
     func getCurrencySymbol() -> String {
         let locale = NSLocale(localeIdentifier: localizationKey)
@@ -1151,10 +1139,6 @@ class GrocyViewModel {
         return priceHistory
     }
 
-    func getStockProductLocations(productID: Int) async throws {
-        self.stockProductLocations[productID] = try await grocyApi.getStockProductInfo(stockModeGet: .locations, productID: productID, queries: nil)
-    }
-
     func putStockProductEntry(id: Int, content: StockEntry) async throws -> StockJournal {
         let jsonContent = try! jsonEncoder.encode(content)
         return try await grocyApi.putStockEntry(entryID: id, content: jsonContent)
@@ -1214,10 +1198,6 @@ class GrocyViewModel {
         )
         self.recipePictures[fileName] = recipePictureData
         return recipePictureData
-    }
-
-    func uploadFile(fileURL: URL, groupName: String, fileName: String) async throws {
-        try await grocyApi.putFile(fileURL: fileURL, fileName: fileName, groupName: groupName)
     }
 
     func uploadFileData(fileData: Data, groupName: String, fileName: String) async throws {

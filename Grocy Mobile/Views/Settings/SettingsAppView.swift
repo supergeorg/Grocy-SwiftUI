@@ -11,7 +11,6 @@ import SwiftUI
 struct SettingsAppView: View {
     @Environment(GrocyViewModel.self) private var grocyVM
 
-    @AppStorage("devMode") private var devMode: Bool = false
     @AppStorage("quickScanActionAfterAdd") private var quickScanActionAfterAdd: Bool = false
     @AppStorage("autoReload") private var autoReload: Bool = false
     @AppStorage("autoReloadInterval") private var autoReloadInterval: Int = 0
@@ -117,7 +116,6 @@ struct SettingsAppView: View {
                     MyToggle(isOn: $iPadTabNavigation, description: "iPad: Tab navigation", icon: MySymbols.iPadTabNavigation)
                 }
             #endif
-            MyToggle(isOn: $devMode, description: "DEV MODE", icon: MySymbols.devMode)
             #if os(iOS)
                 if PhoneNavigationStyle.applies(in: horizontalSizeClass) {
                     Section {

@@ -701,11 +701,6 @@ private struct RecipeImportStepRowView: View {
 // MARK: - Saved ingredients
 
 extension RecipeImportDraft {
-    /// IDs of ingredients already saved to the server.
-    var savedIngredientIDs: Set<UUID> {
-        Set(ingredients.filter(\.isSaved).map(\.id))
-    }
-
     mutating func markSaved(_ ingredient: ImportedIngredient) {
         guard let index = ingredients.firstIndex(where: { $0.id == ingredient.id }) else { return }
         ingredients[index].isSaved = true

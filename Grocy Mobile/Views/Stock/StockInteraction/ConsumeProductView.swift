@@ -54,7 +54,6 @@ struct ConsumeProductView: View {
     @Environment(\.grocyFeatures) private var features
 
     @AppStorage("localizationKey") var localizationKey: String = "en"
-    @AppStorage("devMode") private var devMode: Bool = false
 
     @State private var firstAppear: Bool = true
     @State private var actionPending: Bool = true
@@ -94,8 +93,6 @@ struct ConsumeProductView: View {
     @State private var recipeID: Int?
 
     @State private var searchProductTerm: String = ""
-
-    @State private var showRecipeInfo: Bool = false
 
     private let dataToUpdate: [ObjectEntities] = [.products, .quantity_units, .quantity_unit_conversions, .locations]
     private let additionalDataToUpdate: [AdditionalEntities] = [.user_settings, .stock]

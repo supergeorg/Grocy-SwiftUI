@@ -21,6 +21,7 @@ struct PurchaseProductView: View {
         return detailsList.first(where: { $0.productID == stockElement?.productID })
     }
     @Query var userSettingsList: GrocyUserSettingsList
+    @Query var stockElements: [StockElement]
     var userSettings: GrocyUserSettings? {
         userSettingsList.first
     }
@@ -133,6 +134,17 @@ struct PurchaseProductView: View {
     /// Grocy's user setting "Show purchased date on purchase and inventory page".
     private var showsPurchasedDate: Bool {
         userSettings?.showPurchasedDateOnPurchase == true
+    }
+
+    /// The next due date of the product in stock when the entered due date is earlier, for Grocy's user setting
+    /// "Show a warning when the due date of the purchased product is earlier than the next due date in stock".
+    private var earlierNextDueDateInStock: Date? {
+        guard userSettings?.showWarningOnPurchaseWhenDueDateIsEarlierThanNext == true, features.dueDateTracking, !productDoesntSpoil,
+            let productID, let nextDueDate = stockElements.first(where: { $0.productID == productID })?.bestBeforeDate,
+            nextDueDate < Date.neverOverdue
+        else { return nil }
+        let calendar = Calendar.current
+        return calendar.startOfDay(for: dueDate) < calendar.startOfDay(for: nextDueDate) ? nextDueDate : nil
     }
 
     private func resetForm() {
@@ -354,6 +366,15 @@ struct PurchaseProductView: View {
                         .disabled(productDoesntSpoil)
 
                         MyToggle(isOn: $productDoesntSpoil, description: "Never overdue", descriptionInfo: nil, icon: MySymbols.doesntSpoil)
+
+                        if let nextDueDate = earlierNextDueDateInStock {
+                            Label(
+                                "The due date is earlier than the next due date in stock (\(nextDueDate.formatted(date: .abbreviated, time: .omitted))).",
+                                systemImage: MySymbols.warning
+                            )
+                            .font(.caption)
+                            .foregroundStyle(Color(.GrocyColors.grocyYellow))
+                        }
                     }
                 }
 

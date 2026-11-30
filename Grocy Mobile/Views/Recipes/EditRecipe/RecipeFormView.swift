@@ -26,9 +26,6 @@ struct RecipeFormView: View {
 
     @Environment(\.dismiss) var dismiss
 
-    @AppStorage("useAppleIntelligence") var useAppleIntelligence: Bool = true
-    @AppStorage("devMode") private var devMode: Bool = false
-
     @State private var isProcessing: Bool = false
     @State private var isSuccessful: Bool? = nil
     @State private var errorMessage: String? = nil
@@ -211,12 +208,6 @@ struct RecipeFormView: View {
             )
 
             if existingRecipe != nil {
-                if devMode && useAppleIntelligence && AppleIntelligenceStatus.isAppleIntelligenceAvailable {
-                    Section("Import Recipe") {
-
-                    }
-                }
-
                 Section(
                     content: {
                         ForEach(groupedRecipes.sorted(by: { $0.key < $1.key }), id: \.key) { (groupName, ingredients) in

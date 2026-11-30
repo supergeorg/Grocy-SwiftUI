@@ -3092,7 +3092,44 @@
       }
     },
     "%lld products" : {
-
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Produkt"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Produkte"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld product"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld products"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "%lld products are below defined min. stock amount" : {
       "localizations" : {
@@ -5215,6 +5252,46 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld 項物品逾期"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld products, %@ total value" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Produkt, %@ Gesamtwert"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Produkte, %@ Gesamtwert"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld product, %@ total value"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld products, %@ total value"
                 }
               }
             }
@@ -41224,6 +41301,16 @@
         }
       }
     },
+    "Failed data" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fehlgeschlagene Daten"
+          }
+        }
+      }
+    },
     "Failed to read the reminders." : {
 
     },
@@ -70254,6 +70341,16 @@
         }
       }
     },
+    "Show failed data" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fehlgeschlagene Daten anzeigen"
+          }
+        }
+      }
+    },
     "Show in sidebar menu" : {
       "localizations" : {
         "ca" : {
@@ -76549,6 +76646,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die auf diesem Gerät gespeicherten Daten werden gelöscht. Du kannst dich jederzeit wieder anmelden."
+          }
+        }
+      }
+    },
+    "The due date is earlier than the next due date in stock (%@)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Fälligkeitsdatum ist früher als das nächste Fälligkeitsdatum im Bestand (%@)."
           }
         }
       }

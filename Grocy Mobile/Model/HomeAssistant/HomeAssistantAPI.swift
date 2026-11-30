@@ -44,7 +44,6 @@ class HomeAssistantWebSocket {
     // Reconnection state
     private var reconnectAttempts: Int = 0
     private let maxReconnectAttempts: Int = 5
-    private var lastReconnectTime: Date = Date()
 
     init(hassURL: String, hassToken: String, timeoutInterval: Double) {
         self.hassToken = hassToken

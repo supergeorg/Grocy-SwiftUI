@@ -9,7 +9,6 @@ import Foundation
 
 struct Constants {
     #if os(macOS)
-        static let macOSNavWidth: CGFloat = 300.0
         static let macOSMinWindowWidth: CGFloat = 500.0
         static let macOSStockEntriesMinWidth: CGFloat = 350.0
         /// Number fields next to a stepper; macOS text fields would otherwise take the whole row.
@@ -59,7 +58,6 @@ enum Sizes {
     static let toolbarDividerHeight: CGFloat = 20
     static let colorIndicatorHeight: CGFloat = 4
     static let preparationEditorMinHeight: CGFloat = 400
-    static let noteEditorMinHeight: CGFloat = 50
     /// Picture in a recipe list row (scaled with Dynamic Type).
     static let recipeThumbnail: CGFloat = 64
     /// Narrowest card of the recipe gallery; the gallery shows as many columns as fit, but at least two.
@@ -80,6 +78,9 @@ enum Sizes {
     /// Height of the recipe picture above the details (iOS, scaled to the width on narrow screens).
     static let recipeHeaderPictureMaxHeight: CGFloat = 320
     static let popoverFormSize: CGFloat = 500
+    /// The popover with the data that failed to load, on iPad and Mac.
+    static let failedDataListWidth: CGFloat = 260
+    static let failedDataListHeight: CGFloat = 300
     /// Height of the price history chart in the product overview.
     static let priceHistoryChartHeight: CGFloat = 200
     /// Widest line length of the cooking mode's pages, so long steps stay readable on iPad and Mac.

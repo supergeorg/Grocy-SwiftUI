@@ -17,19 +17,6 @@ func checkForTorch() -> Bool {
     #endif
 }
 
-func getFrontCameraAvailable() -> Bool {
-    #if os(iOS)
-        let devices = AVCaptureDevice.DiscoverySession.init(
-            deviceTypes: [.builtInWideAngleCamera, .builtInDualCamera],
-            mediaType: AVMediaType.video,
-            position: .front
-        ).devices
-        return devices.count > 0
-    #else
-        return false
-    #endif
-}
-
 func toggleTorch(state: Bool) {
     #if os(iOS)
         guard let device = AVCaptureDevice.userPreferredCamera, device.hasTorch else { return }

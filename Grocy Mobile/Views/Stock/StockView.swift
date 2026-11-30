@@ -8,10 +8,6 @@
 import SwiftData
 import SwiftUI
 
-enum StockColumn {
-    case product, productGroup, amount, value, nextDueDate, caloriesPerStockQU, calories
-}
-
 enum StockInteraction: Hashable, Identifiable {
     case purchaseProduct
     case consumeProduct
@@ -492,22 +488,6 @@ struct StockView: View {
         self.cachedStockList = StockListCache(filtered: filtered, grouped: grouped)
     }
 
-    @State private var cachedSummedValue: Double = 0
-    @State private var lastStockChangeID: Int = 0
-
-    var summedValue: Double {
-        let changeID = stock.count &+ (stock.first?.id.hashValue ?? 0)
-        if lastStockChangeID != changeID {
-            lastStockChangeID = changeID
-            cachedSummedValue = stock.reduce(0) { $0 + $1.value }
-        }
-        return cachedSummedValue
-    }
-
-    var summedValueStr: String {
-        return "\(summedValue.formatted(.number.precision(.fractionLength(0...2)))) \(grocyVM.getCurrencySymbol())"
-    }
-
     /// Whether the groups are keyed by the ID of an object (product group, parent product, location), whose name the header shows.
     private var isGroupedByObject: Bool {
         stockGrouping == .productGroup || stockGrouping == .parentProduct || stockGrouping == .defaultLocation
@@ -629,6 +609,16 @@ struct StockView: View {
                 }
             )
         }
+    }
+
+    /// The subtitle under the title (in the title bar on the Mac), like Grocy's web stock overview: the number of products
+    /// in stock and, with price tracking, their total value ("2 products, $11.92 total value").
+    private var stockSummary: Text {
+        guard features.stockPriceTracking else {
+            return Text("\(stock.count) products")
+        }
+        let totalValue = grocyVM.getFormattedCurrency(amount: stock.reduce(0) { $0 + $1.value })
+        return Text("\(stock.count) products, \(totalValue) total value")
     }
 
     #if os(macOS)
@@ -767,6 +757,7 @@ struct StockView: View {
                 .padding(.vertical, Spacing.small)
         }
         .navigationTitle("Stock overview")
+        .navigationSubtitle(stockSummary)
         .searchable(text: $searchString, prompt: "Search")
         .animation(.default, value: filteredStatus)
         .onAppear {

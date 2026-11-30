@@ -132,7 +132,6 @@ nonisolated struct MySymbols {
     static let torchOn = "bolt.circle"
     static let torchOff = "bolt.slash.circle"
     static let app = "app"
-    static let devMode = "wrench.and.screwdriver"
     static let show = "eye"
     static let scanDate = "text.viewfinder"
 
