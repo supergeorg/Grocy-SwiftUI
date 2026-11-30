@@ -191,7 +191,7 @@ struct RecipeIngredientFormView: View {
         }
         .navigationTitle(existingIngredient == nil ? "Add recipe ingredient" : "Edit recipe ingredient")
         .toolbar(content: {
-            if existingIngredient == nil {
+            if existingIngredient == nil || FormItemPresentation.editsInSheet {
                 ToolbarItem(
                     placement: .cancellationAction,
                     content: {
