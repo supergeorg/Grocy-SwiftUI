@@ -63,7 +63,7 @@ enum CalendarEventKind: String, CaseIterable, Identifiable {
         case .task: DueKind.task.color
         case .chore: DueKind.chore.color
         case .battery: DueKind.battery.color
-        case .mealPlan: Color(.GrocyColors.grocyBlue)
+        case .mealPlan: DueKind.mealPlan.color
         }
     }
 

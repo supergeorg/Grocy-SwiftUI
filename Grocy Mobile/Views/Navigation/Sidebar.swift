@@ -39,12 +39,6 @@ struct Sidebar: View {
                         Label("Shopping list", systemImage: MySymbols.shoppingList)
                     }
                 }
-                // The calendar, with everything due next up, as in the smart iPhone navigation.
-                if PhonePlace.calendar.isEnabled(in: systemConfig) {
-                    NavigationLink(value: NavigationItem.calendar) {
-                        Label("Calendar", systemImage: MySymbols.calendar)
-                    }
-                }
             }
 
             Section {
@@ -80,6 +74,15 @@ struct Sidebar: View {
                 if !(systemConfig?.featureFlagEquipment == false) {
                     NavigationLink(value: NavigationItem.equipment) {
                         Label("Equipment", systemImage: MySymbols.equipment)
+                    }
+                }
+            }
+
+            // The calendar, with everything due next up: its own section after equipment, as in the Grocy web app.
+            if PhonePlace.calendar.isEnabled(in: systemConfig) {
+                Section {
+                    NavigationLink(value: NavigationItem.calendar) {
+                        Label("Calendar", systemImage: MySymbols.calendar)
                     }
                 }
             }

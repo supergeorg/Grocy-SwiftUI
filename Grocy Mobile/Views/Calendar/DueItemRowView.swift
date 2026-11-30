@@ -11,8 +11,6 @@ import SwiftUI
 struct DueItemRowView: View {
     var item: DueItem
     var user: GrocyUser?
-    /// The stock quantity unit, for products below their minimum stock amount.
-    var quantityUnit: MDQuantityUnit?
     /// The kind's color (`DueKind.color(in:)`); the urgency colors the date instead.
     var color: Color? = nil
 
@@ -23,8 +21,8 @@ struct DueItemRowView: View {
         switch item.source {
         case .product:
             nil
-        case .belowMinStock(_, _, let amountMissing):
-            "\(amountMissing.formattedAmount) \(quantityUnit?.getName(amount: amountMissing) ?? "")".trimmingCharacters(in: .whitespaces)
+        case .mealPlan(_, _, _, let section):
+            section
         case .chore, .task:
             user?.displayName
         case .battery(let battery):
@@ -32,10 +30,14 @@ struct DueItemRowView: View {
         }
     }
 
-    /// Chores tracked by date only never show a time; otherwise the time is shown when the date has one.
+    /// Chores tracked by date only, and meals without a section time, never show a time; otherwise the time is shown
+    /// when the date has one.
     private var isDateOnly: Bool {
-        if case .chore(let chore) = item.source { return chore.trackDateOnly }
-        return false
+        switch item.source {
+        case .chore(let chore): chore.trackDateOnly
+        case .mealPlan(let entry, _, _, _): item.date == entry.day
+        default: false
+        }
     }
 
     var body: some View {
@@ -48,9 +50,7 @@ struct DueItemRowView: View {
                 Text(item.name)
                     .font(.headline)
                 Group {
-                    if case .belowMinStock = item.source, let detail {
-                        Text("Missing: \(detail)")
-                    } else if let detail {
+                    if let detail {
                         Text("\(Text(item.kind.singularTitle)) · \(detail)")
                     } else {
                         Text(item.kind.singularTitle)

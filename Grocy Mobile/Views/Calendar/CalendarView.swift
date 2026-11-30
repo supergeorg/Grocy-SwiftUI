@@ -33,19 +33,14 @@ private enum CalendarSyncProblem {
     case noCalendarApp
 }
 
-/// A product to add to the shopping list (sheet item).
-private struct ShoppingListProduct: Identifiable {
-    let id: Int
-}
-
 /// The calendar, as in the Grocy web app: its month, week and day views, and "Next up" in place of the web calendar's
 /// list. Grocy's calendar events are the products' due dates, the tasks, chores and batteries, and the meal plan
 /// (`CalendarEvent`); "Previous" and "Next" move by the shown period. The calendar can be subscribed to in the system's
 /// Calendar app (Grocy's iCal feed), and its colors are configured like in the web app.
 ///
-/// "Next up" is the agenda of everything that is expired, overdue, due today or due soon, and the products below their
-/// minimum stock amount, in one list. Swiping does the item (consume or open the product, add it to the shopping list,
-/// track the chore, complete the task, charge the battery). Each kind can be hidden (`DueKindToggles`), and each
+/// "Next up" is the agenda of everything that is expired, overdue, due today or due soon, and the meals planned for the
+/// coming week, in one list. Swiping does the item (consume or open the product, complete the task, track the chore,
+/// charge the battery, mark the meal as done). Each kind can be hidden (`DueKindToggles`), and each
 /// section collapsed; all are shown by default.
 ///
 /// The complete lists (chores, tasks, batteries, equipment) open from the settings button (`AccountView`).
@@ -82,7 +77,6 @@ struct CalendarView: View {
     @State private var choreInteractionRouter = ChoreInteractionNavigationRouter()
     @State private var batteryInteractionRouter = BatteryInteractionNavigationRouter()
     @State private var stockInteractionRouter = StockInteractionNavigationRouter()
-    @State private var shoppingListProduct: ShoppingListProduct? = nil
 
     /// A day of the shown month, week or day; switching between them keeps it. In the month, the selected day.
     @State private var shownDate: Date = Date()
@@ -95,9 +89,9 @@ struct CalendarView: View {
 
     private var systemConfig: SystemConfig? { systemConfigList.first }
 
-    /// The meal plan is only in the calendar views (as in the Grocy web calendar), and only when the server has it.
+    /// The meal plan is next up and in the calendar views, when the server has it.
     private var showsMealPlan: Bool {
-        modes.count > 1 && CalendarEventKind.mealPlan.isEnabled(in: systemConfig)
+        CalendarEventKind.mealPlan.isEnabled(in: systemConfig)
     }
 
     private var dataToUpdate: [ObjectEntities] {
@@ -118,6 +112,9 @@ struct CalendarView: View {
             chores: chores,
             tasks: openTasks,
             batteries: batteries,
+            mealPlan: showsMealPlan ? mealPlan : [],
+            mealPlanSections: mealPlanSections,
+            recipes: recipes,
             userSettings: userSettingsList.first,
             systemConfig: systemConfig,
             hiddenKinds: hiddenKinds
@@ -339,11 +336,6 @@ struct CalendarView: View {
                 .environment(choreInteractionRouter)
             }
             .stockInteractionSheet(router: stockInteractionRouter)
-            .sheet(item: $shoppingListProduct) { item in
-                NavigationStack {
-                    ShoppingListEntryFormView(productIDToSelect: item.id, isPopup: true)
-                }
-            }
             .sheet(item: $batteryInteractionRouter.presentedInteraction) { interaction in
                 NavigationStack {
                     switch interaction {
@@ -485,7 +477,7 @@ struct CalendarView: View {
                 ContentUnavailableView {
                     Label("Nothing due", systemImage: MySymbols.done)
                 } description: {
-                    Text("Products, chores, tasks and batteries that are overdue or due soon, and products below their minimum stock amount, show up here.")
+                    Text("Products, tasks, chores and batteries that are overdue or due soon, and the meals planned for the coming week, show up here.")
                 }
             }
         }
@@ -608,10 +600,11 @@ struct CalendarView: View {
 
     private func destination(for item: DueItem) -> DueDestination? {
         switch item.source {
-        case .product, .belowMinStock: nil
+        case .product: nil
         case .chore(let chore): .chore(choreID: chore.choreID)
         case .task(let task): .task(task)
         case .battery(let battery): .battery(batteryID: battery.batteryID)
+        case .mealPlan(let entry, _, let recipe, _): recipe.map { .recipe($0) } ?? .mealPlan(day: entry.day)
         }
     }
 
@@ -620,7 +613,7 @@ struct CalendarView: View {
         switch item.source {
         case .chore(let chore): userID = features.choreAssignments ? chore.nextExecutionAssignedToUserID : nil
         case .task(let task): userID = task.assignedToUserID
-        case .product, .belowMinStock, .battery: userID = nil
+        case .product, .battery, .mealPlan: userID = nil
         }
         guard let userID else { return nil }
         return grocyUsers.first(where: { $0.id == userID })
@@ -629,20 +622,20 @@ struct CalendarView: View {
     private func doneTitle(for item: DueItem) -> LocalizedStringKey {
         switch item.kind {
         case .product: "Consume"
-        case .belowMinStock: "Add to shopping list"
         case .chore: "Track chore execution now"
         case .task: "Mark task as completed"
         case .battery: "Track charge cycle"
+        case .mealPlan: "Mark as done"
         }
     }
 
     private func doneIcon(for item: DueItem) -> String {
         switch item.kind {
         case .product: MySymbols.consume
-        case .belowMinStock: MySymbols.addToShoppingList
         case .chore: MySymbols.choreTrackNext
         case .task: MySymbols.done
         case .battery: MySymbols.batteryCharge
+        case .mealPlan: MySymbols.done
         }
     }
 
@@ -650,8 +643,6 @@ struct CalendarView: View {
     private func row(for item: DueItem) -> some View {
         if case .product(let stockElement) = item.source {
             productRow(for: item, stockElement: stockElement)
-        } else if case .belowMinStock(let product, let inStock, _) = item.source {
-            belowMinStockRow(for: item, product: product, inStock: inStock)
         } else if let destination = destination(for: item) {
             householdRow(for: item, destination: destination)
         }
@@ -660,7 +651,7 @@ struct CalendarView: View {
     /// The same quick actions as in the stock overview: consume or open the quick consume amount, or consume all.
     private func productRow(for item: DueItem, stockElement: StockElement) -> some View {
         NavigationLink(value: StockEntriesDestination(productID: stockElement.productID)) {
-            DueItemRowView(item: item, quantityUnit: quantityUnit(for: stockElement.product), color: dueColors[item.kind])
+            DueItemRowView(item: item, color: dueColors[item.kind])
         }
         .swipeActions(edge: .leading, allowsFullSwipe: true) {
             if stockElement.amount > 0 {
@@ -677,35 +668,6 @@ struct CalendarView: View {
         }
         .contextMenu {
             StockTableMenuEntriesView(stockElement: stockElement, quantityUnit: quantityUnit(for: stockElement.product))
-        }
-    }
-
-    @ViewBuilder
-    private func belowMinStockRow(for item: DueItem, product: MDProduct, inStock: StockElement?) -> some View {
-        Group {
-            // Opens the product's current stock element, or a stand-in if it isn't in stock.
-            NavigationLink(value: StockEntriesDestination(productID: product.id)) {
-                DueItemRowView(item: item, quantityUnit: quantityUnit(for: product), color: dueColors[item.kind])
-            }
-        }
-        .swipeActions(edge: .leading, allowsFullSwipe: true) {
-            Button {
-                shoppingListProduct = ShoppingListProduct(id: product.id)
-            } label: {
-                Label("Add to shopping list", systemImage: MySymbols.addToShoppingList)
-            }
-            .tint(.blue)
-        }
-        .contextMenu {
-            if let inStock {
-                StockTableMenuEntriesView(stockElement: inStock, quantityUnit: quantityUnit(for: product))
-            } else {
-                Button {
-                    shoppingListProduct = ShoppingListProduct(id: product.id)
-                } label: {
-                    Label("Add to shopping list", systemImage: MySymbols.addToShoppingList)
-                }
-            }
         }
     }
 
@@ -777,7 +739,7 @@ struct CalendarView: View {
                 } label: {
                     Label("Battery journal", systemImage: MySymbols.stockJournal)
                 }
-            case .task, .product, .belowMinStock:
+            case .task, .product, .mealPlan:
                 EmptyView()
             }
         }
@@ -787,8 +749,8 @@ struct CalendarView: View {
 
     private func markDone(_ item: DueItem) async {
         switch item.source {
-        case .product, .belowMinStock:
-            // Products use the stock overview's actions (see `productRow` and `belowMinStockRow`).
+        case .product:
+            // Products use the stock overview's actions (see `productRow`).
             break
         case .chore(let chore):
             await trackChore(chore)
@@ -796,6 +758,22 @@ struct CalendarView: View {
             await completeTask(task)
         case .battery(let battery):
             await chargeBattery(battery)
+        case .mealPlan(let entry, _, _, _):
+            await markMealDone(entry)
+        }
+    }
+
+    private func markMealDone(_ entry: MealPlanEntry) async {
+        do {
+            try await grocyVM.putMDObjectWithID(object: .meal_plan, id: entry.id, content: MealPlanDoneModel(done: true))
+            GrocyLogger.info("Marking meal plan entry as done was successful.")
+            doneCount += 1
+            // Grocy's change time has a one-second resolution, so a change in the same second as the last sync would be skipped.
+            grocyVM.timeStampsObjects[.meal_plan] = nil
+            await grocyVM.requestData(objects: [.meal_plan])
+        } catch {
+            GrocyLogger.error("Marking meal plan entry as done failed. \(error)")
+            show(error)
         }
     }
 

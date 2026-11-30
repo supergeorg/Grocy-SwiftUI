@@ -56,4 +56,32 @@ struct DueItemTests {
         let names = items(sorted: true, tasks: tasks(now: now), now: now).map(\.name)
         #expect(names == ["Overdue", "Also overdue", "Today", "Soon"])
     }
+
+    @Test("Meals planned for today and the coming week are next up, unless they're done")
+    func mealPlan() {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: .now)
+        func day(_ offset: Int) -> Date { calendar.date(byAdding: .day, value: offset, to: today) ?? today }
+        let entries = [
+            MealPlanEntry(id: 1, day: day(0), type: .note, note: "Today"),
+            MealPlanEntry(id: 2, day: day(2), type: .note, note: "Soon"),
+            MealPlanEntry(id: 3, day: day(-1), type: .note, note: "Yesterday"),
+            MealPlanEntry(id: 4, day: day(0), type: .note, note: "Done", done: true),
+            MealPlanEntry(id: 5, day: day(DueItem.mealPlanDays + 1), type: .note, note: "Later"),
+        ]
+        let items = DueItem.items(
+            stock: [],
+            volatileStock: nil,
+            mdProducts: [],
+            chores: [],
+            tasks: [],
+            batteries: [],
+            mealPlan: entries,
+            userSettings: nil,
+            systemConfig: nil
+        )
+        #expect(items.map(\.name) == ["Today", "Soon"])
+        #expect(items.map(\.urgency) == [.dueToday, .dueSoon])
+        #expect(items.allSatisfy { $0.kind == .mealPlan })
+    }
 }

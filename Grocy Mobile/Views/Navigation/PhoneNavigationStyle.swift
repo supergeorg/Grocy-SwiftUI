@@ -31,7 +31,7 @@ enum PhoneNavigationStyle: String, CaseIterable, Identifiable {
     var footer: LocalizedStringKey {
         switch self {
         case .smart:
-            "Stock, shopping list, recipes and the calendar, with everything that is due next up: products, chores, tasks and batteries. The complete lists are linked in the calendar tab."
+            "Stock, shopping list, recipes and the calendar, with everything that is due next up: products, tasks, chores, batteries and the planned meals. The complete lists are linked in the calendar tab."
         case .tabs: "Choose up to four tabs. Everything else opens from the settings button."
         case .sidebar: "All places in one list, as in the iPad sidebar."
         }
@@ -140,7 +140,7 @@ enum PhonePlace: String, CaseIterable, Identifiable, Hashable {
         case .mealPlan: return config.featureFlagRecipes && config.featureFlagRecipesMealplan
         case .calendar:
             return config.featureFlagStock || config.featureFlagChores || config.featureFlagTasks || config.featureFlagBatteries
-                || (config.featureFlagCalendar && config.featureFlagRecipes && config.featureFlagRecipesMealplan)
+                || (config.featureFlagRecipes && config.featureFlagRecipesMealplan)
         case .chores: return config.featureFlagChores
         case .tasks: return config.featureFlagTasks
         case .batteries: return config.featureFlagBatteries

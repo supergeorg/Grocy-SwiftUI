@@ -48666,7 +48666,14 @@
       }
     },
     "Mark as done" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als erledigt markieren"
+          }
+        }
+      }
     },
     "Mark as not done" : {
 
@@ -63006,6 +63013,16 @@
         }
       }
     },
+    "Products, tasks, chores and batteries that are overdue or due soon, and the meals planned for the coming week, show up here." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Produkte, Aufgaben, Hausarbeiten und Batterien, die überfällig oder bald fällig sind, und die Mahlzeiten der kommenden Woche erscheinen hier."
+          }
+        }
+      }
+    },
     "Purchase" : {
       "localizations" : {
         "ca" : {
@@ -74682,12 +74699,12 @@
     "Stock, shopping list, recipes and everything that is due: products, chores, tasks and batteries. The complete lists are linked in the due tab." : {
 
     },
-    "Stock, shopping list, recipes and the calendar, with everything that is due next up: products, chores, tasks and batteries. The complete lists are linked in the calendar tab." : {
+    "Stock, shopping list, recipes and the calendar, with everything that is due next up: products, tasks, chores, batteries and the planned meals. The complete lists are linked in the calendar tab." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bestand, Einkaufsliste, Rezepte und der Kalender, mit allem Fälligen als Nächstes: Produkte, Hausarbeiten, Aufgaben und Batterien. Die vollständigen Listen sind im Tab „Kalender“ verlinkt."
+            "value" : "Bestand, Einkaufsliste, Rezepte und der Kalender, mit allem Fälligen als Nächstes: Produkte, Aufgaben, Hausarbeiten, Batterien und die geplanten Mahlzeiten. Die vollständigen Listen sind im Tab „Kalender“ verlinkt."
           }
         }
       }

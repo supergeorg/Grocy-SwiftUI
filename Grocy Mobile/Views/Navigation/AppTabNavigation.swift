@@ -101,20 +101,6 @@ struct AppTabNavigation: View {
 
             // Grouped, because a tab builder takes at most 10 items.
             Group {
-                // The calendar, with everything due next up, as in the smart iPhone navigation.
-                // Its customization ID is kept from when it was the due tab, so the tab stays where people put it.
-                Tab("Calendar", systemImage: MySymbols.calendar, value: TabNavigationItem.calendar) {
-                    NavigationStack {
-                        CalendarView()
-                    }
-                }
-                .customizationID("georgappdev.Grocy.due")
-                .hidden(!PhonePlace.calendar.isEnabled(in: systemConfig))
-                // New tabs start in the sidebar, so the tab bar of existing users doesn't change.
-                #if os(iOS)
-                    .defaultVisibility(.hidden, for: .tabBar)
-                #endif
-
                 Tab("Meal plan", systemImage: MySymbols.mealPlan, value: TabNavigationItem.mealPlan) {
                     NavigationStack {
                         MealPlanView()
@@ -162,6 +148,20 @@ struct AppTabNavigation: View {
                 }
                 .customizationID("georgappdev.Grocy.equipment")
                 .hidden(systemConfig?.featureFlagEquipment == false)
+                #if os(iOS)
+                    .defaultVisibility(.hidden, for: .tabBar)
+                #endif
+
+                // The calendar, with everything due next up, after equipment as in the Grocy web app.
+                // Its customization ID is kept from when it was the due tab, so the tab stays where people put it.
+                Tab("Calendar", systemImage: MySymbols.calendar, value: TabNavigationItem.calendar) {
+                    NavigationStack {
+                        CalendarView()
+                    }
+                }
+                .customizationID("georgappdev.Grocy.due")
+                .hidden(!PhonePlace.calendar.isEnabled(in: systemConfig))
+                // New tabs start in the sidebar, so the tab bar of existing users doesn't change.
                 #if os(iOS)
                     .defaultVisibility(.hidden, for: .tabBar)
                 #endif

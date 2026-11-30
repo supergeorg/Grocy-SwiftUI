@@ -59,10 +59,10 @@ import SwiftUI
             places.filter { $0.isEnabled(in: systemConfig) }
         }
 
-        /// Expired, overdue and due today; "due soon" and "below min. stock" don't need attention yet.
+        /// Expired, overdue and due today; "due soon" doesn't need attention yet.
         ///
-        /// Counted on every update of the tab bar, so without the products below min. stock (never counted, and they
-        /// need all products) and without sorting.
+        /// Counted on every update of the tab bar, so without the meal plan (planned meals aren't urgent) and without
+        /// sorting.
         private var urgentDueCount: Int {
             guard places.contains(.calendar) else { return 0 }
             return DueItem.items(
@@ -74,7 +74,7 @@ import SwiftUI
                 batteries: batteries,
                 userSettings: userSettingsList.first,
                 systemConfig: systemConfig,
-                hiddenKinds: DueKind.hiddenKinds(from: hiddenDueKinds).union([.belowMinStock]),
+                hiddenKinds: DueKind.hiddenKinds(from: hiddenDueKinds),
                 sorted: false
             )
             .count(where: { $0.urgency.needsAttention })
