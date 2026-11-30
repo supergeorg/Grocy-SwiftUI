@@ -156,6 +156,23 @@ enum DueKind: String, CaseIterable, Identifiable {
         }
     }
 
+    /// The calendar's kind of event, whose color (configured in Grocy, shared with the web app) the kind uses.
+    /// Products below their minimum stock amount aren't in the calendar and keep their own color.
+    var calendarKind: CalendarEventKind? {
+        switch self {
+        case .product: .product
+        case .belowMinStock: nil
+        case .chore: .chore
+        case .task: .task
+        case .battery: .battery
+        }
+    }
+
+    /// The kind's color: the calendar color configured in Grocy, else its own.
+    func color(in userSettings: GrocyUserSettings?) -> Color {
+        calendarKind?.colorSetting(in: userSettings).flatMap(Color.init(grocyHex:)) ?? color
+    }
+
     /// The complete list of this kind.
     var place: PhonePlace {
         switch self {

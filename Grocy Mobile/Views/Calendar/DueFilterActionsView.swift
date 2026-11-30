@@ -12,6 +12,8 @@ struct DueFilterActionsView: View {
     @Binding var filteredKind: DueKind?
     var kinds: [DueKind]
     var counts: [DueKind: Int]
+    /// Each kind's color (`DueKind.color(in:)`), so the capsules match the calendar and the Grocy web app.
+    var colors: [DueKind: Color] = [:]
 
     var body: some View {
         FilterCapsuleBar {
@@ -33,10 +35,11 @@ struct DueFilterActionsView: View {
                                 .transition(.blurReplace)
                         }
                     }
-                    // Each kind in its own color, as the stock overview's filters; the selected one also shows its name.
-                    .foregroundStyle(kind.color)
+                    // Each kind in its calendar color, as the stock overview's filters; the selected one also shows its name.
+                    .foregroundStyle(colors[kind] ?? kind.color)
                 }
-                .filterCapsuleStyle(tint: kind.backgroundColor)
+                // A light tint of the same color, like the calendar's events.
+                .filterCapsuleStyle(tint: (colors[kind] ?? kind.color).opacity(0.2))
                 .accessibilityLabel(Text(kind.title))
                 .accessibilityValue(Text(String(counts[kind] ?? 0)))
                 .accessibilityAddTraits(isSelected ? .isSelected : [])

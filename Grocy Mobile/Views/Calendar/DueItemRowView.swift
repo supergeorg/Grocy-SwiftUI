@@ -13,6 +13,8 @@ struct DueItemRowView: View {
     var user: GrocyUser?
     /// The stock quantity unit, for products below their minimum stock amount.
     var quantityUnit: MDQuantityUnit?
+    /// The kind's color (`DueKind.color(in:)`); the urgency colors the date instead.
+    var color: Color? = nil
 
     @AppStorage("localizationKey") var localizationKey: String = "en"
     @ScaledMetric(relativeTo: .headline) private var iconWidth: CGFloat = Sizes.rowIconWidth
@@ -39,7 +41,7 @@ struct DueItemRowView: View {
     var body: some View {
         HStack(spacing: Spacing.medium) {
             Image(systemName: item.kind.icon)
-                .foregroundStyle(item.urgency.color)
+                .foregroundStyle(color ?? item.kind.color)
                 .frame(width: iconWidth)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Spacing.hairline) {
@@ -62,6 +64,8 @@ struct DueItemRowView: View {
                 VStack(alignment: .trailing, spacing: Spacing.hairline) {
                     Text(getRelativeDateAsText(date, localizationKey: localizationKey) ?? "")
                         .font(.subheadline)
+                        // How urgent it is, now that the row has no background of its own.
+                        .foregroundStyle(item.urgency.color)
                     Text(formatDateTimeAsString(date, dateOnly: isDateOnly, localizationKey: localizationKey) ?? "")
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -84,10 +88,8 @@ struct DueItemRowView: View {
             ),
             user: GrocyUser(id: 1, displayName: "Test User")
         )
-        .listRowBackground(DueUrgency.overdue.backgroundColor)
         DueItemRowView(
             item: DueItem(source: .battery(Battery(batteryName: "Remote", usedIn: "Living room", chargeIntervalDays: 30)), date: Date(), urgency: .dueToday)
         )
-        .listRowBackground(DueUrgency.dueToday.backgroundColor)
     }
 }

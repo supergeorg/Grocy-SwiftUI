@@ -176,6 +176,11 @@ struct CalendarView: View {
         Dictionary(uniqueKeysWithValues: CalendarEventKind.allCases.map { ($0, $0.color(in: userSettingsList.first)) })
     }
 
+    /// The next up kinds' colors: the calendar colors configured in Grocy.
+    private var dueColors: [DueKind: Color] {
+        Dictionary(uniqueKeysWithValues: DueKind.allCases.map { ($0, $0.color(in: userSettingsList.first)) })
+    }
+
     /// The shown days of the week or the day.
     private var shownDays: [Date] {
         switch shownMode {
@@ -489,7 +494,7 @@ struct CalendarView: View {
         }
         .floatingTopBar {
             if kinds.count > 1 {
-                DueFilterActionsView(filteredKind: $filteredKind, kinds: kinds, counts: counts)
+                DueFilterActionsView(filteredKind: $filteredKind, kinds: kinds, counts: counts, colors: dueColors)
                     .padding(.vertical, Spacing.small)
             }
         }
@@ -655,9 +660,8 @@ struct CalendarView: View {
     /// The same quick actions as in the stock overview: consume or open the quick consume amount, or consume all.
     private func productRow(for item: DueItem, stockElement: StockElement) -> some View {
         NavigationLink(value: StockEntriesDestination(productID: stockElement.productID)) {
-            DueItemRowView(item: item, quantityUnit: quantityUnit(for: stockElement.product))
+            DueItemRowView(item: item, quantityUnit: quantityUnit(for: stockElement.product), color: dueColors[item.kind])
         }
-        .listRowBackground(item.urgency.backgroundColor)
         .swipeActions(edge: .leading, allowsFullSwipe: true) {
             if stockElement.amount > 0 {
                 StockTableRowActionsView(stockElement: stockElement, shownActions: [.consumeQA], quantityUnit: quantityUnit(for: stockElement.product))
@@ -681,10 +685,9 @@ struct CalendarView: View {
         Group {
             // Opens the product's current stock element, or a stand-in if it isn't in stock.
             NavigationLink(value: StockEntriesDestination(productID: product.id)) {
-                DueItemRowView(item: item, quantityUnit: quantityUnit(for: product))
+                DueItemRowView(item: item, quantityUnit: quantityUnit(for: product), color: dueColors[item.kind])
             }
         }
-        .listRowBackground(item.urgency.backgroundColor)
         .swipeActions(edge: .leading, allowsFullSwipe: true) {
             Button {
                 shoppingListProduct = ShoppingListProduct(id: product.id)
@@ -712,9 +715,8 @@ struct CalendarView: View {
 
     private func householdRow(for item: DueItem, destination: DueDestination) -> some View {
         NavigationLink(value: destination) {
-            DueItemRowView(item: item, user: user(for: item))
+            DueItemRowView(item: item, user: user(for: item), color: dueColors[item.kind])
         }
-        .listRowBackground(item.urgency.backgroundColor)
         .swipeActions(edge: .leading, allowsFullSwipe: true) {
             Button {
                 Task { await markDone(item) }
