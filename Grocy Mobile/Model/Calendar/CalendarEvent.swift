@@ -142,7 +142,14 @@ struct CalendarEvent: Identifiable {
             for task in tasks where !task.done {
                 guard let date = task.dueDate else { continue }
                 events.append(
-                    CalendarEvent(id: "task-\(task.id)", kind: .task, title: task.name, start: calendar.startOfDay(for: date), isAllDay: true, source: .task(task))
+                    CalendarEvent(
+                        id: "task-\(task.id)",
+                        kind: .task,
+                        title: task.name,
+                        start: calendar.startOfDay(for: date),
+                        isAllDay: true,
+                        source: .task(task)
+                    )
                 )
             }
         }

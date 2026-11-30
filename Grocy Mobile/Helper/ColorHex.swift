@@ -30,10 +30,11 @@ extension Color {
             let components = resolve(in: environment).cgColor.converted(to: sRGB, intent: .defaultIntent, options: nil)?.components,
             components.count >= 3
         else { return nil }
-        return "#" + components.prefix(3).map { component in
-            let byte = UInt8((min(max(component, 0), 1) * 255).rounded())
-            let hex = String(byte, radix: 16)
-            return byte < 0x10 ? "0" + hex : hex
-        }.joined()
+        return "#"
+            + components.prefix(3).map { component in
+                let byte = UInt8((min(max(component, 0), 1) * 255).rounded())
+                let hex = String(byte, radix: 16)
+                return byte < 0x10 ? "0" + hex : hex
+            }.joined()
     }
 }
