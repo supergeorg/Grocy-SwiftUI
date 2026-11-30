@@ -597,13 +597,13 @@ struct RecipeImportSuggestionTests {
     @Test("Missing units can be created with their full name")
     func newUnitNames() {
         let teaspoon = IngredientLineParser.parse("0.5 TL Salz")
-        #expect(teaspoon.newQuantityUnitNames(language: .english)?.singular == "Teelöffel")
+        #expect(teaspoon.newQuantityUnitNames(language: "en")?.singular == "Teelöffel")
         let bunch = IngredientLineParser.parse("1 Bund Petersilie")
-        #expect(bunch.newQuantityUnitNames(language: .english)?.singular == "Bund")
+        #expect(bunch.newQuantityUnitNames(language: "en")?.singular == "Bund")
         let gram = IngredientLineParser.parse("100g flour")
-        #expect(gram.newQuantityUnitNames(language: .english)?.plural == "Grams")
-        #expect(gram.newQuantityUnitNames(language: .german)?.singular == "Gramm")
-        #expect(IngredientUnitLanguage.detect(in: [teaspoon, bunch, gram]) == .german)
+        #expect(gram.newQuantityUnitNames(language: "en")?.plural == "Grams")
+        #expect(gram.newQuantityUnitNames(language: "de")?.singular == "Gramm")
+        #expect(IngredientUnitLanguage.detect(in: [teaspoon, bunch, gram]) == "de")
     }
 
     @Test("A created unit is used for all ingredients with that unit")

@@ -95,15 +95,17 @@ struct RecipeImportMapper {
 
     /// Creates a draft from a parsed website recipe, with products and units matched as well as possible.
     func draft(from recipe: JSONParsedRecipe) -> RecipeImportDraft {
-        let parsedLines = recipe.recipeIngredient.map { IngredientLineParser.parse($0) }
-        let detectedUnitLanguage = IngredientUnitLanguage.detect(in: parsedLines)
-        var language = IngredientLineParser.language(of: parsedLines)
-        // Short ingredient lists are often recognized as another language; the units ("EL", "cups") tell German from English
-        if let detectedUnitLanguage, language != "de", language != "en" {
-            language = detectedUnitLanguage == .german ? "de" : "en"
+        let recognized = IngredientLineParser.recognizedLanguage(of: recipe.recipeIngredient.map(\.displayText))
+        var language = recognized?.code
+        var parsedLines = recipe.recipeIngredient.map { IngredientLineParser.parse($0, language: language) }
+        // Short ingredient lists are often recognized as another language; then the units ("EL", "cups") tell the language
+        let unitLanguage = IngredientUnitLanguage.detect(in: parsedLines)
+        if let unitLanguage, unitLanguage != language, (recognized?.confidence ?? 0) < Self.confidentLanguageRecognition {
+            language = unitLanguage
+            parsedLines = recipe.recipeIngredient.map { IngredientLineParser.parse($0, language: language) }
         }
         let lines = parsedLines.flatMap { splitAutomatically($0, language: language) }
-        let unitLanguage = IngredientUnitLanguage.detect(in: lines) ?? detectedUnitLanguage ?? .appLanguage
+        let newUnitLanguage = unitLanguage ?? language ?? IngredientUnitLanguage.appLanguage
         let steps = RecipePreparationFormat.steps(from: recipe.recipeInstructions)
         let html = RecipePreparationFormat.html(introduction: recipe.schemaDescription, steps: steps, sourceURL: recipe.url)
 
@@ -115,13 +117,17 @@ struct RecipeImportMapper {
             imageURL: recipe.image,
             importPicture: recipe.image != nil,
             sourceURL: recipe.url,
-            ingredients: lines.map { ingredient(from: $0, unitLanguage: unitLanguage) },
+            ingredients: lines.map { ingredient(from: $0, unitLanguage: newUnitLanguage) },
             language: language
         )
     }
 
+    /// From this confidence on, the recognized language of the ingredient lines is used even when their units suggest another one.
+    static let confidentLanguageRecognition = 0.9
+
     /// Creates an ingredient from a parsed line, with the matching product and quantity unit.
-    func ingredient(from line: ParsedIngredientLine, unitLanguage: IngredientUnitLanguage = .appLanguage) -> ImportedIngredient {
+    /// `unitLanguage` is the language of the names suggested for a new quantity unit.
+    func ingredient(from line: ParsedIngredientLine, unitLanguage: String = IngredientUnitLanguage.appLanguage) -> ImportedIngredient {
         let productMatch = productCandidates(for: line.name, note: line.note).first
         let newUnitNames = line.newQuantityUnitNames(language: unitLanguage)
         var ingredient = ImportedIngredient(
@@ -169,7 +175,7 @@ struct RecipeImportMapper {
             let parts = IngredientLineParser.split(draft.ingredients[index].line, language: draft.language)
         else { return }
         let original = draft.ingredients[index]
-        let unitLanguage = IngredientUnitLanguage.detect(in: draft.ingredients.map(\.line)) ?? .appLanguage
+        let unitLanguage = IngredientUnitLanguage.detect(in: draft.ingredients.map(\.line)) ?? draft.language ?? IngredientUnitLanguage.appLanguage
         let ingredients = parts.map { part in
             var ingredient = ingredient(from: part, unitLanguage: unitLanguage)
             ingredient.isIncluded = original.isIncluded

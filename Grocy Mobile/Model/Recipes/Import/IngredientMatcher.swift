@@ -338,7 +338,7 @@ extension RecipeImportMapper {
         let token = unit.normalizedUnitToken
         guard !token.isEmpty else { return nil }
         let activeUnits = preferredUnits(for: product)
-        let spellings = Set([token] + (knownUnit?.aliases ?? []))
+        let spellings = Set([token]).union(knownUnit.map(IngredientUnitSpellings.allSpellings(of:)) ?? [])
 
         func names(of quantityUnit: MDQuantityUnit) -> [String] {
             [quantityUnit.name, quantityUnit.namePlural].map(\.normalizedUnitToken).filter { !$0.isEmpty }
@@ -394,138 +394,44 @@ extension RecipeImportMapper {
 
 // MARK: - Names for new units
 
-/// The language of the unit names suggested for new quantity units.
-nonisolated enum IngredientUnitLanguage: Sendable {
-    case german, english
-
-    /// The language of the person's app settings, for units that are spelled the same in both languages ("g", "ml").
-    static var appLanguage: IngredientUnitLanguage {
+/// The language of the unit names suggested for new quantity units (ISO 639-1).
+nonisolated enum IngredientUnitLanguage {
+    /// The language of the person's app settings, for units that are spelled the same in many languages ("g", "ml").
+    static var appLanguage: String {
         let key = UserDefaults.standard.string(forKey: "localizationKey") ?? Locale.current.language.languageCode?.identifier ?? "en"
-        return key.hasPrefix("de") ? .german : .english
+        return IngredientUnitSpellings.languageCode(of: key)
     }
 
     /// The language of a recipe's ingredient lines, from the units they use ("EL", "Bund" or "tbsp", "cups").
-    static func detect(in lines: [ParsedIngredientLine]) -> IngredientUnitLanguage? {
-        var germanCount = 0
-        var englishCount = 0
+    /// A unit counts for the languages it belongs to, and less the more languages share it, so "g" hardly counts.
+    static func detect(in lines: [ParsedIngredientLine]) -> String? {
+        var votes: [String: Double] = [:]
         for line in lines {
             guard let unit = line.unit, let knownUnit = line.knownUnit else { continue }
-            switch knownUnit.language(of: unit) {
-            case .german: germanCount += 1
-            case .english: englishCount += 1
-            case nil: break
+            let languages = IngredientUnitSpellings.languages(ofSpelling: unit, unit: knownUnit)
+            // Spellings of many languages ("g", "ml") don't tell the language
+            guard !languages.isEmpty, languages.count <= 3 else { continue }
+            for language in languages {
+                votes[language, default: 0] += 1 / Double(languages.count)
             }
         }
-        if germanCount == englishCount { return nil }
-        return germanCount > englishCount ? .german : .english
-    }
-}
-
-extension KnownIngredientUnit {
-    /// The singular and plural name of the unit in a language.
-    nonisolated func names(in language: IngredientUnitLanguage) -> (singular: String, plural: String) {
-        switch language {
-        case .german:
-            switch self {
-            case .milligram: ("Milligramm", "Milligramm")
-            case .gram: ("Gramm", "Gramm")
-            case .kilogram: ("Kilogramm", "Kilogramm")
-            case .milliliter: ("Milliliter", "Milliliter")
-            case .centiliter: ("Zentiliter", "Zentiliter")
-            case .deciliter: ("Deziliter", "Deziliter")
-            case .liter: ("Liter", "Liter")
-            case .teaspoon: ("Teelöffel", "Teelöffel")
-            case .tablespoon: ("Esslöffel", "Esslöffel")
-            case .cup: ("Tasse", "Tassen")
-            case .ounce: ("Unze", "Unzen")
-            case .pound: ("Pfund", "Pfund")
-            case .fluidOunce: ("Flüssigunze", "Flüssigunzen")
-            case .pinch: ("Prise", "Prisen")
-            case .dash: ("Schuss", "Schuss")
-            case .handful: ("Handvoll", "Handvoll")
-            case .piece: ("Stück", "Stück")
-            case .clove: ("Zehe", "Zehen")
-            case .bunch: ("Bund", "Bund")
-            case .sprig: ("Zweig", "Zweige")
-            case .slice: ("Scheibe", "Scheiben")
-            case .leaf: ("Blatt", "Blätter")
-            case .stalk: ("Stange", "Stangen")
-            case .can: ("Dose", "Dosen")
-            case .jar: ("Glas", "Gläser")
-            case .package: ("Packung", "Packungen")
-            case .bag: ("Beutel", "Beutel")
-            case .cube: ("Würfel", "Würfel")
-            case .tub: ("Becher", "Becher")
-            case .bottle: ("Flasche", "Flaschen")
-            case .drop: ("Tropfen", "Tropfen")
-            case .quart: ("Quart", "Quart")
-            case .centimeter: ("Zentimeter", "Zentimeter")
-            }
-        case .english:
-            switch self {
-            case .milligram: ("Milligram", "Milligrams")
-            case .gram: ("Gram", "Grams")
-            case .kilogram: ("Kilogram", "Kilograms")
-            case .milliliter: ("Milliliter", "Milliliters")
-            case .centiliter: ("Centiliter", "Centiliters")
-            case .deciliter: ("Deciliter", "Deciliters")
-            case .liter: ("Liter", "Liters")
-            case .teaspoon: ("Teaspoon", "Teaspoons")
-            case .tablespoon: ("Tablespoon", "Tablespoons")
-            case .cup: ("Cup", "Cups")
-            case .ounce: ("Ounce", "Ounces")
-            case .pound: ("Pound", "Pounds")
-            case .fluidOunce: ("Fluid ounce", "Fluid ounces")
-            case .pinch: ("Pinch", "Pinches")
-            case .dash: ("Dash", "Dashes")
-            case .handful: ("Handful", "Handfuls")
-            case .piece: ("Piece", "Pieces")
-            case .clove: ("Clove", "Cloves")
-            case .bunch: ("Bunch", "Bunches")
-            case .sprig: ("Sprig", "Sprigs")
-            case .slice: ("Slice", "Slices")
-            case .leaf: ("Leaf", "Leaves")
-            case .stalk: ("Stalk", "Stalks")
-            case .can: ("Can", "Cans")
-            case .jar: ("Jar", "Jars")
-            case .package: ("Package", "Packages")
-            case .bag: ("Bag", "Bags")
-            case .cube: ("Cube", "Cubes")
-            case .tub: ("Tub", "Tubs")
-            case .bottle: ("Bottle", "Bottles")
-            case .drop: ("Drop", "Drops")
-            case .quart: ("Quart", "Quarts")
-            case .centimeter: ("Centimeter", "Centimeters")
-            }
-        }
-    }
-
-    /// The language a spelling of this unit belongs to, or `nil` when it's the same in both ("g", "ml").
-    nonisolated func language(of spelling: String) -> IngredientUnitLanguage? {
-        let token = spelling.normalizedUnitToken
-        let germanAbbreviations: Set<String> = ["tl", "el", "essl", "eßl", "stk", "st", "pck", "pkt", "bd", "msp"]
-        let englishAbbreviations: Set<String> = ["tsp", "tbsp", "tbs", "oz", "lb", "lbs", "fl oz", "floz", "pc", "pcs", "pkg"]
-        let german = names(in: .german)
-        let english = names(in: .english)
-        let germanNames = Set([german.singular, german.plural].map(\.normalizedUnitToken))
-        let englishNames = Set([english.singular, english.plural].map(\.normalizedUnitToken))
-        let isGerman = germanAbbreviations.contains(token) || germanNames.contains(token)
-        let isEnglish = englishAbbreviations.contains(token) || englishNames.contains(token)
-        if isGerman == isEnglish { return nil }
-        return isGerman ? .german : .english
+        let ranked = votes.sorted { $0.value > $1.value }
+        guard let best = ranked.first, best.value >= 1, ranked.dropFirst().first?.value != best.value else { return nil }
+        return best.key
     }
 }
 
 extension ParsedIngredientLine {
     /// The name and plural name for a new quantity unit for this line's unit:
-    /// the full name of a known unit ("TL" → "Teelöffel"), or the unit as written.
-    nonisolated func newQuantityUnitNames(language: IngredientUnitLanguage) -> (singular: String, plural: String)? {
+    /// the full name of a known unit in the language of its spelling ("TL" → "Teelöffel"), or the unit as written.
+    nonisolated func newQuantityUnitNames(language: String) -> (singular: String, plural: String)? {
         guard let unit, !unit.isEmpty else { return nil }
         if let knownUnit {
-            return knownUnit.names(in: knownUnit.language(of: unit) ?? language)
+            let spellingLanguages = IngredientUnitSpellings.languages(ofSpelling: unit, unit: knownUnit)
+            let nameLanguage = spellingLanguages.contains(language) || spellingLanguages.isEmpty ? language : spellingLanguages[0]
+            return knownUnit.names(in: nameLanguage)
         }
         let name = unit.removingPluralMarker.trimmingTrailingPeriod
-        let capitalized = name.prefix(1).uppercased() + name.dropFirst()
-        return (capitalized, "")
+        return (name.capitalizedFirstLetter, "")
     }
 }
