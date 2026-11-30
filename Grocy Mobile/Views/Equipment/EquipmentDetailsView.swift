@@ -20,7 +20,6 @@ struct EquipmentDetailsView: View {
     @State private var section: Section = .instructionManual
     @State private var manualData: Data?
     @State private var manualFileURL: URL?
-    @State private var isLoadingManual: Bool = false
     @State private var manualErrorMessage: String?
     @State private var showEditForm: Bool = false
     @State private var notes: String = ""
@@ -31,7 +30,6 @@ struct EquipmentDetailsView: View {
             manualFileURL = nil
             return
         }
-        isLoadingManual = true
         do {
             let data = try await grocyVM.getInstructionManual(fileName: fileName)
             manualData = data
@@ -48,7 +46,6 @@ struct EquipmentDetailsView: View {
                 manualErrorMessage = error.localizedDescription
             }
         }
-        isLoadingManual = false
     }
 
     var body: some View {
@@ -133,7 +130,9 @@ struct EquipmentDetailsView: View {
                     Task { await loadManual() }
                 }
             }
-        } else if isLoadingManual {
+        } else {
+            // Also before the download starts: with no view at all, the modifiers of the body (and the task that loads the
+            // manual) wouldn't apply, and the page would stay blank.
             ProgressView()
         }
     }
