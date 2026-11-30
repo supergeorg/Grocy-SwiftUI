@@ -317,9 +317,7 @@ struct CalendarView: View {
                     dueDestinationView(destination)
                 }
             }
-            .environment(\.openCalendarEvent) { event in
-                openedEvent = CalendarEventDestination(event)
-            }
+            .environment(\.openedCalendarEvent, $openedEvent)
             .sheet(item: $choreInteractionRouter.presentedInteraction) { interaction in
                 NavigationStack {
                     switch interaction {

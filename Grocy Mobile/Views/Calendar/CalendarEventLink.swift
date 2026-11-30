@@ -25,8 +25,9 @@ enum CalendarEventDestination: Hashable {
 }
 
 extension EnvironmentValues {
-    /// Opens an event's page; set by `CalendarView`, which pushes it.
-    @Entry var openCalendarEvent: (CalendarEvent) -> Void = { _ in }
+    /// The event whose page `CalendarView` pushes; set by `CalendarView`. A binding, not a closure: a closure in the
+    /// environment can't be compared and would update every view reading it.
+    @Entry var openedCalendarEvent: Binding<CalendarEventDestination?>?
 }
 
 /// Opens an event's own page (`CalendarEventDestination`) through `CalendarView`.
@@ -37,11 +38,11 @@ struct CalendarEventLink<Label: View>: View {
     var event: CalendarEvent
     @ViewBuilder var label: () -> Label
 
-    @Environment(\.openCalendarEvent) private var openCalendarEvent
+    @Environment(\.openedCalendarEvent) private var openedCalendarEvent
 
     var body: some View {
         Button {
-            openCalendarEvent(event)
+            openedCalendarEvent?.wrappedValue = CalendarEventDestination(event)
         } label: {
             label()
                 .contentShape(.rect)
