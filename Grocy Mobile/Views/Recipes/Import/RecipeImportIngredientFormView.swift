@@ -31,7 +31,12 @@ struct RecipeImportIngredientFormView: View {
     @State private var productSuggester = ProductPropertySuggester()
 
     private var mapper: RecipeImportMapper {
-        RecipeImportMapper(products: mdProducts, quantityUnits: mdQuantityUnits, conversions: mdQuantityUnitConversions)
+        RecipeImportMapper(
+            products: mdProducts,
+            quantityUnits: mdQuantityUnits,
+            conversions: mdQuantityUnitConversions,
+            productAliases: RecipeImportProductAliases.load()
+        )
     }
 
     private var product: MDProduct? {

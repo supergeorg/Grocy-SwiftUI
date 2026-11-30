@@ -90,13 +90,20 @@ struct RecipeImportMapper {
     let products: MDProducts
     let quantityUnits: MDQuantityUnits
     let conversions: MDQuantityUnitConversions
+    /// Products the person chose for ingredients before: normalized ingredient name → normalized product name.
+    var productAliases: [String: String] = [:]
 
     /// Creates a draft from a parsed website recipe, with products and units matched as well as possible.
     func draft(from recipe: JSONParsedRecipe) -> RecipeImportDraft {
         let parsedLines = recipe.recipeIngredient.map { IngredientLineParser.parse($0) }
-        let language = IngredientLineParser.language(of: parsedLines)
+        let detectedUnitLanguage = IngredientUnitLanguage.detect(in: parsedLines)
+        var language = IngredientLineParser.language(of: parsedLines)
+        // Short ingredient lists are often recognized as another language; the units ("EL", "cups") tell German from English
+        if let detectedUnitLanguage, language != "de", language != "en" {
+            language = detectedUnitLanguage == .german ? "de" : "en"
+        }
         let lines = parsedLines.flatMap { splitAutomatically($0, language: language) }
-        let unitLanguage = IngredientUnitLanguage.detect(in: lines) ?? .appLanguage
+        let unitLanguage = IngredientUnitLanguage.detect(in: lines) ?? detectedUnitLanguage ?? .appLanguage
         let steps = RecipePreparationFormat.steps(from: recipe.recipeInstructions)
         let html = RecipePreparationFormat.html(introduction: recipe.schemaDescription, steps: steps, sourceURL: recipe.url)
 
@@ -130,6 +137,10 @@ struct RecipeImportMapper {
             newUnitName: newUnitNames?.singular ?? "",
             newUnitNamePlural: newUnitNames?.plural ?? ""
         )
+        // Water or cling film aren't kept in stock, unless the household has a product with that name
+        if productMatch?.quality != .exact, Self.isNonProduct(line.name) {
+            ingredient.isIncluded = false
+        }
         resetUnit(of: &ingredient)
         return ingredient
     }
@@ -203,8 +214,29 @@ struct RecipeImportMapper {
         }
     }
 
+    /// Applies the unit rules again to ingredients whose unit couldn't be converted, after conversions were added
+    /// (e.g. with "Connect units"), so Grocy can check their amounts in stock.
+    func refreshConversions(in draft: inout RecipeImportDraft) {
+        for index in draft.ingredients.indices where !draft.ingredients[index].isSaved && draft.ingredients[index].onlyCheckSingleUnitInStock {
+            var ingredient = draft.ingredients[index]
+            guard let product = products.first(where: { $0.id == ingredient.productID }), let quID = ingredient.quID, ingredient.line.amount != nil,
+                stockAmount(for: 1, quID: quID, product: product) != nil
+            else { continue }
+            if ingredient.unitMatch == .manual {
+                unitChanged(&ingredient)
+            } else {
+                resetUnit(of: &ingredient)
+            }
+            draft.ingredients[index] = ingredient
+        }
+    }
+
     private func resetUnit(of ingredient: inout ImportedIngredient) {
         let line = ingredient.line
+        // The other amount of the line may have been used for the previous product
+        if let alternative = line.alternativeQuantity, ingredient.amount == alternative.amount, let amount = line.amount {
+            ingredient.amount = amount
+        }
         let product = products.first(where: { $0.id == ingredient.productID })
         let match = line.unit.flatMap { quantityUnitMatch(for: $0, knownUnit: line.knownUnit, product: product) }
         ingredient.quID = match?.unit.id
@@ -226,6 +258,27 @@ struct RecipeImportMapper {
             isUnitClear = true
         }
         applyUnitRules(to: &ingredient, product: product, unmatchedUnit: match == nil ? line.unit : nil, isUnitClear: isUnitClear)
+
+        if let product, ingredient.onlyCheckSingleUnitInStock || !isUnitClear {
+            useAlternativeQuantity(for: &ingredient, product: product)
+        }
+    }
+
+    /// Uses the other amount a website gives, like the grams in "1 Dose (400 g) Tomaten" or "2 EL (30 g) Butter",
+    /// when the written unit can't be converted to the product's stock unit but the other one can.
+    /// The written amount is kept as the text Grocy shows, so the recipe still reads "1 Dose".
+    private func useAlternativeQuantity(for ingredient: inout ImportedIngredient, product: MDProduct) {
+        let line = ingredient.line
+        guard line.amount != nil, let alternative = line.alternativeQuantity,
+            let match = quantityUnitMatch(for: alternative.unit, knownUnit: alternative.knownUnit, product: product), match.quality == .exact,
+            stockAmount(for: alternative.amount, quID: match.unit.id, product: product) != nil
+        else { return }
+        let writtenAmount = [line.amountText ?? line.amount?.formattedAmount, line.unit].compactMap { $0 }.joined(separator: " ")
+        ingredient.amount = alternative.amount
+        ingredient.quID = match.unit.id
+        ingredient.unitMatch = .exact
+        ingredient.onlyCheckSingleUnitInStock = false
+        ingredient.variableAmount = line.unit == nil ? "" : writtenAmount
     }
 
     /// The quantity unit for pieces, e.g. "Stück" or "Piece", preferably one the product can use.
@@ -348,12 +401,87 @@ struct RecipeImportMapper {
 
     // MARK: Servings
 
-    /// The number of servings from a yield like "4", "4 Portionen", "Serves 4-6" or "12 cookies".
+    /// The number of servings from a yield like "4", "4 Portionen", "Serves 4-6", "12 cookies" or "2 dozen cookies".
     static func servings(from yield: String?) -> Double? {
         guard let yield else { return nil }
+        let dozenFactor: Double = yield.range(of: #"\b(dozen|dutzend)\b"#, options: [.regularExpression, .caseInsensitive]) != nil ? 12 : 1
         let pattern = #"(\d+(?:[.,]\d+)?)"#
-        guard let range = yield.range(of: pattern, options: .regularExpression) else { return nil }
-        let value = Double(yield[range].replacingOccurrences(of: ",", with: "."))
-        return (value ?? 0) > 0 ? value : nil
+        guard let range = yield.range(of: pattern, options: .regularExpression) else {
+            // "A dozen cookies"
+            return dozenFactor > 1 ? dozenFactor : nil
+        }
+        guard let value = Double(yield[range].replacingOccurrences(of: ",", with: ".")), value > 0 else { return nil }
+        return value * dozenFactor
+    }
+}
+
+// MARK: - Connecting units
+
+/// A unit of a recipe's ingredients that can't be converted to its product's stock unit yet, e.g. "EL" for "Butter" in grams.
+/// Connecting it adds a conversion for that product, so Grocy can check the amount in stock.
+struct RecipeImportUnitConnection: Identifiable, Hashable {
+    var id: String { "\(productID)-\(quID)" }
+    let productID: Int
+    let quID: Int
+    /// How many of the product's stock unit one of the unit is.
+    var factor: Double
+    /// `true` when the factor is an estimate (from the other amount on the website, or a spoon of 15 or 5 g/ml).
+    var isFactorSuggested: Bool
+    var isIncluded: Bool = true
+    /// The ingredient lines with this unit, as written on the website.
+    var ingredientLines: [String]
+}
+
+extension RecipeImportMapper {
+    /// The units to connect for the ingredients that will be saved, one for each product and unit.
+    func unitConnections(in draft: RecipeImportDraft) -> [RecipeImportUnitConnection] {
+        var connections: [RecipeImportUnitConnection] = []
+        for ingredient in draft.ingredients where ingredient.isIncluded && !ingredient.isSaved {
+            guard let product = products.first(where: { $0.id == ingredient.productID }), let quID = ingredient.quID,
+                needsUnitConnection(ingredient, product: product)
+            else { continue }
+            if let index = connections.firstIndex(where: { $0.productID == product.id && $0.quID == quID }) {
+                connections[index].ingredientLines.append(ingredient.line.originalText)
+                if !connections[index].isFactorSuggested, let factor = suggestedFactor(for: ingredient, quID: quID, product: product) {
+                    connections[index].factor = factor
+                    connections[index].isFactorSuggested = true
+                }
+                continue
+            }
+            let factor = suggestedFactor(for: ingredient, quID: quID, product: product)
+            connections.append(
+                RecipeImportUnitConnection(
+                    productID: product.id,
+                    quID: quID,
+                    factor: factor ?? 1.0,
+                    isFactorSuggested: factor != nil,
+                    ingredientLines: [ingredient.line.originalText]
+                )
+            )
+        }
+        return connections
+    }
+
+    /// The conversion factor from the ingredient's unit to the product's stock unit, when the website tells it
+    /// ("2 EL (30 g) Butter": 1 EL = 15 g), or for spoons of a product measured in grams or milliliters (15 and 5).
+    func suggestedFactor(for ingredient: ImportedIngredient, quID: Int, product: MDProduct) -> Double? {
+        let line = ingredient.line
+        if let amount = line.amount, amount > 0, let alternative = line.alternativeQuantity,
+            let match = quantityUnitMatch(for: alternative.unit, knownUnit: alternative.knownUnit, product: product),
+            let stockAmount = stockAmount(for: alternative.amount, quID: match.unit.id, product: product)
+        {
+            return stockAmount / amount
+        }
+        guard let quantityUnit = quantityUnits.first(where: { $0.id == quID }),
+            let stockUnit = quantityUnits.first(where: { $0.id == product.quIDStock })
+        else { return nil }
+        let unit = KnownIngredientUnit.matching(quantityUnit.name) ?? KnownIngredientUnit.matching(quantityUnit.namePlural)
+        let stock = KnownIngredientUnit.matching(stockUnit.name) ?? KnownIngredientUnit.matching(stockUnit.namePlural)
+        guard stock == .gram || stock == .milliliter else { return nil }
+        switch unit {
+        case .tablespoon: return 15
+        case .teaspoon: return 5
+        default: return nil
+        }
     }
 }

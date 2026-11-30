@@ -33,6 +33,16 @@
         }
       }
     },
+    "%lld units can't be converted to the stock unit of their product yet, so Grocy only checks whether any amount is in stock. Connect them to check the amounts." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Einheiten können noch nicht in die Bestandseinheit ihres Produkts umgerechnet werden, daher prüft Grocy nur, ob überhaupt etwas vorrätig ist. Verbinde sie, um die Mengen zu prüfen."
+          }
+        }
+      }
+    },
     "(%@)" : {
       "localizations" : {
         "de" : {
@@ -6836,6 +6846,36 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Connect units" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einheiten verbinden"
+          }
+        }
+      }
+    },
+    "Connect" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbinden"
+          }
+        }
+      }
+    },
+    "The factor is an estimate. Check it before saving." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Faktor ist geschätzt. Prüfe ihn vor dem Speichern."
           }
         }
       }

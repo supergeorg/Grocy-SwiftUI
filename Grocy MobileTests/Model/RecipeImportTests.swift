@@ -564,7 +564,7 @@ struct RecipeImportSuggestionTests {
     @Test(
         "Products are suggested for adjectives, compounds and typos",
         arguments: [
-            ("125 ml süße Sahne", "Sahne"),
+            ("125 ml saure Sahne", "Sahne"),
             ("4 Schweineschnitzel", "Schnitzel"),
             ("Mehl", "Weizenmehl"),
             ("200 g Jogurt", "Joghurt"),
