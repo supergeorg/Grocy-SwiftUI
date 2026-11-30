@@ -24586,6 +24586,16 @@
         }
       }
     },
+    "Costs per serving" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kosten pro Portion"
+          }
+        }
+      }
+    },
     "Couldn't add the calendar" : {
       "localizations" : {
         "de" : {
@@ -66101,6 +66111,16 @@
     },
     "Required" : {
 
+    },
+    "Requirements fulfilled" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bedarf im Bestand"
+          }
+        }
+      }
     },
     "Reschedule next execution" : {
       "localizations" : {

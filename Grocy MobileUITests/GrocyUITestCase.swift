@@ -47,7 +47,7 @@ class GrocyUITestCase: XCTestCase {
     static let macLayoutKeys = [
         "StockView", "ShoppingListView", "ChoresView", "TasksView", "BatteriesView", "MDProductsView", "MDLocationsView",
         "MDQuantityUnitsView", "MDProductGroupsView", "MDStoresView", "MDTaskCategoriesView", "MDChoresView", "MDBatteriesView",
-        "MDUserFieldsView", "MDUserEntitiesView", "UserObjectsView",
+        "MDUserFieldsView", "MDUserEntitiesView", "UserObjectsView", "EquipmentView",
     ].map { "\($0).macLayout" }
 
     /// `macLayout` pins how the Mac overviews show their items, "list" or "table" (the app's default). As a launch
@@ -80,6 +80,10 @@ class GrocyUITestCase: XCTestCase {
         for key in Self.macLayoutKeys {
             app.launchArguments += ["-\(key)", macLayout]
         }
+        #if os(macOS)
+            // The recipes switch between a list, a gallery and the table.
+            app.launchArguments += ["-RecipesView.layout", macLayout]
+        #endif
         app.launchEnvironment["GROCY_UITEST_SERVER_URL"] = serverURL
         app.launchEnvironment["GROCY_UITEST_API_KEY"] = apiKey
         app.launch()
