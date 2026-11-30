@@ -83,6 +83,8 @@ struct CalendarView: View {
     /// Where the next period comes in from, so titles and days slide the way the person moved.
     @State private var moveEdge: Edge = .trailing
     @State private var showColors: Bool = false
+    /// The page of the event opened in the month, week or day.
+    @State private var openedEvent: CalendarEventDestination? = nil
     /// Grocy's iCal feed, loaded once it's needed.
     @State private var feedURL: URL? = nil
     @State private var syncProblem: CalendarSyncProblem? = nil
@@ -305,20 +307,18 @@ struct CalendarView: View {
             }
             .stockEntriesDestination()
             .navigationDestination(for: DueDestination.self) { destination in
+                dueDestinationView(destination)
+            }
+            .navigationDestination(item: $openedEvent) { destination in
                 switch destination {
-                case .chore(let choreID):
-                    ChoreDetailsView(choreID: choreID)
-                        .environment(choreInteractionRouter)
-                case .task(let task):
-                    TaskFormView(existingTask: task)
-                case .battery(let batteryID):
-                    BatteryDetailsView(batteryID: batteryID)
-                        .environment(batteryInteractionRouter)
-                case .recipe(let recipe):
-                    RecipeView(initialRecipe: recipe)
-                case .mealPlan(let day):
-                    MealPlanView(initialDate: day)
+                case .product(let productID):
+                    StockEntriesDestinationView(productID: productID)
+                case .due(let destination):
+                    dueDestinationView(destination)
                 }
+            }
+            .environment(\.openCalendarEvent) { event in
+                openedEvent = CalendarEventDestination(event)
             }
             .sheet(item: $choreInteractionRouter.presentedInteraction) { interaction in
                 NavigationStack {
@@ -392,6 +392,24 @@ struct CalendarView: View {
             .task {
                 await updateData()
             }
+    }
+
+    @ViewBuilder
+    private func dueDestinationView(_ destination: DueDestination) -> some View {
+        switch destination {
+        case .chore(let choreID):
+            ChoreDetailsView(choreID: choreID)
+                .environment(choreInteractionRouter)
+        case .task(let task):
+            TaskFormView(existingTask: task)
+        case .battery(let batteryID):
+            BatteryDetailsView(batteryID: batteryID)
+                .environment(batteryInteractionRouter)
+        case .recipe(let recipe):
+            RecipeView(initialRecipe: recipe)
+        case .mealPlan(let day):
+            MealPlanView(initialDate: day)
+        }
     }
 
     @ViewBuilder

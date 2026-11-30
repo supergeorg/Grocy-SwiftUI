@@ -7,28 +7,46 @@
 
 import SwiftUI
 
-/// Opens an event's own page, as the Grocy web calendar links each event: the product's stock entries, the chore,
-/// task or battery, the planned recipe, or the meal plan's day. The destinations are registered by `CalendarView`.
+/// The page an event opens, as the Grocy web calendar links each event: the product's stock entries, the chore, task
+/// or battery, the planned recipe, or the meal plan's day.
+enum CalendarEventDestination: Hashable {
+    case product(productID: Int)
+    case due(DueDestination)
+
+    init(_ event: CalendarEvent) {
+        switch event.source {
+        case .product(let productID): self = .product(productID: productID)
+        case .task(let task): self = .due(.task(task))
+        case .chore(let choreID): self = .due(.chore(choreID: choreID))
+        case .battery(let batteryID): self = .due(.battery(batteryID: batteryID))
+        case .mealPlan(let entry, let recipe): self = .due(recipe.map { .recipe($0) } ?? .mealPlan(day: entry.day))
+        }
+    }
+}
+
+extension EnvironmentValues {
+    /// Opens an event's page; set by `CalendarView`, which pushes it.
+    @Entry var openCalendarEvent: (CalendarEvent) -> Void = { _ in }
+}
+
+/// Opens an event's own page (`CalendarEventDestination`) through `CalendarView`.
+///
+/// A button that sets the calendar's opened event, not a value-based `NavigationLink`: on the Mac, links in the month
+/// grid and the timelines (outside a list) didn't push anything.
 struct CalendarEventLink<Label: View>: View {
     var event: CalendarEvent
     @ViewBuilder var label: () -> Label
 
+    @Environment(\.openCalendarEvent) private var openCalendarEvent
+
     var body: some View {
-        switch event.source {
-        case .product(let productID):
-            NavigationLink(value: StockEntriesDestination(productID: productID), label: label)
-        case .task(let task):
-            NavigationLink(value: DueDestination.task(task), label: label)
-        case .chore(let choreID):
-            NavigationLink(value: DueDestination.chore(choreID: choreID), label: label)
-        case .battery(let batteryID):
-            NavigationLink(value: DueDestination.battery(batteryID: batteryID), label: label)
-        case .mealPlan(let entry, let recipe):
-            if let recipe {
-                NavigationLink(value: DueDestination.recipe(recipe), label: label)
-            } else {
-                NavigationLink(value: DueDestination.mealPlan(day: entry.day), label: label)
-            }
+        Button {
+            openCalendarEvent(event)
+        } label: {
+            label()
+                .contentShape(.rect)
         }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(.isLink)
     }
 }
