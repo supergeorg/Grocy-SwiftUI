@@ -5259,6 +5259,46 @@
         }
       }
     },
+    "%lld products, %@ total value" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Produkt, %@ Gesamtwert"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Produkte, %@ Gesamtwert"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld product, %@ total value"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld products, %@ total value"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld tasks are assigned to me" : {
       "localizations" : {
         "de" : {
