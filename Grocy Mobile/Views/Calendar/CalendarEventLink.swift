@@ -36,12 +36,14 @@ extension EnvironmentValues {
 /// grid and the timelines (outside a list) didn't push anything.
 struct CalendarEventLink<Label: View>: View {
     var event: CalendarEvent
+    /// The event's actions (right click or long press), as on its row in the next up list.
+    var menu: AnyView? = nil
     @ViewBuilder var label: () -> Label
 
     @Environment(\.openedCalendarEvent) private var openedCalendarEvent
 
     var body: some View {
-        Button {
+        let button = Button {
             openedCalendarEvent?.wrappedValue = CalendarEventDestination(event)
         } label: {
             label()
@@ -49,5 +51,11 @@ struct CalendarEventLink<Label: View>: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(.isLink)
+
+        if let menu {
+            button.contextMenu { menu }
+        } else {
+            button
+        }
     }
 }

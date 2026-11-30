@@ -318,39 +318,9 @@ struct CalendarView: View {
                 }
             }
             .environment(\.openedCalendarEvent, $openedEvent)
-            .sheet(item: $choreInteractionRouter.presentedInteraction) { interaction in
-                NavigationStack {
-                    switch interaction {
-                    case .choreLog(let choreID):
-                        ChoreLogView(choreID: choreID, isPopup: true)
-                    case .choreOverview(let choreID):
-                        ChoreDetailsView(choreID: choreID, isPopup: true)
-                    case .editChore(let mdChore):
-                        MDChoreFormView(existingChore: mdChore, isPopup: true)
-                    }
-                }
-                // The chore log is a list.
-                .listSheetSize()
-                .environment(choreInteractionRouter)
-            }
+            .choreInteractionSheets(router: choreInteractionRouter)
             .stockInteractionSheet(router: stockInteractionRouter)
-            .sheet(item: $batteryInteractionRouter.presentedInteraction) { interaction in
-                NavigationStack {
-                    switch interaction {
-                    case .batteryJournal(let batteryID):
-                        BatteriesJournalView(batteryID: batteryID, isPopup: true)
-                    case .batteryOverview(let batteryID):
-                        BatteryDetailsView(batteryID: batteryID, isPopup: true)
-                    case .trackChargeCycle(let batteryID):
-                        BatteryTrackingView(mdBatteryID: batteryID, isPopup: true)
-                    case .editBattery(let mdBattery):
-                        MDBatteryFormView(existingBattery: mdBattery, isPopup: true)
-                    }
-                }
-                // The battery journal is a list.
-                .listSheetSize()
-                .environment(batteryInteractionRouter)
-            }
+            .batteryInteractionSheets(router: batteryInteractionRouter)
             .sheet(isPresented: $showColors) {
                 NavigationStack {
                     CalendarColorsFormView()
@@ -396,13 +366,11 @@ struct CalendarView: View {
     private func dueDestinationView(_ destination: DueDestination) -> some View {
         switch destination {
         case .chore(let choreID):
-            ChoreDetailsView(choreID: choreID)
-                .environment(choreInteractionRouter)
+            CalendarChoreDetailsView(choreID: choreID)
         case .task(let task):
             TaskFormView(existingTask: task)
         case .battery(let batteryID):
-            BatteryDetailsView(batteryID: batteryID)
-                .environment(batteryInteractionRouter)
+            CalendarBatteryDetailsView(batteryID: batteryID)
         case .recipe(let recipe):
             RecipeView(initialRecipe: recipe)
         case .mealPlan(let day):
@@ -432,10 +400,18 @@ struct CalendarView: View {
                         calendar: calendar,
                         showsWeekNumbers: systemConfig?.calendarShowWeekOfYear ?? true,
                         colors: colors,
-                        openDay: openDay
+                        openDay: openDay,
+                        eventMenu: eventMenu
                     )
                 case .week, .day, .nextUp:
-                    CalendarTimelineView(days: shownDays, eventsByDay: eventsByDay, calendar: calendar, colors: colors, openDay: openDay)
+                    CalendarTimelineView(
+                        days: shownDays,
+                        eventsByDay: eventsByDay,
+                        calendar: calendar,
+                        colors: colors,
+                        openDay: openDay,
+                        eventMenu: eventMenu
+                    )
                 }
             }
             .id("\(shownMode.rawValue)-\(periodStart.timeIntervalSinceReferenceDate)")
@@ -683,7 +659,7 @@ struct CalendarView: View {
             }
         }
         .contextMenu {
-            StockTableMenuEntriesView(stockElement: stockElement, quantityUnit: quantityUnit(for: stockElement.product))
+            menuEntries(for: item)
         }
     }
 
@@ -718,6 +694,16 @@ struct CalendarView: View {
             }
         }
         .contextMenu {
+            menuEntries(for: item)
+        }
+    }
+
+    /// The actions of an item's context menu, in the next up list and on the calendar's events.
+    @ViewBuilder
+    private func menuEntries(for item: DueItem) -> some View {
+        if case .product(let stockElement) = item.source {
+            StockTableMenuEntriesView(stockElement: stockElement, quantityUnit: quantityUnit(for: stockElement.product))
+        } else {
             Button {
                 Task { await markDone(item) }
             } label: {
@@ -759,6 +745,34 @@ struct CalendarView: View {
                 EmptyView()
             }
         }
+    }
+
+    /// The next up item of a calendar event, for its context menu; nil when its object is gone.
+    private func dueItem(for event: CalendarEvent) -> DueItem? {
+        let source: DueItem.Source
+        switch event.source {
+        case .product(let productID):
+            guard let element = stock.first(where: { $0.productID == productID }) else { return nil }
+            source = .product(element)
+        case .task(let task):
+            source = .task(task)
+        case .chore(let choreID):
+            guard let chore = chores.first(where: { $0.choreID == choreID }) else { return nil }
+            source = .chore(chore)
+        case .battery(let batteryID):
+            guard let battery = batteries.first(where: { $0.batteryID == batteryID }) else { return nil }
+            source = .battery(battery)
+        case .mealPlan(let entry, let recipe):
+            source = .mealPlan(entry, title: event.title, recipe: recipe, section: event.detail)
+        }
+        // The urgency doesn't matter for the menu.
+        return DueItem(source: source, date: event.start, urgency: .dueSoon)
+    }
+
+    /// The same actions on a calendar event as on its row in the next up list (right click or long press).
+    private func eventMenu(_ event: CalendarEvent) -> AnyView? {
+        guard let item = dueItem(for: event) else { return nil }
+        return AnyView(menuEntries(for: item))
     }
 
     // MARK: - Actions

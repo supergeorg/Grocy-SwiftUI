@@ -18,6 +18,8 @@ struct CalendarTimelineView: View {
     var colors: [CalendarEventKind: Color]
     /// Opens a day of the week in the day view.
     var openDay: (Date) -> Void
+    /// The actions of an event (right click or long press).
+    var eventMenu: (CalendarEvent) -> AnyView? = { _ in nil }
 
     @Environment(\.locale) private var locale
 
@@ -122,7 +124,7 @@ struct CalendarTimelineView: View {
                     VStack(alignment: .leading, spacing: Spacing.hairline) {
                         let shown = isWeek ? Array(events.prefix(maxAllDayEventsInWeek)) : events
                         ForEach(shown) { event in
-                            CalendarEventLink(event: event) {
+                            CalendarEventLink(event: event, menu: eventMenu(event)) {
                                 CalendarEventChip(event: event, color: color(of: event))
                             }
                             .buttonStyle(.plain)
@@ -202,7 +204,7 @@ struct CalendarTimelineView: View {
             ZStack(alignment: .topLeading) {
                 Color.clear
                 ForEach(timed) { event in
-                    CalendarEventLink(event: event) {
+                    CalendarEventLink(event: event, menu: eventMenu(event)) {
                         CalendarEventChip(event: event, color: color(of: event), fillsHeight: true)
                     }
                     .buttonStyle(.plain)

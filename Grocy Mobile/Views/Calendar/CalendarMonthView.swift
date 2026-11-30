@@ -19,6 +19,8 @@ struct CalendarMonthView: View {
     var showsWeekNumbers: Bool
     var colors: [CalendarEventKind: Color]
     var openDay: (Date) -> Void
+    /// The actions of an event (right click or long press).
+    var eventMenu: (CalendarEvent) -> AnyView? = { _ in nil }
 
     @Environment(\.locale) private var locale
     @State private var width: CGFloat = 0
@@ -73,7 +75,7 @@ struct CalendarMonthView: View {
                     }
                     Section {
                         ForEach(selectedDayEvents) { event in
-                            CalendarEventLink(event: event) {
+                            CalendarEventLink(event: event, menu: eventMenu(event)) {
                                 CalendarEventRowView(event: event, color: colors[event.kind] ?? event.kind.defaultColor)
                             }
                         }
@@ -147,7 +149,7 @@ struct CalendarMonthView: View {
                 .accessibilityLabel(dayLabel(day, eventCount: events.count))
                 .accessibilityHint("Opens the day")
                 ForEach(events.prefix(maxTitledEvents)) { event in
-                    CalendarEventLink(event: event) {
+                    CalendarEventLink(event: event, menu: eventMenu(event)) {
                         CalendarEventChip(event: event, color: colors[event.kind] ?? event.kind.defaultColor, showsTime: true)
                     }
                     .buttonStyle(.plain)
