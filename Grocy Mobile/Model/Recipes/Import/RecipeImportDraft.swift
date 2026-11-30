@@ -92,6 +92,8 @@ struct RecipeImportMapper {
     let conversions: MDQuantityUnitConversions
     /// Products the person chose for ingredients before: normalized ingredient name → normalized product name.
     var productAliases: [String: String] = [:]
+    /// The language of the recipe's ingredient lines (ISO 639-1), for analyzing their words. Set while a draft is created.
+    var recipeLanguage: String? = nil
 
     /// Creates a draft from a parsed website recipe, with products and units matched as well as possible.
     func draft(from recipe: JSONParsedRecipe) -> RecipeImportDraft {
@@ -104,7 +106,9 @@ struct RecipeImportMapper {
             language = unitLanguage
             parsedLines = recipe.recipeIngredient.map { IngredientLineParser.parse($0, language: language) }
         }
-        let lines = parsedLines.flatMap { splitAutomatically($0, language: language) }
+        var mapper = self
+        mapper.recipeLanguage = language
+        let lines = parsedLines.flatMap { mapper.splitAutomatically($0, language: language) }
         let newUnitLanguage = unitLanguage ?? language ?? IngredientUnitLanguage.appLanguage
         let steps = RecipePreparationFormat.steps(from: recipe.recipeInstructions)
         let html = RecipePreparationFormat.html(introduction: recipe.schemaDescription, steps: steps, sourceURL: recipe.url)
@@ -117,7 +121,7 @@ struct RecipeImportMapper {
             imageURL: recipe.image,
             importPicture: recipe.image != nil,
             sourceURL: recipe.url,
-            ingredients: lines.map { ingredient(from: $0, unitLanguage: newUnitLanguage) },
+            ingredients: lines.map { mapper.ingredient(from: $0, unitLanguage: newUnitLanguage) },
             language: language
         )
     }
@@ -204,7 +208,7 @@ struct RecipeImportMapper {
             var ingredient = draft.ingredients[index]
             var changed = false
             if ingredient.productID == nil, ingredient.productMatch == .none,
-                let match = productCandidates(for: ingredient.line.name, note: ingredient.line.note).first
+                let match = productCandidates(for: ingredient.line.name, note: ingredient.line.note, language: draft.language).first
             {
                 ingredient.productID = match.product.id
                 ingredient.productMatch = match.quality

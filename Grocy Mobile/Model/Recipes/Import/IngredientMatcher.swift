@@ -59,9 +59,12 @@ extension RecipeImportMapper {
     ///
     /// Descriptive words ("gehackt", "large") don't count, synonyms ("Möhren", "Karotten") are the same word,
     /// and a product the person chose for the same ingredient before (`productAliases`) is an exact match.
-    func productCandidates(for ingredientName: String, note: String = "", limit: Int = 5) -> [ProductMatchCandidate] {
+    ///
+    /// The ingredient's words are analyzed in `language` (default: the recipe's language), the products' words in the household's.
+    func productCandidates(for ingredientName: String, note: String = "", language: String? = nil, limit: Int = 5) -> [ProductMatchCandidate] {
         let normalizedIngredient = Self.normalizedName(ingredientName)
-        guard let ingredient = MatchableName(normalizedIngredient) else { return [] }
+        let productLanguage = householdLanguage
+        guard let ingredient = Self.matchableName(ingredientName, language: language ?? recipeLanguage ?? productLanguage) else { return [] }
         let noteStems = Set(Self.normalizedName(note).split(separator: " ").map { Self.stem(String($0)) })
         let aliasedProduct = productAliases[normalizedIngredient]
 
@@ -70,7 +73,7 @@ extension RecipeImportMapper {
             if let aliasedProduct, normalizedProduct == aliasedProduct {
                 return ProductMatchCandidate(product: product, score: Self.aliasProductScore)
             }
-            guard let productName = MatchableName(normalizedProduct) else { return nil }
+            guard let productName = Self.matchableName(product.name, language: productLanguage) else { return nil }
             let score = Self.score(product: productName, ingredient: ingredient, noteStems: noteStems)
             return score >= Self.minimumProductScore ? ProductMatchCandidate(product: product, score: score) : nil
         }
@@ -86,6 +89,27 @@ extension RecipeImportMapper {
             }
             .prefix(limit)
         )
+    }
+
+    /// The language of the household's product names (ISO 639-1), recognized from the names.
+    var householdLanguage: String? {
+        IngredientWordAnalysis.language(ofProductNames: products.map(\.name))
+    }
+
+    /// Names analyzed before, as analyzing a name with NaturalLanguage takes a while and products are compared with every ingredient.
+    private static var matchableNames: [String: MatchableName] = [:]
+
+    private static func matchableName(_ name: String, language: String?) -> MatchableName? {
+        let key = "\(language ?? "")|\(IngredientWordAnalysis.usesNaturalLanguage)|\(name)"
+        if let cached = matchableNames[key] {
+            return cached
+        }
+        guard let matchableName = MatchableName(name, language: language) else { return nil }
+        if matchableNames.count > 5000 {
+            matchableNames.removeAll()
+        }
+        matchableNames[key] = matchableName
+        return matchableName
     }
 
     /// The score of a product the person chose for the same ingredient before.
@@ -135,8 +159,9 @@ extension RecipeImportMapper {
     /// Words that don't tell products apart.
     private static let fillerWords: Set<String> = ["und", "oder", "mit", "and", "or", "with", "of", "the", "a"]
 
-    /// The words of a normalized name, stemmed and joined, so they're computed once per name.
-    /// Synonyms are replaced by the first name of their group, and descriptive words are kept apart.
+    /// The words of a name, stemmed and joined, so they're computed once per name.
+    /// Synonyms are replaced by the first name of their group, and descriptive words are kept apart:
+    /// those NaturalLanguage tags as adjectives, verbs or adverbs (when the name has a noun), and those of `IngredientVocabulary`.
     private struct MatchableName {
         /// The words without descriptive words, as written, for compound words and typos.
         let words: [String]
@@ -148,15 +173,25 @@ extension RecipeImportMapper {
         /// The name without spaces, for compound words.
         let joined: String
 
-        init?(_ normalizedName: String) {
-            let allWords = normalizedName.split(separator: " ").map(String.init).filter { !RecipeImportMapper.fillerWords.contains($0) }
-            guard !allWords.isEmpty else { return nil }
-            let canonical = IngredientVocabulary.canonicalizingSynonyms(allWords.map { RecipeImportMapper.stem($0) })
-            let (core, removed) = IngredientVocabulary.removing(IngredientVocabulary.descriptivePhrases, from: canonical)
+        init?(_ name: String, language: String?) {
+            let analyzed = IngredientWordAnalysis.words(of: name, language: language).filter {
+                !RecipeImportMapper.fillerWords.contains($0.word) && $0.wordClass != .function
+            }
+            guard !analyzed.isEmpty else { return nil }
+            let allWords = analyzed.map(\.word)
+            let canonical = IngredientVocabulary.canonicalizingSynonyms(analyzed.map(\.stem))
+            var (core, removed) = IngredientVocabulary.removing(IngredientVocabulary.descriptivePhrases, from: canonical)
+            // Words NaturalLanguage tags as descriptive, but only next to a noun: a name of one word is often tagged wrongly
+            if analyzed.contains(where: { $0.wordClass == .noun }) {
+                let taggedDescriptive = Set(analyzed.filter { $0.wordClass == .descriptive }.map(\.stem))
+                removed += core.filter { taggedDescriptive.contains($0) }
+                core.removeAll { taggedDescriptive.contains($0) }
+            }
             // A name of descriptive words only ("Fein") is compared as it is
             let keepsAll = core.isEmpty
             let removedStems = Set(removed)
-            let coreWords = keepsAll ? allWords : allWords.filter { !removedStems.contains(RecipeImportMapper.stem($0)) }
+            let stemsByWord = Dictionary(analyzed.map { ($0.word, $0.stem) }, uniquingKeysWith: { first, _ in first })
+            let coreWords = keepsAll ? allWords : allWords.filter { !removedStems.contains(stemsByWord[$0] ?? RecipeImportMapper.stem($0)) }
             self.words = coreWords.isEmpty ? allWords : coreWords
             self.stems = keepsAll ? canonical : core
             self.stemSet = Set(stems)
