@@ -865,8 +865,10 @@ struct StockView: View {
                         layoutPicker
                     }
                 #endif
-                ToolbarSpacer(.fixed)
-                ToolbarItem(placement: .automatic) {
+                #if os(iOS)
+                    ToolbarSpacer(.fixed)
+                #endif
+                ToolbarItem(placement: .journal) {
                     Button(
                         action: {
                             stockInteractionRouter.present(.stockJournal)
@@ -880,8 +882,8 @@ struct StockView: View {
                 #if os(iOS)
                     .matchedTransitionSource(id: StockInteractionZoom.journalSourceID, in: stockInteractionTransition)
                 #endif
-                ToolbarSpacer(.fixed)
                 #if os(iOS)
+                    ToolbarSpacer(.fixed)
                     // The iPhone bar has room for one button here: the four actions share a menu instead of
                     // spilling three of them into an overflow menu.
                     if horizontalSizeClass == .compact {

@@ -122,7 +122,7 @@ struct MDBarcodesView: View {
         .animation(.default, value: mdProductBarcodes.count)
         .toolbar(content: {
             ToolbarItem(
-                placement: .automatic,
+                placement: .primaryAction,
                 content: {
                     Button(
                         action: {

@@ -101,7 +101,7 @@ struct QuickScanModeSelectProductView: View {
                 }
             )
             ToolbarItem(
-                placement: .automatic,
+                placement: .confirmationAction,
                 content: {
                     Button(
                         role: .confirm,

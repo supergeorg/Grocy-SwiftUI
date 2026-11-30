@@ -587,7 +587,8 @@ struct MealPlanView: View {
             .matchedTransitionSource(id: ZoomTransitionID.add, in: addTransition)
         #endif
         #if os(macOS)
-            ToolbarItem {
+            // Which days are shown, so at the leading edge like the other lists' layout pickers.
+            ToolbarItem(placement: .navigation) {
                 periodPicker
                     .pickerStyle(.segmented)
             }

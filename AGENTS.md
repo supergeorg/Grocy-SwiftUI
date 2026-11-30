@@ -147,6 +147,7 @@ Grocy REST API ──► GrocyApi (URLSession, async/await)
   - swipe-to-delete with a confirmation `.alert`
   - `.task` + `.refreshable` calling `updateData()`
   - `.searchable`, and a `ToolbarItemGroup(placement: .primaryAction)` "Create" button
+- **Toolbar layout** (every overview and journal, `Helper/ToolbarPlacements.swift`): what changes which items a list shows (filter first, then sort, show done, the Mac's layout or period picker) goes in `.navigation`, at the leading edge; what does something (create, stock actions, share, …) in `.primaryAction`, at the trailing edge. A journal button goes in `.journal`: the center of a Mac window (the HIG's place for "common, useful controls"), the first trailing item, in a group of its own, on iPhone and iPad, whose bar has the title in the center. In a sheet, a `ToolbarSpacer` keeps Close apart from the filter and sort buttons. Forms keep `.cancellationAction` / `.confirmationAction`.
 - A standard form screen (see `MDLocationFormView`) has:
   - `init(existing…: X? = nil)` that seeds `@State var item = existing ?? X()`
   - live validation state (`isNameCorrect`) updated in `.onChange`

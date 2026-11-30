@@ -165,9 +165,12 @@ struct BatteriesJournalView: View {
                     }
                     .keyboardShortcut(.cancelAction)
                 }
+                #if os(iOS)
+                    // The Close button in a group of its own, apart from the filter and sort buttons next to it.
+                    ToolbarSpacer(.fixed, placement: .topBarLeading)
+                #endif
             }
-            ToolbarItemGroup(placement: .automatic) {
-                sortGroupMenu
+            ToolbarItemGroup(placement: .navigation) {
                 Button {
                     showingFilterSheet = true
                 } label: {
@@ -175,6 +178,7 @@ struct BatteriesJournalView: View {
                         .macHelp("Filter")
                 }
                 .badge(numFilters)
+                sortGroupMenu
             }
             #if os(iOS)
                 ToolbarSpacer(.flexible, placement: .bottomBar)

@@ -270,14 +270,18 @@ struct StockJournalView: View {
                         .keyboardShortcut(.cancelAction)
                     }
                 )
+                #if os(iOS)
+                    // The Close button in a group of its own, apart from the filter and sort buttons next to it.
+                    ToolbarSpacer(.fixed, placement: .topBarLeading)
+                #endif
             }
-            ToolbarItemGroup(placement: .automatic) {
-                sortGroupMenu
+            ToolbarItemGroup(placement: .navigation) {
                 Button(action: { showingFilterSheet = true }) {
                     Label("Filter", systemImage: MySymbols.filter)
                         .macHelp("Filter")
                 }
                 .badge(numFilters)
+                sortGroupMenu
             }
             #if os(iOS)
                 ToolbarSpacer(.flexible, placement: .bottomBar)
