@@ -36,10 +36,15 @@ enum IngredientWordAnalysis {
     static var usesNaturalLanguage = true
 
     /// The words of a name in a language (ISO 639-1), or split at spaces when the language isn't known.
-    static func words(of name: String, language: String?) -> [AnalyzedWord] {
+    ///
+    /// Names are tagged with a capital first letter, like the start of a sentence: lowercase fragments like "crème fraîche"
+    /// are often tagged wrongly ("crème" as an adjective). Only nouns get their base form, as the base form of a word
+    /// tagged wrongly is another word ("sucre" as a verb is "sucrer"); other words are compared by their stem.
+    static func words(of text: String, language: String?) -> [AnalyzedWord] {
         guard usesNaturalLanguage, let language, let tagger = tagger(for: language) else {
-            return plainWords(of: name)
+            return plainWords(of: text)
         }
+        let name = text.capitalizedFirstLetter
         tagger.string = name
         tagger.setLanguage(NLLanguage(rawValue: language), range: name.startIndex..<name.endIndex)
         var words: [AnalyzedWord] = []
@@ -48,10 +53,11 @@ enum IngredientWordAnalysis {
             range in
             let parts = RecipeImportMapper.normalizedName(String(name[range])).split(separator: " ").map(String.init)
             let lemma = tagger.tag(at: range.lowerBound, unit: .word, scheme: .lemma).0?.rawValue
-            let wordClass = wordClass(of: tag)
+            let normalizedLemma = lemma.map(RecipeImportMapper.normalizedName).flatMap { $0.isEmpty ? nil : $0 }
             for part in parts {
+                let wordClass = wordClass(of: tag, word: part, lemma: parts.count == 1 ? normalizedLemma : nil)
                 // The base form belongs to the whole token; "Bio-Ei" is split into words without one
-                let baseForm = parts.count == 1 ? lemma.map(RecipeImportMapper.normalizedName).flatMap { $0.isEmpty ? nil : $0 } : nil
+                let baseForm = parts.count == 1 && wordClass == .noun ? normalizedLemma : nil
                 words.append(AnalyzedWord(word: part, stem: RecipeImportMapper.stem(baseForm ?? part), wordClass: wordClass))
             }
             return true
@@ -65,14 +71,27 @@ enum IngredientWordAnalysis {
         }
     }
 
-    private static func wordClass(of tag: NLTag?) -> AnalyzedWord.WordClass {
+    /// The tags of names are guesses, as names aren't sentences ("laurier" is tagged as a verb, "lentilles" as a determiner).
+    /// So only adverbs and inflected adjectives and verbs count as descriptive: participles like "hachées" (base form "haché"),
+    /// "chopped" ("chop") or "gehackte" ("hacken"), not "flour" or "cerise" tagged as verbs. Function words are short.
+    private static func wordClass(of tag: NLTag?, word: String, lemma: String?) -> AnalyzedWord.WordClass {
         switch tag {
-        case .noun?: .noun
-        case .adjective?, .verb?, .adverb?: .descriptive
-        case .preposition?, .determiner?, .conjunction?, .particle?, .pronoun?, .classifier?: .function
-        default: .unknown
+        case .noun?:
+            return .noun
+        case .adverb?:
+            return .descriptive
+        case .adjective?, .verb?:
+            guard let lemma, lemma != word else { return .unknown }
+            return .descriptive
+        case .preposition?, .determiner?, .conjunction?, .particle?, .pronoun?, .classifier?:
+            return word.count <= maximumFunctionWordLength ? .function : .unknown
+        default:
+            return .unknown
         }
     }
+
+    /// Longer words tagged as function words are taken for nouns tagged wrongly ("lentilles").
+    private static let maximumFunctionWordLength = 4
 
     /// One tagger per language, as creating one is slow. `nil` for languages NaturalLanguage can't tag.
     private static var taggers: [String: NLTagger?] = [:]

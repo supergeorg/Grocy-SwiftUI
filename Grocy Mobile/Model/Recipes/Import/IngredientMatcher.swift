@@ -64,7 +64,10 @@ extension RecipeImportMapper {
     func productCandidates(for ingredientName: String, note: String = "", language: String? = nil, limit: Int = 5) -> [ProductMatchCandidate] {
         let normalizedIngredient = Self.normalizedName(ingredientName)
         let productLanguage = householdLanguage
-        guard let ingredient = Self.matchableName(ingredientName, language: language ?? recipeLanguage ?? productLanguage) else { return [] }
+        let ingredientLanguage = language ?? recipeLanguage ?? productLanguage
+        guard let ingredient = Self.matchableName(ingredientName, language: ingredientLanguage) else { return [] }
+        // Word classes are guesses: the name is also compared with the words NaturalLanguage took for descriptive ("Sel" in "sel fin")
+        let withoutWordClasses = ingredient.leftOutTaggedWords ? Self.matchableName(ingredientName, language: ingredientLanguage, wordClasses: false) : nil
         let noteStems = Set(Self.normalizedName(note).split(separator: " ").map { Self.stem(String($0)) })
         let aliasedProduct = productAliases[normalizedIngredient]
 
@@ -73,8 +76,13 @@ extension RecipeImportMapper {
             if let aliasedProduct, normalizedProduct == aliasedProduct {
                 return ProductMatchCandidate(product: product, score: Self.aliasProductScore)
             }
-            guard let productName = Self.matchableName(product.name, language: productLanguage) else { return nil }
-            let score = Self.score(product: productName, ingredient: ingredient, noteStems: noteStems)
+            // Product names are names, not descriptions: their words count, whatever NaturalLanguage takes them for
+            guard let productName = Self.matchableName(product.name, language: productLanguage, wordClasses: false) else { return nil }
+            let score = max(
+                Self.score(product: productName, ingredient: ingredient, noteStems: noteStems),
+                // Matching all words is the better match: "Passierte Tomaten", not "Tomaten", for "passierte Tomaten"
+                withoutWordClasses.map { Self.score(product: productName, ingredient: $0, noteStems: noteStems) + Self.allWordsBonus } ?? 0
+            )
             return score >= Self.minimumProductScore ? ProductMatchCandidate(product: product, score: score) : nil
         }
         let ingredientLength = ingredient.joined.count
@@ -99,18 +107,21 @@ extension RecipeImportMapper {
     /// Names analyzed before, as analyzing a name with NaturalLanguage takes a while and products are compared with every ingredient.
     private static var matchableNames: [String: MatchableName] = [:]
 
-    private static func matchableName(_ name: String, language: String?) -> MatchableName? {
-        let key = "\(language ?? "")|\(IngredientWordAnalysis.usesNaturalLanguage)|\(name)"
+    private static func matchableName(_ name: String, language: String?, wordClasses: Bool = true) -> MatchableName? {
+        let key = "\(language ?? "")|\(IngredientWordAnalysis.usesNaturalLanguage)|\(wordClasses)|\(name)"
         if let cached = matchableNames[key] {
             return cached
         }
-        guard let matchableName = MatchableName(name, language: language) else { return nil }
+        guard let matchableName = MatchableName(name, language: language, wordClasses: wordClasses) else { return nil }
         if matchableNames.count > 5000 {
             matchableNames.removeAll()
         }
         matchableNames[key] = matchableName
         return matchableName
     }
+
+    /// What a product gets more when it matches the ingredient with the words NaturalLanguage took for descriptive.
+    private static let allWordsBonus = 5
 
     /// The score of a product the person chose for the same ingredient before.
     static let aliasProductScore = 200
@@ -172,20 +183,32 @@ extension RecipeImportMapper {
         let descriptors: Set<String>
         /// The name without spaces, for compound words.
         let joined: String
+        /// Whether words NaturalLanguage tagged as descriptive were left out.
+        let leftOutTaggedWords: Bool
 
-        init?(_ name: String, language: String?) {
-            let analyzed = IngredientWordAnalysis.words(of: name, language: language).filter {
-                !RecipeImportMapper.fillerWords.contains($0.word) && $0.wordClass != .function
-            }
+        init?(_ name: String, language: String?, wordClasses: Bool = true) {
+            let withFunctionWords = IngredientWordAnalysis.words(of: name, language: language).filter { !RecipeImportMapper.fillerWords.contains($0.word) }
+            let analyzed = withFunctionWords.filter { $0.wordClass != .function }
             guard !analyzed.isEmpty else { return nil }
             let allWords = analyzed.map(\.word)
-            let canonical = IngredientVocabulary.canonicalizingSynonyms(analyzed.map(\.stem))
+            // Synonyms are replaced before function words are left out, as they may contain some ("all-purpose flour")
+            let functionStems = Set(withFunctionWords.filter { $0.wordClass == .function }.map(\.stem))
+            var canonical = IngredientVocabulary.canonicalizingSynonyms(withFunctionWords.map(\.stem))
+            canonical.removeAll { functionStems.contains($0) }
+            if canonical.isEmpty {
+                canonical = analyzed.map(\.stem)
+            }
             var (core, removed) = IngredientVocabulary.removing(IngredientVocabulary.descriptivePhrases, from: canonical)
             // Words NaturalLanguage tags as descriptive, but only next to a noun: a name of one word is often tagged wrongly
-            if analyzed.contains(where: { $0.wordClass == .noun }) {
+            var leftOutTaggedWords = false
+            if wordClasses, analyzed.contains(where: { $0.wordClass == .noun }) {
                 let taggedDescriptive = Set(analyzed.filter { $0.wordClass == .descriptive }.map(\.stem))
-                removed += core.filter { taggedDescriptive.contains($0) }
-                core.removeAll { taggedDescriptive.contains($0) }
+                let tagged = core.filter { taggedDescriptive.contains($0) }
+                if !tagged.isEmpty, tagged.count < core.count {
+                    removed += tagged
+                    core.removeAll { taggedDescriptive.contains($0) }
+                    leftOutTaggedWords = true
+                }
             }
             // A name of descriptive words only ("Fein") is compared as it is
             let keepsAll = core.isEmpty
@@ -197,6 +220,7 @@ extension RecipeImportMapper {
             self.stemSet = Set(stems)
             self.descriptors = keepsAll ? [] : removedStems
             self.joined = words.joined()
+            self.leftOutTaggedWords = leftOutTaggedWords
         }
     }
 

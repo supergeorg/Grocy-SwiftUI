@@ -33,8 +33,17 @@ enum RecipeImportTranslation {
     static func translate(_ draft: inout RecipeImportDraft, with session: sending TranslationSession, mapper: RecipeImportMapper) async throws {
         let ingredients = ingredientsToTranslate(in: draft)
         guard !ingredients.isEmpty else { return }
-        let texts = ingredients.map { (id: $0.id, text: $0.line.name) }
-        let names = try await translations(of: texts, with: session)
+        // Whole lines translate better than names alone, which have no context: "ail" becomes "Pfeffer",
+        // "2 gousses d'ail" "2 Knoblauchzehen". A line split into several ingredients is translated by name.
+        let lineCounts = Dictionary(draft.ingredients.map { ($0.line.originalText, 1) }, uniquingKeysWith: +)
+        let wholeLines = Set(ingredients.filter { lineCounts[$0.line.originalText] == 1 && !$0.line.originalText.isEmpty }.map(\.id))
+        let texts = ingredients.map { (id: $0.id, text: wholeLines.contains($0.id) ? $0.line.originalText : $0.line.name) }
+        let translated = try await translations(of: texts, with: session)
+        var names: [UUID: String] = [:]
+        for (id, text) in translated {
+            let name = wholeLines.contains(id) ? IngredientLineParser.parse(text, language: mapper.householdLanguage).name : text
+            names[id] = name.isEmpty ? text : name
+        }
         mapper.applyTranslations(names, to: &draft)
         GrocyLogger.info("Translated \(names.count) ingredient names of \(draft.name).")
     }
