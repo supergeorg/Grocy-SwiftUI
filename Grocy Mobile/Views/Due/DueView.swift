@@ -147,7 +147,8 @@ struct DueView: View {
         }
         .navigationTitle("Due")
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
+            // Which kinds the agenda shows is a list option, so it's at the leading edge with the other lists' filters.
+            ToolbarItem(placement: .navigation) {
                 Menu {
                     Section("Show") {
                         DueKindToggles()

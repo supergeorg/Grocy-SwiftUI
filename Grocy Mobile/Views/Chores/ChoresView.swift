@@ -451,7 +451,7 @@ struct ChoresView: View {
                     TableLayoutPicker(layout: $layout)
                 }
             #endif
-            ToolbarItem(placement: .primaryAction) {
+            ToolbarItem(placement: .journal) {
                 Button(
                     action: {
                         choreInteractionRouter.present(.choreLog(choreID: nil))

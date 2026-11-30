@@ -355,7 +355,7 @@ struct BatteriesView: View {
                     TableLayoutPicker(layout: $layout)
                 }
             #endif
-            ToolbarItem(placement: .primaryAction) {
+            ToolbarItem(placement: .journal) {
                 Button {
                     batteryInteractionRouter.present(.batteryJournal(batteryID: nil))
                 } label: {

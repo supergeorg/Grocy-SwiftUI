@@ -254,18 +254,10 @@ struct RecipesView: View {
             .animation(.default, value: sortOrderKey)
             .animation(.default, value: searchString)
             .toolbar {
-                #if os(iOS)
-                    ToolbarItemGroup(placement: .topBarLeading) {
-                        sortMenu
-                        layoutPicker
-                    }
-                #else
-                    ToolbarItemGroup(placement: .automatic) {
-                        sortMenu
-                        layoutPicker
-                    }
-                #endif
-                ToolbarSpacer(.fixed)
+                ToolbarItemGroup(placement: .navigation) {
+                    sortMenu
+                    layoutPicker
+                }
                 ToolbarItem(
                     placement: .primaryAction,
                     content: {
