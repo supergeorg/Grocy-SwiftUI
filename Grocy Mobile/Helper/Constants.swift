@@ -79,8 +79,6 @@ enum Sizes {
     static let mealPlanDayBadge: CGFloat = 34
     /// Height of the recipe picture above the details (iOS, scaled to the width on narrow screens).
     static let recipeHeaderPictureMaxHeight: CGFloat = 320
-    static let parserTextHeight: CGFloat = 200
-    static let parserResultMaxHeight: CGFloat = 300
     static let popoverFormSize: CGFloat = 500
     /// Height of the price history chart in the product overview.
     static let priceHistoryChartHeight: CGFloat = 200

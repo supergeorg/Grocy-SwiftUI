@@ -13,8 +13,6 @@ struct Sidebar: View {
 
     @Binding var selection: NavigationItem?
 
-    @AppStorage("devMode") private var devMode: Bool = false
-
     @State private var isMasterDataSectionExpanded: Bool = false
 
     @Environment(\.grocyFeatures) private var features
@@ -82,16 +80,6 @@ struct Sidebar: View {
                 if !(systemConfig?.featureFlagEquipment == false) {
                     NavigationLink(value: NavigationItem.equipment) {
                         Label("Equipment", systemImage: MySymbols.equipment)
-                    }
-                }
-            }
-
-            if devMode {
-                Section {
-                    if !(systemConfig?.featureFlagCalendar == false) {
-                        NavigationLink(value: NavigationItem.calendar) {
-                            Label("Calendar", systemImage: MySymbols.date)
-                        }
                     }
                 }
             }
@@ -182,15 +170,6 @@ struct Sidebar: View {
                     Label("User management", systemImage: MySymbols.userManagement)
                 }
             )
-
-            if devMode {
-                NavigationLink(
-                    value: NavigationItem.recipeParsing,
-                    label: {
-                        Label("Recipe parsing", systemImage: MySymbols.recipe)
-                    }
-                )
-            }
 
             #if os(iOS)
                 NavigationLink(value: NavigationItem.settings) {
