@@ -10,6 +10,10 @@ import SwiftData
 import SwiftUI
 
 struct PreviewDataTrait: PreviewModifier {
+    static func makeSharedContext() async throws -> ModelContainer {
+        return PreviewContainer.shared
+    }
+
     let grocyVM = GrocyViewModel(modelContext: PreviewContainer.shared.mainContext, profileModelContext: PreviewContainer.shared.mainContext)
 
     func body(content: Content, context: ModelContainer) -> some View {
