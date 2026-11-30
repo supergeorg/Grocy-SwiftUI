@@ -80,6 +80,10 @@ class GrocyUITestCase: XCTestCase {
         for key in Self.macLayoutKeys {
             app.launchArguments += ["-\(key)", macLayout]
         }
+        #if os(macOS)
+            // The recipes switch between a list, a gallery and the table.
+            app.launchArguments += ["-RecipesView.layout", macLayout]
+        #endif
         app.launchEnvironment["GROCY_UITEST_SERVER_URL"] = serverURL
         app.launchEnvironment["GROCY_UITEST_API_KEY"] = apiKey
         app.launch()

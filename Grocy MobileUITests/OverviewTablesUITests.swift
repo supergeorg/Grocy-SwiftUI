@@ -302,6 +302,42 @@ final class OverviewTablesUITests: GrocyUITestCase {
             attachScreenshot(of: app, named: "Product picture icon")
         }
 
+        /// The recipes table shows Grocy web's columns, and a double click opens the recipe.
+        @MainActor
+        func testRecipesTable() async throws {
+            let suffix = UUID().uuidString.prefix(8)
+            let name = "UI test recipe \(suffix)"
+            let productID = try await createObject(
+                "products",
+                ["name": "UI test product \(suffix)", "location_id": 2, "qu_id_purchase": 2, "qu_id_stock": 2, "qu_id_consume": 2, "qu_id_price": 2]
+            )
+            let recipeID = try await createObject("recipes", ["name": name, "base_servings": 1, "desired_servings": 1])
+            _ = try await createObject("recipes_pos", ["recipe_id": recipeID, "product_id": productID, "amount": 1, "qu_id": 2])
+
+            let app = launchApp(macLayout: "table")
+            openSidebarEntry("Recipes", in: app)
+            let table = app.tables.firstMatch
+            XCTAssertTrue(table.waitForExistence(timeout: 15), "No recipes table.\n\(app.debugDescription)")
+            for header in ["Name", "Due score", "Requirements fulfilled"] {
+                XCTAssertTrue(
+                    table.buttons[header].firstMatch.waitForExistence(timeout: 5) || table.staticTexts[header].firstMatch.exists,
+                    "No column \"\(header)\".\n\(table.debugDescription)"
+                )
+            }
+            let row = table.tableRows.containing(NSPredicate(format: "value CONTAINS %@ OR label CONTAINS %@", name, name)).firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: 15), "The recipe isn't shown.\n\(table.debugDescription)")
+            let status = row.descendants(matching: .any).matching(
+                NSPredicate(format: "value BEGINSWITH %@ OR label BEGINSWITH %@", "Not enough in stock", "Not enough in stock")
+            ).firstMatch
+            XCTAssertTrue(status.waitForExistence(timeout: 10), "The requirements aren't shown.\n\(row.debugDescription)")
+            attachScreenshot(of: app, named: "Recipes table")
+
+            row.doubleClick()
+            let ingredients = element(in: app, labelContaining: "UI test product \(suffix)")
+            XCTAssertTrue(ingredients.waitForExistence(timeout: 15), "The recipe didn't open.\n\(app.debugDescription)")
+            attachScreenshot(of: app, named: "Recipe from the table")
+        }
+
         /// The products table merges a product into another one, from the kept product's context menu.
         @MainActor
         func testProductMergeFromTable() async throws {

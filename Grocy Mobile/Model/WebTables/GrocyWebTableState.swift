@@ -90,6 +90,16 @@ extension GrocyWebTable {
         defaultOrder: (1, true)
     )
 
+    /// `views/recipes.blade.php`: actions, name, desired servings (hidden), due score, requirements fulfilled and four
+    /// hidden columns (sort, filter, ingredient names, grouping).
+    static let recipes = GrocyWebTable(
+        id: "recipes-table",
+        fixedColumnCount: 9,
+        userfieldEntities: ["recipes"],
+        hiddenColumns: [2],
+        defaultOrder: (1, true)
+    )
+
     /// `views/equipment.blade.php`: actions and name.
     static let equipment = GrocyWebTable(
         id: "equipment-table",
