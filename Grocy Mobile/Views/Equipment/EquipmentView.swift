@@ -24,6 +24,8 @@ struct EquipmentView: View {
         @AppStorage("EquipmentView.macLayout") private var layout: TableLayout = .table
         /// The equipment the table opens.
         @State private var openedEquipment: MDEquipment?
+        /// The equipment the table's context menu edits.
+        @State private var equipmentToEdit: MDEquipment?
     #endif
 
     var equipment: MDEquipments {
@@ -118,15 +120,13 @@ struct EquipmentView: View {
                 openTitle: "Open",
                 openSystemImage: MySymbols.info,
                 onOpen: { id in openedEquipment = equipment.first(where: { $0.id == id }) },
+                onEdit: { id in equipmentToEdit = equipment.first(where: { $0.id == id }) },
                 onDelete: { id in
                     if let item = equipment.first(where: { $0.id == id }) {
                         markDelete(item)
                     }
                 }
             )
-            .navigationDestination(item: $openedEquipment) { item in
-                EquipmentDetailsView(equipment: item)
-            }
         }
     #endif
 
@@ -173,6 +173,18 @@ struct EquipmentView: View {
             .navigationDestination(for: MDEquipment.self) { item in
                 EquipmentDetailsView(equipment: item)
             }
+            #if os(macOS)
+                // Registered here, outside the table's branch of the layout switch, like the other overviews' tables.
+                .navigationDestination(item: $openedEquipment) { item in
+                    EquipmentDetailsView(equipment: item)
+                }
+                .sheet(item: $equipmentToEdit) { item in
+                    NavigationStack {
+                        EquipmentFormView(existingEquipment: item, isPopup: true)
+                    }
+                    .presentationSizing(.form)
+                }
+            #endif
             .task {
                 await updateData()
             }

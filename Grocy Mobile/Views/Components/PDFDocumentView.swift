@@ -12,16 +12,28 @@ import SwiftUI
 struct PDFDocumentView: View {
     let data: Data
 
+    /// Made once per file: a new document on every update of the view makes PDFKit lay out the file again and again.
+    @State private var document: PDFDocument?
+    @State private var isInvalid = false
+
     var body: some View {
-        if let document = PDFDocument(data: data) {
-            PDFKitRepresentedView(document: document)
-                .accessibilityLabel(Text("Instruction manual"))
-        } else {
-            ContentUnavailableView {
-                Label("Can't show this file", systemImage: MySymbols.instructionManual)
-            } description: {
-                Text("The file isn't a PDF document.")
+        Group {
+            if let document {
+                PDFKitRepresentedView(document: document)
+                    .accessibilityLabel(Text("Instruction manual"))
+            } else if isInvalid {
+                ContentUnavailableView {
+                    Label("Can't show this file", systemImage: MySymbols.instructionManual)
+                } description: {
+                    Text("The file isn't a PDF document.")
+                }
+            } else {
+                ProgressView()
             }
+        }
+        .task(id: data) {
+            document = PDFDocument(data: data)
+            isInvalid = document == nil
         }
     }
 }
