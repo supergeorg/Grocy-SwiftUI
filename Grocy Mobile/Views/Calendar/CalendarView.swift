@@ -88,7 +88,7 @@ struct CalendarView: View {
     @State private var moveEdge: Edge = .trailing
     @State private var showColors: Bool = false
     /// The page of the event opened in the month, week or day.
-    @State private var openedEvent: CalendarEventDestination? = nil
+    @State private var eventOpener = CalendarEventOpener()
     /// Grocy's iCal feed, loaded once it's needed.
     @State private var feedURL: URL? = nil
     @State private var syncProblem: CalendarSyncProblem? = nil
@@ -374,7 +374,7 @@ struct CalendarView: View {
             .navigationDestination(for: DueDestination.self) { destination in
                 dueDestinationView(destination)
             }
-            .navigationDestination(item: $openedEvent) { destination in
+            .navigationDestination(item: $eventOpener.openedEvent) { destination in
                 switch destination {
                 case .product(let productID):
                     StockEntriesDestinationView(productID: productID)
@@ -382,7 +382,7 @@ struct CalendarView: View {
                     dueDestinationView(destination)
                 }
             }
-            .environment(\.openedCalendarEvent, $openedEvent)
+            .environment(\.calendarEventOpener, eventOpener)
             .choreInteractionSheets(router: choreInteractionRouter)
             .stockInteractionSheet(router: stockInteractionRouter)
             .batteryInteractionSheets(router: batteryInteractionRouter)
@@ -809,7 +809,7 @@ struct CalendarView: View {
             }
             Divider()
             Button {
-                openedEvent = .due(.task(task))
+                eventOpener.openedEvent = .due(.task(task))
             } label: {
                 Label("Edit task", systemImage: MySymbols.edit)
             }

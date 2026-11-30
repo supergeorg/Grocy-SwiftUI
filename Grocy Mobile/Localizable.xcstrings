@@ -61,6 +61,16 @@
         }
       }
     },
+    "Stock entry not found" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bestandseintrag nicht gefunden"
+          }
+        }
+      }
+    },
     "The copied events are removed from Calendar. Grocy's own calendar isn't changed." : {
       "localizations" : {
         "de" : {

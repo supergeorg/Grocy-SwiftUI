@@ -24,10 +24,17 @@ enum CalendarEventDestination: Hashable {
     }
 }
 
+/// The event whose page `CalendarView` pushes. One object for the calendar's lifetime: a binding or a closure in the
+/// environment can't be compared, so every update of the calendar would update every view below it, the pushed pages
+/// included.
+@Observable
+final class CalendarEventOpener {
+    var openedEvent: CalendarEventDestination? = nil
+}
+
 extension EnvironmentValues {
-    /// The event whose page `CalendarView` pushes; set by `CalendarView`. A binding, not a closure: a closure in the
-    /// environment can't be compared and would update every view reading it.
-    @Entry var openedCalendarEvent: Binding<CalendarEventDestination?>?
+    /// Set by `CalendarView`.
+    @Entry var calendarEventOpener: CalendarEventOpener? = nil
 }
 
 /// Opens an event's own page (`CalendarEventDestination`) through `CalendarView`.
@@ -40,11 +47,11 @@ struct CalendarEventLink<Label: View>: View {
     var menu: AnyView? = nil
     @ViewBuilder var label: () -> Label
 
-    @Environment(\.openedCalendarEvent) private var openedCalendarEvent
+    @Environment(\.calendarEventOpener) private var opener
 
     var body: some View {
         let button = Button {
-            openedCalendarEvent?.wrappedValue = CalendarEventDestination(event)
+            opener?.openedEvent = CalendarEventDestination(event)
         } label: {
             label()
                 .contentShape(.rect)
