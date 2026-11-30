@@ -61,6 +61,9 @@ struct CalendarView: View {
     @Query private var mealPlan: MealPlanEntries
     @Query private var mealPlanSections: MDMealPlanSections
     @Query private var recipes: Recipes
+    @Query private var fulfillments: RecipeFulfilments
+    @Query(sort: \ShoppingListDescription.id) private var shoppingLists: ShoppingListDescriptions
+    @Query private var mdBatteries: MDBatteries
     @Query private var userSettingsList: GrocyUserSettingsList
     @Query private var systemConfigList: [SystemConfig]
 
@@ -77,6 +80,7 @@ struct CalendarView: View {
     @State private var choreInteractionRouter = ChoreInteractionNavigationRouter()
     @State private var batteryInteractionRouter = BatteryInteractionNavigationRouter()
     @State private var stockInteractionRouter = StockInteractionNavigationRouter()
+    @State private var itemActions = CalendarItemActions()
 
     /// A day of the shown month, week or day; switching between them keeps it. In the month, the selected day.
     @State private var shownDate: Date = Date()
@@ -88,6 +92,8 @@ struct CalendarView: View {
     /// Grocy's iCal feed, loaded once it's needed.
     @State private var feedURL: URL? = nil
     @State private var syncProblem: CalendarSyncProblem? = nil
+    @State private var deviceCalendar = DeviceCalendarStore.shared
+    @State private var showRemoveCopy: Bool = false
 
     private var systemConfig: SystemConfig? { systemConfigList.first }
 
@@ -97,10 +103,26 @@ struct CalendarView: View {
     }
 
     private var dataToUpdate: [ObjectEntities] {
-        [.products, .quantity_units, .chores, .tasks, .task_categories, .batteries] + (showsMealPlan ? [.meal_plan, .meal_plan_sections, .recipes] : [])
+        [.products, .quantity_units, .chores, .tasks, .task_categories, .batteries]
+            + (showsMealPlan ? [.meal_plan, .meal_plan_sections, .recipes, .shopping_lists] : [])
     }
-    private let additionalDataToUpdate: [AdditionalEntities] = [.stock, .volatileStock, .chores, .batteries, .user_settings, .current_user, .users]
+    private var additionalDataToUpdate: [AdditionalEntities] {
+        [.stock, .volatileStock, .chores, .batteries, .user_settings, .current_user, .users] + (showsMealPlan ? [.recipeFulfillments] : [])
+    }
     private var hiddenKinds: Set<DueKind> { DueKind.hiddenKinds(from: hiddenKindsValue) }
+
+    /// What the meal plan entries' actions need, as in the meal plan.
+    private var mealPlanLookup: MealPlanLookup {
+        MealPlanLookup(
+            recipes: recipes,
+            fulfillments: fulfillments,
+            products: mdProducts,
+            quantityUnits: mdQuantityUnits,
+            stock: stock,
+            sections: mealPlanSections,
+            systemConfig: systemConfig
+        )
+    }
 
     private func updateData() async {
         await grocyVM.requestData(objects: dataToUpdate, additionalObjects: additionalDataToUpdate)
@@ -286,6 +308,49 @@ struct CalendarView: View {
         }
     }
 
+    /// Copies the events into a calendar on the device; from then on, the copy is updated while the app runs.
+    private func copyToDeviceCalendar() async {
+        do {
+            try await deviceCalendar.copy(events, requestAccess: true)
+            doneCount += 1
+        } catch {
+            GrocyLogger.error("Copying the calendar to the device failed. \(error)")
+            syncProblem = .error(error.localizedDescription)
+        }
+    }
+
+    /// Updates the device's copy when the events change, if there is one.
+    private func updateDeviceCalendar() async {
+        guard deviceCalendar.isLinked else { return }
+        do {
+            try await deviceCalendar.copy(events, requestAccess: false)
+        } catch {
+            GrocyLogger.error("Updating the calendar on the device failed. \(error)")
+        }
+    }
+
+    private func removeDeviceCalendar() {
+        do {
+            try deviceCalendar.removeCopy()
+        } catch {
+            GrocyLogger.error("Removing the calendar from the device failed. \(error)")
+            syncProblem = .error(error.localizedDescription)
+        }
+    }
+
+    /// What the device's copy shows, so it's updated only when that changes.
+    private var deviceCalendarSignature: Int {
+        var hasher = Hasher()
+        hasher.combine(deviceCalendar.isLinked)
+        for event in events {
+            hasher.combine(event.id)
+            hasher.combine(event.title)
+            hasher.combine(event.detail)
+            hasher.combine(event.start)
+        }
+        return hasher.finalize()
+    }
+
     private func copyFeedURL() async {
         guard let url = await loadFeedURL() else { return }
         #if os(iOS)
@@ -321,6 +386,7 @@ struct CalendarView: View {
             .choreInteractionSheets(router: choreInteractionRouter)
             .stockInteractionSheet(router: stockInteractionRouter)
             .batteryInteractionSheets(router: batteryInteractionRouter)
+            .calendarItemActions(itemActions, lookup: mealPlanLookup)
             .sheet(isPresented: $showColors) {
                 NavigationStack {
                     CalendarColorsFormView()
@@ -356,9 +422,20 @@ struct CalendarView: View {
                     }
                 }
             )
+            .alert("Remove the Grocy calendar from this device?", isPresented: $showRemoveCopy) {
+                Button("Cancel", role: .cancel) {}
+                Button("Remove") {
+                    removeDeviceCalendar()
+                }
+            } message: {
+                Text("The copied events are removed from Calendar. Grocy's own calendar isn't changed.")
+            }
             .sensoryFeedback(.success, trigger: doneCount)
             .task {
                 await updateData()
+            }
+            .task(id: deviceCalendarSignature) {
+                await updateDeviceCalendar()
             }
     }
 
@@ -559,14 +636,33 @@ struct CalendarView: View {
                         Task { await subscribeInCalendar() }
                     } label: {
                         Label("Subscribe in Calendar", systemImage: MySymbols.calendarSync)
+                        Text("Kept up to date by Grocy")
                     }
-                    Button {
-                        Task { await copyFeedURL() }
+                    if deviceCalendar.isLinked {
+                        Button(role: .destructive) {
+                            showRemoveCopy = true
+                        } label: {
+                            Label("Remove copy from Calendar", systemImage: MySymbols.calendarRemoveCopy)
+                        }
+                    } else {
+                        Button {
+                            Task { await copyToDeviceCalendar() }
+                        } label: {
+                            Label("Copy to Calendar", systemImage: MySymbols.calendarCopy)
+                            Text("Updated while the app is open")
+                        }
+                    }
+                    Menu {
+                        Button {
+                            Task { await copyFeedURL() }
+                        } label: {
+                            Label("Copy link", systemImage: MySymbols.copyLink)
+                        }
+                        if let feedURL {
+                            ShareLink(item: feedURL)
+                        }
                     } label: {
-                        Label("Copy link", systemImage: MySymbols.copyLink)
-                    }
-                    if let feedURL {
-                        ShareLink(item: feedURL)
+                        Label("Calendar link (iCal)", systemImage: MySymbols.copyLink)
                     }
                     Divider()
                     Button {
@@ -698,51 +794,100 @@ struct CalendarView: View {
         }
     }
 
-    /// The actions of an item's context menu, in the next up list and on the calendar's events.
+    /// The actions of an item's context menu, in the next up list and on the calendar's events: the same as in the
+    /// item's own list (stock overview, tasks, chores, batteries, meal plan).
     @ViewBuilder
     private func menuEntries(for item: DueItem) -> some View {
-        if case .product(let stockElement) = item.source {
+        switch item.source {
+        case .product(let stockElement):
             StockTableMenuEntriesView(stockElement: stockElement, quantityUnit: quantityUnit(for: stockElement.product))
-        } else {
+        case .task(let task):
             Button {
-                Task { await markDone(item) }
+                Task { await completeTask(task) }
             } label: {
-                Label(doneTitle(for: item), systemImage: doneIcon(for: item))
+                Label("Mark task as completed", systemImage: MySymbols.done)
             }
-            switch item.source {
-            case .chore(let chore):
-                Button {
-                    Task { await trackChore(chore, skipped: true) }
-                } label: {
-                    Label("Reschedule next execution", systemImage: MySymbols.choreSkipNext)
+            Divider()
+            Button {
+                openedEvent = .due(.task(task))
+            } label: {
+                Label("Edit task", systemImage: MySymbols.edit)
+            }
+            Button(role: .destructive) {
+                itemActions.taskToDelete = task
+            } label: {
+                Label("Delete this item", systemImage: MySymbols.delete)
+            }
+        case .chore(let chore):
+            Button {
+                Task { await trackChore(chore) }
+            } label: {
+                Label("Track chore execution now", systemImage: MySymbols.choreTrackNext)
+            }
+            Button {
+                Task { await trackChore(chore, skipped: true) }
+            } label: {
+                Label("Reschedule next execution", systemImage: MySymbols.choreSkipNext)
+            }
+            Divider()
+            Button {
+                choreInteractionRouter.present(.choreOverview(choreID: chore.choreID))
+            } label: {
+                Label("Chore overview", systemImage: MySymbols.info)
+            }
+            Button {
+                choreInteractionRouter.present(.choreLog(choreID: chore.choreID))
+            } label: {
+                Label("Chore journal", systemImage: MySymbols.stockJournal)
+            }
+            Button {
+                if let mdChore = mdChores.first(where: { $0.id == chore.choreID }) {
+                    choreInteractionRouter.present(.editChore(mdChore: mdChore))
                 }
-                Divider()
-                Button {
-                    choreInteractionRouter.present(.choreLog(choreID: chore.choreID))
-                } label: {
-                    Label("Chore journal", systemImage: MySymbols.stockJournal)
+            } label: {
+                Label("Edit chore", systemImage: MySymbols.edit)
+            }
+        case .battery(let battery):
+            Button {
+                Task { await chargeBattery(battery) }
+            } label: {
+                Label("Track charge cycle", systemImage: MySymbols.batteryCharge)
+            }
+            Button {
+                batteryInteractionRouter.present(.trackChargeCycle(batteryID: battery.batteryID))
+            } label: {
+                Label("Track charge cycle at…", systemImage: MySymbols.date)
+            }
+            Divider()
+            Button {
+                batteryInteractionRouter.present(.batteryOverview(batteryID: battery.batteryID))
+            } label: {
+                Label("Battery overview", systemImage: MySymbols.info)
+            }
+            Button {
+                batteryInteractionRouter.present(.batteryJournal(batteryID: battery.batteryID))
+            } label: {
+                Label("Battery journal", systemImage: MySymbols.stockJournal)
+            }
+            Button {
+                if let mdBattery = mdBatteries.first(where: { $0.id == battery.batteryID }) {
+                    batteryInteractionRouter.present(.editBattery(mdBattery: mdBattery))
                 }
-                Button {
-                    if let mdChore = mdChores.first(where: { $0.id == chore.choreID }) {
-                        choreInteractionRouter.present(.editChore(mdChore: mdChore))
-                    }
-                } label: {
-                    Label("Edit chore", systemImage: MySymbols.edit)
-                }
-            case .battery(let battery):
-                Button {
-                    batteryInteractionRouter.present(.trackChargeCycle(batteryID: battery.batteryID))
-                } label: {
-                    Label("Track charge cycle at…", systemImage: MySymbols.date)
-                }
-                Divider()
-                Button {
-                    batteryInteractionRouter.present(.batteryJournal(batteryID: battery.batteryID))
-                } label: {
-                    Label("Battery journal", systemImage: MySymbols.stockJournal)
-                }
-            case .task, .product, .mealPlan:
-                EmptyView()
+            } label: {
+                Label("Edit battery", systemImage: MySymbols.edit)
+            }
+        case .mealPlan(let entry, let title, _, _):
+            MealPlanEntryActionsView(
+                entry: entry,
+                lookup: mealPlanLookup,
+                showsShoppingList: systemConfig?.featureFlagShoppinglist ?? true
+            ) { action in
+                itemActions.perform(
+                    action,
+                    on: CalendarItemActions.Meal(entry: entry, title: title),
+                    shoppingListID: shoppingLists.first?.id,
+                    grocyVM: grocyVM
+                )
             }
         }
     }

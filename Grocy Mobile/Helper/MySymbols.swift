@@ -276,6 +276,9 @@ nonisolated struct MySymbols {
     /// Subscribing to the calendar's iCal feed in the system calendar.
     static let calendarSync = "calendar.badge.plus"
     static let copyLink = "link"
+    /// Copying the calendar's events into a calendar on the device.
+    static let calendarCopy = "calendar.badge.checkmark"
+    static let calendarRemoveCopy = "calendar.badge.minus"
     static let calendarColors = "paintpalette"
     /// Collapsible section headers (rotated when expanded).
     static let disclosure = "chevron.right"

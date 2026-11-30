@@ -1,6 +1,106 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Calendar link (iCal)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalender-Link (iCal)"
+          }
+        }
+      }
+    },
+    "Copy to Calendar" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Kalender kopieren"
+          }
+        }
+      }
+    },
+    "Grocy Mobile doesn't have access to Calendar." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grocy Mobile hat keinen Zugriff auf Kalender."
+          }
+        }
+      }
+    },
+    "Kept up to date by Grocy" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von Grocy aktuell gehalten"
+          }
+        }
+      }
+    },
+    "Remove copy from Calendar" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopie aus Kalender entfernen"
+          }
+        }
+      }
+    },
+    "Remove the Grocy calendar from this device?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grocy-Kalender von diesem Gerät entfernen?"
+          }
+        }
+      }
+    },
+    "The copied events are removed from Calendar. Grocy's own calendar isn't changed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die kopierten Ereignisse werden aus Kalender entfernt. Der Kalender in Grocy bleibt unverändert."
+          }
+        }
+      }
+    },
+    "There's no account in Calendar that can hold a new calendar." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Kalender gibt es keinen Account, der einen neuen Kalender aufnehmen kann."
+          }
+        }
+      }
+    },
+    "This device doesn't allow access to Calendar." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Gerät erlaubt keinen Zugriff auf Kalender."
+          }
+        }
+      }
+    },
+    "Updated while the app is open" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualisiert, solange die App geöffnet ist"
+          }
+        }
+      }
+    },
     "·" : {
       "shouldTranslate" : false
     },
