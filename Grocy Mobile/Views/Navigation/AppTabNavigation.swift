@@ -344,6 +344,8 @@ struct AppTabNavigation: View {
             tabSelection = .chores
         case .tasks:
             tabSelection = .tasks
+        case .calendar:
+            tabSelection = .calendar
         }
         deepLinkManager.pendingDestination = nil
     }

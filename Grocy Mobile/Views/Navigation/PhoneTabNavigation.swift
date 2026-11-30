@@ -183,6 +183,7 @@ import SwiftUI
             case .shoppingList: open(.shoppingList)
             case .chores: open(.chores)
             case .tasks: open(.tasks)
+            case .calendar: open(.calendar)
             }
             deepLinkManager.pendingDestination = nil
         }

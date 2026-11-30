@@ -124,4 +124,13 @@ struct CalendarEventTests {
         #expect(Color(grocyHex: "") == nil)
         #expect(Color(grocyHex: "blue") == nil)
     }
+
+    @Test("Copied events link to the app's calendar and keep their event's id")
+    func deviceCalendarEventLinks() throws {
+        let url = try #require(DeviceCalendarStore.eventURL(for: "mealplan-13"))
+        #expect(url.absoluteString == "grocy://calendar?event=mealplan-13")
+        #expect(GrocyDeepLink(url: url) == .calendar)
+        #expect(DeviceCalendarStore.eventID(in: url) == "mealplan-13")
+        #expect(DeviceCalendarStore.eventID(in: try #require(URL(string: "grocy://tasks"))) == nil)
+    }
 }

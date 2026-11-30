@@ -30,15 +30,14 @@ nonisolated enum DeviceCalendarError: LocalizedError, Equatable {
 /// alternative to subscribing to Grocy's iCal feed. The copy is updated while the app runs (whenever the calendar's
 /// events change), not by the system.
 ///
-/// Each copied event carries its Grocy calendar event's id in its URL, so an update changes, adds and removes only what
-/// changed. The calendar is linked by its identifier, so renaming it in Calendar keeps the link.
+/// Each copied event links to the app's calendar (`grocy://calendar?event=<id>`), and the link carries its Grocy calendar
+/// event's id, so an update changes, adds and removes only what changed. The calendar is linked by its identifier, so renaming it in Calendar keeps the link.
 @Observable
 final class DeviceCalendarStore {
     static let shared = DeviceCalendarStore()
 
     private static let calendarIdentifierKey = "deviceCalendarIdentifier"
     private static let lastCopyKey = "deviceCalendarLastCopy"
-    private static let eventURLScheme = "grocy-calendar"
 
     /// The app's one event store (EventKit objects belong to the store that loaded them).
     @ObservationIgnored private var ekStore: EKEventStore { ReminderStore.shared.ekStore }
@@ -160,7 +159,7 @@ final class DeviceCalendarStore {
 
     /// Sets an event's fields from the Grocy event; true if anything changed.
     private func apply(_ event: CalendarEvent, to ekEvent: EKEvent, calendar: EKCalendar) -> Bool {
-        let url = URL(string: "\(Self.eventURLScheme):\(event.id)")
+        let url = Self.eventURL(for: event.id)
         // An event without an end takes an hour, as in the Grocy web calendar.
         let endDate = event.isAllDay ? event.start : event.start.addingTimeInterval(60 * 60)
         let unchanged =
@@ -184,7 +183,21 @@ final class DeviceCalendarStore {
     }
 
     private static func eventID(of event: EKEvent) -> String? {
-        guard let url = event.url, url.scheme == eventURLScheme else { return nil }
-        return String(url.absoluteString.dropFirst(eventURLScheme.count + 1))
+        event.url.flatMap(eventID(in:))
+    }
+
+    /// The link of a copied event: it opens the app's calendar (`GrocyDeepLink.calendar`) and names the event.
+    nonisolated static func eventURL(for eventID: String) -> URL? {
+        var components = URLComponents()
+        components.scheme = "grocy"
+        components.host = "calendar"
+        components.queryItems = [URLQueryItem(name: "event", value: eventID)]
+        return components.url
+    }
+
+    /// The Grocy calendar event's id in a copied event's link.
+    nonisolated static func eventID(in url: URL) -> String? {
+        guard url.scheme == "grocy", url.host == "calendar" else { return nil }
+        return URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == "event" })?.value
     }
 }

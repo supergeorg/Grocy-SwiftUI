@@ -17,6 +17,7 @@ enum DeepLinkDestination: Equatable {
     case shoppingList
     case chores
     case tasks
+    case calendar
 }
 
 @Observable
@@ -42,6 +43,8 @@ class DeepLinkManager {
         case .tasks(let filter):
             pendingTaskFilter = filter
             pendingDestination = .tasks
+        case .calendar:
+            pendingDestination = .calendar
         }
     }
 
