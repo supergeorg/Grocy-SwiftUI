@@ -612,6 +612,16 @@ struct StockView: View {
     }
 
     #if os(macOS)
+        /// The title bar's subtitle, like Grocy's web stock overview: the number of products in stock and, with price
+        /// tracking, their total value ("2 products, $11.92 total value").
+        private var stockSummary: Text {
+            guard features.stockPriceTracking else {
+                return Text("\(stock.count) products")
+            }
+            let totalValue = grocyVM.getFormattedCurrency(amount: stock.reduce(0) { $0 + $1.value })
+            return Text("\(stock.count) products, \(totalValue) total value")
+        }
+
         /// The stock as a table (experimental), with the same groups, filters and search as the list.
         private var stockTable: some View {
             let rowLookups = self.rowLookups
@@ -747,6 +757,9 @@ struct StockView: View {
                 .padding(.vertical, Spacing.small)
         }
         .navigationTitle("Stock overview")
+        #if os(macOS)
+            .navigationSubtitle(stockSummary)
+        #endif
         .searchable(text: $searchString, prompt: "Search")
         .animation(.default, value: filteredStatus)
         .onAppear {
