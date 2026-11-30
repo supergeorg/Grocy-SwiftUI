@@ -90,6 +90,15 @@ extension GrocyWebTable {
         defaultOrder: (1, true)
     )
 
+    /// `views/equipment.blade.php`: actions and name.
+    static let equipment = GrocyWebTable(
+        id: "equipment-table",
+        fixedColumnCount: 2,
+        userfieldEntities: ["equipment"],
+        hiddenColumns: [],
+        defaultOrder: (1, true)
+    )
+
     /// `views/quantityunits.blade.php`: actions, name and description.
     static let quantityUnits = GrocyWebTable(
         id: "quantityunits-table",

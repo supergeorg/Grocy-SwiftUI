@@ -47,7 +47,7 @@ class GrocyUITestCase: XCTestCase {
     static let macLayoutKeys = [
         "StockView", "ShoppingListView", "ChoresView", "TasksView", "BatteriesView", "MDProductsView", "MDLocationsView",
         "MDQuantityUnitsView", "MDProductGroupsView", "MDStoresView", "MDTaskCategoriesView", "MDChoresView", "MDBatteriesView",
-        "MDUserFieldsView", "MDUserEntitiesView", "UserObjectsView",
+        "MDUserFieldsView", "MDUserEntitiesView", "UserObjectsView", "EquipmentView",
     ].map { "\($0).macLayout" }
 
     /// `macLayout` pins how the Mac overviews show their items, "list" or "table" (the app's default). As a launch
