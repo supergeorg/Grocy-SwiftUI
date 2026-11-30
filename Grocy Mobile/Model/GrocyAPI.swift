@@ -85,6 +85,8 @@ protocol GrocyAPI {
     func getSystemInfo() async throws -> SystemInfo
     func getSystemDBChangedTime() async throws -> SystemDBChangedTime
     func getSystemConfig() async throws -> SystemConfig
+    // MARK: - Calendar
+    func getCalendarSharingLink() async throws -> CalendarSharingLink
     // MARK: - User management
     func getUsers() async throws -> GrocyUsers
     func postUser(user: Data) async throws
@@ -654,6 +656,12 @@ extension GrocyApi {
 
     func getSystemConfig() async throws -> SystemConfig {
         return try await call(.systemConfig, method: .GET)
+    }
+
+    // MARK: - Calendar
+
+    func getCalendarSharingLink() async throws -> CalendarSharingLink {
+        return try await call(.calendariCalSharingLink, method: .GET)
     }
 
     // MARK: - User management

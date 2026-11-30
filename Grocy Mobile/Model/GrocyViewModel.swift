@@ -1083,6 +1083,16 @@ class GrocyViewModel {
         return startvar
     }
 
+    // MARK: - Calendar
+
+    /// Grocy's public iCal feed of the calendar, with its secret (the same link as "Share/Integrate calendar (iCal)" in
+    /// the web app).
+    func getCalendarSharingLink() async throws -> URL {
+        let link = try await grocyApi.getCalendarSharingLink()
+        guard let url = URL(string: link.url) else { throw APIError.internalError }
+        return url
+    }
+
     // MARK: - Current user
     func getUserSettingsEntry<T: Codable>(settingKey: String) async throws -> T {
         return try await grocyApi.getUserSettingKey(settingKey: settingKey)

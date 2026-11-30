@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// A compact row of the due agenda: kind, name, who or where, and when it's due.
+/// A compact row of the calendar's next up agenda: kind, name, who or where, and when it's due.
 struct DueItemRowView: View {
     var item: DueItem
     var user: GrocyUser?

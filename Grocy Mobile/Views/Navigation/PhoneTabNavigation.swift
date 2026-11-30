@@ -46,7 +46,7 @@ import SwiftUI
         @Query private var systemConfigList: [SystemConfig]
         private var systemConfig: SystemConfig? { systemConfigList.first }
 
-        // For the due tab's badge.
+        // For the calendar tab's badge (what's due next up).
         @AppStorage(DueKind.hiddenKindsStorageKey) private var hiddenDueKinds: String = ""
         @Query(filter: #Predicate<StockElement> { $0.amountAggregated > 0 }) private var stock: Stock
         @Query private var volatileStockList: [VolatileStock]
@@ -64,7 +64,7 @@ import SwiftUI
         /// Counted on every update of the tab bar, so without the products below min. stock (never counted, and they
         /// need all products) and without sorting.
         private var urgentDueCount: Int {
-            guard places.contains(.due) else { return 0 }
+            guard places.contains(.calendar) else { return 0 }
             return DueItem.items(
                 stock: stock,
                 volatileStock: volatileStockList.first,
@@ -91,7 +91,7 @@ import SwiftUI
                                 .phonePlaceDestinations()
                         }
                     }
-                    .badge(place == .due ? urgentDueCount : 0)
+                    .badge(place == .calendar ? urgentDueCount : 0)
                     .hidden(!place.isEnabled(in: systemConfig))
                 }
 
@@ -175,7 +175,7 @@ import SwiftUI
         // MARK: - Deep links
 
         /// Widgets open stock, shopping list, chores and tasks. A place without a tab is pushed:
-        /// onto the due tab for chores and tasks, if there is one, otherwise onto the first tab.
+        /// onto the calendar tab for chores and tasks, if there is one, otherwise onto the first tab.
         private func openPendingDestination() {
             guard let destination = deepLinkManager.pendingDestination else { return }
             switch destination {
@@ -193,7 +193,7 @@ import SwiftUI
                 selection = .place(place)
                 return
             }
-            let host = place.isInDueTab && visiblePlaces.contains(.due) ? PhonePlace.due : visiblePlaces.first
+            let host = place.isInCalendarTab && visiblePlaces.contains(.calendar) ? PhonePlace.calendar : visiblePlaces.first
             guard let host else { return }
             var path = NavigationPath()
             path.append(place)

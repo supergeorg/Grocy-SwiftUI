@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// The screen of a stock interaction, shown in a sheet by the stock overview and the due agenda.
+/// The screen of a stock interaction, shown in a sheet by the stock overview and the calendar's next up agenda.
 struct StockInteractionView: View {
     var interaction: StockInteraction
 

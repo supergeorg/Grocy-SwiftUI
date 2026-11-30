@@ -32,7 +32,7 @@ final class PhoneNavigationUITests: GrocyUITestCase {
 
             // At most five tabs, so there's no "More" tab.
             XCTAssertFalse(tabBar.buttons["More"].exists, "The tab bar still has a \"More\" tab.")
-            for tab in ["Stock overview", "Shopping list", "Recipes", "Due"] {
+            for tab in ["Stock overview", "Shopping list", "Recipes", "Calendar"] {
                 XCTAssertTrue(tabBar.buttons[tab].waitForExistence(timeout: 5), "No \"\(tab)\" tab.\n\(tabBar.debugDescription)")
             }
 
@@ -48,14 +48,14 @@ final class PhoneNavigationUITests: GrocyUITestCase {
             tabBar.buttons["Recipes"].tap()
             attachScreenshot(of: app, named: "3 Recipes")
 
-            // Products, chores, tasks and batteries that are due are in one agenda; the complete lists open from the settings button.
-            tabBar.buttons["Due"].tap()
-            XCTAssertTrue(app.navigationBars["Due"].waitForExistence(timeout: 5), "No due agenda.\n\(app.navigationBars.firstMatch.debugDescription)")
-            attachScreenshot(of: app, named: "4 Due")
+            // Products, chores, tasks and batteries that are due are next up in the calendar; the complete lists open from the settings button.
+            tabBar.buttons["Calendar"].tap()
+            XCTAssertTrue(app.navigationBars["Calendar"].waitForExistence(timeout: 5), "No calendar.\n\(app.navigationBars.firstMatch.debugDescription)")
+            attachScreenshot(of: app, named: "4 Calendar")
             app.navigationBars.buttons["Settings"].firstMatch.tap()
             app.buttons["Tasks"].firstMatch.tap()
             XCTAssertTrue(app.navigationBars["Tasks"].waitForExistence(timeout: 5), "The complete task list didn't open.")
-            attachScreenshot(of: app, named: "5 Due – all tasks")
+            attachScreenshot(of: app, named: "5 Calendar – all tasks")
             app.navigationBars.buttons.element(boundBy: 0).tap()
             app.navigationBars.buttons.element(boundBy: 0).tap()
 

@@ -77,6 +77,26 @@ enum Sizes {
     static let mealPlanCardCornerRadius: CGFloat = 12
     /// The circle around today's date in the week grid's header (scaled with Dynamic Type).
     static let mealPlanDayBadge: CGFloat = 34
+    /// A day of the calendar's month grid: narrow (iPhone, only dots for the events) and wide (titles of the events).
+    static let calendarMonthDayHeight: CGFloat = 52
+    static let calendarMonthDayWideHeight: CGFloat = 96
+    /// Narrowest day of the month grid that shows the events' titles; narrower, it shows dots.
+    static let calendarMonthDayTitlesMinWidth: CGFloat = 90
+    /// The circle around a day's number in the month grid and the timeline's header (scaled with Dynamic Type).
+    static let calendarDayBadge: CGFloat = 30
+    /// An event's dot in a narrow day of the month grid.
+    static let calendarEventDot: CGFloat = 6
+    /// The column of the week numbers in the month grid.
+    static let calendarWeekNumberWidth: CGFloat = 28
+    /// One hour of the week and day timelines; an event without an end takes one hour, as in the Grocy web calendar.
+    static let calendarHourHeight: CGFloat = 48
+    /// The column of the hours at the leading edge of the timelines.
+    static let calendarTimeColumnWidth: CGFloat = 48
+    /// The colored edge of an event in the calendar.
+    static let calendarEventBarWidth: CGFloat = 3
+    static let calendarEventCornerRadius: CGFloat = 6
+    /// The line of the current time in the timelines.
+    static let calendarNowLineHeight: CGFloat = 2
     /// Height of the recipe picture above the details (iOS, scaled to the width on narrow screens).
     static let recipeHeaderPictureMaxHeight: CGFloat = 320
     static let popoverFormSize: CGFloat = 500

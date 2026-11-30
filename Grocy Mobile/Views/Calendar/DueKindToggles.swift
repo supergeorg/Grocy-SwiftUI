@@ -8,8 +8,8 @@
 import SwiftData
 import SwiftUI
 
-/// One switch per kind of the due agenda (products, chores, tasks, batteries), all on by default.
-/// Used in the app settings and in the due tab's menu. Kinds the server disabled aren't listed.
+/// One switch per kind of the calendar's next up agenda (products, chores, tasks, batteries), all on by default.
+/// Used in the app settings and in the calendar's menu (next up). Kinds the server disabled aren't listed.
 struct DueKindToggles: View {
     @AppStorage(DueKind.hiddenKindsStorageKey) private var hiddenKindsValue: String = ""
     @Query private var systemConfigList: [SystemConfig]

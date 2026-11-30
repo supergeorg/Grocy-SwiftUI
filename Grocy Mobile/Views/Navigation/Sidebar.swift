@@ -39,10 +39,10 @@ struct Sidebar: View {
                         Label("Shopping list", systemImage: MySymbols.shoppingList)
                     }
                 }
-                // Everything due, as in the smart iPhone navigation.
-                if PhonePlace.due.isEnabled(in: systemConfig) {
-                    NavigationLink(value: NavigationItem.due) {
-                        Label("Due", systemImage: MySymbols.due)
+                // The calendar, with everything due next up, as in the smart iPhone navigation.
+                if PhonePlace.calendar.isEnabled(in: systemConfig) {
+                    NavigationLink(value: NavigationItem.calendar) {
+                        Label("Calendar", systemImage: MySymbols.calendar)
                     }
                 }
             }

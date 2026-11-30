@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// The quick filters of the due agenda: one capsule per kind (products, below min. stock, chores, tasks, batteries) with its count.
+/// The quick filters of the calendar's next up agenda: one capsule per kind (products, below min. stock, chores, tasks, batteries) with its count.
 struct DueFilterActionsView: View {
     @Binding var filteredKind: DueKind?
     var kinds: [DueKind]

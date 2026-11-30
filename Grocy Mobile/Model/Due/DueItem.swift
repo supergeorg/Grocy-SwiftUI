@@ -58,7 +58,7 @@ enum DueUrgency: Int, CaseIterable, Identifiable, Comparable {
         }
     }
 
-    /// Counted in the due tab's badge. "Due soon" and "below min. stock" don't need attention today.
+    /// Counted in the calendar tab's badge. "Due soon" and "below min. stock" don't need attention today.
     var needsAttention: Bool {
         switch self {
         case .expired, .overdue, .dueToday: true
@@ -92,7 +92,7 @@ enum DueKind: String, CaseIterable, Identifiable {
 
     var id: Self { self }
 
-    /// The kinds the user hid from the due agenda, as comma-separated raw values. All kinds are shown by default.
+    /// The kinds the user hid from the calendar's next up agenda, as comma-separated raw values. All kinds are shown by default.
     static let hiddenKindsStorageKey = "dueHiddenKinds"
 
     static func hiddenKinds(from value: String) -> Set<DueKind> {
@@ -167,7 +167,7 @@ enum DueKind: String, CaseIterable, Identifiable {
     }
 }
 
-/// One entry of the due agenda: a product to use up, a chore to do, a task to complete or a battery to charge.
+/// One entry of the calendar's next up agenda: a product to use up, a chore to do, a task to complete or a battery to charge.
 struct DueItem: Identifiable {
     enum Source {
         case product(StockElement)
@@ -222,7 +222,7 @@ struct DueItem: Identifiable {
     /// Products follow the stock overview (Grocy's volatile stock), so both show the same products.
     ///
     /// `sorted: false` leaves the items in no particular order, for counting: sorting compares the names of SwiftData
-    /// objects, and the due tab's badge counted on every update of the tab bar.
+    /// objects, and the calendar tab's badge counted on every update of the tab bar.
     static func items(
         stock: [StockElement],
         volatileStock: VolatileStock?,
