@@ -106,9 +106,6 @@ struct MDProductFormView: View {
             )
     }
 
-    private var currentQUPurchase: MDQuantityUnit? {
-        return mdQuantityUnits.first(where: { $0.id == product.quIDPurchase })
-    }
     private var currentQUStock: MDQuantityUnit? {
         return mdQuantityUnits.first(where: { $0.id == product.quIDStock })
     }

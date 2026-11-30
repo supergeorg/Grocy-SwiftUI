@@ -8,10 +8,6 @@
 import SwiftData
 import SwiftUI
 
-enum StockColumn {
-    case product, productGroup, amount, value, nextDueDate, caloriesPerStockQU, calories
-}
-
 enum StockInteraction: Hashable, Identifiable {
     case purchaseProduct
     case consumeProduct
@@ -490,22 +486,6 @@ struct StockView: View {
         filtered = grouped.values.flatMap { $0 }
 
         self.cachedStockList = StockListCache(filtered: filtered, grouped: grouped)
-    }
-
-    @State private var cachedSummedValue: Double = 0
-    @State private var lastStockChangeID: Int = 0
-
-    var summedValue: Double {
-        let changeID = stock.count &+ (stock.first?.id.hashValue ?? 0)
-        if lastStockChangeID != changeID {
-            lastStockChangeID = changeID
-            cachedSummedValue = stock.reduce(0) { $0 + $1.value }
-        }
-        return cachedSummedValue
-    }
-
-    var summedValueStr: String {
-        return "\(summedValue.formatted(.number.precision(.fractionLength(0...2)))) \(grocyVM.getCurrencySymbol())"
     }
 
     /// Whether the groups are keyed by the ID of an object (product group, parent product, location), whose name the header shows.

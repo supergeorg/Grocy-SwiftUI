@@ -9,7 +9,6 @@ import Foundation
 
 struct Constants {
     #if os(macOS)
-        static let macOSNavWidth: CGFloat = 300.0
         static let macOSMinWindowWidth: CGFloat = 500.0
         static let macOSStockEntriesMinWidth: CGFloat = 350.0
         /// Number fields next to a stepper; macOS text fields would otherwise take the whole row.
@@ -59,7 +58,6 @@ enum Sizes {
     static let toolbarDividerHeight: CGFloat = 20
     static let colorIndicatorHeight: CGFloat = 4
     static let preparationEditorMinHeight: CGFloat = 400
-    static let noteEditorMinHeight: CGFloat = 50
     /// Picture in a recipe list row (scaled with Dynamic Type).
     static let recipeThumbnail: CGFloat = 64
     /// Narrowest card of the recipe gallery; the gallery shows as many columns as fit, but at least two.

@@ -38,36 +38,3 @@ struct SuccessfulCreationMessage: Codable {
         self.createdObjectID = createdObjectID
     }
 }
-
-// MARK: - SuccessfulPutMessage
-struct SuccessfulPutMessage: Codable {
-    let changedObjectID: Int
-}
-
-// MARK: - SuccessfulActionMessage
-struct SuccessfulActionMessage: Codable {
-    let responseCode: Int
-}
-
-// MARK: - DeleteMessage
-struct DeleteMessage: Codable {
-    let deletedObjectID: Int
-
-    enum CodingKeys: String, CodingKey {
-        case deletedObjectID = "deleted_object_id"
-    }
-
-    init(from decoder: Decoder) throws {
-        do {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-
-            self.deletedObjectID = try container.decodeFlexibleInt(forKey: .deletedObjectID)
-        } catch {
-            throw APIError.decodingError(error: error)
-        }
-    }
-
-    init(deletedObjectID: Int) {
-        self.deletedObjectID = deletedObjectID
-    }
-}

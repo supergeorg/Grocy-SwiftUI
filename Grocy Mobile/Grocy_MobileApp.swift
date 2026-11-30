@@ -428,11 +428,6 @@ struct Grocy_MobileApp: App {
 }
 
 extension ModelContainer {
-    static func resetStore() {
-        let storeURL = sharedModelContainerURL()
-        try? ModelContainer.deleteStore(at: storeURL)
-    }
-
     static func resetProfileStore() {
         let storePath = URL.applicationSupportDirectory.appending(component: "profiles.store")
         try? ModelContainer.deleteStore(at: storePath)

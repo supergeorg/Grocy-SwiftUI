@@ -13,13 +13,6 @@ extension Date {
         dateFormatter.dateFormat = "yyyy-MM-dd"
         return dateFormatter.string(from: self)
     }
-    nonisolated var iso8601withFractionalSeconds: String {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM-dd'T'HH:mm:ss.SSSZZZZZ"
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.timeZone = TimeZone(secondsFromGMT: 0)
-        return formatter.string(from: self)
-    }
 
     /// Local date and time as Grocy's `IsIsoDateTime` expects it (`Y-m-d H:i:s`), e.g. for `tracked_time`.
     /// Grocy ignores other formats and uses the current time instead.
@@ -210,14 +203,6 @@ func getTimeDistanceFromNow(date: Date) -> Int? {
     let endDate = date
     let components = Calendar.current.dateComponents([.day], from: startDate, to: endDate)
     return components.day
-}
-
-func getTimeDistanceFromString(_ dateStrIN: String) -> Int? {
-    if let date = getDateFromString(dateStrIN) {
-        return getTimeDistanceFromNow(date: date)
-    } else {
-        return nil
-    }
 }
 
 func formatDays(daysToFormat: Int?) -> String? {

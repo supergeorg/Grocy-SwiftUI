@@ -57,17 +57,6 @@ public enum ShoppingListActionType: String {
     case clear, clearDone, addExpired, addOverdue, addMissing
 }
 
-public enum ResponseCodes: Int {
-    case GetSuccessful = 200
-    case PostSuccessful = 204
-    case Unsuccessful = 400
-    case NotFound = 404
-}
-
-struct EmptyResponse: Codable {
-
-}
-
 @MainActor
 protocol GrocyAPI {
     var isLoggedIn: Bool { get }
@@ -142,7 +131,6 @@ protocol GrocyAPI {
     // MARK: - Files
     func getFile(fileName: String, groupName: String, bestFitHeight: Int?, bestFitWidth: Int?) async throws -> Data
     func getFileUnmodified(fileName: String, groupName: String) async throws -> Data
-    func putFile(fileURL: URL, fileName: String, groupName: String) async throws
     func putFileData(fileData: Data, fileName: String, groupName: String) async throws
     func deleteFile(fileName: String, groupName: String) async throws
     // MARK: - Tasks
@@ -286,38 +274,6 @@ public class GrocyApi: GrocyAPI {
             hassIngressToken: hassIngressToken
         )
         let (resultData, resultCode) = try await session.upload(for: urlRequest, from: fileData)
-        if let httpResponse = resultCode as? HTTPURLResponse {
-            if httpResponse.statusCode != 204 {
-                do {
-                    let responseErrorDecoded = try JSONDecoder().decode(ErrorMessage.self, from: resultData)
-                    throw APIError.errorString(description: responseErrorDecoded.errorMessage)
-                } catch let error as DecodingError {
-                    throw APIError.decodingError(error: error)
-                }
-            }
-        } else {
-            throw APIError.internalError
-        }
-    }
-
-    private func callUploadFile(
-        _ endPoint: Endpoint,
-        fileURL: URL,
-        id: String? = nil,
-        fileName: String? = nil,
-        groupName: String? = nil,
-        hassIngressToken: String? = nil
-    ) async throws {
-        let urlRequest = request(
-            for: endPoint,
-            method: .PUT,
-            id: id,
-            fileName: fileName,
-            groupName: groupName,
-            isOctet: true,
-            hassIngressToken: hassIngressToken
-        )
-        let (resultData, resultCode) = try await session.upload(for: urlRequest, fromFile: fileURL)
         if let httpResponse = resultCode as? HTTPURLResponse {
             if httpResponse.statusCode != 204 {
                 do {
@@ -899,10 +855,6 @@ extension GrocyApi {
     /// Downloads a file as stored, e.g. a PDF, without converting it to a picture.
     func getFileUnmodified(fileName: String, groupName: String) async throws -> Data {
         return try await callGetFileData(.filesGroupFilename, fileName: fileName, groupName: groupName, servedAsPicture: false)
-    }
-
-    func putFile(fileURL: URL, fileName: String, groupName: String) async throws {
-        return try await callUploadFile(.filesGroupFilename, fileURL: fileURL, fileName: fileName, groupName: groupName)
     }
 
     func putFileData(fileData: Data, fileName: String, groupName: String) async throws {

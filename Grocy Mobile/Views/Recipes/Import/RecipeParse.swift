@@ -232,11 +232,6 @@ public enum DietType: Sendable, Hashable {
         case .unknown(let s): return s
         }
     }
-
-    public var isKnown: Bool {
-        if case .unknown = self { return false }
-        return true
-    }
 }
 
 // MARK: - Errors

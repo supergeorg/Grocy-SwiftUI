@@ -94,8 +94,6 @@ struct ConsumeProductView: View {
 
     @State private var searchProductTerm: String = ""
 
-    @State private var showRecipeInfo: Bool = false
-
     private let dataToUpdate: [ObjectEntities] = [.products, .quantity_units, .quantity_unit_conversions, .locations]
     private let additionalDataToUpdate: [AdditionalEntities] = [.user_settings, .stock]
 
