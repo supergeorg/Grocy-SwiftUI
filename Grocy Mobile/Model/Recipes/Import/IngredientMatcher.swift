@@ -54,17 +54,24 @@ extension RecipeImportMapper {
     /// The note is used to prefer a more specific product: "Thymian (getrockneter)" finds "Thymian, getrocknet"
     /// when it exists, and "Thymian" otherwise. Besides the same name, a product fits when all its words appear
     /// in the ingredient ("Sahne" in "süße Sahne"), when it's the end of a compound word ("Schnitzel" in "Schweineschnitzel"),
-    /// when it's more specific than the ingredient ("Mehl Type 405" for "Mehl"), or when the names differ by a typo.
+    /// when the compound names a part of it ("Knoblauch" for "Knoblauchzehe"), when it's more specific than the ingredient
+    /// ("Mehl Type 405" for "Mehl"), or when the names differ by a typo.
+    ///
+    /// Descriptive words ("gehackt", "large") don't count, synonyms ("Möhren", "Karotten") are the same word,
+    /// and a product the person chose for the same ingredient before (`productAliases`) is an exact match.
     func productCandidates(for ingredientName: String, note: String = "", limit: Int = 5) -> [ProductMatchCandidate] {
-        let nameWords = Self.normalizedName(ingredientName).split(separator: " ").map(String.init).filter { !Self.fillerWords.contains($0) }
-        guard !nameWords.isEmpty else { return [] }
+        let normalizedIngredient = Self.normalizedName(ingredientName)
+        guard let ingredient = MatchableName(normalizedIngredient) else { return [] }
         let noteStems = Set(Self.normalizedName(note).split(separator: " ").map { Self.stem(String($0)) })
-        let ingredient = MatchableName(words: nameWords)
+        let aliasedProduct = productAliases[normalizedIngredient]
 
         let candidates = products.filter(\.active).compactMap { product -> ProductMatchCandidate? in
-            let productWords = Self.normalizedName(product.name).split(separator: " ").map(String.init).filter { !Self.fillerWords.contains($0) }
-            guard !productWords.isEmpty else { return nil }
-            let score = Self.score(product: MatchableName(words: productWords), ingredient: ingredient, noteStems: noteStems)
+            let normalizedProduct = Self.normalizedName(product.name)
+            if let aliasedProduct, normalizedProduct == aliasedProduct {
+                return ProductMatchCandidate(product: product, score: Self.aliasProductScore)
+            }
+            guard let productName = MatchableName(normalizedProduct) else { return nil }
+            let score = Self.score(product: productName, ingredient: ingredient, noteStems: noteStems)
             return score >= Self.minimumProductScore ? ProductMatchCandidate(product: product, score: score) : nil
         }
         let ingredientLength = ingredient.joined.count
@@ -81,7 +88,17 @@ extension RecipeImportMapper {
         )
     }
 
-    /// Words that don't tell products apart.
+    /// The score of a product the person chose for the same ingredient before.
+    static let aliasProductScore = 200
+
+    /// Whether an ingredient isn't a product to keep in stock, like "Wasser", "Fett für die Form" or "cling film".
+    static func isNonProduct(_ ingredientName: String) -> Bool {
+        let stems = normalizedName(ingredientName).split(separator: " ").map(String.init).filter { !fillerWords.contains($0) }.map { stem($0) }
+        let withoutPurpose = IngredientVocabulary.removing(IngredientVocabulary.purposePhrases, from: stems).remaining
+        let core = IngredientVocabulary.removing(IngredientVocabulary.descriptivePhrases, from: withoutPurpose).remaining
+        return !core.isEmpty && IngredientVocabulary.nonProducts.contains(core)
+    }
+
     /// Products to offer Apple Intelligence for an ingredient that matched none by name.
     /// The model's context is small, so with many products only those sharing the most letter triples with the ingredient are offered.
     func intelligenceCandidates(for ingredientName: String, limit: Int = 120) -> [MDProduct] {
@@ -115,25 +132,52 @@ extension RecipeImportMapper {
         return Set((0...(letters.count - 3)).map { String(letters[$0..<($0 + 3)]) })
     }
 
+    /// Words that don't tell products apart.
     private static let fillerWords: Set<String> = ["und", "oder", "mit", "and", "or", "with", "of", "the", "a"]
 
-    /// Normalized words of a name, also stemmed and joined, so they're computed once per name.
+    /// The words of a normalized name, stemmed and joined, so they're computed once per name.
+    /// Synonyms are replaced by the first name of their group, and descriptive words are kept apart.
     private struct MatchableName {
+        /// The words without descriptive words, as written, for compound words and typos.
         let words: [String]
+        /// The stems of the words, with synonyms replaced and without descriptive words.
         let stems: [String]
         let stemSet: Set<String>
+        /// The stems of the descriptive words ("gehackt", "large").
+        let descriptors: Set<String>
         /// The name without spaces, for compound words.
         let joined: String
 
-        init(words: [String]) {
-            self.words = words
-            self.stems = words.map { RecipeImportMapper.stem($0) }
+        init?(_ normalizedName: String) {
+            let allWords = normalizedName.split(separator: " ").map(String.init).filter { !RecipeImportMapper.fillerWords.contains($0) }
+            guard !allWords.isEmpty else { return nil }
+            let canonical = IngredientVocabulary.canonicalizingSynonyms(allWords.map { RecipeImportMapper.stem($0) })
+            let (core, removed) = IngredientVocabulary.removing(IngredientVocabulary.descriptivePhrases, from: canonical)
+            // A name of descriptive words only ("Fein") is compared as it is
+            let keepsAll = core.isEmpty
+            let removedStems = Set(removed)
+            let coreWords = keepsAll ? allWords : allWords.filter { !removedStems.contains(RecipeImportMapper.stem($0)) }
+            self.words = coreWords.isEmpty ? allWords : coreWords
+            self.stems = keepsAll ? canonical : core
             self.stemSet = Set(stems)
+            self.descriptors = keepsAll ? [] : removedStems
             self.joined = words.joined()
         }
     }
 
     private static func score(product: MatchableName, ingredient: MatchableName, noteStems: Set<String>) -> Int {
+        let score = nameScore(product: product, ingredient: ingredient, noteStems: noteStems)
+        guard score > 0 else { return 0 }
+        // A product described in a way the ingredient isn't ("Gehackte Tomaten" for "Tomaten") is another product
+        let extraDescriptors = product.descriptors.subtracting(ingredient.descriptors).subtracting(noteStems)
+        if !extraDescriptors.isEmpty {
+            return min(score, 75) - 5 * extraDescriptors.count
+        }
+        // The product described the same way ("Gehackte Tomaten" for "gehackte Tomaten") is the better one
+        return product.descriptors.isEmpty ? score : score + 5
+    }
+
+    private static func nameScore(product: MatchableName, ingredient: MatchableName, noteStems: Set<String>) -> Int {
         let productStems = product.stemSet
         let nameStems = ingredient.stemSet
 
@@ -153,14 +197,22 @@ extension RecipeImportMapper {
         // All words of the product appear in the ingredient ("Sahne" in "süße Sahne")
         if productStems.isSubset(of: nameStems.union(noteStems)), !productStems.isDisjoint(with: nameStems) {
             let covered = Double(productStems.intersection(nameStems).count) / Double(nameStems.count)
-            return 70 + Int((20 * covered).rounded())
+            // The product with the ingredient's main word, its last one, is the better one: "Flour", not "Bread", for "bread flour"
+            let headBonus = ingredient.stems.last.map { productStems.contains($0) } == true ? 5 : 0
+            return 70 + Int((20 * covered).rounded()) + headBonus
         }
 
-        // Compound words: "Schnitzel" in "Schweineschnitzel", or the more specific "Weizenmehl" for "Mehl"
-        if product.joined.count >= 4, ingredient.words.contains(where: { $0.count > product.joined.count && $0.hasSuffix(product.joined) }) {
+        // A part of the product: "Knoblauch" for "Knoblauchzehe", "Lorbeerblätter" for "Lorbeer", "Lachs" for "Lachsfilet"
+        if let partScore = partScore(product: product, ingredient: ingredient) {
+            return partScore
+        }
+
+        // Compound words: "Schnitzel" in "Schweineschnitzel", "Zwiebeln" in "Gemüsezwiebel",
+        // or the more specific "Weizenmehl" for "Mehl" (and any oil for "Öl")
+        if isCompound(ending: product, in: ingredient.words, minimumLength: 4) {
             return 55
         }
-        if ingredient.joined.count >= 4, product.words.contains(where: { $0.count > ingredient.joined.count && $0.hasSuffix(ingredient.joined) }) {
+        if isCompound(ending: ingredient, in: product.words, minimumLength: ingredient.joined == "ol" ? 2 : 4) {
             return 45
         }
 
@@ -171,6 +223,43 @@ extension RecipeImportMapper {
             return 40
         }
         return 0
+    }
+
+    /// Whether one of `words` is a compound word that ends with `name` ("gemusezwiebel" ends with "zwiebeln", or its stem).
+    private static func isCompound(ending name: MatchableName, in words: [String], minimumLength: Int) -> Bool {
+        guard name.joined.count >= minimumLength else { return false }
+        let nameStem = name.words.count == 1 ? stem(name.joined) : name.joined
+        return words.contains { word in
+            (word.count > name.joined.count && word.hasSuffix(name.joined))
+                || (nameStem.count >= minimumLength && word.count > nameStem.count && stem(word).hasSuffix(nameStem))
+        }
+    }
+
+    /// The score when one name is a compound of the other and a part, like "Knoblauchzehe" of "Knoblauch":
+    /// exact for parts that are portions ("Zehe", "Blatt"), a suggestion for things made from it ("Saft", "Filet").
+    private static func partScore(product: MatchableName, ingredient: MatchableName) -> Int? {
+        func part(of compound: [String], after name: MatchableName) -> String? {
+            guard name.words.count == 1, let word = name.words.first else { return nil }
+            let wordStem = stem(word)
+            let prefixes = Set([word, wordStem] + ["n", "en", "s", "e", "es", "er"].map { wordStem + $0 }).filter { $0.count >= 2 }
+            for compoundWord in compound {
+                for prefix in prefixes where compoundWord.count > prefix.count && compoundWord.hasPrefix(prefix) {
+                    let partStem = stem(String(compoundWord.dropFirst(prefix.count)))
+                    if IngredientVocabulary.unitParts.contains(partStem) || IngredientVocabulary.likelyParts.contains(partStem) {
+                        return partStem
+                    }
+                }
+            }
+            return nil
+        }
+        if let partStem = part(of: ingredient.words, after: product) {
+            return IngredientVocabulary.unitParts.contains(partStem) ? exactProductScore : 85
+        }
+        if let partStem = part(of: product.words, after: ingredient) {
+            // A product made from the ingredient ("Zitronensaft" for "Zitrone") is less likely than the other way round
+            return IngredientVocabulary.unitParts.contains(partStem) ? exactProductScore : 50
+        }
+        return nil
     }
 
     /// A word without the usual English and German plural and adjective endings, for comparing words:
@@ -367,6 +456,10 @@ extension KnownIngredientUnit {
             case .bag: ("Beutel", "Beutel")
             case .cube: ("Würfel", "Würfel")
             case .tub: ("Becher", "Becher")
+            case .bottle: ("Flasche", "Flaschen")
+            case .drop: ("Tropfen", "Tropfen")
+            case .quart: ("Quart", "Quart")
+            case .centimeter: ("Zentimeter", "Zentimeter")
             }
         case .english:
             switch self {
@@ -399,6 +492,10 @@ extension KnownIngredientUnit {
             case .bag: ("Bag", "Bags")
             case .cube: ("Cube", "Cubes")
             case .tub: ("Tub", "Tubs")
+            case .bottle: ("Bottle", "Bottles")
+            case .drop: ("Drop", "Drops")
+            case .quart: ("Quart", "Quarts")
+            case .centimeter: ("Centimeter", "Centimeters")
             }
         }
     }

@@ -31,6 +31,20 @@ nonisolated struct ParsedIngredientLine: Equatable, Sendable {
     var note: String
     /// A quantity without a number, like "n. B." or "etwas". It's also part of the note.
     var vagueAmount: String? = nil
+    /// The same quantity in another unit, as many websites write it: "300g/10½oz", "1 cup (240 ml)", "1 Dose (800 g)".
+    /// It's also part of the note. When the line's own unit can't be converted to the product's stock unit, this one may.
+    var alternativeQuantity: AlternativeQuantity? = nil
+    /// The name before a unit word was taken from its end ("Lorbeerblatt" for "Lorbeer" and "Blatt").
+    /// A product with this name is a better match than one for the shortened name.
+    var compoundName: String? = nil
+}
+
+/// An amount with a known unit that measures, like "240 ml" in "1 cup (240 ml) milk".
+nonisolated struct AlternativeQuantity: Equatable, Sendable {
+    var amount: Double
+    /// The unit as written, e.g. "ml".
+    var unit: String
+    var knownUnit: KnownIngredientUnit
 }
 
 // MARK: - Known units
@@ -44,16 +58,17 @@ nonisolated enum KnownIngredientUnit: String, CaseIterable, Sendable {
     case ounce, pound, fluidOunce
     case pinch, dash, handful
     case piece, clove, bunch, sprig, slice, leaf, stalk
-    case can, jar, package, bag, cube, tub
+    case can, jar, package, bag, cube, tub, bottle
+    case drop, quart, centimeter
 
     /// `true` for units that measure an amount (weight, volume, spoons, a pinch), `false` for units that count things (pieces, cans, bunches).
     /// "1 Paprikaschote" means one piece, so it can't be stored in a product's measuring unit like grams.
     var isMeasure: Bool {
         switch self {
         case .milligram, .gram, .kilogram, .milliliter, .centiliter, .deciliter, .liter, .teaspoon, .tablespoon, .cup,
-            .ounce, .pound, .fluidOunce, .pinch, .dash, .handful:
+            .ounce, .pound, .fluidOunce, .pinch, .dash, .handful, .drop, .quart:
             true
-        case .piece, .clove, .bunch, .sprig, .slice, .leaf, .stalk, .can, .jar, .package, .bag, .cube, .tub:
+        case .piece, .clove, .bunch, .sprig, .slice, .leaf, .stalk, .can, .jar, .package, .bag, .cube, .tub, .bottle, .centimeter:
             false
         }
     }
@@ -73,8 +88,8 @@ nonisolated enum KnownIngredientUnit: String, CaseIterable, Sendable {
         case .cup: ["cup", "cups", "tasse", "tassen"]
         case .ounce: ["oz", "ounce", "ounces", "unze", "unzen"]
         case .pound: ["lb", "lbs", "pound", "pounds", "pfund"]
-        case .fluidOunce: ["fl oz", "floz", "fluid ounce", "fluid ounces"]
-        case .pinch: ["prise", "prisen", "pinch", "pinches", "msp", "messerspitze", "messerspitzen"]
+        case .fluidOunce: ["fl oz", "fl. oz", "floz", "fluid ounce", "fluid ounces"]
+        case .pinch: ["prise", "prisen", "pr", "pinch", "pinches", "msp", "messerspitze", "messerspitzen"]
         case .dash: ["schuss", "spritzer", "dash", "dashes", "splash"]
         case .handful: ["handvoll", "hand voll", "handful", "handfuls"]
         case .piece: ["stück", "stk", "st", "piece", "pieces", "pc", "pcs", "schote", "schoten", "knolle", "knollen"]
@@ -90,6 +105,10 @@ nonisolated enum KnownIngredientUnit: String, CaseIterable, Sendable {
         case .bag: ["beutel", "tüte", "tüten", "bag", "bags"]
         case .cube: ["würfel", "cube", "cubes"]
         case .tub: ["becher", "tub", "tubs"]
+        case .bottle: ["flasche", "flaschen", "fl", "bottle", "bottles"]
+        case .drop: ["tropfen", "drop", "drops"]
+        case .quart: ["quart", "quarts", "qt"]
+        case .centimeter: ["cm", "zentimeter", "centimeter", "centimeters", "centimetre", "centimetres"]
         }
     }
 
@@ -174,6 +193,9 @@ nonisolated enum IngredientLineParser {
             }
         }
 
+        // "etwa 3 EL Milch", "about 2 cups": the approximation is a note, the amount stays
+        takeApproximation(from: &rest, into: &notes)
+
         // Amount
         if let amount = parseAmount(String(rest)) {
             line.amount = amount.value
@@ -188,10 +210,18 @@ nonisolated enum IngredientLineParser {
         rest = rest.drop(while: { $0.isWhitespace })
         takePackSize(from: &rest, into: &notes)
         takeSizeWords(from: &rest, into: &notes)
+        // "4 gestr. TL Backpulver": a modifier before the unit
+        takeUnitModifiers(from: &rest, into: &notes, beforeUnit: true)
+        // "300g/10½oz": the slash separates the unit from the other amount (but not "Zehe/n", a plural marker)
+        if let match = rest.firstMatch(of: /^(\p{L}+\.?)\/(?=\s*[\d½¼¾⅓⅔⅛])/), KnownIngredientUnit.matching(String(match.output.1)) != nil {
+            rest = Substring(String(match.output.1) + " /" + rest.dropFirst(match.output.0.count))
+        }
         if let (unitText, length) = leadingUnit(in: rest) {
             line.unit = unitText
             line.knownUnit = KnownIngredientUnit.matching(unitText)
             rest = rest.dropFirst(length)
+            // "300g/10½oz flour", "30g / 2 tbsp butter": the same amount in another unit
+            line.alternativeQuantity = takeSlashAlternative(from: &rest, into: &notes)
             takeUnitModifiers(from: &rest, into: &notes)
             rest = rest.drop(while: { $0.isWhitespace })
             // "1 cup of flour", "a pinch of salt"
@@ -222,6 +252,10 @@ nonisolated enum IngredientLineParser {
         if line.unit == nil {
             separateCompoundUnit(of: &line)
         }
+        // "1 cup (240 ml) milk", "1 Dose Tomaten (800 g)": a measured amount in parentheses
+        if line.alternativeQuantity == nil {
+            line.alternativeQuantity = text.matches(of: /\(([^()]*)\)/).lazy.compactMap { alternativeQuantity(in: String($0.output.1)) }.first
+        }
         line.note = notes.map(\.collapsingWhitespace).filter { !$0.isEmpty }.joined(separator: ", ")
         if line.name.isEmpty {
             // Lines like "1 Prise" without a name
@@ -239,6 +273,7 @@ nonisolated enum IngredientLineParser {
             let stem = String(lastWord.dropLast(suffix.count)).trimmingCharacters(in: CharacterSet(charactersIn: "-"))
             // "Zehe" alone is the unit; "Ei-Scheibe" has a too short stem to be sure
             guard stem.count >= 3 else { return }
+            line.compoundName = line.name
             words[words.count - 1] = stem
             line.name = words.joined(separator: " ")
             line.unit = String(lastWord.suffix(suffix.count)).capitalized
@@ -354,8 +389,18 @@ nonisolated enum IngredientLineParser {
         "knapp", "knappe", "knapper", "voll", "volle", "voller", "heaped", "heaping", "level", "rounded", "scant", "generous",
     ]
 
-    private static func takeUnitModifiers(from rest: inout Substring, into notes: inout [String]) {
+    private static func takeUnitModifiers(from rest: inout Substring, into notes: inout [String], beforeUnit: Bool = false) {
         var text = rest.drop(while: { $0.isWhitespace })
+        if beforeUnit {
+            // Only when a unit follows: "4 gestr. TL Backpulver", "2 heaped tbsp flour", but not "1 voll reife Banane"
+            let lowercased = text.lowercased()
+            guard let modifier = unitModifiers.first(where: { lowercased.hasPrefix($0 + " ") }) else { return }
+            let afterModifier = text.dropFirst(modifier.count).drop(while: { $0.isWhitespace })
+            guard let (unitText, _) = leadingUnit(in: afterModifier), KnownIngredientUnit.matching(unitText) != nil else { return }
+            notes.append(String(text.prefix(modifier.count)))
+            rest = afterModifier
+            return
+        }
         let hasComma = text.first == ","
         if hasComma {
             text = text.dropFirst().drop(while: { $0.isWhitespace })
@@ -367,6 +412,50 @@ nonisolated enum IngredientLineParser {
         } else if hasComma {
             rest = text
         }
+    }
+
+    /// Words that make an amount approximate. They are kept as note.
+    private static let approximations = ["ca.", "ca", "circa", "etwa", "ungefähr", "rund", "about", "approx.", "approx", "approximately", "around", "roughly"]
+
+    private static func takeApproximation(from rest: inout Substring, into notes: inout [String]) {
+        let lowercased = rest.lowercased()
+        for word in approximations where lowercased.hasPrefix(word + " ") {
+            let afterWord = rest.dropFirst(word.count).drop(while: { $0.isWhitespace })
+            // Only before a number: "etwa 3 EL", not "about" as part of a name
+            guard parseAmount(String(afterWord)) != nil else { return }
+            notes.append(String(rest.prefix(word.count)))
+            rest = afterWord
+            return
+        }
+    }
+
+    /// The same amount in another unit after a slash: "300g/10½oz", "30g / 2 tbsp", "85ml/3fl oz". It's moved into the notes.
+    private static func takeSlashAlternative(from rest: inout Substring, into notes: inout [String]) -> AlternativeQuantity? {
+        let text = rest.drop(while: { $0.isWhitespace })
+        guard text.first == "/" else { return nil }
+        let afterSlash = text.dropFirst().drop(while: { $0.isWhitespace })
+        guard let amount = parseAmount(String(afterSlash)) else { return nil }
+        let afterAmount = afterSlash.dropFirst(amount.length).drop(while: { $0.isWhitespace })
+        guard let (unitText, length) = leadingUnit(in: afterAmount), let knownUnit = KnownIngredientUnit.matching(unitText) else { return nil }
+        let quantityText = afterSlash.prefix(afterSlash.distance(from: afterSlash.startIndex, to: afterAmount.startIndex) + length)
+        notes.append(String(quantityText).collapsingWhitespace)
+        rest = afterAmount.dropFirst(length)
+        return knownUnit.isMeasure ? AlternativeQuantity(amount: amount.value, unit: unitText, knownUnit: knownUnit) : nil
+    }
+
+    /// A measured amount like "240 ml", "ca. 100 g" or "800 g Inhalt", as written in parentheses.
+    static func alternativeQuantity(in text: String) -> AlternativeQuantity? {
+        var rest = Substring(text.collapsingWhitespace)
+        var ignoredNotes: [String] = []
+        takeApproximation(from: &rest, into: &ignoredNotes)
+        guard let amount = parseAmount(String(rest)), !amount.isRange else { return nil }
+        let afterAmount = rest.dropFirst(amount.length).drop(while: { $0.isWhitespace })
+        let words = afterAmount.split(separator: " ")
+        guard let unitWord = words.first, let knownUnit = KnownIngredientUnit.matching(String(unitWord)), knownUnit.isMeasure else { return nil }
+        // At most a word like "Inhalt" or "Abtropfgewicht" after the unit, not another ingredient ("1/3 cup + 1 tbsp")
+        let trailing = words.dropFirst().map { $0.lowercased() }
+        guard trailing.allSatisfy({ ["inhalt", "abtropfgewicht", "füllmenge", "each", "jeweils", "total", "insgesamt"].contains($0) }) else { return nil }
+        return AlternativeQuantity(amount: amount.value, unit: String(unitWord).trimmingTrailingPeriod, knownUnit: knownUnit)
     }
 
     /// The size of each package in "3 x 400g cans chopped tomatoes": a note, so the line counts three cans.

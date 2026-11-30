@@ -26,29 +26,38 @@ There's no HTML scraping and no third-party parser. Only websites that embed **s
 | File | Role |
 |------|------|
 | `Views/Recipes/Import/RecipeParse.swift` | `RecipeParser`: extracts the JSON-LD blocks, finds `Recipe` nodes (also inside `@graph`), and builds `JSONParsedRecipe` with its supporting types (`Ingredient`, `InstructionStep`, `IsoDuration`, `NutritionInfo`, `DietType`, …). Malformed fields are skipped with a warning instead of failing. The recipe's `image` may be a reference to a node of the `@graph` (`{"@id": "…#primaryimage"}`, e.g. Chefkoch), which is resolved; without any picture, the page's `og:image` is used. `diagnose(html:)` explains why a page yields no recipe. |
-| `Model/Recipes/Import/IngredientLineParser.swift` | Splits a line like `"2-3 EL Olivenöl, kaltgepresst"` into amount, amount text (for ranges), unit, name and note (`ParsedIngredientLine`). Sizes ("1 kl. Glas", "2 large eggs"), how full a spoon is ("1 EL, gehäuft Zucker"), a container after a weight ("400g can chopped tomatoes") and a preparation after the name without a comma ("1 onion finely sliced", "oil for frying", as on BBC Good Food) become notes, so the name matches the product and "and" in a preparation doesn't split the line. `KnownIngredientUnit` lists common units with their English and German spellings and UN/CEFACT codes. |
+| `Model/Recipes/Import/IngredientLineParser.swift` | Splits a line like `"2-3 EL Olivenöl, kaltgepresst"` into amount, amount text (for ranges), unit, name and note (`ParsedIngredientLine`). Sizes ("1 kl. Glas", "2 large eggs"), how full a spoon is ("1 EL, gehäuft Zucker"), a container after a weight ("400g can chopped tomatoes") and a preparation after the name without a comma ("1 onion finely sliced", "oil for frying", as on BBC Good Food) become notes, so the name matches the product and "and" in a preparation doesn't split the line. Approximations before the amount ("etwa", "ca.", "about") and modifiers before the unit ("4 gestr. TL") become notes too. A second amount after a slash ("300g/10½oz") or in parentheses ("1 Dose (400 g)", "2 tbsp butter (about 30g)") is kept as `alternativeQuantity`. `KnownIngredientUnit` lists common units with their English and German spellings and UN/CEFACT codes. |
 | `Model/Recipes/Import/RecipeImportDraft.swift` | `RecipeImportDraft` and `ImportedIngredient` (the editable state), plus `RecipeImportMapper`, which builds the draft and applies Grocy's unit rules. |
 | `Model/Recipes/Import/IngredientMatcher.swift` | The matching of products (`productCandidates(for:note:)`, scored) and quantity units (`quantityUnitMatch(for:knownUnit:)`), the match quality (`IngredientMatchQuality`), and the names suggested for new quantity units. |
+| `Model/Recipes/Import/IngredientVocabulary.swift` | The word lists of the matching, in German and English: descriptive words, synonym groups, parts of a product ("zehe", "filet") and things that aren't products ("Wasser", "cling film"). |
+| `Model/Recipes/Import/RecipeImportProductAliases.swift` | The products the person chose for ingredients, stored on the device by normalized names (at most 500), so the next import matches them exactly. |
 | `Model/Recipes/Import/RecipePreparationFormat.swift` | The HTML format for the recipe's preparation (see below), in both directions: steps → HTML and HTML → steps. |
 | `Model/Recipes/RecipeAmountConversion.swift` | Converts between an ingredient's display unit and the product's stock unit. The recipe ingredient form uses it too. |
 | `Views/Recipes/Import/RecipeImportView.swift` | URL field, loading, review form, and saving. |
 | `Views/Recipes/Import/RecipeImportIngredientFormView.swift` / `…RowView.swift` / `RecipeImportUnitConversionFormView.swift` | Editing one imported ingredient: include it or not, product (pick one of the similar products, or create one with `MDProductFormView`), amount, unit (create one with `MDQuantityUnitFormView`, or connect it to the product with `RecipeImportUnitConversionFormView`), note, group, variable amount. The row names suggested matches and missing units in text. |
+| `Views/Recipes/Import/RecipeImportConnectUnitsView.swift` | *Connect units*: adds the conversions for all units of the recipe that can't be converted yet, in one go. |
 | `Grocy MobileTests/Model/RecipeImportTests.swift` | Swift Testing suites for the line parser, the recipe picture, the preparation format, the mapping and the amount conversion. |
+| `Grocy MobileTests/Model/RecipeImportMatchingTests.swift` | Cases found by importing real recipes: second amounts, approximations, descriptive words, synonyms, parts, non-products, remembered choices, connecting units. |
 
 ## Mapping to Grocy
 
 **Products.** `productCandidates(for:note:)` scores every active product against the ingredient's name and note. Words are compared normalized (case, diacritics, `ß`/`ss`) and stemmed (`stem(_:)` removes English and German plural and adjective endings, so "getrockneter" and "getrocknet" are the same).
+Synonyms (`IngredientVocabulary.synonymGroups`) become the first name of their group on both sides, so "Möhren" are "Karotten" and "scallions" are "Spring onions". Descriptive words (`descriptivePhrases`: "gehackt", "frisch", "large", "extra virgin") are left out of the comparison: "gehackte Mandeln" are "Mandeln". A product described the same way gets 5 more ("Gehackte Tomaten" for "gehackte Tomaten"), and a product described in a way the ingredient isn't gets at most 70 (5 less for each such word), so it's only suggested ("Gehackte Tomaten" for "Tomaten").
 
 | Score | Rule | Example |
 |-------|------|---------|
 | 110+ | The name, made more specific by words of the note | "Thymian (getrockneter)" → "Thymian, getrocknet" |
 | 100 | The same name | "Champignons" → "Champignon", "Eier" → "Ei" |
-| 70–90 | All words of the product appear in the ingredient | "süße Sahne" → "Sahne" |
-| 55 | The product is the end of a compound word | "Schweineschnitzel" → "Schnitzel" |
-| 40–55 | The product is more specific than the ingredient | "Thymian" → "Thymian frisch", "Mehl" → "Weizenmehl" |
+| 200 | The person chose the product for the same ingredient before (`productAliases`) | "Spitzpaprika" → "Gelbe Paprika" |
+| 100 | A compound of the product and a portion (`unitParts`) | "Knoblauchzehe" → "Knoblauch", "Lorbeer" → "Lorbeerblätter" |
+| 70–95 | All words of the product appear in the ingredient; 5 more when it has the ingredient's last (main) word | "saure Sahne" → "Sahne", "bread flour" → "Flour", not "Bread" |
+| 85 | A compound of the product and something made from it (`likelyParts`) | "Lachsfilet" → "Lachs", "Zitronensaft" → "Zitronen" |
+| 55 | The product, or its stem, is the end of a compound word | "Schweineschnitzel" → "Schnitzel", "Gemüsezwiebel" → "Zwiebeln" |
+| 50 | The product is made from the ingredient | "Zitrone" → "Zitronensaft" |
+| 40–55 | The product is more specific than the ingredient (also any oil for "Öl") | "Thymian" → "Thymian frisch", "Mehl" → "Weizenmehl" |
 | 40 | A typo (1 letter from 5 letters on, 2 from 8 on) | "Jogurt" → "Joghurt" |
 
-The best candidate is selected. From 100 on it's an exact match; below, it's *suggested*: the row says "Suggested", and the form shows the reason and the other candidates (*Similar products*). Selecting a product, also the suggested one, makes it the person's choice. Grocy requires a product for every ingredient. Ingredients without one are shown, but not saved, and the form footer counts them.
+The best candidate is selected. From 100 on it's an exact match; below, it's *suggested*: the row says "Suggested", and the form shows the reason and the other candidates (*Similar products*). Selecting a product, also the suggested one, makes it the person's choice; after saving, these choices are remembered (`RecipeImportProductAliases`). Grocy requires a product for every ingredient. Ingredients without one are shown, but not saved, and the form footer counts them. Things that aren't kept in stock (`isNonProduct`: "Wasser", "Fett für die Form", "plastic wrap") start out not included, unless a product has exactly their name.
 
 **Quantity units.** `quantityUnitMatch(for:knownUnit:)` matches, as exact: a unit's name or plural name; any spelling of the same `KnownIngredientUnit` ("g" finds "Gramm" or "Grams", "EL" finds "Esslöffel" or "Tablespoon"); a word of the unit's name ("g" finds "Gramm (g)"). As suggested: the same stem ("Dosen" finds "Dose") or, for unknown units, an abbreviation of the name. When several units fit ("Pck." fits Grocy's default "Pack" and the household's "Packung"), the one the product can use comes first: its own units and those that convert to its stock unit, then the units other products use (`preferredUnits(for:)`). The same goes for the unit for pieces.
 
@@ -58,7 +67,7 @@ Ingredients whose names match no product (`needsIntelligenceMatch`) are offered 
 
 While the person looks at an ingredient without a product, `RecipeImportIngredientFormView` already asks Apple Intelligence for the location, product group and quantity unit of the product to create (`ProductPropertySuggester`, with the recipe line as a hint for the unit). *Create product* passes the suggester to `MDProductFormView`, which fills in the suggestions as they arrive and shows the progress while they don't.
 
-When the unit exists but can't be converted to the product's stock unit (`needsUnitConnection(_:product:)`, e.g. "Bund" for parsley stocked in pieces), only "any amount in stock" can be checked. The form then offers *Connect “Bund” to “Petersilie”*, which adds a product-specific conversion (`productID` set, from the unit to the stock unit) and applies the unit rules again (`unitChanged`), so the amount is checked against the stock. Creating a unit leads straight to this step, as a new unit has no conversions yet.
+When the unit exists but can't be converted to the product's stock unit (`needsUnitConnection(_:product:)`, e.g. "Bund" for parsley stocked in pieces), only "any amount in stock" can be checked. The form then offers *Connect “Bund” to “Petersilie”*, which adds a product-specific conversion (`productID` set, from the unit to the stock unit) and applies the unit rules again (`unitChanged`), so the amount is checked against the stock. Creating a unit leads straight to this step, as a new unit has no conversions yet. *Connect units* in the import form (`unitConnections(in:)`, `RecipeImportConnectUnitsView`) does this for all such units of the recipe at once, one conversion per product and unit. Its factor is estimated where possible (`suggestedFactor(for:quID:product:)`): from the other amount on the website ("2 EL (30 g)": 15 g), or 15 and 5 for a tablespoon and teaspoon of a product stocked in grams or milliliters. After new conversions are loaded, `refreshConversions(in:)` applies the unit rules again.
 
 **Amounts.** Grocy stores an ingredient's amount in the product's *stock* unit. `qu_id` is only the unit the amount is shown in. So:
 - Without a unit ("3 eggs"), the product's consume unit is used. When that unit measures (`KnownIngredientUnit.isMeasure`, e.g. grams), the amount counts pieces ("1 Zwiebel" isn't "1 Gram"), so the quantity unit for pieces is used. Without one, the amount goes into *Variable amount* and only "any amount in stock" is checked.
@@ -67,11 +76,12 @@ When the unit exists but can't be converted to the product's stock unit (`needsU
 - A vague quantity without a number ("n. B. Salz", kept as `vagueAmount`) becomes the *Variable amount*.
 - With a convertible unit, the amount is converted to the stock unit when saving.
 - Without a conversion, a missing amount, or an unknown unit ("1 pinch of salt"), *Only check if any amount is in stock* is turned on. The amount is then kept as entered, and the original text goes into *Variable amount*.
+- When the written unit can't be converted but the line's other amount can (`alternativeQuantity`, "1 Dose (400 g) Tomaten" for tomatoes in grams), the other amount is used, and the written one becomes the *Variable amount* ("1 Dose").
 - Ranges ("2-3") use the upper bound as the amount and keep the text as *Variable amount*.
 
-**Several ingredients in one line.** `IngredientLineParser.split(_:language:)` splits a name at the word for "and" of the recipe's language (`conjunctions(for:)`, for every app language that separates words with spaces) and at "&" and "+". The language is recognized from the ingredient lines with `NLLanguageRecognizer` (`language(of:)`) and kept in the draft. Without a recognized language, only the unambiguous words of all languages are used ("und", "and", "och", not "e" or "en"). Parts without their own amount get the line's amount and unit: "2 EL Öl und Essig" becomes "2 EL Öl" and "2 EL Essig", "n. B. Salz und Pfeffer" becomes "n. B. Salz" and "n. B. Pfeffer"; the note applies to all of them. Lines are split when loading (`splitAutomatically(_:language:)`), unless a product has the whole name; those can still be split with the *Split* swipe or context menu action (`split(ingredientID:in:)`). "oder"/"or" isn't split, as it names alternatives.
+**Several ingredients in one line.** `IngredientLineParser.split(_:language:)` splits a name at the word for "and" of the recipe's language (`conjunctions(for:)`, for every app language that separates words with spaces) and at "&" and "+". The language is recognized from the ingredient lines with `NLLanguageRecognizer` (`language(of:)`) and kept in the draft. Short lists are often taken for another language, so when it's neither German nor English, the units decide ("EL" or "tbsp"). Without a recognized language, only the unambiguous words of all languages are used ("und", "and", "och", not "e" or "en"). Parts without their own amount get the line's amount and unit: "2 EL Öl und Essig" becomes "2 EL Öl" and "2 EL Essig", "n. B. Salz und Pfeffer" becomes "n. B. Salz" and "n. B. Pfeffer"; the note applies to all of them. Lines are split when loading (`splitAutomatically(_:language:)`), unless a product has the whole name; those can still be split with the *Split* swipe or context menu action (`split(ingredientID:in:)`). "oder"/"or" isn't split, as it names alternatives.
 
-**Servings.** These are read from the first number in `recipeYield` ("4 Portionen", "Serves 2-3"). The fallback is 1.
+**Servings.** These are read from the first number in `recipeYield` ("4 Portionen", "Serves 2-3"), times 12 for dozens ("2 dozen cookies"). The fallback is 1.
 
 ## Preparation format
 
@@ -97,11 +107,12 @@ The introduction is the recipe's schema.org `description`. Many sites fill it wi
 1. If *Import picture* is on, it downloads the image, converts it to a JPEG of at most 2000 px (ImageIO, so WebP works too), and uploads it to the `recipepictures` file group. If this fails, the recipe is imported without a picture.
 2. It posts the recipe (`findNextID(.recipes)`) and remembers `createdRecipeID`.
 3. It posts one `recipes_pos` per ingredient to save (`RecipeImportMapper.recipePos(for:id:recipeID:)`). Each saved ingredient is marked as saved, so if some fail, the person can fix them and save again without creating a duplicate recipe or ingredient.
-4. It resyncs `.recipes` and `.recipes_pos`.
+4. It resyncs `.recipes` and `.recipes_pos`, and remembers the products the person chose.
 
 ## Extending
 
 - **New unit spellings:** add them to `KnownIngredientUnit` (aliases or UN/CEFACT codes), then add a test case in `RecipeImportTests`.
+- **Synonyms, descriptive words, parts, non-products:** add them to `IngredientVocabulary`. A name may be in only one synonym group; put German and English names of a product in the same group.
 - **Vague quantities** ("nach Belieben", "to taste") are listed in `IngredientLineParser.vagueQuantities`. They become the note.
 - **More schema.org fields:** `JSONParsedRecipe` already parses times, nutrition, diets, keywords, rating and video. The draft doesn't use them yet.
 - When a page has no recipe, call `RecipeParser.diagnose(html:)` to find the reason.

@@ -46,6 +46,10 @@ struct RecipeImportView: View {
     @State private var errorMessage: String? = nil
     /// Set once the recipe exists on the server, so a failed ingredient doesn't lead to a second recipe.
     @State private var createdRecipeID: Int? = nil
+    /// The units to connect in "Connect units", or `nil` while it isn't shown.
+    @State private var unitConnections: [RecipeImportUnitConnection]? = nil
+    /// The products the person chose for ingredients of earlier imports.
+    @State private var productAliases = RecipeImportProductAliases.load()
 
     @FocusState private var isURLFieldFocused: Bool
 
@@ -60,7 +64,7 @@ struct RecipeImportView: View {
     }
 
     private var mapper: RecipeImportMapper {
-        RecipeImportMapper(products: mdProducts, quantityUnits: mdQuantityUnits, conversions: mdQuantityUnitConversions)
+        RecipeImportMapper(products: mdProducts, quantityUnits: mdQuantityUnits, conversions: mdQuantityUnitConversions, productAliases: productAliases)
     }
 
     private func checkNameCorrect() -> Bool {
@@ -253,6 +257,7 @@ struct RecipeImportView: View {
             }
 
             await grocyVM.requestData(objects: [.recipes, .recipes_pos])
+            RecipeImportProductAliases.remember(self.draft?.ingredients.filter(\.isSaved) ?? [], products: mdProducts)
 
             if failedIngredients.isEmpty {
                 isSuccessful = true
@@ -409,6 +414,23 @@ struct RecipeImportView: View {
         .onChange(of: mdQuantityUnits.map(\.id)) {
             fillMissingMatches()
         }
+        // Connected units can be converted now, so Grocy can check the amounts in stock
+        .onChange(of: mdQuantityUnitConversions.map(\.id)) {
+            refreshConversions()
+        }
+        .sheet(
+            isPresented: Binding(get: { unitConnections != nil }, set: { if !$0 { unitConnections = nil } }),
+            content: {
+                if let unitConnections {
+                    NavigationStack {
+                        RecipeImportConnectUnitsView(connections: unitConnections)
+                    }
+                    #if os(macOS)
+                        .presentationSizing(.form)
+                    #endif
+                }
+            }
+        )
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button(role: .cancel, action: finishForm)
@@ -465,6 +487,12 @@ struct RecipeImportView: View {
                 }
             }
         )
+    }
+
+    private func refreshConversions() {
+        guard var updatedDraft = draft else { return }
+        mapper.refreshConversions(in: &updatedDraft)
+        draft = updatedDraft
     }
 
     private func fillMissingMatches() {
@@ -610,6 +638,25 @@ struct RecipeImportView: View {
                 if checkCount > 0 {
                     Text("\(checkCount) ingredients have a suggested product or unit. Check them before saving.")
                 }
+            }
+        }
+
+        let connections = mapper.unitConnections(in: draft.wrappedValue)
+        if !connections.isEmpty {
+            Section {
+                Button(
+                    action: {
+                        unitConnections = connections
+                    },
+                    label: {
+                        Label("Connect units", systemImage: MySymbols.connectUnit)
+                    }
+                )
+                .disabled(isProcessing || createdRecipeID != nil && draft.wrappedValue.ingredientsToSave.isEmpty)
+            } footer: {
+                Text(
+                    "\(connections.count) units can't be converted to the stock unit of their product yet, so Grocy only checks whether any amount is in stock. Connect them to check the amounts."
+                )
             }
         }
 
