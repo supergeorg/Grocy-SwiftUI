@@ -46,6 +46,8 @@ enum RecipesLayout: String {
     case list
     /// Cards with a large picture, in at least two columns.
     case gallery
+    /// A table with Grocy web's columns (experimental, only on the Mac).
+    case table
 
     /// The list in compact width, where the screen is narrow; the gallery in regular width and on Mac, where there's room for pictures.
     /// From the size class rather than the device, so the inner display of iPhone Duo gets the gallery.
@@ -74,8 +76,16 @@ struct RecipesView: View {
     @AppStorage("RecipesView.layout") private var storedLayout: RecipesLayout?
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     private var layout: RecipesLayout {
-        storedLayout ?? RecipesLayout.defaultLayout(for: horizontalSizeClass)
+        #if os(iOS)
+            // The table is only offered on the Mac.
+            if storedLayout == .table { return RecipesLayout.defaultLayout(for: horizontalSizeClass) }
+        #endif
+        return storedLayout ?? RecipesLayout.defaultLayout(for: horizontalSizeClass)
     }
+    #if os(macOS)
+        /// The recipe the table opens.
+        @State private var openedRecipe: Recipe?
+    #endif
     /// Width of the gallery, to fit as many columns as possible.
     @State private var galleryWidth: CGFloat = 0
 
@@ -162,9 +172,33 @@ struct RecipesView: View {
         return Array(repeating: GridItem(.flexible(), spacing: Spacing.medium, alignment: .top), count: count)
     }
 
+    #if os(macOS)
+        /// The recipes as a table (experimental), with the same filters and search as the list.
+        private var recipesTable: some View {
+            RecipesTableView(
+                items: filteredRecipes.map { RecipesTableItem(recipe: $0, fulfillment: fulfillment(for: $0)) },
+                sortOption: $sortOption,
+                sortOrder: sortOrder,
+                setSortOrder: setSortOrder,
+                recipe: { id in recipes.first(where: { $0.id == id }) },
+                onOpen: { recipe in openedRecipe = recipe }
+            )
+            .navigationDestination(item: $openedRecipe) { recipe in
+                RecipeView(initialRecipe: recipe)
+            }
+        }
+    #endif
+
     @ViewBuilder
     private var recipesContent: some View {
         switch layout {
+        case .table:
+            #if os(macOS)
+                recipesTable
+            #else
+                // The table is only offered on the Mac.
+                EmptyView()
+            #endif
         case .list:
             List {
                 ForEach(filteredRecipes, id: \.id) { recipe in
@@ -299,6 +333,10 @@ struct RecipesView: View {
                 .tag(RecipesLayout.list)
             Label("Gallery", systemImage: MySymbols.layoutGallery)
                 .tag(RecipesLayout.gallery)
+            #if os(macOS)
+                Label("Table (experimental)", systemImage: MySymbols.tableColumn)
+                    .tag(RecipesLayout.table)
+            #endif
         }
         #if os(macOS)
             // A menu picker in the macOS toolbar shows an empty title; a segmented control with symbols is the Mac's usual view switcher (like Finder).

@@ -24530,6 +24530,16 @@
         }
       }
     },
+    "Costs per serving" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kosten pro Portion"
+          }
+        }
+      }
+    },
     "Couldn't copy the product" : {
 
     },
@@ -65933,6 +65943,16 @@
     },
     "Required" : {
 
+    },
+    "Requirements fulfilled" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bedarf im Bestand"
+          }
+        }
+      }
     },
     "Reschedule next execution" : {
       "localizations" : {

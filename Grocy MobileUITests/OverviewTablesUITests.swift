@@ -7,6 +7,11 @@
 
 import XCTest
 
+#if os(macOS)
+    import AppKit
+    import CoreText
+#endif
+
 /// The shopping list, the chores, tasks and batteries overviews and the master data lists as tables on the Mac
 /// (experimental), against a local Grocy test server (see `GrocyUITestCase`).
 final class OverviewTablesUITests: GrocyUITestCase {
@@ -300,6 +305,116 @@ final class OverviewTablesUITests: GrocyUITestCase {
                 "A product without a picture has the icon."
             )
             attachScreenshot(of: app, named: "Product picture icon")
+        }
+
+        /// The equipment table opens an item's instruction manual with a double click and edits it from the context menu.
+        @MainActor
+        func testEquipmentTable() async throws {
+            let suffix = UUID().uuidString.prefix(8)
+            let name = "UI test equipment \(suffix)"
+            let fileName = "ui-test-manual-\(suffix).pdf"
+            let fileURL = try XCTUnwrap(URL(string: "\(serverURL)/api/files/equipmentmanuals/\(Data(fileName.utf8).base64EncodedString())"))
+            var upload = URLRequest(url: fileURL)
+            upload.httpMethod = "PUT"
+            upload.setValue(apiKey, forHTTPHeaderField: "GROCY-API-KEY")
+            upload.setValue("application/octet-stream", forHTTPHeaderField: "Content-Type")
+            upload.httpBody = try manualPDF(text: "Manual \(suffix)")
+            let (_, uploadResponse) = try await URLSession.shared.data(for: upload)
+            XCTAssertEqual((uploadResponse as? HTTPURLResponse)?.statusCode, 204, "The manual wasn't uploaded.")
+            addTeardownBlock { [apiKey] in
+                var delete = URLRequest(url: fileURL)
+                delete.httpMethod = "DELETE"
+                delete.setValue(apiKey, forHTTPHeaderField: "GROCY-API-KEY")
+                _ = try? await URLSession.shared.data(for: delete)
+            }
+            _ = try await createObject("equipment", ["name": name, "instruction_manual_file_name": fileName])
+
+            let app = launchApp(macLayout: "table")
+            openSidebarEntry("Equipment", in: app)
+            let table = showTable(in: app)
+            // The name's text: the outline row itself isn't hittable.
+            let row = table.staticTexts.matching(NSPredicate(format: "value CONTAINS %@ OR label CONTAINS %@", name, name)).firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: 15), "The equipment isn't shown.\n\(table.debugDescription)")
+            attachScreenshot(of: app, named: "Equipment table")
+
+            // The context menu edits the equipment in a sheet.
+            row.rightClick()
+            let edit = app.menuItems["Edit"].firstMatch
+            XCTAssertTrue(edit.waitForExistence(timeout: 5), "No \"Edit\" in the context menu.\n\(app.debugDescription)")
+            edit.click()
+            let sheet = app.sheets.firstMatch
+            XCTAssertTrue(sheet.waitForExistence(timeout: 10), "The form didn't open.\n\(app.debugDescription)")
+            attachScreenshot(of: app, named: "Equipment form from the table")
+            let cancel = sheet.buttons["Cancel"].firstMatch
+            XCTAssertTrue(cancel.waitForExistence(timeout: 5), "The form has no Cancel button.\n\(sheet.debugDescription)")
+            cancel.click()
+            XCTAssertTrue(sheet.waitForNonExistence(timeout: 10), "The form didn't close.")
+
+            // A double click shows the details with the manual.
+            row.doubleClick()
+            let section = app.descendants(matching: .any).matching(
+                NSPredicate(format: "label == %@ OR value == %@", "Instruction manual", "Instruction manual")
+            ).firstMatch
+            XCTAssertTrue(section.waitForExistence(timeout: 15), "The details didn't open.\n\(app.debugDescription)")
+            let manualText = app.descendants(matching: .any).matching(
+                NSPredicate(format: "value CONTAINS %@ OR label CONTAINS %@", "Manual \(suffix)", "Manual \(suffix)")
+            ).firstMatch
+            let shown = manualText.waitForExistence(timeout: 15)
+            attachScreenshot(of: app, named: "Equipment details from the table")
+            XCTAssertTrue(shown, "The manual isn't shown.\n\(app.debugDescription)")
+        }
+
+        /// A one-page PDF with a line of text, as an instruction manual.
+        private func manualPDF(text: String) throws -> Data {
+            let data = NSMutableData()
+            var box = CGRect(x: 0, y: 0, width: 595, height: 842)
+            let consumer = try XCTUnwrap(CGDataConsumer(data: data as CFMutableData))
+            let context = try XCTUnwrap(CGContext(consumer: consumer, mediaBox: &box, nil))
+            context.beginPDFPage(nil)
+            let line = CTLineCreateWithAttributedString(
+                NSAttributedString(string: text, attributes: [.font: NSFont.systemFont(ofSize: 36)])
+            )
+            context.textPosition = CGPoint(x: 72, y: 700)
+            CTLineDraw(line, context)
+            context.endPDFPage()
+            context.closePDF()
+            return data as Data
+        }
+
+        /// The recipes table shows Grocy web's columns, and a double click opens the recipe.
+        @MainActor
+        func testRecipesTable() async throws {
+            let suffix = UUID().uuidString.prefix(8)
+            let name = "UI test recipe \(suffix)"
+            let productID = try await createObject(
+                "products",
+                ["name": "UI test product \(suffix)", "location_id": 2, "qu_id_purchase": 2, "qu_id_stock": 2, "qu_id_consume": 2, "qu_id_price": 2]
+            )
+            let recipeID = try await createObject("recipes", ["name": name, "base_servings": 1, "desired_servings": 1])
+            _ = try await createObject("recipes_pos", ["recipe_id": recipeID, "product_id": productID, "amount": 1, "qu_id": 2])
+
+            let app = launchApp(macLayout: "table")
+            openSidebarEntry("Recipes", in: app)
+            let table = app.tables.firstMatch
+            XCTAssertTrue(table.waitForExistence(timeout: 15), "No recipes table.\n\(app.debugDescription)")
+            for header in ["Name", "Due score", "Requirements fulfilled"] {
+                XCTAssertTrue(
+                    table.buttons[header].firstMatch.waitForExistence(timeout: 5) || table.staticTexts[header].firstMatch.exists,
+                    "No column \"\(header)\".\n\(table.debugDescription)"
+                )
+            }
+            let row = table.tableRows.containing(NSPredicate(format: "value CONTAINS %@ OR label CONTAINS %@", name, name)).firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: 15), "The recipe isn't shown.\n\(table.debugDescription)")
+            let status = row.descendants(matching: .any).matching(
+                NSPredicate(format: "value BEGINSWITH %@ OR label BEGINSWITH %@", "Not enough in stock", "Not enough in stock")
+            ).firstMatch
+            XCTAssertTrue(status.waitForExistence(timeout: 10), "The requirements aren't shown.\n\(row.debugDescription)")
+            attachScreenshot(of: app, named: "Recipes table")
+
+            row.doubleClick()
+            let ingredients = element(in: app, labelContaining: "UI test product \(suffix)")
+            XCTAssertTrue(ingredients.waitForExistence(timeout: 15), "The recipe didn't open.\n\(app.debugDescription)")
+            attachScreenshot(of: app, named: "Recipe from the table")
         }
 
         /// The products table merges a product into another one, from the kept product's context menu.
