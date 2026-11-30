@@ -68,7 +68,7 @@ import XCTest
                 let sheet = app.sheets.firstMatch
                 XCTAssertTrue(sheet.waitForExistence(timeout: 10), "\(title): no sheet in round \(round).\n\(app.debugDescription)")
                 let sheetTitle = sheet.descendants(matching: .any).matching(NSPredicate(format: "value == %@ OR label == %@", title, title)).firstMatch
-                XCTAssertTrue(sheetTitle.waitForExistence(timeout: 5), "\(title): wrong sheet.\n\(sheet.debugDescription)")
+                XCTAssertTrue(sheetTitle.waitForExistence(timeout: 5), "\(title): wrong sheet in round \(round).\n\(sheet.debugDescription)")
                 if round == 1 {
                     attachScreenshot(of: app, named: title)
                 }
