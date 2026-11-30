@@ -28,6 +28,11 @@ struct RecipeImportIngredientRowView: View {
             Text(ingredient.line.originalText)
                 .strikethrough(!ingredient.isIncluded)
                 .foregroundStyle(ingredient.isIncluded ? .primary : .secondary)
+            if let translatedName = ingredient.translatedName {
+                Label("Translated: \(translatedName)", systemImage: MySymbols.translate)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
 
             VStack(alignment: .leading, spacing: Spacing.hairline) {
                 if ingredient.isSaved {

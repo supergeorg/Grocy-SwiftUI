@@ -50,3 +50,56 @@ struct IngredientLineLanguageTests {
         #expect(KnownIngredientUnit.clove.names(in: "pl").singular == "Clove")
     }
 }
+
+@MainActor
+@Suite("Matching and translating ingredients in other languages")
+struct RecipeImportLanguageMatchingTests {
+    private func mapper(products: [String]) -> RecipeImportMapper {
+        RecipeImportMapper(
+            products: products.enumerated().map { MDProduct(id: $0.offset + 1, name: $0.element, quIDPurchase: 1, quIDStock: 1, quIDConsume: 1) },
+            quantityUnits: [MDQuantityUnit(id: 1, name: "Gramm", namePlural: "Gramm")],
+            conversions: []
+        )
+    }
+
+    @Test(
+        "Descriptive words are recognized by their word class",
+        arguments: [
+            ("200 g d'amandes hachées", "fr", "Amandes"),
+            ("2 oignons émincés finement", "fr", "Oignons"),
+            ("100 g de almendras picadas", "es", "Almendras"),
+        ]
+    )
+    func descriptiveWords(text: String, language: String, product: String) {
+        let mapper = mapper(products: [product, "Farine", "Harina"])
+        let line = IngredientLineParser.parse(text, language: language)
+        let best = mapper.productCandidates(for: line.name, note: line.note, language: language).first
+        #expect(best?.product.name == product)
+    }
+
+    @Test("A translated name links the product in the household's language")
+    func appliesTranslation() {
+        var mapper = mapper(products: ["Olivenöl", "Mehl", "Salz"])
+        mapper.recipeLanguage = "fr"
+        let ingredients = ["2 c. à s. d'huile d'olive", "1 pincée de sel"].map {
+            mapper.ingredient(from: IngredientLineParser.parse($0, language: "fr"))
+        }
+        var draft = RecipeImportDraft(
+            name: "Test",
+            baseServings: 2,
+            preparationHTML: "",
+            steps: [],
+            imageURL: nil,
+            importPicture: false,
+            sourceURL: nil,
+            ingredients: ingredients,
+            language: "fr"
+        )
+        #expect(draft.ingredients[0].productID == nil)
+        mapper.applyTranslations([ingredients[0].id: "Olivenöl", ingredients[1].id: "eine Prise Salz"], to: &draft)
+        #expect(draft.ingredients[0].productID == 1)
+        #expect(draft.ingredients[0].translatedName == "Olivenöl")
+        #expect(draft.ingredients[0].productName == "Olivenöl")
+        #expect(draft.ingredients[1].productID == 3)
+    }
+}

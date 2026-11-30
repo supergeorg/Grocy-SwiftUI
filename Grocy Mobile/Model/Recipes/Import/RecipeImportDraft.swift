@@ -64,6 +64,13 @@ struct ImportedIngredient: Identifiable, Hashable {
     /// The name and plural name to suggest when the person creates a quantity unit for the line's unit.
     var newUnitName: String = ""
     var newUnitNamePlural: String = ""
+    /// The name translated into the household's language, when the recipe is in another language.
+    var translatedName: String? = nil
+
+    /// The name to look for products by and to create a product with: the translated name, or the name on the website.
+    var productName: String {
+        translatedName ?? line.name
+    }
 
     /// `true` when the website names a unit ("1 Bund") that no Grocy quantity unit matches.
     var hasUnmatchedUnit: Bool {
@@ -75,7 +82,7 @@ struct ImportedIngredient: Identifiable, Hashable {
             && lhs.quID == rhs.quID && lhs.note == rhs.note && lhs.ingredientGroup == rhs.ingredientGroup
             && lhs.variableAmount == rhs.variableAmount && lhs.onlyCheckSingleUnitInStock == rhs.onlyCheckSingleUnitInStock
             && lhs.isSaved == rhs.isSaved && lhs.productMatch == rhs.productMatch && lhs.unitMatch == rhs.unitMatch
-            && lhs.newUnitName == rhs.newUnitName && lhs.newUnitNamePlural == rhs.newUnitNamePlural
+            && lhs.newUnitName == rhs.newUnitName && lhs.newUnitNamePlural == rhs.newUnitNamePlural && lhs.translatedName == rhs.translatedName
     }
 
     func hash(into hasher: inout Hasher) {
@@ -208,7 +215,11 @@ struct RecipeImportMapper {
             var ingredient = draft.ingredients[index]
             var changed = false
             if ingredient.productID == nil, ingredient.productMatch == .none,
-                let match = productCandidates(for: ingredient.line.name, note: ingredient.line.note, language: draft.language).first
+                let match = productCandidates(
+                    for: ingredient.productName,
+                    note: ingredient.line.note,
+                    language: ingredient.translatedName == nil ? draft.language : householdLanguage
+                ).first
             {
                 ingredient.productID = match.product.id
                 ingredient.productMatch = match.quality

@@ -53,7 +53,7 @@ struct RecipeImportIngredientFormView: View {
 
     /// Products with a similar name, best first.
     private var productCandidates: [ProductMatchCandidate] {
-        let candidates = mapper.productCandidates(for: ingredient.line.name, note: ingredient.line.note)
+        let candidates = mapper.productCandidates(for: ingredient.productName, note: ingredient.line.note)
         // A product from Apple Intelligence has a different name, so it's listed first to confirm it with one tap
         if ingredient.productMatch == .intelligence, let product, !candidates.contains(where: { $0.product.id == product.id }) {
             return [ProductMatchCandidate(product: product, score: 0)] + candidates
@@ -75,7 +75,7 @@ struct RecipeImportIngredientFormView: View {
     /// Starts Apple Intelligence on the properties of the product to create, unless they're ready or being prepared.
     private func prepareProductSuggestions() {
         guard ProductPropertySuggester.isEnabled, showsCreateProduct, ingredient.productID == nil || ingredient.productMatch.needsCheck,
-            !productSuggester.isRunning, !productSuggester.isFinished(for: ingredient.line.name)
+            !productSuggester.isRunning, !productSuggester.isFinished(for: ingredient.productName)
         else { return }
         // Presets of the user settings are already filled in by the product form
         let userSettings = userSettingsList.first
@@ -84,7 +84,7 @@ struct RecipeImportIngredientFormView: View {
         if let productGroupID = userSettings?.productPresetsProductGroupID, productGroupID != -1 { skipping.insert(.productGroup) }
         if let quantityUnitID = userSettings?.productPresetsQuID, quantityUnitID != -1 { skipping.insert(.quantityUnit) }
         productSuggester.start(
-            productName: ingredient.line.name,
+            productName: ingredient.productName,
             locations: mdLocations,
             productGroups: mdProductGroups,
             quantityUnits: mdQuantityUnits,
@@ -138,6 +138,10 @@ struct RecipeImportIngredientFormView: View {
             Section {
                 Text(ingredient.line.originalText)
                     .textSelection(.enabled)
+                if let translatedName = ingredient.translatedName {
+                    Label("Translated: \(translatedName)", systemImage: MySymbols.translate)
+                        .foregroundStyle(.secondary)
+                }
             } header: {
                 Text("On the website")
             }
@@ -221,7 +225,7 @@ struct RecipeImportIngredientFormView: View {
             NavigationStack {
                 MDProductFormView(
                     userSettings: userSettingsList.first,
-                    productName: ingredient.line.name,
+                    productName: ingredient.productName,
                     createdProductID: $createdProductID,
                     suggester: productSuggester
                 )
@@ -309,8 +313,8 @@ struct RecipeImportIngredientFormView: View {
                         // the product form shows its progress and what it filled in.
                         Label {
                             VStack(alignment: .leading, spacing: Spacing.hairline) {
-                                Text("Create product “\(ingredient.line.name)”")
-                                if productSuggester.isFinished(for: ingredient.line.name), productSuggester.suggestions != ProductPropertySuggestions() {
+                                Text("Create product “\(ingredient.productName)”")
+                                if productSuggester.isFinished(for: ingredient.productName), productSuggester.suggestions != ProductPropertySuggestions() {
                                     Text("With suggestions from Apple Intelligence")
                                         .font(.caption)
                                         // Gray: the button's own secondary style would tint it.
