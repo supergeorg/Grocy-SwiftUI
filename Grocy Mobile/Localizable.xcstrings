@@ -41214,6 +41214,16 @@
         }
       }
     },
+    "Failed data" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fehlgeschlagene Daten"
+          }
+        }
+      }
+    },
     "Failed to read the reminders." : {
 
     },
@@ -70234,6 +70244,16 @@
         }
       }
     },
+    "Show failed data" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fehlgeschlagene Daten anzeigen"
+          }
+        }
+      }
+    },
     "Show in sidebar menu" : {
       "localizations" : {
         "ca" : {
@@ -76529,6 +76549,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die auf diesem Gerät gespeicherten Daten werden gelöscht. Du kannst dich jederzeit wieder anmelden."
+          }
+        }
+      }
+    },
+    "The due date is earlier than the next due date in stock (%@)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Fälligkeitsdatum ist früher als das nächste Fälligkeitsdatum im Bestand (%@)."
           }
         }
       }

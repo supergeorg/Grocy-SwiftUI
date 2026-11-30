@@ -47,7 +47,6 @@ struct AppTabNavigation: View {
 
     @AppStorage("tabSelection") private var tabSelection: TabNavigationItem = .stockOverview
     @AppStorage("appTabCustomization") private var appTabCustomization: TabViewCustomization
-    @AppStorage("devMode") private var devMode: Bool = false
 
     @AppStorage("enableQuickScan") var enableQuickScan: Bool = true
     @AppStorage("enableStockOverview") var enableStockOverview: Bool = true

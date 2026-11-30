@@ -54,7 +54,6 @@ struct ConsumeProductView: View {
     @Environment(\.grocyFeatures) private var features
 
     @AppStorage("localizationKey") var localizationKey: String = "en"
-    @AppStorage("devMode") private var devMode: Bool = false
 
     @State private var firstAppear: Bool = true
     @State private var actionPending: Bool = true

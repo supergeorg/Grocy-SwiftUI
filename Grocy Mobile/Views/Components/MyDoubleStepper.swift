@@ -32,13 +32,17 @@ struct MyDoubleStepper: View {
     var currencySymbol: String?
 
     var formatter: NumberFormatter {
-        let f = NumberFormatter()
+        let autoDecimalSeparator = currencySymbol != nil && userSettings?.stockAutoDecimalSeparatorPrices == true
+        let f = autoDecimalSeparator ? AutoDecimalSeparatorFormatter() : NumberFormatter()
         f.allowsFloats = true
         if let currencySymbol = currencySymbol {
             f.numberStyle = .currency
             f.isLenient = true
             f.currencySymbol = currencySymbol
             f.maximumFractionDigits = userSettings?.stockDecimalPlacesPricesInput ?? 2
+            if autoDecimalSeparator {
+                f.minimumFractionDigits = f.maximumFractionDigits
+            }
         } else {
             f.numberStyle = .decimal
             f.maximumFractionDigits = userSettings?.stockDecimalPlacesAmounts ?? 2
@@ -141,13 +145,17 @@ struct MyDoubleStepperOptional: View {
     var currencySymbol: String?
 
     var formatter: NumberFormatter {
-        let f = NumberFormatter()
+        let autoDecimalSeparator = currencySymbol != nil && userSettings?.stockAutoDecimalSeparatorPrices == true
+        let f = autoDecimalSeparator ? AutoDecimalSeparatorFormatter() : NumberFormatter()
         f.allowsFloats = true
         if let currencySymbol = currencySymbol {
             f.numberStyle = .currency
             f.isLenient = true
             f.currencySymbol = currencySymbol
             f.maximumFractionDigits = userSettings?.stockDecimalPlacesPricesInput ?? 2
+            if autoDecimalSeparator {
+                f.minimumFractionDigits = f.maximumFractionDigits
+            }
         } else {
             f.numberStyle = .decimal
             f.maximumFractionDigits = userSettings?.stockDecimalPlacesAmounts ?? 2

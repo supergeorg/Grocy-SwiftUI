@@ -12,9 +12,8 @@ struct ServerProblemView: View {
     /// Large illustration symbol that still follows the text size (Dynamic Type).
     @ScaledMetric(relativeTo: .largeTitle) private var symbolSize: CGFloat = 100
 
-    @AppStorage("devMode") private var devMode: Bool = false
-
     @State private var isLoading: Bool = false
+    @State private var showsFailedData: Bool = false
 
     var isCompact: Bool = false
 
@@ -96,17 +95,35 @@ struct ServerProblemView: View {
             // System glass style: handles pressed and disabled states and keeps the label legible.
             .buttonStyle(.glassProminent)
             .controlSize(.large)
-            if devMode {
-                List {
-                    ForEach(grocyVM.failedToLoadObjects.sorted(by: { $0.rawValue < $1.rawValue }), id: \.self) { object in
-                        Text(object.rawValue)
-                    }
-                    ForEach(grocyVM.failedToLoadAdditionalObjects.sorted(by: { $0.rawValue < $1.rawValue }), id: \.self) { additionalObject in
-                        Text(additionalObject.rawValue)
-                    }
+            if !failedDataNames.isEmpty {
+                Button("Show failed data", systemImage: MySymbols.info) {
+                    showsFailedData = true
+                }
+                .popover(isPresented: $showsFailedData) {
+                    failedDataList
                 }
             }
         }
+    }
+
+    /// The API names of the data that failed to load, for a closer look at the problem.
+    private var failedDataNames: [String] {
+        (grocyVM.failedToLoadObjects.map(\.rawValue) + grocyVM.failedToLoadAdditionalObjects.map(\.rawValue)).sorted()
+    }
+
+    private var failedDataList: some View {
+        NavigationStack {
+            List(failedDataNames, id: \.self) { name in
+                Text(name)
+                    .monospaced()
+            }
+            .navigationTitle("Failed data")
+            #if os(iOS)
+                .navigationBarTitleDisplayMode(.inline)
+            #endif
+        }
+        .frame(minWidth: Sizes.failedDataListWidth, minHeight: Sizes.failedDataListHeight)
+        .presentationDetents([.medium, .large])
     }
 
     var compactView: some View {

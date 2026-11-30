@@ -80,6 +80,9 @@ enum Sizes {
     /// Height of the recipe picture above the details (iOS, scaled to the width on narrow screens).
     static let recipeHeaderPictureMaxHeight: CGFloat = 320
     static let popoverFormSize: CGFloat = 500
+    /// The popover with the data that failed to load, on iPad and Mac.
+    static let failedDataListWidth: CGFloat = 260
+    static let failedDataListHeight: CGFloat = 300
     /// Height of the price history chart in the product overview.
     static let priceHistoryChartHeight: CGFloat = 200
     /// Widest line length of the cooking mode's pages, so long steps stay readable on iPad and Mac.
