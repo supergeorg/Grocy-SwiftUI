@@ -103,3 +103,105 @@ struct RecipeImportLanguageMatchingTests {
         #expect(draft.ingredients[1].productID == 3)
     }
 }
+
+@MainActor
+@Suite("Recipe import from the page and between units")
+struct RecipeImportPageTests {
+    @Test(
+        "The author is left out of the name",
+        arguments: [
+            ("Mittelalterliche Rahmfladen von pzychobunny", "pzychobunny", "Mittelalterliche Rahmfladen", "Mittelalterliche Rahmfladen"),
+            ("Pancakes by Jane Doe", "Jane Doe", nil, "Pancakes"),
+            ("Tarte - Marie", "Marie", nil, "Tarte"),
+            ("Quiche lorraine de Chef Simon", nil, "Quiche lorraine", "Quiche lorraine"),
+            ("Bœuf bourguignon", "Chef", "Bœuf bourguignon", "Bœuf bourguignon"),
+            ("Pasta with tomato sauce and basil", nil, "Pasta", "Pasta with tomato sauce and basil"),
+        ] as [(String, String?, String?, String)]
+    )
+    func cleanedName(name: String, author: String?, heading: String?, expected: String) {
+        #expect(RecipeParser.cleanedName(name, author: author, pageHeading: heading) == expected)
+    }
+
+    @Test("Ingredient groups come from the headings between the ingredients")
+    func ingredientGroups() throws {
+        let html = """
+            <html><head><title>Rahmfladen</title></head><body>
+            <h1>Mittelalterliche Rahmfladen</h1><p>Mit Hefe und Mehl.</p>
+            <h2>Zutaten</h2><div>Für <span>1</span> Portion</div>
+            <table><thead><tr><th><h3>Für den Vorteig:</h3></th></tr></thead>
+            <tr><td>10 g</td><td>Hefe</td></tr><tr><td>etwas</td><td>Wasser, lauwarmes</td></tr><tr><td>etwas</td><td>Mehl</td></tr></table>
+            <table><thead><tr><th><h3>Für den Hauptteig:</h3></th></tr></thead>
+            <tr><td>150 g</td><td>Mehl</td></tr><tr><td>1 ½ TL</td><td>Salz</td></tr></table>
+            <table><thead><tr><th><h3>Für den Belag:</h3></th></tr></thead>
+            <tr><td>n. B.</td><td>Crème fraîche</td></tr></table>
+            <h2>Zubereitung</h2><p>Hefe in Wasser auflösen, mit Mehl verrühren. Salz zugeben. Mit Crème fraîche bestreichen.</p>
+            <script type="application/ld+json">{"@context":"https://schema.org","@type":"Recipe","name":"Mittelalterliche Rahmfladen von pzychobunny",
+            "author":{"@id":"#author"},"recipeIngredient":["10 g Hefe","etwas Wasser, lauwarmes","etwas Mehl","150 g Mehl","1.5 TL Salz","n. B. Crème fraîche"]}</script>
+            </body></html>
+            """
+        let recipe = try #require(try RecipeParser.parse(html: html).first)
+        #expect(recipe.name == "Mittelalterliche Rahmfladen")
+        #expect(
+            recipe.ingredientGroups == [
+                "Für den Vorteig", "Für den Vorteig", "Für den Vorteig", "Für den Hauptteig", "Für den Hauptteig", "Für den Belag",
+            ]
+        )
+    }
+
+    @Test("Without headings between the ingredients, there are no groups")
+    func noGroups() throws {
+        let html = """
+            <h2>Ingredients</h2><ul><li>200 g flour</li><li>2 eggs</li></ul><h2>Method</h2><p>Mix the flour and eggs.</p>
+            <script type="application/ld+json">{"@type":"Recipe","name":"Dough","recipeIngredient":["200 g flour","2 eggs"]}</script>
+            """
+        let recipe = try #require(try RecipeParser.parse(html: html).first)
+        #expect(recipe.ingredientGroups == [nil, nil])
+    }
+
+    @Test("A unit the household doesn't have is converted to one that measures the same")
+    func convertsUnits() {
+        let salt = MDProduct(id: 1, name: "Salz", quIDPurchase: 1, quIDStock: 1, quIDConsume: 1)
+        let gram = MDQuantityUnit(id: 1, name: "Gramm", namePlural: "Gramm")
+        let tablespoon = MDQuantityUnit(id: 2, name: "Esslöffel", namePlural: "Esslöffel")
+        let conversion = MDQuantityUnitConversion(id: 1, fromQuID: 2, toQuID: 1, factor: 15, productID: 1)
+        let mapper = RecipeImportMapper(products: [salt], quantityUnits: [gram, tablespoon], conversions: [conversion])
+
+        let ingredient = mapper.ingredient(from: IngredientLineParser.parse("1.5 TL Salz", language: "de"))
+        #expect(ingredient.quID == 2)
+        #expect(ingredient.amount == 0.5)
+        #expect(ingredient.unitMatch == .exact)
+        #expect(!ingredient.onlyCheckSingleUnitInStock)
+        // The amount as written, formatted in the device's language ("1,5 TL" or "1.5 TL")
+        #expect(ingredient.variableAmount.hasSuffix(" TL"))
+
+        // Without a product, the unit is found too
+        let withoutProduct = RecipeImportMapper(products: [], quantityUnits: [gram, tablespoon], conversions: [])
+        let unmatched = withoutProduct.ingredient(from: IngredientLineParser.parse("3 TL Zimt", language: "de"))
+        #expect(unmatched.quID == 2)
+        #expect(unmatched.amount == 1)
+    }
+
+    @Test("Translated names start with a capital letter")
+    func capitalizesTranslations() {
+        var mapper = RecipeImportMapper(
+            products: [MDProduct(id: 1, name: "Gelbe Paprika", quIDPurchase: 1, quIDStock: 1, quIDConsume: 1)],
+            quantityUnits: [MDQuantityUnit(id: 1, name: "Stück", namePlural: "Stück")],
+            conversions: []
+        )
+        mapper.recipeLanguage = "fr"
+        let ingredient = mapper.ingredient(from: IngredientLineParser.parse("1 poivron jaune", language: "fr"))
+        var draft = RecipeImportDraft(
+            name: "Test",
+            baseServings: 1,
+            preparationHTML: "",
+            steps: [],
+            imageURL: nil,
+            importPicture: false,
+            sourceURL: nil,
+            ingredients: [ingredient],
+            language: "fr"
+        )
+        mapper.applyTranslations([ingredient.id: "gelbe Paprika"], to: &draft)
+        #expect(draft.ingredients[0].translatedName == "Gelbe Paprika")
+    }
+}

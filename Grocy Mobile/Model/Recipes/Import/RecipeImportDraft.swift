@@ -115,7 +115,11 @@ struct RecipeImportMapper {
         }
         var mapper = self
         mapper.recipeLanguage = language
-        let lines = parsedLines.flatMap { mapper.splitAutomatically($0, language: language) }
+        // The groups from the page's headings ("Für den Teig"); the parts of a split line stay in its group
+        let groups = recipe.ingredientGroups.count == parsedLines.count ? recipe.ingredientGroups : parsedLines.map { _ in nil }
+        let lines = zip(parsedLines, groups).flatMap { line, group in
+            mapper.splitAutomatically(line, language: language).map { (line: $0, group: group) }
+        }
         let newUnitLanguage = unitLanguage ?? language ?? IngredientUnitLanguage.appLanguage
         let steps = RecipePreparationFormat.steps(from: recipe.recipeInstructions)
         let html = RecipePreparationFormat.html(introduction: recipe.schemaDescription, steps: steps, sourceURL: recipe.url)
@@ -128,7 +132,11 @@ struct RecipeImportMapper {
             imageURL: recipe.image,
             importPicture: recipe.image != nil,
             sourceURL: recipe.url,
-            ingredients: lines.map { mapper.ingredient(from: $0, unitLanguage: newUnitLanguage) },
+            ingredients: lines.map { line, group in
+                var ingredient = mapper.ingredient(from: line, unitLanguage: newUnitLanguage)
+                ingredient.ingredientGroup = group ?? ""
+                return ingredient
+            },
             language: language
         )
     }
@@ -254,12 +262,27 @@ struct RecipeImportMapper {
 
     private func resetUnit(of ingredient: inout ImportedIngredient) {
         let line = ingredient.line
-        // The other amount of the line may have been used for the previous product
-        if let alternative = line.alternativeQuantity, ingredient.amount == alternative.amount, let amount = line.amount {
+        // The other amount of the line, or an amount converted to another unit, may have been used for the previous product
+        if let amount = line.amount, ingredient.amount != amount,
+            line.alternativeQuantity?.amount == ingredient.amount || !ingredient.variableAmount.isEmpty && ingredient.variableAmount == writtenAmount(of: line)
+        {
             ingredient.amount = amount
+            ingredient.variableAmount = ""
         }
         let product = products.first(where: { $0.id == ingredient.productID })
         let match = line.unit.flatMap { quantityUnitMatch(for: $0, knownUnit: line.knownUnit, product: product) }
+
+        // A unit the household doesn't have, or the product can't use, in another unit that measures the same: "1,5 TL" as 0.5 tablespoons
+        let isUsable = match.map { match in product.map { stockAmount(for: ingredient.amount, quID: match.unit.id, product: $0) != nil } ?? true } ?? false
+        if !isUsable, let converted = convertedUnit(for: line, product: product) {
+            ingredient.amount = converted.amount
+            ingredient.quID = converted.unit.id
+            ingredient.unitMatch = .exact
+            ingredient.onlyCheckSingleUnitInStock = false
+            ingredient.variableAmount = writtenAmount(of: line)
+            applyUnitRules(to: &ingredient, product: product, unmatchedUnit: nil, isUnitClear: true)
+            return
+        }
         ingredient.quID = match?.unit.id
         ingredient.unitMatch = match?.quality ?? .none
         ingredient.onlyCheckSingleUnitInStock = false
@@ -301,6 +324,35 @@ struct RecipeImportMapper {
         ingredient.onlyCheckSingleUnitInStock = false
         ingredient.variableAmount = line.unit == nil ? "" : writtenAmount
     }
+
+    /// The amount as written on the website, like "1,5 TL".
+    private func writtenAmount(of line: ParsedIngredientLine) -> String {
+        [line.amountText ?? line.amount?.formattedAmount, line.unit].compactMap { $0 }.joined(separator: " ")
+    }
+
+    /// The written amount in another of the household's units that measure the same, when the written unit has no quantity unit
+    /// or the product can't use it: "1,5 TL" as 0.5 "Esslöffel", "1 cup" as 240 "ml". The system converts the units
+    /// (`Measurement`), so this works with the units' names in any language. The unit closest in size is used,
+    /// and with a product, only units the product can convert to its stock unit.
+    private func convertedUnit(for line: ParsedIngredientLine, product: MDProduct?) -> (unit: MDQuantityUnit, amount: Double)? {
+        guard let amount = line.amount, amount > 0, let knownUnit = line.knownUnit, let dimension = knownUnit.dimension else { return nil }
+        let candidates = KnownIngredientUnit.allCases.compactMap { other -> (unit: MDQuantityUnit, amount: Double)? in
+            guard other != knownUnit, let otherDimension = other.dimension, type(of: otherDimension) == type(of: dimension),
+                let match = quantityUnitMatch(for: other.rawValue, knownUnit: other, product: product), match.quality == .exact
+            else { return nil }
+            let converted = Measurement(value: amount, unit: dimension).converted(to: otherDimension).value
+            let rounded = (converted * Self.convertedAmountPrecision).rounded() / Self.convertedAmountPrecision
+            guard rounded > 0 else { return nil }
+            if let product, stockAmount(for: rounded, quID: match.unit.id, product: product) == nil {
+                return nil
+            }
+            return (match.unit, rounded)
+        }
+        return candidates.min { abs(log($0.amount / amount)) < abs(log($1.amount / amount)) }
+    }
+
+    /// Converted amounts are rounded to three decimals, so 1.5 teaspoons are 0.5 tablespoons, not 0.49999.
+    private static let convertedAmountPrecision = 1000.0
 
     /// The quantity unit for pieces, e.g. "Stück" or "Piece", preferably one the product can use.
     private func pieceUnit(for product: MDProduct) -> MDQuantityUnit? {

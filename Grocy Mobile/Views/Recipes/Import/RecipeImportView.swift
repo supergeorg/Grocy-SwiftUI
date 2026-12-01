@@ -625,13 +625,14 @@ struct RecipeImportView: View {
         }
 
         Section {
-            ForEach(draft.wrappedValue.ingredients) { ingredient in
+            ForEach(Array(draft.wrappedValue.ingredients.enumerated()), id: \.element.id) { index, ingredient in
                 NavigationLink(value: RecipeImportInteraction.editIngredient(id: ingredient.id)) {
                     RecipeImportIngredientRowView(
                         ingredient: ingredient,
                         product: mdProducts.first(where: { $0.id == ingredient.productID }),
                         quantityUnit: mdQuantityUnits.first(where: { $0.id == ingredient.quID }),
-                        isMatching: intelligenceProgress?.currentIngredientID == ingredient.id
+                        isMatching: intelligenceProgress?.currentIngredientID == ingredient.id,
+                        groupHeading: groupHeading(at: index, in: draft.wrappedValue.ingredients)
                     )
                 }
                 .disabled(ingredient.isSaved)
@@ -740,6 +741,17 @@ extension RecipeImportView {
             }
         )
         .tint(Color(.GrocyColors.grocyBlue))
+    }
+}
+
+// MARK: - Ingredient groups
+
+extension RecipeImportView {
+    /// The ingredient's group when it starts one, so the list shows each group's name once.
+    fileprivate func groupHeading(at index: Int, in ingredients: [ImportedIngredient]) -> String? {
+        let group = ingredients[index].ingredientGroup
+        guard !group.isEmpty, index == 0 || ingredients[index - 1].ingredientGroup != group else { return nil }
+        return group
     }
 }
 

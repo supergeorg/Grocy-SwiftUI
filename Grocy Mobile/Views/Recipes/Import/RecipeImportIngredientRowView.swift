@@ -15,6 +15,8 @@ struct RecipeImportIngredientRowView: View {
     var quantityUnit: MDQuantityUnit?
     /// `true` while Apple Intelligence looks for this ingredient's product.
     var isMatching: Bool = false
+    /// The ingredient group to show above the ingredient, at the start of a group ("Für den Teig").
+    var groupHeading: String? = nil
 
     private var amountText: String {
         if !ingredient.variableAmount.isEmpty {
@@ -25,6 +27,10 @@ struct RecipeImportIngredientRowView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xxSmall) {
+            if let groupHeading {
+                Text(groupHeading)
+                    .font(.headline)
+            }
             Text(ingredient.line.originalText)
                 .strikethrough(!ingredient.isIncluded)
                 .foregroundStyle(ingredient.isIncluded ? .primary : .secondary)
@@ -94,6 +100,22 @@ struct RecipeImportIngredientRowView: View {
                     // Without a product, the ingredient isn't imported.
                     Label("No product selected", systemImage: MySymbols.missingProduct)
                         .foregroundStyle(Color(.GrocyColors.grocyRed))
+                    // The unit is found without a product, so it's shown before one is chosen
+                    if let quantityUnit, ingredient.line.unit != nil {
+                        Label("Unit: \(amountText)", systemImage: MySymbols.quantityUnit)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .accessibilityLabel(Text("Unit: \(quantityUnit.name)"))
+                    } else if ingredient.hasUnmatchedUnit, let unit = ingredient.line.unit {
+                        Label {
+                            Text("Unit “\(unit)” not found")
+                                .foregroundStyle(.secondary)
+                        } icon: {
+                            Image(systemName: MySymbols.warning)
+                                .foregroundStyle(Color(.GrocyColors.grocyYellow))
+                        }
+                        .font(.caption)
+                    }
                 }
             }
             .font(.subheadline)

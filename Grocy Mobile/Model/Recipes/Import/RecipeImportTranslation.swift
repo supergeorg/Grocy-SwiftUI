@@ -85,7 +85,8 @@ extension RecipeImportMapper {
         for index in draft.ingredients.indices {
             var ingredient = draft.ingredients[index]
             guard let translatedName = names[ingredient.id], !ingredient.isSaved, ingredient.productMatch != .manual else { continue }
-            let translated = translatedName.trimmingCharacters(in: .whitespacesAndNewlines)
+            // Product names start with a capital letter; translations of a lowercase name often don't ("gelber Paprika")
+            let translated = translatedName.trimmingCharacters(in: .whitespacesAndNewlines).capitalizedFirstLetter
             guard !translated.isEmpty, translated.localizedCaseInsensitiveCompare(ingredient.line.name) != .orderedSame else { continue }
             ingredient.translatedName = translated
             let original = productCandidates(for: ingredient.line.name, note: ingredient.line.note, language: draft.language).first
