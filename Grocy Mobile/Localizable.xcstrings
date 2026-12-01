@@ -1,6 +1,26 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Consume this stock entry as spoiled" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diesen Bestandseintrag als verdorben verbrauchen"
+          }
+        }
+      }
+    },
+    "Print stock entry label" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etikett des Bestandseintrags drucken"
+          }
+        }
+      }
+    },
     "Calendar link (iCal)" : {
       "localizations" : {
         "de" : {

@@ -29,6 +29,10 @@ struct StockInteractionView: View {
         case .productRecipes(let stockElement): StockProductRecipesView(stockElement: stockElement).modifier(SheetCloseButton())
         case .editProduct(let stockElement): MDProductFormView(existingProduct: stockElement.product).modifier(SheetCloseButton())
         case .addToShL(let stockElement): ShoppingListEntryFormView(productIDToSelect: stockElement.productID, isPopup: true)
+        case .stockEntryConsume(let stockElement, let stockEntryID):
+            ConsumeProductView(stockElement: stockElement, directStockEntryID: stockEntryID, isPopup: true)
+        case .stockEntryTransfer(let stockElement, let stockEntryID):
+            TransferProductView(stockElement: stockElement, directStockEntryID: stockEntryID, isPopup: true)
         }
     }
 }

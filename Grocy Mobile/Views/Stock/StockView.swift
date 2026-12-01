@@ -24,6 +24,9 @@ enum StockInteraction: Hashable, Identifiable {
     case productEntries(stockElement: StockElement)
     case productRecipes(stockElement: StockElement)
     case editProduct(stockElement: StockElement)
+    /// The consume and transfer forms with one stock entry of the product selected, from that entry's menu.
+    case stockEntryConsume(stockElement: StockElement, stockEntryID: String)
+    case stockEntryTransfer(stockElement: StockElement, stockEntryID: String)
 
     var id: Self { self }
 
@@ -42,8 +45,16 @@ enum StockInteraction: Hashable, Identifiable {
         case .purchaseProduct, .consumeProduct, .transferProduct, .inventoryProduct, .stockJournal: nil
         case .addToShL(let element), .productPurchase(let element), .productConsume(let element), .productTransfer(let element),
             .productInventory(let element), .productOverview(let element), .productJournal(let element), .productEntries(let element),
-            .productRecipes(let element), .editProduct(let element):
+            .productRecipes(let element), .editProduct(let element), .stockEntryConsume(let element, _), .stockEntryTransfer(let element, _):
             element
+        }
+    }
+
+    /// The selected stock entry, for the interactions of one stock entry.
+    private var stockEntryID: String? {
+        switch self {
+        case .stockEntryConsume(_, let stockEntryID), .stockEntryTransfer(_, let stockEntryID): stockEntryID
+        default: nil
         }
     }
 
@@ -65,6 +76,8 @@ enum StockInteraction: Hashable, Identifiable {
         case .productEntries: 12
         case .productRecipes: 13
         case .editProduct: 14
+        case .stockEntryConsume: 15
+        case .stockEntryTransfer: 16
         }
     }
 
@@ -72,11 +85,13 @@ enum StockInteraction: Hashable, Identifiable {
     // (the product left the stock), and reading a deleted model's attributes crashes SwiftData.
     static func == (lhs: StockInteraction, rhs: StockInteraction) -> Bool {
         lhs.kind == rhs.kind && lhs.stockElement.map(ObjectIdentifier.init) == rhs.stockElement.map(ObjectIdentifier.init)
+            && lhs.stockEntryID == rhs.stockEntryID
     }
 
     func hash(into hasher: inout Hasher) {
         hasher.combine(kind)
         hasher.combine(stockElement.map(ObjectIdentifier.init))
+        hasher.combine(stockEntryID)
     }
 }
 

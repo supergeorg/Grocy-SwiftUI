@@ -12,6 +12,10 @@ struct StockEntriesView: View {
     @Environment(GrocyViewModel.self) private var grocyVM
     @Environment(\.grocyFeatures) private var features
 
+    /// Presents the forms and pages of the entries' menus. The page has its own, as it's pushed from many places and
+    /// also shown in a sheet of the stock overview's interactions.
+    @State private var stockInteractionRouter = StockInteractionNavigationRouter()
+
     var stockElement: StockElement
 
     @Query var stockEntries: StockEntries
@@ -107,6 +111,9 @@ struct StockEntriesView: View {
                     currency: systemConfig?.currency,
                     userSettings: userSettings
                 )
+                .contextMenu {
+                    StockEntryMenuEntriesView(stockEntry: stockEntry, stockElement: stockElement, product: product)
+                }
                 .swipeActions(
                     edge: .leading,
                     allowsFullSwipe: true,
@@ -158,6 +165,15 @@ struct StockEntriesView: View {
         .animation(.default, value: stockEntries.count)
         .task {
             await updateData()
+        }
+        .stockInteractionSheet(router: stockInteractionRouter)
+        // The forms change the stock, so the entries are reloaded when one closes.
+        .onChange(of: stockInteractionRouter.presentedInteraction == nil) { _, isClosed in
+            if isClosed {
+                Task {
+                    await updateData()
+                }
+            }
         }
     }
 }
