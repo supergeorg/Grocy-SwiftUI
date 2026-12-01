@@ -43,6 +43,8 @@ enum Sizes {
     /// Height of the search field that floats above the keyboard while a search tab is searching (iOS 26).
     static let floatingSearchFieldHeight: CGFloat = 59
     static let productThumbnail: CGFloat = 75
+    /// Picture of a product in a stock list row (scaled with Dynamic Type), smaller than the products list's.
+    static let stockRowThumbnail: CGFloat = 44
     static let picturePreview: CGFloat = 300
     static let userfieldThumbnail: CGFloat = 32
     /// The product picture in the Mac's product form.

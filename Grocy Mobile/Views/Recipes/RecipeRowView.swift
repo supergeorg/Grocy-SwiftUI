@@ -11,6 +11,8 @@ import SwiftUI
 struct RecipeRowView: View {
     var recipe: Recipe
     var fulfillment: RecipeFulfilment?
+    /// The recipe's userfields that are shown in tables.
+    var userfields: [RowUserfieldValue] = []
 
     /// Follows the text size (Dynamic Type), so the picture keeps its proportion to the text.
     @ScaledMetric(relativeTo: .headline) private var thumbnailSize: CGFloat = Sizes.recipeThumbnail
@@ -28,6 +30,7 @@ struct RecipeRowView: View {
                 RecipeFulfilmentLabel(fulfillment: fulfillment)
                     .font(.subheadline)
                 RecipeInfoLine(recipe: recipe, fulfillment: fulfillment)
+                RowUserfieldsLine(values: userfields)
             }
         }
         .padding(.vertical, Spacing.xxSmall)

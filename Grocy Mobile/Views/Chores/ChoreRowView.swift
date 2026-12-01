@@ -12,6 +12,10 @@ struct ChoreRowView: View {
 
     var chore: Chore
     var user: GrocyUser?
+    /// The due status, spelled out beside the row's color.
+    var status: ChoreStatus? = nil
+    /// The chore's userfields that are shown in tables.
+    var userfields: [RowUserfieldValue] = []
 
     @AppStorage("localizationKey") var localizationKey: String = "en"
 
@@ -19,6 +23,10 @@ struct ChoreRowView: View {
         VStack(alignment: .leading) {
             Text(chore.choreName)
                 .font(.headline)
+            // The status is also spelled out, not only shown by the row's background color (HIG).
+            if let status {
+                RowStatusLabel(title: Text(status.title), systemImage: status.icon)
+            }
             if let nextEstimatedExecutionTime = chore.nextEstimatedExecutionTime {
                 HStack {
                     Text("\(Text("Next estimated tracking")):")
@@ -49,14 +57,17 @@ struct ChoreRowView: View {
                     Text(user.displayName)
                 }
             }
-
+            RowUserfieldsLine(values: userfields)
         }
     }
 }
 
 #Preview(traits: .previewData) {
     List {
-        ChoreRowView(chore: Chore(choreName: "Chore Past", nextEstimatedExecutionTime: Calendar.current.date(byAdding: .day, value: -1, to: Date())!))
+        ChoreRowView(
+            chore: Chore(choreName: "Chore Past", nextEstimatedExecutionTime: Calendar.current.date(byAdding: .day, value: -1, to: Date())!),
+            status: .overdue
+        )
         ChoreRowView(chore: Chore(choreName: "Chore Today", lastTrackedTime: Date(), nextEstimatedExecutionTime: Date(), isRescheduled: true))
         ChoreRowView(
             chore: Chore(

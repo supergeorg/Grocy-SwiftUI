@@ -12,6 +12,8 @@ struct MDProductGroupsView: View {
     @Environment(GrocyViewModel.self) private var grocyVM
     @Environment(\.modelContext) private var modelContext
 
+    /// The product groups' userfields that are shown in tables, which the list's rows show too.
+    @State private var rowUserfields = TableUserfieldColumns(.productGroups)
     @State private var searchString: String = ""
     #if os(macOS)
         @AppStorage("MDProductGroupsView.macLayout") private var layout: TableLayout = .table
@@ -80,7 +82,9 @@ struct MDProductGroupsView: View {
     }
 
     private var objectsList: some View {
-        List {
+        let userfieldFields = rowUserfields.fields(grocyVM: grocyVM)
+        let productCounts = productCounts
+        return List {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count > 0 {
                 ServerProblemView()
             }
@@ -88,7 +92,10 @@ struct MDProductGroupsView: View {
                 NavigationLink(
                     value: productGroup,
                     label: {
-                        MDProductGroupRowView(productGroup: productGroup)
+                        MDProductGroupRowView(
+                            productGroup: productGroup,
+                            productCount: productCounts[productGroup.id] ?? 0,
+                            userfields: rowUserfields.rowValues(fields: userfieldFields, objectID: productGroup.id))
                     }
                 )
                 .swipeActions(
@@ -104,14 +111,20 @@ struct MDProductGroupsView: View {
                 )
             }
         }
+        .tableUserfieldValues($rowUserfields, objectIDs: mdProductGroups.map(\.id))
+    }
+
+    /// The number of products in each product group, by its ID.
+    private var productCounts: [Int: Int] {
+        // The products are synced by the stock overview and the products list.
+        let products = (try? modelContext.fetch(FetchDescriptor<MDProduct>())) ?? []
+        return Dictionary(grouping: products.compactMap(\.productGroupID), by: { $0 }).mapValues(\.count)
     }
 
     #if os(macOS)
         /// The list as a table (experimental), with the same search.
         private var objectsTable: some View {
-            // The products are synced by the stock overview and the products list.
-            let products = (try? modelContext.fetch(FetchDescriptor<MDProduct>())) ?? []
-            let productCounts = Dictionary(grouping: products.compactMap(\.productGroupID), by: { $0 }).mapValues(\.count)
+            let productCounts = productCounts
             return MasterDataTableView(
                 items: mdProductGroups.map { object in
                     MasterDataTableItem(

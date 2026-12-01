@@ -53,6 +53,8 @@ struct BatteriesView: View {
     @Environment(GrocyViewModel.self) private var grocyVM
     @Environment(\.modelContext) private var modelContext
 
+    /// The batteries' userfields that are shown in tables, which the list's rows show too.
+    @State private var rowUserfields = TableUserfieldColumns(.batteriesOverview)
     @State private var searchString: String = ""
     @State private var filteredStatus: BatteryStatus = .all
     @State private var showingFilterSheet = false
@@ -167,13 +169,18 @@ struct BatteriesView: View {
     }
 
     private var batteriesList: some View {
-        List {
+        let userfieldFields = rowUserfields.fields(grocyVM: grocyVM)
+        return List {
             if grocyVM.failedToLoadAdditionalObjects.filter({ additionalDataToUpdate.contains($0) }).count > 0 {
                 ServerProblemView()
             }
             ForEach(filteredBatteries.sorted(by: sortComparator), id: \.id) { battery in
                 let status = BatteryStatus.status(of: battery, dueSoonDays: dueSoonDays)
-                BatteryRowView(battery: battery, status: status)
+                BatteryRowView(
+                    battery: battery,
+                    status: status,
+                    userfields: rowUserfields.rowValues(fields: userfieldFields, objectID: battery.batteryID)
+                )
                     .listRowBackground(status?.backgroundColor)
                     .contentShape(.rect)
                     .onTapGesture {
@@ -224,6 +231,7 @@ struct BatteriesView: View {
                     }
             }
         }
+        .tableUserfieldValues($rowUserfields, objectIDs: filteredBatteries.map(\.batteryID))
     }
 
     #if os(macOS)

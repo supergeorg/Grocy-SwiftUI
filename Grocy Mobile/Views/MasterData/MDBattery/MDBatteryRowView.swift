@@ -9,6 +9,8 @@ import SwiftUI
 
 struct MDBatteryRowView: View {
     var battery: MDBattery
+    /// The userfields that are shown in tables.
+    var userfields: [RowUserfieldValue] = []
 
     var body: some View {
         VStack(alignment: .leading) {
@@ -36,6 +38,7 @@ struct MDBatteryRowView: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
+            RowUserfieldsLine(values: userfields)
         }
         .multilineTextAlignment(.leading)
         .accessibilityElement(children: .combine)

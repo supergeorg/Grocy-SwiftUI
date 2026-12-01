@@ -66,6 +66,7 @@ struct StockRowLookups {
 struct StockTableRow: View {
     @Environment(\.colorScheme) var colorScheme
     @Environment(\.grocyFeatures) private var features
+    @Environment(GrocyViewModel.self) private var grocyVM
     @AppStorage("localizationKey") var localizationKey: String = "en"
 
     #if os(iOS)
@@ -78,22 +79,34 @@ struct StockTableRow: View {
     // Only the values this row needs, looked up once in the init: SwiftUI compares a view's stored properties on every
     // update, and storing the whole lookups compared all products for each row.
     let quantityUnit: MDQuantityUnit?
-    let productGroup: MDProductGroup?
-    let parentProduct: MDProduct?
-    /// The status the row is highlighted for.
-    let productStatus: ProductStatus?
-    let isOnShoppingList: Bool
+    /// The values the Mac's stock table shows as columns, the same ones for the row.
+    let item: StockTableItem
     let userSettings: GrocyUserSettings?
+    /// The product's userfields that are shown in tables.
+    let userfields: [RowUserfieldValue]
+    /// Grocy's energy unit (`ENERGY_UNIT`).
+    let energyUnit: String
 
-    init(stockElement: StockElement, lookups: StockRowLookups, userSettings: GrocyUserSettings?) {
+    @ScaledMetric(relativeTo: .headline) private var thumbnailSize: CGFloat = Sizes.stockRowThumbnail
+
+    init(
+        stockElement: StockElement,
+        lookups: StockRowLookups,
+        userSettings: GrocyUserSettings?,
+        userfields: [RowUserfieldValue] = [],
+        energyUnit: String = "kcal"
+    ) {
         self.stockElement = stockElement
-        let product = stockElement.product
-        quantityUnit = product.flatMap { lookups.quantityUnitsByID[$0.quIDStock] }
-        productGroup = product?.productGroupID.flatMap { lookups.productGroupsByID[$0] }
-        parentProduct = product?.parentProductID.flatMap { lookups.productsByID[$0] }
-        productStatus = lookups.statusByProductID[stockElement.productID]
-        isOnShoppingList = lookups.productIDsOnShoppingList.contains(stockElement.productID)
+        quantityUnit = stockElement.product.flatMap { lookups.quantityUnitsByID[$0.quIDStock] }
+        item = StockTableItem(stockElement: stockElement, lookups: lookups)
         self.userSettings = userSettings
+        self.userfields = userfields
+        self.energyUnit = energyUnit
+    }
+
+    /// The status the row is highlighted for.
+    var productStatus: ProductStatus? {
+        item.status
     }
 
     var backgroundColor: Color? {
@@ -145,6 +158,19 @@ struct StockTableRow: View {
     }
 
     var content: some View {
+        HStack(alignment: .top, spacing: Spacing.medium) {
+            // The product picture, like the products list; the Mac table has it as a column.
+            if let pictureFileName = item.pictureFileName {
+                PictureView(pictureFileName: pictureFileName, pictureType: .productPictures)
+                    .frame(width: thumbnailSize, height: thumbnailSize)
+                    .clipShape(.rect(cornerRadius: Spacing.xxSmall))
+                    .accessibilityHidden(true)
+            }
+            mainContent
+        }
+    }
+
+    var mainContent: some View {
         #if os(iOS)
             Group {
                 if horizontalSizeClass == .compact && verticalSizeClass == .regular {
@@ -192,26 +218,6 @@ struct StockTableRow: View {
                 .fontWeight(.semibold)
                 .foregroundStyle(.primary)
             }
-            // Product group
-            if let productGroup {
-                HStack {
-                    Image(systemName: MySymbols.productGroup)
-                    Text(productGroup.name)
-                }
-                .font(.caption)
-                .foregroundStyle(.primary)
-            }
-
-            // Parent product
-            if let parentProduct {
-                HStack {
-                    Image(systemName: MySymbols.parentProduct)
-                    Text(parentProduct.name)
-                }
-                .font(.caption)
-                .foregroundStyle(.primary)
-            }
-
             // A flow layout, not an HStack: in a narrow row (the outer display of iPhone Duo, beside its vertical bar)
             // an HStack squeezes the texts until words break ("Pack / s"); this moves whole items to the next line.
             FlowLayout(spacing: Spacing.small) {
@@ -251,7 +257,69 @@ struct StockTableRow: View {
                         .italic()
                 }
             }
+            productDetails
+            if !item.productDescription.isEmpty {
+                Text(item.productDescription)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+            }
+            RowUserfieldsLine(values: userfields)
         }
+    }
+
+    /// The product's further facts, the columns of the Mac's stock table. Only what's set is shown, and prices and
+    /// energy only with their features, so a product without them keeps a short row.
+    var productDetails: some View {
+        RowDetailsLine {
+            if !item.productGroup.isEmpty {
+                RowDetail("Product group", systemImage: MySymbols.productGroup, value: item.productGroup)
+            }
+            if !item.parentProduct.isEmpty {
+                RowDetail("Parent product", systemImage: MySymbols.parentProduct, value: item.parentProduct)
+            }
+            if features.locationTracking, !item.defaultLocation.isEmpty {
+                RowDetail("Default location", systemImage: MySymbols.location, value: item.defaultLocation)
+            }
+            if features.stockPriceTracking, !item.defaultStore.isEmpty {
+                RowDetail("Default store", systemImage: MySymbols.store, value: item.defaultStore)
+            }
+            if item.minStockAmount > 0 {
+                RowDetail("Min. stock amount", systemImage: MySymbols.belowMinStock, value: item.minStockAmount.formattedAmount, showsTitle: true)
+            }
+            if let lastPurchased = item.lastPurchased {
+                RowDetail(
+                    "Last purchased",
+                    systemImage: MySymbols.purchase,
+                    value: formatDateAsString(lastPurchased, showTime: false, localizationKey: localizationKey) ?? ""
+                )
+            }
+            if features.stockPriceTracking {
+                if item.value > 0 {
+                    RowDetail("Value", systemImage: MySymbols.price, value: grocyVM.getFormattedCurrency(amount: item.value), showsTitle: true)
+                }
+                if let lastPrice = item.lastPrice {
+                    RowDetail("Last price", systemImage: MySymbols.price, value: priceText(lastPrice), showsTitle: true)
+                }
+                if let averagePrice = item.averagePrice {
+                    RowDetail("Average price", systemImage: MySymbols.price, value: priceText(averagePrice), showsTitle: true)
+                }
+            }
+            if item.caloriesPerStockQU > 0 {
+                // The energy of the amount in stock, and per stock quantity unit like the table's two columns.
+                let total = "\(item.calories.formattedAmount) \(energyUnit)"
+                let perUnit = "\(item.caloriesPerStockQU.formattedAmount) \(energyUnit)"
+                RowDetail(
+                    "Energy",
+                    systemImage: MySymbols.energy,
+                    value: Text("\(total) (\(Text("\(perUnit) per \(quantityUnit?.name ?? "")")))")
+                )
+            }
+        }
+    }
+
+    private func priceText(_ price: Double) -> Text {
+        Text("\(grocyVM.getFormattedCurrency(amount: price)) per \(item.priceQuantityUnit)")
     }
 }
 

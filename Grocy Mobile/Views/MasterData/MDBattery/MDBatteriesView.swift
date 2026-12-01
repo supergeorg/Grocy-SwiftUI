@@ -12,6 +12,8 @@ struct MDBatteriesView: View {
     @Environment(GrocyViewModel.self) private var grocyVM
     @Environment(\.modelContext) private var modelContext
 
+    /// The batteries' userfields that are shown in tables, which the list's rows show too.
+    @State private var rowUserfields = TableUserfieldColumns(.batteries)
     @State private var searchString: String = ""
     #if os(macOS)
         @AppStorage("MDBatteriesView.macLayout") private var layout: TableLayout = .table
@@ -65,10 +67,11 @@ struct MDBatteriesView: View {
     }
 
     private var objectsList: some View {
-        List {
+        let userfieldFields = rowUserfields.fields(grocyVM: grocyVM)
+        return List {
             ForEach(mdBatteries, id: \.id) { battery in
                 NavigationLink(value: battery) {
-                    MDBatteryRowView(battery: battery)
+                    MDBatteryRowView(battery: battery, userfields: rowUserfields.rowValues(fields: userfieldFields, objectID: battery.id))
                 }
                 .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                     Button(role: .destructive) {
@@ -79,6 +82,7 @@ struct MDBatteriesView: View {
                 }
             }
         }
+        .tableUserfieldValues($rowUserfields, objectIDs: mdBatteries.map(\.id))
     }
 
     #if os(macOS)

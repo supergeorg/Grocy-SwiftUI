@@ -17,6 +17,9 @@ struct MDUserFieldRowView: View {
             Text("\(Text("Name")): \(userField.name)")
             Text("\(Text("Entity")): \(userField.entity)")
             Text("\(Text("Type")): \(Text(LocalizedStringKey(UserFieldType(rawValue: userField.type)?.getDescription() ?? userField.type)))")
+            if let sortNumber = userField.sortNumber {
+                Text("\(Text("Sort number")): \(String(sortNumber))")
+            }
         }
         .multilineTextAlignment(.leading)
     }

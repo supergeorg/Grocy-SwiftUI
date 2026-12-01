@@ -11,6 +11,8 @@ struct ChoreLogRowView: View {
     var choreLogEntry: ChoreLogEntry
     var chore: Chore?
     var user: GrocyUser?
+    /// The entry's userfields that are shown in tables.
+    var userfields: [RowUserfieldValue] = []
 
     @AppStorage("localizationKey") var localizationKey: String = "en"
 
@@ -62,8 +64,32 @@ struct ChoreLogRowView: View {
                     Text(user.displayName)
                 }
             }
+            // When it was entered, only if that's not about the tracked time: a chore tracked afterwards for an
+            // earlier time. The Mac table and Grocy web hide this column at first.
+            if isTrackedAfterwards {
+                HStack {
+                    Text("\(Text("Time of tracking")):")
+                    Spacer()
+                    Text(formatDateTimeAsString(choreLogEntry.rowCreatedTimestamp, localizationKey: localizationKey) ?? "")
+                    Text(getRelativeDateAsText(choreLogEntry.rowCreatedTimestamp, localizationKey: localizationKey) ?? "")
+                        .font(.caption)
+                        .italic()
+                }
+                .foregroundStyle(.secondary)
+            }
+            RowUserfieldsLine(values: userfields)
         }
         .listRowBackground(isTrackedLate ? Color(.GrocyColors.grocyRedBackground) : nil)
+    }
+
+    /// Whether the entry was entered more than a minute after its tracked time (or before it).
+    private var isTrackedAfterwards: Bool {
+        guard let trackedTime = choreLogEntry.trackedTime else { return false }
+        // A chore tracked "date only" has the day's start as its time, so only another day counts.
+        if chore?.trackDateOnly ?? false {
+            return !Calendar.current.isDate(trackedTime, inSameDayAs: choreLogEntry.rowCreatedTimestamp)
+        }
+        return abs(choreLogEntry.rowCreatedTimestamp.timeIntervalSince(trackedTime)) > 60
     }
 
     /// Like Grocy's journal: a chore that wasn't skipped and was tracked after its scheduled time.

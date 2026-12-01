@@ -12,6 +12,8 @@ struct MDTaskCategoriesView: View {
     @Environment(GrocyViewModel.self) private var grocyVM
     @Environment(\.modelContext) private var modelContext
 
+    /// The task categories' userfields that are shown in tables, which the list's rows show too.
+    @State private var rowUserfields = TableUserfieldColumns(.taskCategories)
     @State private var searchString: String = ""
     #if os(macOS)
         @AppStorage("MDTaskCategoriesView.macLayout") private var layout: TableLayout = .table
@@ -80,13 +82,14 @@ struct MDTaskCategoriesView: View {
     }
 
     private var objectsList: some View {
-        List {
+        let userfieldFields = rowUserfields.fields(grocyVM: grocyVM)
+        return List {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count > 0 {
                 ServerProblemView()
             }
             ForEach(mdTaskCategories, id: \.id) { taskCategory in
                 NavigationLink(value: taskCategory) {
-                    MDTaskCategoryRowView(taskCategory: taskCategory)
+                    MDTaskCategoryRowView(taskCategory: taskCategory, userfields: rowUserfields.rowValues(fields: userfieldFields, objectID: taskCategory.id))
                 }
                 .swipeActions(
                     edge: .trailing,
@@ -101,6 +104,7 @@ struct MDTaskCategoriesView: View {
                 )
             }
         }
+        .tableUserfieldValues($rowUserfields, objectIDs: mdTaskCategories.map(\.id))
     }
 
     #if os(macOS)

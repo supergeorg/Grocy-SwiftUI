@@ -10,6 +10,10 @@ import SwiftUI
 
 struct MDProductGroupRowView: View {
     var productGroup: MDProductGroup
+    /// The number of products in the group, like the Mac table's column.
+    var productCount: Int? = nil
+    /// The userfields that are shown in tables.
+    var userfields: [RowUserfieldValue] = []
 
     var body: some View {
         VStack(alignment: .leading) {
@@ -27,6 +31,12 @@ struct MDProductGroupRowView: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
+            if let productCount {
+                Text("\(Text("Product count")): \(String(productCount))")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            RowUserfieldsLine(values: userfields)
         }
         .multilineTextAlignment(.leading)
         .accessibilityElement(children: .combine)

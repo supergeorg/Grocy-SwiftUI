@@ -10,6 +10,8 @@ import SwiftUI
 struct BatteriesJournalRowView: View {
     var chargeCycle: BatteryChargeCycle
     var batteryName: String?
+    /// The charge cycle's userfields that are shown in tables.
+    var userfields: [RowUserfieldValue] = []
 
     @AppStorage("localizationKey") var localizationKey: String = "en"
 
@@ -40,6 +42,7 @@ struct BatteriesJournalRowView: View {
                 }
                 .foregroundStyle(.secondary)
             }
+            RowUserfieldsLine(values: userfields)
         }
         .accessibilityElement(children: .combine)
     }
