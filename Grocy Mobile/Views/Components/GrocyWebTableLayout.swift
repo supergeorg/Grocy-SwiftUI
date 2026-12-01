@@ -195,6 +195,9 @@ struct TableItemGroup<Item: Identifiable>: Identifiable {
 
         private func save() {
             guard isLoaded else { return }
+            // Each change restarts the wait, so quick clicks are saved once. Cancelled before the check below too: a
+            // change back to the saved layout drops the save that's still waiting.
+            saveTask?.cancel()
             var visibilities: [Int: Bool] = [:]
             for column in columns {
                 visibilities[column.index] =
@@ -217,7 +220,6 @@ struct TableItemGroup<Item: Identifiable>: Identifiable {
                 ),
                 !GrocyWebTableState.isEquivalent(newState, webState)
             else { return }
-            saveTask?.cancel()
             saveTask = Task {
                 try? await Task.sleep(for: .seconds(1))
                 guard !Task.isCancelled else { return }
