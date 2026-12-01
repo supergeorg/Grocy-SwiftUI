@@ -228,11 +228,13 @@ final class StockTableUITests: GrocyUITestCase {
                 clickedHeaders.append(header)
                 var orders = [row.frame.minY < otherRow.frame.minY]
                 for _ in 1...2 {
+                    // Another app may have taken the focus.
+                    app.activate()
                     // By coordinate: the header lies under the filter bar's safe area, which fails XCUI's hit test.
                     button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).click()
                     sleep(1)
-                    XCTAssertTrue(app.state == .runningForeground, "The app crashed after sorting by \(header).")
-                    guard app.state == .runningForeground else { return }
+                    XCTAssertNotEqual(app.state, .notRunning, "The app crashed after sorting by \(header).")
+                    guard app.state != .notRunning else { return }
                     orders.append(row.frame.minY < otherRow.frame.minY)
                 }
                 if header == "Product group" {
