@@ -90,6 +90,8 @@ struct ConsumeProductView: View {
     @State private var spoiled: Bool = false
     @State private var useSpecificStockEntry: Bool = false
     @State private var stockEntryID: String?
+    /// The stock entry to select (`directStockEntryID`), selected once the product's entries are loaded.
+    @State private var stockEntryToSelectID: String?
     @State private var recipeID: Int?
 
     @State private var searchProductTerm: String = ""
@@ -192,8 +194,23 @@ struct ConsumeProductView: View {
         spoiled = false
         useSpecificStockEntry = actionPending ? directStockEntryID != nil : false
         stockEntryID = actionPending ? directStockEntryID ?? nil : nil
+        stockEntryToSelectID = actionPending ? directStockEntryID : nil
         recipeID = nil
         searchProductTerm = ""
+    }
+
+    /// Selects the stock entry the form was opened for (a stock entry's menu, a scanned stock entry Grocycode) and its location.
+    /// Selecting the product clears the stock entry, so this runs after the product's entries are loaded.
+    private func applyStockEntryToSelect() {
+        guard let stockID = stockEntryToSelectID else { return }
+        stockEntryToSelectID = nil
+        let descriptor = FetchDescriptor<StockEntry>(predicate: #Predicate<StockEntry> { $0.stockID == stockID })
+        guard let entry = try? modelContext.fetch(descriptor).first else { return }
+        useSpecificStockEntry = true
+        stockEntryID = stockID
+        if features.locationTracking, let entryLocationID = entry.locationID {
+            locationID = entryLocationID
+        }
     }
 
     /// Uses the location of the last Quick Scan consume, when the product is in stock there.
@@ -313,6 +330,7 @@ struct ConsumeProductView: View {
                     if let productID = productID {
                         Task {
                             await grocyVM.requestStockInfo(stockModeGet: .entries, productID: productID, queries: ["include_sub_products=true"])
+                            applyStockEntryToSelect()
                             applyQuickScanSession()
                         }
                         if let product = product {

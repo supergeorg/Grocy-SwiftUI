@@ -1154,6 +1154,10 @@ class GrocyViewModel {
         return try await grocyApi.putStockEntry(entryID: id, content: jsonContent)
     }
 
+    func printStockEntryLabel(entryID: Int) async throws {
+        try await grocyApi.printStockEntryLabel(entryID: entryID)
+    }
+
     func postStockObject<T: Codable>(id: Int, stockModePost: StockProductPost, content: T) async throws {
         let jsonContent = try! jsonEncoder.encode(content)
         let stockJournalReturn: StockJournal = try await grocyApi.postStock(id: id, content: jsonContent, stockModePost: stockModePost)

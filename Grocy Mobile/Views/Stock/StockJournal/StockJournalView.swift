@@ -283,6 +283,15 @@ struct StockJournalView: View {
                 .badge(numFilters)
                 sortGroupMenu
             }
+            ToolbarItem(placement: .primaryAction) {
+                // Destination-based: the journal is a sheet, a window on the Mac or pushed from the product overview.
+                NavigationLink {
+                    StockJournalSummaryView(productID: filteredProductID)
+                } label: {
+                    Label("Journal summary", systemImage: MySymbols.stockJournalSummary)
+                        .macHelp("Journal summary")
+                }
+            }
             #if os(iOS)
                 ToolbarSpacer(.flexible, placement: .bottomBar)
                 DefaultToolbarItem(kind: .search, placement: .bottomBar)

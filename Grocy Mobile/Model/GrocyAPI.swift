@@ -110,6 +110,7 @@ protocol GrocyAPI {
     func getVolatileStock(dueSoonDays: Int) async throws -> VolatileStock
     func getStockProductInfo<T: Codable>(stockModeGet: StockProductGet, productID: Int, queries: [String]?) async throws -> T
     func putStockEntry(entryID: Int, content: Data) async throws -> StockJournal
+    func printStockEntryLabel(entryID: Int) async throws
     func postStock<T: Codable>(id: Int, content: Data, stockModePost: StockProductPost) async throws -> T
     func copyProduct(id: Int) async throws -> SuccessfulCreationMessage
     func mergeProducts(keepID: Int, removeID: Int) async throws
@@ -744,6 +745,11 @@ extension GrocyApi {
 
     func putStockEntry(entryID: Int, content: Data) async throws -> StockJournal {
         return try await call(.stockEntryWithID, method: .PUT, id: String(entryID), content: content)
+    }
+
+    /// Prints the stock entry's label on the server's label printer (feature flag `LABEL_PRINTER`).
+    func printStockEntryLabel(entryID: Int) async throws {
+        return try await callEmptyResponse(.stockEntryWithIDPrintlabel, method: .GET, id: String(entryID))
     }
 
     func postStock<T: Codable>(id: Int, content: Data, stockModePost: StockProductPost) async throws -> T {
