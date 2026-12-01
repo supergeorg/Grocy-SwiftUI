@@ -254,8 +254,9 @@ class GrocyUITestCase: XCTestCase {
         let (responseData, response) = try await URLSession.shared.data(for: urlRequest)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         XCTAssertTrue((200..<300).contains(status), "Uploading \(fileName) failed: \(String(decoding: responseData, as: UTF8.self))")
+        let deleteRequest = try request("files/\(group)/\(encodedName)", method: "DELETE")
         addTeardownBlock {
-            _ = try? await URLSession.shared.data(for: self.request("files/\(group)/\(encodedName)", method: "DELETE"))
+            _ = try? await URLSession.shared.data(for: deleteRequest)
         }
     }
 
