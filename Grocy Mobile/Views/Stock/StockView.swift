@@ -45,7 +45,8 @@ enum StockInteraction: Hashable, Identifiable {
         switch self {
         case .purchaseProduct, .consumeProduct, .transferProduct, .inventoryProduct, .stockJournal: nil
         case .addToShL(let element), .productPurchase(let element), .productConsume(let element), .productTransfer(let element),
-            .productInventory(let element), .productOverview(let element), .productJournal(let element), .productJournalSummary(let element), .productEntries(let element),
+            .productInventory(let element), .productOverview(let element), .productJournal(let element), .productJournalSummary(let element),
+            .productEntries(let element),
             .productRecipes(let element), .editProduct(let element), .stockEntryConsume(let element, _), .stockEntryTransfer(let element, _):
             element
         }
