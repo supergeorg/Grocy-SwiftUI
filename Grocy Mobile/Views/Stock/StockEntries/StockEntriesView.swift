@@ -8,11 +8,6 @@
 import SwiftData
 import SwiftUI
 
-/// Opens a stock entry's form from `StockEntriesView` (`NavigationLink(value:)`).
-struct StockEntryEditDestination: Hashable {
-    let stockEntryID: Int
-}
-
 struct StockEntriesView: View {
     @Environment(GrocyViewModel.self) private var grocyVM
     @Environment(\.grocyFeatures) private var features
@@ -157,13 +152,6 @@ struct StockEntriesView: View {
             .frame(minWidth: Constants.macOSStockEntriesMinWidth)
         #endif
         .navigationTitle(stockElement.product?.name ?? "Product")
-        .navigationDestination(for: StockEntryEditDestination.self) { destination in
-            if let stockEntry = stockEntries.first(where: { $0.id == destination.stockEntryID }) {
-                StockEntryFormView(existingStockEntry: stockEntry)
-            } else {
-                ContentUnavailableView("Stock entry not found", systemImage: MySymbols.product)
-            }
-        }
         .refreshable {
             await updateData()
         }

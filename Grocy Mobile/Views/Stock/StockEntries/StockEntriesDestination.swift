@@ -18,7 +18,20 @@ struct StockEntriesDestination: Hashable {
 }
 
 /// The stock entries of a product, with its current stock element (or a stand-in with amount 0 if it isn't in stock).
+///
+/// Holds only the product ID, so SwiftUI finds it unchanged when a navigation destination is built again and doesn't
+/// update the page. The queries are in `StockEntriesDestinationContent`: a view with a `Query` made in `init` always
+/// counts as changed, and as the root of a pushed page (`navigationDestination(item:)`) that made the navigation lay
+/// out the page again and again, which froze the app.
 struct StockEntriesDestinationView: View {
+    let productID: Int
+
+    var body: some View {
+        StockEntriesDestinationContent(productID: productID)
+    }
+}
+
+private struct StockEntriesDestinationContent: View {
     @Query private var stock: Stock
     @Query private var products: MDProducts
 

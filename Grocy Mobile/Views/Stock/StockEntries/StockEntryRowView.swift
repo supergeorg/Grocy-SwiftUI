@@ -37,10 +37,12 @@ struct StockEntryRowView: View {
     }
 
     var body: some View {
-        // A value-based link (see `StockEntriesView`): a destination-based link froze the app when the stock entries
-        // were pushed by state (the calendar's events).
+        // Destination-based: the stock entries are pushed from many stacks (and shown at the root of sheets), and a
+        // destination registered on a pushed page isn't found.
         NavigationLink(
-            value: StockEntryEditDestination(stockEntryID: stockEntry.id),
+            destination: {
+                StockEntryFormView(existingStockEntry: stockEntry)
+            },
             label: {
                 VStack(alignment: .leading) {
                     Text("\(Text("Product")): \(product?.name ?? "")")
