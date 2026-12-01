@@ -8,6 +8,7 @@
 import ImageIO
 import SwiftData
 import SwiftUI
+import Translation
 import UniformTypeIdentifiers
 
 enum RecipeImportInteraction: Hashable, Identifiable {
@@ -19,6 +20,7 @@ enum RecipeImportInteraction: Hashable, Identifiable {
 /// Imports a recipe from a website (schema.org/Recipe JSON-LD) as a Grocy recipe,
 /// with the ingredients linked to products and the preparation saved as numbered steps.
 struct RecipeImportView: View {
+    @Environment(\.locale) private var locale
     @Environment(GrocyViewModel.self) private var grocyVM
     @Environment(\.dismiss) private var dismiss
     /// The ingredient edited in a sheet on the Mac, whose forms have no sub-pages.
@@ -39,6 +41,11 @@ struct RecipeImportView: View {
     @State private var intelligenceTask: Task<Void, Never>? = nil
     @State private var intelligenceProgress: RecipeImportIntelligenceProgress? = nil
     @AppStorage("useAppleIntelligence") private var useAppleIntelligence: Bool = true
+    /// The recipe's and the household's language, when the ingredient names can be translated after downloading the languages.
+    @State private var translationOffer: (source: Locale.Language, target: Locale.Language)? = nil
+    /// Set to translate with `translationTask`, which asks the person to download the languages.
+    @State private var translationConfiguration: TranslationSession.Configuration? = nil
+    @State private var isTranslating: Bool = false
 
     @State private var isNameCorrect: Bool = false
     @State private var isProcessing: Bool = false
@@ -108,6 +115,8 @@ struct RecipeImportView: View {
         isLoading = true
         loadErrorMessage = nil
         draft = nil
+        translationOffer = nil
+        translationConfiguration = nil
         createdRecipeID = nil
         isSuccessful = nil
         do {
@@ -124,6 +133,8 @@ struct RecipeImportView: View {
             draft = newDraft
             isNameCorrect = checkNameCorrect()
             GrocyLogger.info("Loading recipe from \(url.host() ?? "website") was successful.")
+            await translateIngredients()
+            try Task.checkCancellation()
             startIntelligenceMatching()
         } catch is CancellationError {
             GrocyLogger.info("Loading recipe from \(url.host() ?? "website") was cancelled.")
@@ -135,6 +146,51 @@ struct RecipeImportView: View {
             loadErrorMessage = error.localizedDescription
         }
         isLoading = false
+    }
+
+    // MARK: - Translation
+
+    /// Translates the ingredient names when the recipe is in another language than the products and the languages are installed.
+    /// Otherwise, when the languages can be downloaded, offers the translation.
+    private func translateIngredients() async {
+        guard var translatedDraft = draft, let languages = RecipeImportTranslation.languages(of: translatedDraft, mapper: mapper),
+            !RecipeImportTranslation.ingredientsToTranslate(in: translatedDraft).isEmpty
+        else { return }
+        switch await RecipeImportTranslation.status(from: languages.source, to: languages.target) {
+        case .installed:
+            isTranslating = true
+            if await RecipeImportTranslation.translateIfInstalled(&translatedDraft, mapper: mapper), draft?.sourceURL == translatedDraft.sourceURL {
+                draft = translatedDraft
+            }
+            isTranslating = false
+        case .supported:
+            translationOffer = languages
+        default:
+            break
+        }
+    }
+
+    /// Translates with a session from `translationTask`, after the person downloaded the languages.
+    private func translate(with session: TranslationSession) async {
+        guard var translatedDraft = draft else { return }
+        stopIntelligenceMatching()
+        isTranslating = true
+        do {
+            try await RecipeImportTranslation.translate(&translatedDraft, with: session, mapper: mapper)
+            if draft?.sourceURL == translatedDraft.sourceURL {
+                draft = translatedDraft
+            }
+            translationOffer = nil
+        } catch {
+            GrocyLogger.warning("Translating the ingredients failed. \(error)")
+        }
+        isTranslating = false
+        translationConfiguration = nil
+        startIntelligenceMatching()
+    }
+
+    private func languageName(_ language: Locale.Language) -> String {
+        language.languageCode.flatMap { locale.localizedString(forLanguageCode: $0.identifier) } ?? language.minimalIdentifier
     }
 
     // MARK: - Apple Intelligence
@@ -164,17 +220,17 @@ struct RecipeImportView: View {
             // The person may have chosen a product in the meantime
             if let ingredient = draft?.ingredients.first(where: { $0.id == id }), RecipeImportMapper.needsIntelligenceMatch(ingredient) {
                 intelligenceProgress?.currentIngredientID = id
-                let candidates = mapper.intelligenceCandidates(for: ingredient.line.name)
+                let candidates = mapper.intelligenceCandidates(for: ingredient.productName)
                 do {
                     // Offering "none" lets the model decline, instead of picking the closest product when none fits
-                    let result = try await matcher.matchByNames(word: ingredient.line.name, categoryNames: candidates.map(\.name) + [Self.noMatchingProduct])
+                    let result = try await matcher.matchByNames(word: ingredient.productName, categoryNames: candidates.map(\.name) + [Self.noMatchingProduct])
                     try Task.checkCancellation()
                     GrocyLogger.info("Apple Intelligence matched \(ingredient.line.name) to \(result.categoryName) with confidence \(result.confidence).")
                     if result.confidence >= Self.minimumIntelligenceConfidence,
                         let product = candidates.first(where: { $0.name.localizedCaseInsensitiveCompare(result.categoryName) == .orderedSame })
                     {
                         // Only very confident matches are used: the model is asked again whether the product really is the ingredient
-                        let isConfirmed = try await matcher.confirmMatch(word: ingredient.line.name, categoryName: product.name)
+                        let isConfirmed = try await matcher.confirmMatch(word: ingredient.productName, categoryName: product.name)
                         try Task.checkCancellation()
                         GrocyLogger.info("Apple Intelligence \(isConfirmed ? "confirmed" : "rejected") \(product.name) for \(ingredient.line.name).")
                         if isConfirmed,
@@ -338,12 +394,13 @@ struct RecipeImportView: View {
 
     /// An ingredient's row: a link on iPhone and iPad, an "Edit…" button on the Mac.
     @ViewBuilder
-    private func ingredientLink(for ingredient: ImportedIngredient) -> some View {
+    private func ingredientLink(for ingredient: ImportedIngredient, groupHeading: String?) -> some View {
         let row = RecipeImportIngredientRowView(
             ingredient: ingredient,
             product: mdProducts.first(where: { $0.id == ingredient.productID }),
             quantityUnit: mdQuantityUnits.first(where: { $0.id == ingredient.quID }),
-            isMatching: intelligenceProgress?.currentIngredientID == ingredient.id
+            isMatching: intelligenceProgress?.currentIngredientID == ingredient.id,
+            groupHeading: groupHeading
         )
         #if os(macOS)
             LabeledContent {
@@ -376,6 +433,27 @@ struct RecipeImportView: View {
                         .frame(maxWidth: .infinity)
                 }
             } else if let draft {
+                if isTranslating {
+                    Section {
+                        ProgressView("Translating ingredients…")
+                            .frame(maxWidth: .infinity)
+                    }
+                } else if let translationOffer {
+                    Section {
+                        Button(
+                            action: {
+                                translationConfiguration = TranslationSession.Configuration(source: translationOffer.source, target: translationOffer.target)
+                            },
+                            label: {
+                                Label("Translate ingredients", systemImage: MySymbols.translate)
+                            }
+                        )
+                    } footer: {
+                        Text(
+                            "The recipe is in \(languageName(translationOffer.source)), your products are in \(languageName(translationOffer.target)). Translated names find more products. The languages are downloaded once and translated on this device."
+                        )
+                    }
+                }
                 if let intelligenceProgress {
                     RecipeImportIntelligenceProgressView(progress: intelligenceProgress, onStop: stopIntelligenceMatching)
                 }
@@ -406,6 +484,9 @@ struct RecipeImportView: View {
         #endif
         .task {
             await updateData()
+        }
+        .translationTask(translationConfiguration) { session in
+            await translate(with: session)
         }
         // A product or unit created for one ingredient may fit others too ("Bund" for parsley and chives)
         .onChange(of: mdProducts.map(\.id)) {
@@ -598,8 +679,8 @@ struct RecipeImportView: View {
         }
 
         Section {
-            ForEach(draft.wrappedValue.ingredients) { ingredient in
-                ingredientLink(for: ingredient)
+            ForEach(Array(draft.wrappedValue.ingredients.enumerated()), id: \.element.id) { index, ingredient in
+                ingredientLink(for: ingredient, groupHeading: groupHeading(at: index, in: draft.wrappedValue.ingredients))
                     .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                         if !ingredient.isSaved {
                             includeButton(for: ingredient, in: draft)
@@ -712,6 +793,17 @@ extension RecipeImportView {
             }
         )
         .tint(Color(.GrocyColors.grocyBlue))
+    }
+}
+
+// MARK: - Ingredient groups
+
+extension RecipeImportView {
+    /// The ingredient's group when it starts one, so the list shows each group's name once.
+    fileprivate func groupHeading(at index: Int, in ingredients: [ImportedIngredient]) -> String? {
+        let group = ingredients[index].ingredientGroup
+        guard !group.isEmpty, index == 0 || ingredients[index - 1].ingredientGroup != group else { return nil }
+        return group
     }
 }
 

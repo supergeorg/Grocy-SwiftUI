@@ -15,7 +15,8 @@ import Foundation
 public struct JSONParsedRecipe: Sendable {
 
     // MARK: Thing properties
-    public let name: String
+    /// The recipe's name, without the author some sites add ("Rahmfladen von pzychobunny"; see `RecipeParser.cleanedName`).
+    public var name: String
     /// The recipe's description, without sentences the page doesn't show (see `RecipeParser.shownDescription`).
     public var schemaDescription: String?
     public let url: URL?
@@ -45,6 +46,11 @@ public struct JSONParsedRecipe: Sendable {
     public let suitableForDiet: [DietType]  // empty when absent; unknown values preserved
     public let nutrition: NutritionInfo?
     public let aggregateRating: AggregateRating?
+
+    // MARK: From the page
+    /// The group of each ingredient of `recipeIngredient` ("Für den Teig"), or `nil`, read from the page's headings,
+    /// as schema.org has no groups (see `RecipeParser.ingredientGroups(in:for:)`). Empty when the page has none.
+    public var ingredientGroups: [String?] = []
 }
 
 // MARK: - Supporting Types
@@ -284,6 +290,11 @@ public enum RecipeParser {
                 recipes[index].image = pageImage
             }
         }
+        let heading = firstHeading(in: html)
+        for index in recipes.indices {
+            recipes[index].name = cleanedName(recipes[index].name, author: recipes[index].author, pageHeading: heading)
+            recipes[index].ingredientGroups = ingredientGroups(in: html, for: recipes[index].recipeIngredient)
+        }
         // Many sites fill the description with text for search engines ("Über 26 Bewertungen und für beliebt befunden. Mit ► Portionsrechner"),
         // which the page itself never shows. Only the sentences a reader sees on the page are kept.
         let pageText = visibleText(in: html)
@@ -398,6 +409,182 @@ public enum RecipeParser {
             }
         }
         return nil
+    }
+
+    // MARK: Name
+
+    /// The page's first `<h1>`, as text.
+    static func firstHeading(in html: String) -> String? {
+        guard let range = html.range(of: #"(?is)<h1\b[^>]*>(.*?)</h1>"#, options: .regularExpression) else { return nil }
+        let text = String(html[range]).strippingHTML.collapsingWhitespace
+        return text.isEmpty ? nil : text
+    }
+
+    /// The name without the author some sites add, like "Mittelalterliche Rahmfladen von pzychobunny" on Chefkoch:
+    /// a name ending with the author after a short word or a dash, or a name that continues the page's heading by a few words.
+    static func cleanedName(_ name: String, author: String?, pageHeading: String?) -> String {
+        let name = name.strippingHTML.collapsingWhitespace
+        if let author = author?.collapsingWhitespace, !author.isEmpty, name.count > author.count,
+            name.lowercased().hasSuffix(author.lowercased())
+        {
+            var rest = String(name.dropLast(author.count)).trimmingCharacters(in: .whitespaces)
+            // "von", "by", "de", "par", "di", or a dash or bar
+            if let last = rest.split(separator: " ").last, last.count <= 3 || last.allSatisfy({ "-–—|:".contains($0) }) {
+                rest = String(rest.dropLast(last.count)).trimmingCharacters(in: CharacterSet(charactersIn: " -–—|:"))
+                if !rest.isEmpty {
+                    return rest
+                }
+            }
+        }
+        if let pageHeading, pageHeading.count >= 3, name.count > pageHeading.count, name.hasPrefix(pageHeading),
+            name.dropFirst(pageHeading.count).split(separator: " ").count <= maximumWordsAfterHeading
+        {
+            return pageHeading
+        }
+        return name
+    }
+
+    /// The most words after the page's heading that are taken for an addition to the name ("von pzychobunny").
+    private static let maximumWordsAfterHeading = 3
+
+    // MARK: Ingredient groups
+
+    /// The group of each ingredient, from the headings between the ingredients on the page ("Für den Vorteig:", "For the sauce").
+    ///
+    /// schema.org has no ingredient groups, so the page's text is searched for the ingredients in their order,
+    /// and a heading between two of them starts a group. This works on any site that shows its ingredient list as text
+    /// with headings (`<h2>`–`<h6>`, or an element whose class names a group, like WP Recipe Maker's `wprm-recipe-group-name`).
+    /// Without a heading between the ingredients, all are `nil`.
+    static func ingredientGroups(in html: String, for ingredients: [Ingredient]) -> [String?] {
+        let none = [String?](repeating: nil, count: ingredients.count)
+        guard ingredients.count >= 2 else { return none }
+        let (text, headings) = textWithHeadings(in: html)
+        guard !headings.isEmpty else { return none }
+        let keys = ingredients.map { searchKey(for: $0.displayText) }
+        guard let firstKey = keys.compactMap({ $0 }).first else { return none }
+
+        // The ingredient list is where all ingredients appear in order, closest together
+        var best: [String.Index?]?
+        var bestSpan = Int.max
+        var start = text.startIndex
+        var attempts = 0
+        while attempts < maximumListSearches, let first = text.range(of: firstKey, range: start..<text.endIndex) {
+            attempts += 1
+            start = first.upperBound
+            var positions: [String.Index?] = []
+            var cursor = first.lowerBound
+            var complete = true
+            for key in keys {
+                guard let key else {
+                    positions.append(nil)
+                    continue
+                }
+                guard let found = text.range(of: key, range: cursor..<text.endIndex) else {
+                    complete = false
+                    break
+                }
+                positions.append(found.lowerBound)
+                cursor = found.upperBound
+            }
+            guard complete, let last = positions.compactMap({ $0 }).last else { continue }
+            let span = text.distance(from: first.lowerBound, to: last)
+            if span < bestSpan {
+                bestSpan = span
+                best = positions
+            }
+        }
+        guard let positions = best, let firstPosition = positions.compactMap({ $0 }).first, let lastPosition = positions.compactMap({ $0 }).last
+        else { return none }
+        guard headings.contains(where: { $0.position > firstPosition && $0.position < lastPosition }) else { return none }
+
+        var groups: [String?] = []
+        var current: String?
+        var previous: String.Index?
+        for position in positions {
+            guard let position else {
+                groups.append(current)
+                continue
+            }
+            // The last heading between the previous ingredient and this one; for the first, the heading right before it
+            let lowerBound = previous ?? text.startIndex
+            if let heading = headings.last(where: { $0.position > lowerBound && $0.position < position }),
+                previous != nil || text.distance(from: heading.position, to: position) <= maximumGapAfterFirstHeading
+            {
+                current = heading.text
+            }
+            groups.append(current)
+            previous = position
+        }
+        return groups
+    }
+
+    /// How many times the first ingredient's word is tried as the start of the ingredient list.
+    private static let maximumListSearches = 60
+    /// How far the first group's heading may be from the first ingredient, in characters, so a heading like "Ingredients"
+    /// above unit switches and serving controls isn't taken for a group.
+    private static let maximumGapAfterFirstHeading = 80
+
+    /// The page's text, lowercased and without diacritics, and the headings with their positions in it.
+    private static func textWithHeadings(in html: String) -> (text: String, headings: [(position: String.Index, text: String)]) {
+        var body = html.replacingOccurrences(of: #"(?is)<head\b.*?</head>"#, with: " ", options: .regularExpression)
+        body = body.replacingOccurrences(of: #"(?is)<(script|style|noscript|template|svg)\b[^>]*>.*?</\1>"#, with: " ", options: .regularExpression)
+        // Headings become markers: \u{1}text\u{2}
+        let headingPatterns = [
+            #"(?is)<h[2-6]\b[^>]*>(.*?)</h[2-6]>"#,
+            #"(?is)<(div|span|p|li|strong|header)\b[^>]*class=["'][^"']*group-(?:name|title|header)[^"']*["'][^>]*>(.*?)</\1>"#,
+        ]
+        for pattern in headingPatterns {
+            guard let regex = try? NSRegularExpression(pattern: pattern) else { continue }
+            let ns = body as NSString
+            var result = ""
+            var location = 0
+            for match in regex.matches(in: body, range: NSRange(location: 0, length: ns.length)) {
+                let inner = ns.substring(with: match.range(at: match.numberOfRanges - 1)).strippingHTML.collapsingWhitespace
+                result += ns.substring(with: NSRange(location: location, length: match.range.location - location))
+                result += " \u{1}\(inner.replacingOccurrences(of: "\u{1}", with: "").replacingOccurrences(of: "\u{2}", with: ""))\u{2} "
+                location = match.range.location + match.range.length
+            }
+            result += ns.substring(from: location)
+            body = result
+        }
+        body = body.replacingOccurrences(of: "<[^>]+>", with: " ", options: .regularExpression).strippingHTML.collapsingWhitespace
+        // The headings as written; the text is searched lowercased and without diacritics, with the same markers
+        let writtenHeadings = markedTexts(in: body)
+        let text = body.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+        var headings: [(position: String.Index, text: String)] = []
+        for (index, marked) in markedRanges(in: text).enumerated() where index < writtenHeadings.count {
+            let heading = writtenHeadings[index].collapsingWhitespace.trimmingCharacters(in: CharacterSet(charactersIn: ":;.- "))
+            if !heading.isEmpty, heading.count <= maximumGroupNameLength, heading.contains(where: \.isLetter) {
+                headings.append((marked.lowerBound, heading))
+            }
+        }
+        return (text, headings)
+    }
+
+    /// The ranges of the headings marked as \u{1}text\u{2}, markers included.
+    private static func markedRanges(in text: String) -> [Range<String.Index>] {
+        var ranges: [Range<String.Index>] = []
+        var search = text.startIndex
+        while let open = text.range(of: "\u{1}", range: search..<text.endIndex), let close = text.range(of: "\u{2}", range: open.upperBound..<text.endIndex) {
+            ranges.append(open.lowerBound..<close.upperBound)
+            search = close.upperBound
+        }
+        return ranges
+    }
+
+    private static func markedTexts(in text: String) -> [String] {
+        markedRanges(in: text).map { String(text[$0].dropFirst().dropLast()) }
+    }
+
+    /// Longer headings are text, not ingredient groups.
+    private static let maximumGroupNameLength = 60
+
+    /// The word an ingredient is found by on the page: the first word of its name with at least three letters, lowercased.
+    private static func searchKey(for line: String) -> String? {
+        let name = IngredientLineParser.parse(line).name
+        let words = name.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+            .components(separatedBy: CharacterSet.letters.inverted)
+        return words.first { $0.count >= 3 }
     }
 
     // MARK: Description

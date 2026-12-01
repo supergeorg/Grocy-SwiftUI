@@ -7123,6 +7123,66 @@
         }
       }
     },
+    "The recipe is in %@, your products are in %@. Translated names find more products. The languages are downloaded once and translated on this device." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Rezept ist auf %1$@, deine Produkte sind auf %2$@. Mit übersetzten Namen werden mehr Produkte gefunden. Die Sprachen werden einmal geladen und auf diesem Gerät übersetzt."
+          }
+        }
+      }
+    },
+    "Translate ingredients" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zutaten übersetzen"
+          }
+        }
+      }
+    },
+    "Translated: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übersetzt: %@"
+          }
+        }
+      }
+    },
+    "Translating ingredients…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zutaten werden übersetzt …"
+          }
+        }
+      }
+    },
+    "Unit: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einheit: %@"
+          }
+        }
+      }
+    },
+    "Found on the website. It can be changed once a product is selected." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von der Website erkannt. Lässt sich ändern, sobald ein Produkt ausgewählt ist."
+          }
+        }
+      }
+    },
     "•" : {
       "shouldTranslate" : false
     },

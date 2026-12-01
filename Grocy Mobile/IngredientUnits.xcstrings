@@ -1,0 +1,1092 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "bag" : {
+      "comment" : "Spellings of the unit “bag” in recipes, separated by |: first the name, then the plural name (also when it's the same), then other spellings and abbreviations. The name and plural name are suggested for a new quantity unit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beutel|Beutel|Tüte|Tüten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bag|Bags"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bolsa|Bolsas"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sachet|Sachets"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sacchetto|Sacchetti"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zak|Zakken|zakje|zakjes"
+          }
+        }
+      }
+    },
+    "bottle" : {
+      "comment" : "Spellings of the unit “bottle” in recipes, separated by |: first the name, then the plural name (also when it's the same), then other spellings and abbreviations. The name and plural name are suggested for a new quantity unit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flasche|Flaschen|Fl."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bottle|Bottles"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Botella|Botellas"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bouteille|Bouteilles"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bottiglia|Bottiglie"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fles|Flessen"
+          }
+        }
+      }
+    },
+    "bunch" : {
+      "comment" : "Spellings of the unit “bunch” in recipes, separated by |: first the name, then the plural name (also when it's the same), then other spellings and abbreviations. The name and plural name are suggested for a new quantity unit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bund|Bund|Bd."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bunch|Bunches"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manojo|Manojos"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Botte|Bottes|bouquet|bouquets"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mazzo|Mazzi|mazzetto|mazzetti"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bos|Bossen|bosje|bosjes"
+          }
+        }
+      }
+    },
+    "can" : {
+      "comment" : "Spellings of the unit “can” in recipes, separated by |: first the name, then the plural name (also when it's the same), then other spellings and abbreviations. The name and plural name are suggested for a new quantity unit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dose|Dosen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can|Cans|tin|tins"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lata|Latas"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boîte|Boîtes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lattina|Lattine|scatola|scatole"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blik|Blikken"
+          }
+        }
+      }
+    },
+    "centiliter" : {
+      "comment" : "Spellings of the unit “centiliter” in recipes that the system's unit names don't cover, mostly abbreviations, separated by |. Leave it empty when there are none.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cl|Zentiliter"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cl|centiliter|centilitre"
+          }
+        }
+      }
+    },
+    "centimeter" : {
+      "comment" : "Spellings of the unit “centimeter” in recipes that the system's unit names don't cover, mostly abbreviations, separated by |. Leave it empty when there are none.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cm|Zentimeter"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cm|centimeter|centimeters|centimetre|centimetres"
+          }
+        }
+      }
+    },
+    "clove" : {
+      "comment" : "Spellings of the unit “clove” in recipes, separated by |: first the name, then the plural name (also when it's the same), then other spellings and abbreviations. The name and plural name are suggested for a new quantity unit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zehe|Zehen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clove|Cloves"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diente|Dientes"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gousse|Gousses"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spicchio|Spicchi"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teen|Tenen|teentje|teentjes"
+          }
+        }
+      }
+    },
+    "cube" : {
+      "comment" : "Spellings of the unit “cube” in recipes, separated by |: first the name, then the plural name (also when it's the same), then other spellings and abbreviations. The name and plural name are suggested for a new quantity unit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Würfel|Würfel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cube|Cubes"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cubo|Cubos|pastilla|pastillas"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cube|Cubes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cubetto|Cubetti|dado|dadi"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blokje|Blokjes"
+          }
+        }
+      }
+    },
+    "cup" : {
+      "comment" : "Spellings of the unit “cup” in recipes that the system's unit names don't cover, mostly abbreviations, separated by |. Leave it empty when there are none.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasse|Tassen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cup|cups"
+          }
+        }
+      }
+    },
+    "dash" : {
+      "comment" : "Spellings of the unit “dash” in recipes, separated by |: first the name, then the plural name (also when it's the same), then other spellings and abbreviations. The name and plural name are suggested for a new quantity unit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schuss|Schuss|Spritzer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dash|Dashes|splash"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorrito|Chorritos|chorro"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trait|Traits"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goccio|Gocci|spruzzo"
+          }
+        }
+      }
+    },
+    "deciliter" : {
+      "comment" : "Spellings of the unit “deciliter” in recipes that the system's unit names don't cover, mostly abbreviations, separated by |. Leave it empty when there are none.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dl|Deziliter"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dl|deciliter|decilitre"
+          }
+        }
+      }
+    },
+    "drop" : {
+      "comment" : "Spellings of the unit “drop” in recipes, separated by |: first the name, then the plural name (also when it's the same), then other spellings and abbreviations. The name and plural name are suggested for a new quantity unit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tropfen|Tropfen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drop|Drops"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gota|Gotas"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goutte|Gouttes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goccia|Gocce"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Druppel|Druppels"
+          }
+        }
+      }
+    },
+    "fluidOunce" : {
+      "comment" : "Spellings of the unit “fluidOunce” in recipes that the system's unit names don't cover, mostly abbreviations, separated by |. Leave it empty when there are none.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fl oz|fl. oz|floz|fluid ounce|fluid ounces"
+          }
+        }
+      }
+    },
+    "gram" : {
+      "comment" : "Spellings of the unit “gram” in recipes that the system's unit names don't cover, mostly abbreviations, separated by |. Leave it empty when there are none.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "g|gr|Gramm"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "g|gr|gram|grams|gramme"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "g|gr"
+          }
+        }
+      }
+    },
+    "handful" : {
+      "comment" : "Spellings of the unit “handful” in recipes, separated by |: first the name, then the plural name (also when it's the same), then other spellings and abbreviations. The name and plural name are suggested for a new quantity unit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Handvoll|Handvoll|Hand voll"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Handful|Handfuls"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puñado|Puñados"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poignée|Poignées"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manciata|Manciate"
+          }
+        }
+      }
+    },
+    "jar" : {
+      "comment" : "Spellings of the unit “jar” in recipes, separated by |: first the name, then the plural name (also when it's the same), then other spellings and abbreviations. The name and plural name are suggested for a new quantity unit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glas|Gläser"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jar|Jars"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarro|Tarros|bote|botes"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bocal|Bocaux|pot|pots"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vasetto|Vasetti|barattolo|barattoli"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pot|Potten|potje|potjes"
+          }
+        }
+      }
+    },
+    "kilogram" : {
+      "comment" : "Spellings of the unit “kilogram” in recipes that the system's unit names don't cover, mostly abbreviations, separated by |. Leave it empty when there are none.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kg|Kilo|Kilogramm"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kg|kilo|kilogram|kilograms"
+          }
+        }
+      }
+    },
+    "leaf" : {
+      "comment" : "Spellings of the unit “leaf” in recipes, separated by |: first the name, then the plural name (also when it's the same), then other spellings and abbreviations. The name and plural name are suggested for a new quantity unit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blatt|Blätter"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leaf|Leaves"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoja|Hojas"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feuille|Feuilles"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foglia|Foglie"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blad|Bladeren|blaadje|blaadjes"
+          }
+        }
+      }
+    },
+    "liter" : {
+      "comment" : "Spellings of the unit “liter” in recipes that the system's unit names don't cover, mostly abbreviations, separated by |. Leave it empty when there are none.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "l|ltr|Liter"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "l|ltr|liter|liters|litre|litres"
+          }
+        }
+      }
+    },
+    "milligram" : {
+      "comment" : "Spellings of the unit “milligram” in recipes that the system's unit names don't cover, mostly abbreviations, separated by |. Leave it empty when there are none.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mg|Milligramm"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mg|milligram|milligrams"
+          }
+        }
+      }
+    },
+    "milliliter" : {
+      "comment" : "Spellings of the unit “milliliter” in recipes that the system's unit names don't cover, mostly abbreviations, separated by |. Leave it empty when there are none.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ml|Milliliter"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ml|milliliter|milliliters|millilitre|millilitres"
+          }
+        }
+      }
+    },
+    "of" : {
+      "comment" : "The words between a unit and the ingredient, like “of” in “a pinch of salt”, separated by |. Leave it empty when the language has none.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "of"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "de|del|de la"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "de|d'|d’|du|des|de la|de l'|de l’"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "di|d'|d’|del|della|dello|dei|degli|delle"
+          }
+        }
+      }
+    },
+    "ounce" : {
+      "comment" : "Spellings of the unit “ounce” in recipes that the system's unit names don't cover, mostly abbreviations, separated by |. Leave it empty when there are none.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unze|Unzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "oz|ounce|ounces"
+          }
+        }
+      }
+    },
+    "package" : {
+      "comment" : "Spellings of the unit “package” in recipes, separated by |: first the name, then the plural name (also when it's the same), then other spellings and abbreviations. The name and plural name are suggested for a new quantity unit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Packung|Packungen|Pck.|Pkt.|Päckchen|Paket|Pakete"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Package|Packages|packet|packets|pack|pkg"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paquete|Paquetes|sobre|sobres"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paquet|Paquets"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confezione|Confezioni|bustina|bustine"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pak|Pakken|pakje|pakjes"
+          }
+        }
+      }
+    },
+    "piece" : {
+      "comment" : "Spellings of the unit “piece” in recipes, separated by |: first the name, then the plural name (also when it's the same), then other spellings and abbreviations. The name and plural name are suggested for a new quantity unit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stück|Stück|Stk.|St.|Schote|Schoten|Knolle|Knollen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piece|Pieces|pc|pcs"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pieza|Piezas|unidad|unidades"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pièce|Pièces"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pezzo|Pezzi"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stuk|Stuks"
+          }
+        }
+      }
+    },
+    "pinch" : {
+      "comment" : "Spellings of the unit “pinch” in recipes, separated by |: first the name, then the plural name (also when it's the same), then other spellings and abbreviations. The name and plural name are suggested for a new quantity unit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prise|Prisen|Pr.|Msp.|Messerspitze|Messerspitzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pinch|Pinches"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pizca|Pizcas"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pincée|Pincées"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pizzico|Pizzichi"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snufje|Snufjes|snuf"
+          }
+        }
+      }
+    },
+    "pound" : {
+      "comment" : "Spellings of the unit “pound” in recipes that the system's unit names don't cover, mostly abbreviations, separated by |. Leave it empty when there are none.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pfund"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "lb|lbs|pound|pounds"
+          }
+        }
+      }
+    },
+    "quart" : {
+      "comment" : "Spellings of the unit “quart” in recipes that the system's unit names don't cover, mostly abbreviations, separated by |. Leave it empty when there are none.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quart"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "quart|quarts|qt"
+          }
+        }
+      }
+    },
+    "slice" : {
+      "comment" : "Spellings of the unit “slice” in recipes, separated by |: first the name, then the plural name (also when it's the same), then other spellings and abbreviations. The name and plural name are suggested for a new quantity unit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scheibe|Scheiben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slice|Slices"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rebanada|Rebanadas|loncha|lonchas|rodaja|rodajas"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tranche|Tranches"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fetta|Fette"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plak|Plakken|plakje|plakjes"
+          }
+        }
+      }
+    },
+    "sprig" : {
+      "comment" : "Spellings of the unit “sprig” in recipes, separated by |: first the name, then the plural name (also when it's the same), then other spellings and abbreviations. The name and plural name are suggested for a new quantity unit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zweig|Zweige|Zweiglein|Stiel|Stiele"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprig|Sprigs"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ramita|Ramitas"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brin|Brins|branche|branches"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rametto|Rametti|ciuffo|ciuffi"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takje|Takjes"
+          }
+        }
+      }
+    },
+    "stalk" : {
+      "comment" : "Spellings of the unit “stalk” in recipes, separated by |: first the name, then the plural name (also when it's the same), then other spellings and abbreviations. The name and plural name are suggested for a new quantity unit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stange|Stangen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stalk|Stalks"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tallo|Tallos|rama|ramas"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tige|Tiges"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gambo|Gambi|costa|coste"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stengel|Stengels"
+          }
+        }
+      }
+    },
+    "tablespoon" : {
+      "comment" : "Spellings of the unit “tablespoon” in recipes that the system's unit names don't cover, mostly abbreviations, separated by |. Leave it empty when there are none.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EL|Essl.|Eßl.|Esslöffel|Eßlöffel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tbsp|tbs|tablespoon|tablespoons"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cda.|cucharada|cucharadas"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "c. à s.|c.à.s.|càs|cs|cuil. à soupe|cuillère à soupe|cuillères à soupe"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cucchiaio|cucchiai"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "el|eetlepel|eetlepels"
+          }
+        }
+      }
+    },
+    "teaspoon" : {
+      "comment" : "Spellings of the unit “teaspoon” in recipes that the system's unit names don't cover, mostly abbreviations, separated by |. Leave it empty when there are none.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TL|Teelöffel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tsp|teaspoon|teaspoons"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cdta.|cdita.|cucharadita|cucharaditas"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "c. à c.|c.à.c.|càc|cc|cuil. à café|cuillère à café|cuillères à café"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cucchiaino|cucchiaini|cucchiaino da tè"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tl|theelepel|theelepels"
+          }
+        }
+      }
+    },
+    "tub" : {
+      "comment" : "Spellings of the unit “tub” in recipes, separated by |: first the name, then the plural name (also when it's the same), then other spellings and abbreviations. The name and plural name are suggested for a new quantity unit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Becher|Becher"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tub|Tubs"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarrina|Tarrinas"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barquette|Barquettes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaschetta|Vaschette"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

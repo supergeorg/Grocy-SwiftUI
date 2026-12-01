@@ -54,6 +54,7 @@ nonisolated struct MySymbols {
     static let missingProduct = "exclamationmark.circle.fill"
     static let splitIngredient = "scissors"
     static let connectUnit = "arrow.left.arrow.right"
+    static let translate = "translate"
     static let user = "person"
     /// The user management, all users of the server.
     static let userManagement = "person.2"

@@ -59,9 +59,15 @@ extension RecipeImportMapper {
     ///
     /// Descriptive words ("gehackt", "large") don't count, synonyms ("Möhren", "Karotten") are the same word,
     /// and a product the person chose for the same ingredient before (`productAliases`) is an exact match.
-    func productCandidates(for ingredientName: String, note: String = "", limit: Int = 5) -> [ProductMatchCandidate] {
+    ///
+    /// The ingredient's words are analyzed in `language` (default: the recipe's language), the products' words in the household's.
+    func productCandidates(for ingredientName: String, note: String = "", language: String? = nil, limit: Int = 5) -> [ProductMatchCandidate] {
         let normalizedIngredient = Self.normalizedName(ingredientName)
-        guard let ingredient = MatchableName(normalizedIngredient) else { return [] }
+        let productLanguage = householdLanguage
+        let ingredientLanguage = language ?? recipeLanguage ?? productLanguage
+        guard let ingredient = Self.matchableName(ingredientName, language: ingredientLanguage) else { return [] }
+        // Word classes are guesses: the name is also compared with the words NaturalLanguage took for descriptive ("Sel" in "sel fin")
+        let withoutWordClasses = ingredient.leftOutTaggedWords ? Self.matchableName(ingredientName, language: ingredientLanguage, wordClasses: false) : nil
         let noteStems = Set(Self.normalizedName(note).split(separator: " ").map { Self.stem(String($0)) })
         let aliasedProduct = productAliases[normalizedIngredient]
 
@@ -70,8 +76,13 @@ extension RecipeImportMapper {
             if let aliasedProduct, normalizedProduct == aliasedProduct {
                 return ProductMatchCandidate(product: product, score: Self.aliasProductScore)
             }
-            guard let productName = MatchableName(normalizedProduct) else { return nil }
-            let score = Self.score(product: productName, ingredient: ingredient, noteStems: noteStems)
+            // Product names are names, not descriptions: their words count, whatever NaturalLanguage takes them for
+            guard let productName = Self.matchableName(product.name, language: productLanguage, wordClasses: false) else { return nil }
+            let score = max(
+                Self.score(product: productName, ingredient: ingredient, noteStems: noteStems),
+                // Matching all words is the better match: "Passierte Tomaten", not "Tomaten", for "passierte Tomaten"
+                withoutWordClasses.map { Self.score(product: productName, ingredient: $0, noteStems: noteStems) + Self.allWordsBonus } ?? 0
+            )
             return score >= Self.minimumProductScore ? ProductMatchCandidate(product: product, score: score) : nil
         }
         let ingredientLength = ingredient.joined.count
@@ -87,6 +98,30 @@ extension RecipeImportMapper {
             .prefix(limit)
         )
     }
+
+    /// The language of the household's product names (ISO 639-1), recognized from the names.
+    var householdLanguage: String? {
+        IngredientWordAnalysis.language(ofProductNames: products.map(\.name))
+    }
+
+    /// Names analyzed before, as analyzing a name with NaturalLanguage takes a while and products are compared with every ingredient.
+    private static var matchableNames: [String: MatchableName] = [:]
+
+    private static func matchableName(_ name: String, language: String?, wordClasses: Bool = true) -> MatchableName? {
+        let key = "\(language ?? "")|\(IngredientWordAnalysis.usesNaturalLanguage)|\(wordClasses)|\(name)"
+        if let cached = matchableNames[key] {
+            return cached
+        }
+        guard let matchableName = MatchableName(name, language: language, wordClasses: wordClasses) else { return nil }
+        if matchableNames.count > 5000 {
+            matchableNames.removeAll()
+        }
+        matchableNames[key] = matchableName
+        return matchableName
+    }
+
+    /// What a product gets more when it matches the ingredient with the words NaturalLanguage took for descriptive.
+    private static let allWordsBonus = 5
 
     /// The score of a product the person chose for the same ingredient before.
     static let aliasProductScore = 200
@@ -135,8 +170,9 @@ extension RecipeImportMapper {
     /// Words that don't tell products apart.
     private static let fillerWords: Set<String> = ["und", "oder", "mit", "and", "or", "with", "of", "the", "a"]
 
-    /// The words of a normalized name, stemmed and joined, so they're computed once per name.
-    /// Synonyms are replaced by the first name of their group, and descriptive words are kept apart.
+    /// The words of a name, stemmed and joined, so they're computed once per name.
+    /// Synonyms are replaced by the first name of their group, and descriptive words are kept apart:
+    /// those NaturalLanguage tags as adjectives, verbs or adverbs (when the name has a noun), and those of `IngredientVocabulary`.
     private struct MatchableName {
         /// The words without descriptive words, as written, for compound words and typos.
         let words: [String]
@@ -147,21 +183,44 @@ extension RecipeImportMapper {
         let descriptors: Set<String>
         /// The name without spaces, for compound words.
         let joined: String
+        /// Whether words NaturalLanguage tagged as descriptive were left out.
+        let leftOutTaggedWords: Bool
 
-        init?(_ normalizedName: String) {
-            let allWords = normalizedName.split(separator: " ").map(String.init).filter { !RecipeImportMapper.fillerWords.contains($0) }
-            guard !allWords.isEmpty else { return nil }
-            let canonical = IngredientVocabulary.canonicalizingSynonyms(allWords.map { RecipeImportMapper.stem($0) })
-            let (core, removed) = IngredientVocabulary.removing(IngredientVocabulary.descriptivePhrases, from: canonical)
+        init?(_ name: String, language: String?, wordClasses: Bool = true) {
+            let withFunctionWords = IngredientWordAnalysis.words(of: name, language: language).filter { !RecipeImportMapper.fillerWords.contains($0.word) }
+            let analyzed = withFunctionWords.filter { $0.wordClass != .function }
+            guard !analyzed.isEmpty else { return nil }
+            let allWords = analyzed.map(\.word)
+            // Synonyms are replaced before function words are left out, as they may contain some ("all-purpose flour")
+            let functionStems = Set(withFunctionWords.filter { $0.wordClass == .function }.map(\.stem))
+            var canonical = IngredientVocabulary.canonicalizingSynonyms(withFunctionWords.map(\.stem))
+            canonical.removeAll { functionStems.contains($0) }
+            if canonical.isEmpty {
+                canonical = analyzed.map(\.stem)
+            }
+            var (core, removed) = IngredientVocabulary.removing(IngredientVocabulary.descriptivePhrases, from: canonical)
+            // Words NaturalLanguage tags as descriptive, but only next to a noun: a name of one word is often tagged wrongly
+            var leftOutTaggedWords = false
+            if wordClasses, analyzed.contains(where: { $0.wordClass == .noun }) {
+                let taggedDescriptive = Set(analyzed.filter { $0.wordClass == .descriptive }.map(\.stem))
+                let tagged = core.filter { taggedDescriptive.contains($0) }
+                if !tagged.isEmpty, tagged.count < core.count {
+                    removed += tagged
+                    core.removeAll { taggedDescriptive.contains($0) }
+                    leftOutTaggedWords = true
+                }
+            }
             // A name of descriptive words only ("Fein") is compared as it is
             let keepsAll = core.isEmpty
             let removedStems = Set(removed)
-            let coreWords = keepsAll ? allWords : allWords.filter { !removedStems.contains(RecipeImportMapper.stem($0)) }
+            let stemsByWord = Dictionary(analyzed.map { ($0.word, $0.stem) }, uniquingKeysWith: { first, _ in first })
+            let coreWords = keepsAll ? allWords : allWords.filter { !removedStems.contains(stemsByWord[$0] ?? RecipeImportMapper.stem($0)) }
             self.words = coreWords.isEmpty ? allWords : coreWords
             self.stems = keepsAll ? canonical : core
             self.stemSet = Set(stems)
             self.descriptors = keepsAll ? [] : removedStems
             self.joined = words.joined()
+            self.leftOutTaggedWords = leftOutTaggedWords
         }
     }
 
@@ -338,7 +397,7 @@ extension RecipeImportMapper {
         let token = unit.normalizedUnitToken
         guard !token.isEmpty else { return nil }
         let activeUnits = preferredUnits(for: product)
-        let spellings = Set([token] + (knownUnit?.aliases ?? []))
+        let spellings = Set([token]).union(knownUnit.map(IngredientUnitSpellings.allSpellings(of:)) ?? [])
 
         func names(of quantityUnit: MDQuantityUnit) -> [String] {
             [quantityUnit.name, quantityUnit.namePlural].map(\.normalizedUnitToken).filter { !$0.isEmpty }
@@ -394,138 +453,44 @@ extension RecipeImportMapper {
 
 // MARK: - Names for new units
 
-/// The language of the unit names suggested for new quantity units.
-nonisolated enum IngredientUnitLanguage: Sendable {
-    case german, english
-
-    /// The language of the person's app settings, for units that are spelled the same in both languages ("g", "ml").
-    static var appLanguage: IngredientUnitLanguage {
+/// The language of the unit names suggested for new quantity units (ISO 639-1).
+nonisolated enum IngredientUnitLanguage {
+    /// The language of the person's app settings, for units that are spelled the same in many languages ("g", "ml").
+    static var appLanguage: String {
         let key = UserDefaults.standard.string(forKey: "localizationKey") ?? Locale.current.language.languageCode?.identifier ?? "en"
-        return key.hasPrefix("de") ? .german : .english
+        return IngredientUnitSpellings.languageCode(of: key)
     }
 
     /// The language of a recipe's ingredient lines, from the units they use ("EL", "Bund" or "tbsp", "cups").
-    static func detect(in lines: [ParsedIngredientLine]) -> IngredientUnitLanguage? {
-        var germanCount = 0
-        var englishCount = 0
+    /// A unit counts for the languages it belongs to, and less the more languages share it, so "g" hardly counts.
+    static func detect(in lines: [ParsedIngredientLine]) -> String? {
+        var votes: [String: Double] = [:]
         for line in lines {
             guard let unit = line.unit, let knownUnit = line.knownUnit else { continue }
-            switch knownUnit.language(of: unit) {
-            case .german: germanCount += 1
-            case .english: englishCount += 1
-            case nil: break
+            let languages = IngredientUnitSpellings.languages(ofSpelling: unit, unit: knownUnit)
+            // Spellings of many languages ("g", "ml") don't tell the language
+            guard !languages.isEmpty, languages.count <= 3 else { continue }
+            for language in languages {
+                votes[language, default: 0] += 1 / Double(languages.count)
             }
         }
-        if germanCount == englishCount { return nil }
-        return germanCount > englishCount ? .german : .english
-    }
-}
-
-extension KnownIngredientUnit {
-    /// The singular and plural name of the unit in a language.
-    nonisolated func names(in language: IngredientUnitLanguage) -> (singular: String, plural: String) {
-        switch language {
-        case .german:
-            switch self {
-            case .milligram: ("Milligramm", "Milligramm")
-            case .gram: ("Gramm", "Gramm")
-            case .kilogram: ("Kilogramm", "Kilogramm")
-            case .milliliter: ("Milliliter", "Milliliter")
-            case .centiliter: ("Zentiliter", "Zentiliter")
-            case .deciliter: ("Deziliter", "Deziliter")
-            case .liter: ("Liter", "Liter")
-            case .teaspoon: ("Teelöffel", "Teelöffel")
-            case .tablespoon: ("Esslöffel", "Esslöffel")
-            case .cup: ("Tasse", "Tassen")
-            case .ounce: ("Unze", "Unzen")
-            case .pound: ("Pfund", "Pfund")
-            case .fluidOunce: ("Flüssigunze", "Flüssigunzen")
-            case .pinch: ("Prise", "Prisen")
-            case .dash: ("Schuss", "Schuss")
-            case .handful: ("Handvoll", "Handvoll")
-            case .piece: ("Stück", "Stück")
-            case .clove: ("Zehe", "Zehen")
-            case .bunch: ("Bund", "Bund")
-            case .sprig: ("Zweig", "Zweige")
-            case .slice: ("Scheibe", "Scheiben")
-            case .leaf: ("Blatt", "Blätter")
-            case .stalk: ("Stange", "Stangen")
-            case .can: ("Dose", "Dosen")
-            case .jar: ("Glas", "Gläser")
-            case .package: ("Packung", "Packungen")
-            case .bag: ("Beutel", "Beutel")
-            case .cube: ("Würfel", "Würfel")
-            case .tub: ("Becher", "Becher")
-            case .bottle: ("Flasche", "Flaschen")
-            case .drop: ("Tropfen", "Tropfen")
-            case .quart: ("Quart", "Quart")
-            case .centimeter: ("Zentimeter", "Zentimeter")
-            }
-        case .english:
-            switch self {
-            case .milligram: ("Milligram", "Milligrams")
-            case .gram: ("Gram", "Grams")
-            case .kilogram: ("Kilogram", "Kilograms")
-            case .milliliter: ("Milliliter", "Milliliters")
-            case .centiliter: ("Centiliter", "Centiliters")
-            case .deciliter: ("Deciliter", "Deciliters")
-            case .liter: ("Liter", "Liters")
-            case .teaspoon: ("Teaspoon", "Teaspoons")
-            case .tablespoon: ("Tablespoon", "Tablespoons")
-            case .cup: ("Cup", "Cups")
-            case .ounce: ("Ounce", "Ounces")
-            case .pound: ("Pound", "Pounds")
-            case .fluidOunce: ("Fluid ounce", "Fluid ounces")
-            case .pinch: ("Pinch", "Pinches")
-            case .dash: ("Dash", "Dashes")
-            case .handful: ("Handful", "Handfuls")
-            case .piece: ("Piece", "Pieces")
-            case .clove: ("Clove", "Cloves")
-            case .bunch: ("Bunch", "Bunches")
-            case .sprig: ("Sprig", "Sprigs")
-            case .slice: ("Slice", "Slices")
-            case .leaf: ("Leaf", "Leaves")
-            case .stalk: ("Stalk", "Stalks")
-            case .can: ("Can", "Cans")
-            case .jar: ("Jar", "Jars")
-            case .package: ("Package", "Packages")
-            case .bag: ("Bag", "Bags")
-            case .cube: ("Cube", "Cubes")
-            case .tub: ("Tub", "Tubs")
-            case .bottle: ("Bottle", "Bottles")
-            case .drop: ("Drop", "Drops")
-            case .quart: ("Quart", "Quarts")
-            case .centimeter: ("Centimeter", "Centimeters")
-            }
-        }
-    }
-
-    /// The language a spelling of this unit belongs to, or `nil` when it's the same in both ("g", "ml").
-    nonisolated func language(of spelling: String) -> IngredientUnitLanguage? {
-        let token = spelling.normalizedUnitToken
-        let germanAbbreviations: Set<String> = ["tl", "el", "essl", "eßl", "stk", "st", "pck", "pkt", "bd", "msp"]
-        let englishAbbreviations: Set<String> = ["tsp", "tbsp", "tbs", "oz", "lb", "lbs", "fl oz", "floz", "pc", "pcs", "pkg"]
-        let german = names(in: .german)
-        let english = names(in: .english)
-        let germanNames = Set([german.singular, german.plural].map(\.normalizedUnitToken))
-        let englishNames = Set([english.singular, english.plural].map(\.normalizedUnitToken))
-        let isGerman = germanAbbreviations.contains(token) || germanNames.contains(token)
-        let isEnglish = englishAbbreviations.contains(token) || englishNames.contains(token)
-        if isGerman == isEnglish { return nil }
-        return isGerman ? .german : .english
+        let ranked = votes.sorted { $0.value > $1.value }
+        guard let best = ranked.first, best.value >= 1, ranked.dropFirst().first?.value != best.value else { return nil }
+        return best.key
     }
 }
 
 extension ParsedIngredientLine {
     /// The name and plural name for a new quantity unit for this line's unit:
-    /// the full name of a known unit ("TL" → "Teelöffel"), or the unit as written.
-    nonisolated func newQuantityUnitNames(language: IngredientUnitLanguage) -> (singular: String, plural: String)? {
+    /// the full name of a known unit in the language of its spelling ("TL" → "Teelöffel"), or the unit as written.
+    nonisolated func newQuantityUnitNames(language: String) -> (singular: String, plural: String)? {
         guard let unit, !unit.isEmpty else { return nil }
         if let knownUnit {
-            return knownUnit.names(in: knownUnit.language(of: unit) ?? language)
+            let spellingLanguages = IngredientUnitSpellings.languages(ofSpelling: unit, unit: knownUnit)
+            let nameLanguage = spellingLanguages.contains(language) || spellingLanguages.isEmpty ? language : spellingLanguages[0]
+            return knownUnit.names(in: nameLanguage)
         }
         let name = unit.removingPluralMarker.trimmingTrailingPeriod
-        let capitalized = name.prefix(1).uppercased() + name.dropFirst()
-        return (capitalized, "")
+        return (name.capitalizedFirstLetter, "")
     }
 }

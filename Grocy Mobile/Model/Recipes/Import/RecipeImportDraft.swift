@@ -64,6 +64,13 @@ struct ImportedIngredient: Identifiable, Hashable {
     /// The name and plural name to suggest when the person creates a quantity unit for the line's unit.
     var newUnitName: String = ""
     var newUnitNamePlural: String = ""
+    /// The name translated into the household's language, when the recipe is in another language.
+    var translatedName: String? = nil
+
+    /// The name to look for products by and to create a product with: the translated name, or the name on the website.
+    var productName: String {
+        translatedName ?? line.name
+    }
 
     /// `true` when the website names a unit ("1 Bund") that no Grocy quantity unit matches.
     var hasUnmatchedUnit: Bool {
@@ -75,7 +82,7 @@ struct ImportedIngredient: Identifiable, Hashable {
             && lhs.quID == rhs.quID && lhs.note == rhs.note && lhs.ingredientGroup == rhs.ingredientGroup
             && lhs.variableAmount == rhs.variableAmount && lhs.onlyCheckSingleUnitInStock == rhs.onlyCheckSingleUnitInStock
             && lhs.isSaved == rhs.isSaved && lhs.productMatch == rhs.productMatch && lhs.unitMatch == rhs.unitMatch
-            && lhs.newUnitName == rhs.newUnitName && lhs.newUnitNamePlural == rhs.newUnitNamePlural
+            && lhs.newUnitName == rhs.newUnitName && lhs.newUnitNamePlural == rhs.newUnitNamePlural && lhs.translatedName == rhs.translatedName
     }
 
     func hash(into hasher: inout Hasher) {
@@ -92,18 +99,28 @@ struct RecipeImportMapper {
     let conversions: MDQuantityUnitConversions
     /// Products the person chose for ingredients before: normalized ingredient name → normalized product name.
     var productAliases: [String: String] = [:]
+    /// The language of the recipe's ingredient lines (ISO 639-1), for analyzing their words. Set while a draft is created.
+    var recipeLanguage: String? = nil
 
     /// Creates a draft from a parsed website recipe, with products and units matched as well as possible.
     func draft(from recipe: JSONParsedRecipe) -> RecipeImportDraft {
-        let parsedLines = recipe.recipeIngredient.map { IngredientLineParser.parse($0) }
-        let detectedUnitLanguage = IngredientUnitLanguage.detect(in: parsedLines)
-        var language = IngredientLineParser.language(of: parsedLines)
-        // Short ingredient lists are often recognized as another language; the units ("EL", "cups") tell German from English
-        if let detectedUnitLanguage, language != "de", language != "en" {
-            language = detectedUnitLanguage == .german ? "de" : "en"
+        let recognized = IngredientLineParser.recognizedLanguage(of: recipe.recipeIngredient.map(\.displayText))
+        var language = recognized?.code
+        var parsedLines = recipe.recipeIngredient.map { IngredientLineParser.parse($0, language: language) }
+        // Short ingredient lists are often recognized as another language; then the units ("EL", "cups") tell the language
+        let unitLanguage = IngredientUnitLanguage.detect(in: parsedLines)
+        if let unitLanguage, unitLanguage != language, (recognized?.confidence ?? 0) < Self.confidentLanguageRecognition {
+            language = unitLanguage
+            parsedLines = recipe.recipeIngredient.map { IngredientLineParser.parse($0, language: language) }
         }
-        let lines = parsedLines.flatMap { splitAutomatically($0, language: language) }
-        let unitLanguage = IngredientUnitLanguage.detect(in: lines) ?? detectedUnitLanguage ?? .appLanguage
+        var mapper = self
+        mapper.recipeLanguage = language
+        // The groups from the page's headings ("Für den Teig"); the parts of a split line stay in its group
+        let groups = recipe.ingredientGroups.count == parsedLines.count ? recipe.ingredientGroups : parsedLines.map { _ in nil }
+        let lines = zip(parsedLines, groups).flatMap { line, group in
+            mapper.splitAutomatically(line, language: language).map { (line: $0, group: group) }
+        }
+        let newUnitLanguage = unitLanguage ?? language ?? IngredientUnitLanguage.appLanguage
         let steps = RecipePreparationFormat.steps(from: recipe.recipeInstructions)
         let html = RecipePreparationFormat.html(introduction: recipe.schemaDescription, steps: steps, sourceURL: recipe.url)
 
@@ -115,13 +132,21 @@ struct RecipeImportMapper {
             imageURL: recipe.image,
             importPicture: recipe.image != nil,
             sourceURL: recipe.url,
-            ingredients: lines.map { ingredient(from: $0, unitLanguage: unitLanguage) },
+            ingredients: lines.map { line, group in
+                var ingredient = mapper.ingredient(from: line, unitLanguage: newUnitLanguage)
+                ingredient.ingredientGroup = group ?? ""
+                return ingredient
+            },
             language: language
         )
     }
 
+    /// From this confidence on, the recognized language of the ingredient lines is used even when their units suggest another one.
+    static let confidentLanguageRecognition = 0.9
+
     /// Creates an ingredient from a parsed line, with the matching product and quantity unit.
-    func ingredient(from line: ParsedIngredientLine, unitLanguage: IngredientUnitLanguage = .appLanguage) -> ImportedIngredient {
+    /// `unitLanguage` is the language of the names suggested for a new quantity unit.
+    func ingredient(from line: ParsedIngredientLine, unitLanguage: String = IngredientUnitLanguage.appLanguage) -> ImportedIngredient {
         let productMatch = productCandidates(for: line.name, note: line.note).first
         let newUnitNames = line.newQuantityUnitNames(language: unitLanguage)
         var ingredient = ImportedIngredient(
@@ -169,7 +194,7 @@ struct RecipeImportMapper {
             let parts = IngredientLineParser.split(draft.ingredients[index].line, language: draft.language)
         else { return }
         let original = draft.ingredients[index]
-        let unitLanguage = IngredientUnitLanguage.detect(in: draft.ingredients.map(\.line)) ?? .appLanguage
+        let unitLanguage = IngredientUnitLanguage.detect(in: draft.ingredients.map(\.line)) ?? draft.language ?? IngredientUnitLanguage.appLanguage
         let ingredients = parts.map { part in
             var ingredient = ingredient(from: part, unitLanguage: unitLanguage)
             ingredient.isIncluded = original.isIncluded
@@ -198,7 +223,11 @@ struct RecipeImportMapper {
             var ingredient = draft.ingredients[index]
             var changed = false
             if ingredient.productID == nil, ingredient.productMatch == .none,
-                let match = productCandidates(for: ingredient.line.name, note: ingredient.line.note).first
+                let match = productCandidates(
+                    for: ingredient.productName,
+                    note: ingredient.line.note,
+                    language: ingredient.translatedName == nil ? draft.language : householdLanguage
+                ).first
             {
                 ingredient.productID = match.product.id
                 ingredient.productMatch = match.quality
@@ -233,12 +262,27 @@ struct RecipeImportMapper {
 
     private func resetUnit(of ingredient: inout ImportedIngredient) {
         let line = ingredient.line
-        // The other amount of the line may have been used for the previous product
-        if let alternative = line.alternativeQuantity, ingredient.amount == alternative.amount, let amount = line.amount {
+        // The other amount of the line, or an amount converted to another unit, may have been used for the previous product
+        if let amount = line.amount, ingredient.amount != amount,
+            line.alternativeQuantity?.amount == ingredient.amount || !ingredient.variableAmount.isEmpty && ingredient.variableAmount == writtenAmount(of: line)
+        {
             ingredient.amount = amount
+            ingredient.variableAmount = ""
         }
         let product = products.first(where: { $0.id == ingredient.productID })
         let match = line.unit.flatMap { quantityUnitMatch(for: $0, knownUnit: line.knownUnit, product: product) }
+
+        // A unit the household doesn't have, or the product can't use, in another unit that measures the same: "1,5 TL" as 0.5 tablespoons
+        let isUsable = match.map { match in product.map { stockAmount(for: ingredient.amount, quID: match.unit.id, product: $0) != nil } ?? true } ?? false
+        if !isUsable, let converted = convertedUnit(for: line, product: product) {
+            ingredient.amount = converted.amount
+            ingredient.quID = converted.unit.id
+            ingredient.unitMatch = .exact
+            ingredient.onlyCheckSingleUnitInStock = false
+            ingredient.variableAmount = writtenAmount(of: line)
+            applyUnitRules(to: &ingredient, product: product, unmatchedUnit: nil, isUnitClear: true)
+            return
+        }
         ingredient.quID = match?.unit.id
         ingredient.unitMatch = match?.quality ?? .none
         ingredient.onlyCheckSingleUnitInStock = false
@@ -280,6 +324,35 @@ struct RecipeImportMapper {
         ingredient.onlyCheckSingleUnitInStock = false
         ingredient.variableAmount = line.unit == nil ? "" : writtenAmount
     }
+
+    /// The amount as written on the website, like "1,5 TL".
+    private func writtenAmount(of line: ParsedIngredientLine) -> String {
+        [line.amountText ?? line.amount?.formattedAmount, line.unit].compactMap { $0 }.joined(separator: " ")
+    }
+
+    /// The written amount in another of the household's units that measure the same, when the written unit has no quantity unit
+    /// or the product can't use it: "1,5 TL" as 0.5 "Esslöffel", "1 cup" as 240 "ml". The system converts the units
+    /// (`Measurement`), so this works with the units' names in any language. The unit closest in size is used,
+    /// and with a product, only units the product can convert to its stock unit.
+    private func convertedUnit(for line: ParsedIngredientLine, product: MDProduct?) -> (unit: MDQuantityUnit, amount: Double)? {
+        guard let amount = line.amount, amount > 0, let knownUnit = line.knownUnit, let dimension = knownUnit.dimension else { return nil }
+        let candidates = KnownIngredientUnit.allCases.compactMap { other -> (unit: MDQuantityUnit, amount: Double)? in
+            guard other != knownUnit, let otherDimension = other.dimension, type(of: otherDimension) == type(of: dimension),
+                let match = quantityUnitMatch(for: other.rawValue, knownUnit: other, product: product), match.quality == .exact
+            else { return nil }
+            let converted = Measurement(value: amount, unit: dimension).converted(to: otherDimension).value
+            let rounded = (converted * Self.convertedAmountPrecision).rounded() / Self.convertedAmountPrecision
+            guard rounded > 0 else { return nil }
+            if let product, stockAmount(for: rounded, quID: match.unit.id, product: product) == nil {
+                return nil
+            }
+            return (match.unit, rounded)
+        }
+        return candidates.min { abs(log($0.amount / amount)) < abs(log($1.amount / amount)) }
+    }
+
+    /// Converted amounts are rounded to three decimals, so 1.5 teaspoons are 0.5 tablespoons, not 0.49999.
+    private static let convertedAmountPrecision = 1000.0
 
     /// The quantity unit for pieces, e.g. "Stück" or "Piece", preferably one the product can use.
     private func pieceUnit(for product: MDProduct) -> MDQuantityUnit? {

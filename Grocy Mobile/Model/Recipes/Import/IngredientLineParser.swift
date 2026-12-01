@@ -49,7 +49,7 @@ nonisolated struct AlternativeQuantity: Equatable, Sendable {
 
 // MARK: - Known units
 
-/// Units that are commonly used on recipe websites, with their spellings in English and German.
+/// Units that are commonly used on recipe websites. Their spellings in each language are in `IngredientUnitSpellings`.
 /// They are used to recognize the unit of an ingredient line and to find the matching Grocy quantity unit.
 nonisolated enum KnownIngredientUnit: String, CaseIterable, Sendable {
     case milligram, gram, kilogram
@@ -73,46 +73,7 @@ nonisolated enum KnownIngredientUnit: String, CaseIterable, Sendable {
         }
     }
 
-    /// Lowercased spellings, without a trailing period.
-    var aliases: [String] {
-        switch self {
-        case .milligram: ["mg", "milligram", "milligrams", "milligramm"]
-        case .gram: ["g", "gr", "gram", "grams", "gramm", "gramme"]
-        case .kilogram: ["kg", "kilo", "kilogram", "kilograms", "kilogramm"]
-        case .milliliter: ["ml", "milliliter", "milliliters", "millilitre", "millilitres"]
-        case .centiliter: ["cl", "centiliter", "zentiliter"]
-        case .deciliter: ["dl", "deciliter", "deziliter"]
-        case .liter: ["l", "ltr", "liter", "liters", "litre", "litres"]
-        case .teaspoon: ["tl", "teelöffel", "tsp", "teaspoon", "teaspoons"]
-        case .tablespoon: ["el", "essl", "eßl", "esslöffel", "eßlöffel", "tbsp", "tbs", "tablespoon", "tablespoons"]
-        case .cup: ["cup", "cups", "tasse", "tassen"]
-        case .ounce: ["oz", "ounce", "ounces", "unze", "unzen"]
-        case .pound: ["lb", "lbs", "pound", "pounds", "pfund"]
-        case .fluidOunce: ["fl oz", "fl. oz", "floz", "fluid ounce", "fluid ounces"]
-        case .pinch: ["prise", "prisen", "pr", "pinch", "pinches", "msp", "messerspitze", "messerspitzen"]
-        case .dash: ["schuss", "spritzer", "dash", "dashes", "splash"]
-        case .handful: ["handvoll", "hand voll", "handful", "handfuls"]
-        case .piece: ["stück", "stk", "st", "piece", "pieces", "pc", "pcs", "schote", "schoten", "knolle", "knollen"]
-        case .clove: ["zehe", "zehen", "clove", "cloves"]
-        case .bunch: ["bund", "bunch", "bunches", "bd"]
-        case .sprig: ["zweig", "zweige", "zweiglein", "sprig", "sprigs", "stiel", "stiele"]
-        case .slice: ["scheibe", "scheiben", "slice", "slices"]
-        case .leaf: ["blatt", "blätter", "leaf", "leaves"]
-        case .stalk: ["stange", "stangen", "stalk", "stalks"]
-        case .can: ["dose", "dosen", "can", "cans", "tin", "tins"]
-        case .jar: ["glas", "gläser", "jar", "jars"]
-        case .package: ["pck", "pkg", "pkt", "päckchen", "packung", "packungen", "package", "packages", "packet", "packets", "pack", "paket", "pakete"]
-        case .bag: ["beutel", "tüte", "tüten", "bag", "bags"]
-        case .cube: ["würfel", "cube", "cubes"]
-        case .tub: ["becher", "tub", "tubs"]
-        case .bottle: ["flasche", "flaschen", "fl", "bottle", "bottles"]
-        case .drop: ["tropfen", "drop", "drops"]
-        case .quart: ["quart", "quarts", "qt"]
-        case .centimeter: ["cm", "zentimeter", "centimeter", "centimeters", "centimetre", "centimetres"]
-        }
-    }
-
-    /// Unit words at the end of compound words, like "Paprikaschote" (a piece of paprika) or "Knoblauchzehe" (a clove of garlic).
+    /// Unit words at the end of German compound words, like "Paprikaschote" (a piece of paprika) or "Knoblauchzehe" (a clove of garlic).
     /// Longest first, so the plural is found before the singular.
     static let compoundSuffixes: [(suffix: String, unit: KnownIngredientUnit)] = [
         ("schoten", .piece), ("schote", .piece), ("zehen", .clove), ("zehe", .clove), ("stangen", .stalk), ("stange", .stalk),
@@ -140,13 +101,14 @@ nonisolated enum KnownIngredientUnit: String, CaseIterable, Sendable {
         }
     }
 
-    /// Finds the known unit for a spelling like "EL", "Esslöffel", "tbsp." or "GRM".
-    static func matching(_ token: String) -> KnownIngredientUnit? {
-        let normalized = token.normalizedUnitToken
-        guard !normalized.isEmpty else { return nil }
-        return allCases.first { unit in
-            unit.aliases.contains(normalized) || unit.unitCodes.contains(token.uppercased())
+    /// Finds the known unit for a spelling like "EL", "Esslöffel", "tbsp.", "c. à s." or "GRM",
+    /// in the recipe's language while a line is parsed, otherwise in every language.
+    static func matching(_ token: String, languages: [String]? = nil) -> KnownIngredientUnit? {
+        let code = token.trimmingCharacters(in: .whitespaces).uppercased()
+        if let unit = allCases.first(where: { $0.unitCodes.contains(code) }) {
+            return unit
         }
+        return IngredientUnitSpellings.unit(for: token, languages: languages)
     }
 }
 
@@ -155,13 +117,26 @@ nonisolated enum KnownIngredientUnit: String, CaseIterable, Sendable {
 /// Splits ingredient lines like "200 g Butter, weich" into amount, unit, name and note.
 nonisolated enum IngredientLineParser {
 
-    /// Parses an ingredient from the JSON-LD parser.
-    static func parse(_ ingredient: Ingredient) -> ParsedIngredientLine {
+    /// Parses an ingredient from the JSON-LD parser. Units are looked up in `language` (ISO 639-1) and English, or in every language.
+    static func parse(_ ingredient: Ingredient, language: String? = nil) -> ParsedIngredientLine {
+        IngredientUnitSpellings.$recipeLanguage.withValue(language) {
+            parseInRecipeLanguage(ingredient)
+        }
+    }
+
+    /// Parses a plain ingredient line. Units are looked up in `language` (ISO 639-1) and English, or in every language.
+    static func parse(_ rawText: String, language: String? = nil) -> ParsedIngredientLine {
+        IngredientUnitSpellings.$recipeLanguage.withValue(language) {
+            parseInRecipeLanguage(rawText)
+        }
+    }
+
+    private static func parseInRecipeLanguage(_ ingredient: Ingredient) -> ParsedIngredientLine {
         switch ingredient {
         case .text(let text):
-            return parse(text)
+            return parseInRecipeLanguage(text)
         case .structured(let value, let name, let unitCode):
-            var line = parse(name)
+            var line = parseInRecipeLanguage(name)
             line.originalText = ingredient.displayText
             if let amount = parseAmount(value.trimmingCharacters(in: .whitespaces)), amount.consumedAll {
                 line.amount = amount.value
@@ -175,8 +150,7 @@ nonisolated enum IngredientLineParser {
         }
     }
 
-    /// Parses a plain ingredient line.
-    static func parse(_ rawText: String) -> ParsedIngredientLine {
+    private static func parseInRecipeLanguage(_ rawText: String) -> ParsedIngredientLine {
         let text = rawText.strippingHTML.collapsingWhitespace
         var line = ParsedIngredientLine(originalText: text, amount: nil, amountText: nil, unit: nil, knownUnit: nil, name: text, note: "")
         var rest = Substring(text)
@@ -224,10 +198,8 @@ nonisolated enum IngredientLineParser {
             line.alternativeQuantity = takeSlashAlternative(from: &rest, into: &notes)
             takeUnitModifiers(from: &rest, into: &notes)
             rest = rest.drop(while: { $0.isWhitespace })
-            // "1 cup of flour", "a pinch of salt"
-            if rest.lowercased().hasPrefix("of ") {
-                rest = rest.dropFirst(3)
-            }
+            // "1 cup of flour", "a pinch of salt", "1 gousse d'ail", "2 cucharadas de aceite"
+            takeConnector(from: &rest)
             if line.knownUnit?.isMeasure == true {
                 // "400 g can chopped tomatoes", "320g pack chicken": the container is a note, the unit stays grams
                 takeContainerWord(from: &rest, into: &notes)
@@ -304,10 +276,27 @@ nonisolated enum IngredientLineParser {
 
     /// The language of a recipe's ingredient lines as an ISO 639-1 code, e.g. "de", or `nil` when it can't be recognized.
     static func language(of lines: [ParsedIngredientLine]) -> String? {
+        recognizedLanguage(of: lines.map(\.originalText))?.code
+    }
+
+    /// The language of texts as an ISO 639-1 code, and how sure the recognizer is (0 to 1).
+    static func recognizedLanguage(of texts: [String]) -> (code: String, confidence: Double)? {
         let recognizer = NLLanguageRecognizer()
-        recognizer.processString(lines.map(\.originalText).joined(separator: "\n"))
+        recognizer.processString(texts.joined(separator: "\n"))
         guard let language = recognizer.dominantLanguage, language != .undetermined else { return nil }
-        return String(language.rawValue.prefix(while: { $0 != "-" }))
+        let confidence = recognizer.languageHypotheses(withMaximum: 1)[language] ?? 0
+        return (IngredientUnitSpellings.languageCode(of: language.rawValue), confidence)
+    }
+
+    /// Removes the word between the unit and the ingredient: "of" in "a pinch of salt", "d'" in "1 gousse d'ail".
+    private static func takeConnector(from rest: inout Substring) {
+        let lowercased = rest.lowercased()
+        for connector in IngredientUnitSpellings.connectors {
+            let isElided = connector.hasSuffix("'") || connector.hasSuffix("’")
+            guard lowercased.hasPrefix(isElided ? connector : connector + " ") else { continue }
+            rest = rest.dropFirst(connector.count).drop(while: { $0.isWhitespace })
+            return
+        }
     }
 
     /// Splits a line that names several ingredients, like "n. B. Salz und Pfeffer", into one line per ingredient.
@@ -330,7 +319,7 @@ nonisolated enum IngredientLineParser {
         let quantityText = line.originalText.range(of: line.name).map { String(line.originalText[..<$0.lowerBound]) } ?? ""
 
         return parts.map { text in
-            var part = parse(text)
+            var part = parse(text, language: language)
             if part.amount == nil, part.unit == nil, part.vagueAmount == nil {
                 part.originalText = quantityText + text
                 part.amount = line.amount
@@ -652,14 +641,14 @@ nonisolated enum IngredientLineParser {
     /// Finds a unit at the start of `text`. Known units are always recognized;
     /// an unknown word is only taken as a unit when it is followed by more text and ends with a period ("Pck.").
     private static func leadingUnit(in text: Substring) -> (String, Int)? {
-        let words = text.split(separator: " ", maxSplits: 2, omittingEmptySubsequences: true)
+        let words = text.split(separator: " ", maxSplits: 4, omittingEmptySubsequences: true)
         guard let firstWord = words.first else { return nil }
 
-        // Two-word units like "fl oz" or "Hand voll"
-        if words.count >= 2 {
-            let twoWords = "\(firstWord) \(words[1])"
-            if KnownIngredientUnit.matching(twoWords) != nil, words.count > 2 {
-                return (twoWords.trimmingTrailingPeriod, text.distance(from: text.startIndex, to: words[1].endIndex))
+        // Units of several words like "fl oz", "Hand voll", "c. à s." or "cuillère à soupe", longest first
+        for count in stride(from: min(4, words.count - 1), through: 2, by: -1) {
+            let unitWords = words[0..<count].joined(separator: " ")
+            if KnownIngredientUnit.matching(unitWords) != nil {
+                return (unitWords.trimmingTrailingPeriod, text.distance(from: text.startIndex, to: words[count - 1].endIndex))
             }
         }
 
