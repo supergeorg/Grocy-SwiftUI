@@ -302,6 +302,34 @@ struct RecipePreparationFormatTests {
         #expect(parsed.map(\.text) == ["First.", "Second step."])
     }
 
+    @Test("Headings name the sections of paragraphs, and leading numbers are left out")
+    func paragraphSections() {
+        let parsed = RecipePreparationFormat.steps(fromHTML: "<h4>Teig</h4><p>1. Mehl sieben.</p><p>2) Kneten.</p><h4>Belag</h4><p>1.5 kg Äpfel schälen.</p>")
+        #expect(
+            parsed == [
+                RecipePreparationStep(section: "Teig", title: nil, text: "Mehl sieben."),
+                RecipePreparationStep(section: "Teig", title: nil, text: "Kneten."),
+                RecipePreparationStep(section: "Belag", title: nil, text: "1.5 kg Äpfel schälen."),
+            ]
+        )
+    }
+
+    @Test("Plain text is split at its line breaks")
+    func plainText() {
+        let parsed = RecipePreparationFormat.steps(fromHTML: "Erst das.\n\nDann das &amp; jenes.")
+        #expect(parsed.map(\.text) == ["Erst das.", "Dann das & jenes."])
+    }
+
+    @Test("Paragraphs are rewritten as steps the cooking mode reads back")
+    func structuredHTML() throws {
+        let html = "<p>Zwiebeln hacken.</p><p>Anbraten.</p>"
+        let structured = try #require(RecipePreparationFormat.structuredHTML(fromHTML: html))
+        #expect(RecipePreparationFormat.isStructured(structured))
+        #expect(RecipePreparationFormat.steps(fromHTML: structured) == RecipePreparationFormat.steps(fromHTML: html))
+        #expect(RecipePreparationFormat.structuredHTML(fromHTML: structured) == nil)
+        #expect(RecipePreparationFormat.structuredHTML(fromHTML: "") == nil)
+    }
+
     @Test("One instruction text with line breaks becomes several steps")
     func singleTextIsSplit() {
         let instruction = InstructionStep(position: 1, sectionName: nil, name: nil, text: "Erst das.\n\nDann das.", imageURL: nil, url: nil)

@@ -44,6 +44,8 @@ nonisolated struct MySymbols {
     static let importRecipe = "square.and.arrow.down"
     static let link = "link"
     static let steps = "list.number"
+    /// Splits a recipe's preparation into steps.
+    static let splitIntoSteps = "list.bullet.indent"
     /// A product or unit the recipe import found by a similar name, which the person should check.
     static let suggestedMatch = "sparkles"
     /// An imported ingredient the person excluded.
