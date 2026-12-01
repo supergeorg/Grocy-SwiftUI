@@ -153,6 +153,25 @@ struct BatteryTrackingView: View {
                     .keyboardShortcut(.cancelAction)
                 }
             }
+            if mdBatteryID == nil {
+                ToolbarItem(id: "clear", placement: .clearFormAction) {
+                    Button {
+                        resetForm()
+                    } label: {
+                        Label("Clear", systemImage: MySymbols.cancel)
+                            .macHelp("Clear")
+                    }
+                    .keyboardShortcut("r", modifiers: [.command])
+                    // Stays in place while the action runs (the confirm button shows the progress), so the bar doesn't change.
+                    .disabled(isProcessingAction)
+                }
+            }
+            #if os(macOS)
+                // Apart from the action, so clearing the form isn't clicked by mistake.
+                if mdBatteryID == nil {
+                    ToolbarSpacer(.fixed, placement: .primaryAction)
+                }
+            #endif
             ToolbarItem(placement: .confirmationAction) {
                 Button(role: .confirm) {
                     Task {
