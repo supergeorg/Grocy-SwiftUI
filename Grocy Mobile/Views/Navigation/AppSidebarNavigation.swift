@@ -53,6 +53,8 @@ struct AppSidebarNavigation: View {
             selection = .choresOverview
         case .tasks:
             selection = .tasks
+        case .calendar:
+            selection = .calendar
         }
         deepLinkManager.pendingDestination = nil
     }

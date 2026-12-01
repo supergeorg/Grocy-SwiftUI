@@ -13,8 +13,6 @@ enum DueUrgency: Int, CaseIterable, Identifiable, Comparable {
     /// Products past their expiration date (not only best before).
     case expired
     case overdue, dueToday, dueSoon
-    /// Products below their minimum stock amount. Not time-based, so last.
-    case belowMinStock
 
     var id: Self { self }
 
@@ -26,7 +24,6 @@ enum DueUrgency: Int, CaseIterable, Identifiable, Comparable {
         case .overdue: "Overdue"
         case .dueToday: "Due today"
         case .dueSoon: "Due soon"
-        case .belowMinStock: "Below min. stock"
         }
     }
 
@@ -36,7 +33,6 @@ enum DueUrgency: Int, CaseIterable, Identifiable, Comparable {
         case .overdue: MySymbols.overdue
         case .dueToday: MySymbols.today
         case .dueSoon: MySymbols.soon
-        case .belowMinStock: MySymbols.belowMinStock
         }
     }
 
@@ -45,7 +41,6 @@ enum DueUrgency: Int, CaseIterable, Identifiable, Comparable {
         case .expired, .overdue: Color(.GrocyColors.grocyRed)
         case .dueToday: Color(.GrocyColors.grocyBlue)
         case .dueSoon: Color(.GrocyColors.grocyYellow)
-        case .belowMinStock: Color(.GrocyColors.grocyGray)
         }
     }
 
@@ -54,15 +49,14 @@ enum DueUrgency: Int, CaseIterable, Identifiable, Comparable {
         case .expired, .overdue: Color(.GrocyColors.grocyRedBackground)
         case .dueToday: Color(.GrocyColors.grocyBlueBackground)
         case .dueSoon: Color(.GrocyColors.grocyYellowBackground)
-        case .belowMinStock: Color(.GrocyColors.grocyGrayBackground)
         }
     }
 
-    /// Counted in the due tab's badge. "Due soon" and "below min. stock" don't need attention today.
+    /// Counted in the calendar tab's badge. "Due soon" doesn't need attention today.
     var needsAttention: Bool {
         switch self {
         case .expired, .overdue, .dueToday: true
-        case .dueSoon, .belowMinStock: false
+        case .dueSoon: false
         }
     }
 
@@ -86,13 +80,14 @@ enum DueUrgency: Int, CaseIterable, Identifiable, Comparable {
     }
 }
 
-/// What a due item is: an expiring product, a product below its minimum stock amount, a chore, a task or a battery.
+/// What a due item is: an expiring product, a task, a chore, a battery or a meal plan entry. In the order of the
+/// calendar's colors (`CalendarEventKind`), whose colors they use.
 enum DueKind: String, CaseIterable, Identifiable {
-    case product, belowMinStock, chore, task, battery
+    case product, task, chore, battery, mealPlan
 
     var id: Self { self }
 
-    /// The kinds the user hid from the due agenda, as comma-separated raw values. All kinds are shown by default.
+    /// The kinds the user hid from the calendar's next up agenda, as comma-separated raw values. All kinds are shown by default.
     static let hiddenKindsStorageKey = "dueHiddenKinds"
 
     static func hiddenKinds(from value: String) -> Set<DueKind> {
@@ -103,93 +98,85 @@ enum DueKind: String, CaseIterable, Identifiable {
         DueKind.allCases.filter { hiddenKinds.contains($0) }.map(\.rawValue).joined(separator: ",")
     }
 
-    var title: LocalizedStringKey {
-        switch self {
-        case .product: "Products"
-        case .belowMinStock: "Below min. stock"
-        case .chore: "Chores"
-        case .task: "Tasks"
-        case .battery: "Batteries"
-        }
-    }
+    var title: LocalizedStringKey { calendarKind.title }
 
     /// The name of one item's kind, shown in the row.
     var singularTitle: LocalizedStringKey {
         switch self {
-        case .product, .belowMinStock: "Product"
-        case .chore: "Chore"
+        case .product: "Product"
         case .task: "Task"
+        case .chore: "Chore"
         case .battery: "Battery"
+        case .mealPlan: "Meal plan"
         }
     }
 
-    var icon: String {
-        switch self {
-        case .product: MySymbols.product
-        case .belowMinStock: MySymbols.belowMinStock
-        case .chore: MySymbols.chores
-        case .task: MySymbols.tasks
-        case .battery: MySymbols.batteries
-        }
-    }
+    var icon: String { calendarKind.icon }
 
-    /// The filter capsule's color, so the kinds are told apart at a glance, each tied to its meaning: products red for
-    /// food that spoils, below min. stock blue as in the stock overview's filter, chores turquoise for water and cleaning,
-    /// tasks yellow like a sticky note, and batteries green for charge.
+    /// The app's own color of the kind, when Grocy has none, each tied to its meaning: products red for food that
+    /// spoils, tasks yellow like a sticky note, chores turquoise for water and cleaning, batteries green for charge,
+    /// and the meal plan blue.
     var color: Color {
         switch self {
         case .product: Color(.GrocyColors.grocyRed)
-        case .belowMinStock: Color(.GrocyColors.grocyBlue)
-        case .chore: Color(.GrocyColors.grocyTurquoise)
         case .task: Color(.GrocyColors.grocyYellow)
+        case .chore: Color(.GrocyColors.grocyTurquoise)
         case .battery: Color(.GrocyColors.grocyGreen)
+        case .mealPlan: Color(.GrocyColors.grocyBlue)
         }
     }
 
-    var backgroundColor: Color {
+    /// The calendar's kind of event, whose color (configured in Grocy, shared with the web app) the kind uses.
+    var calendarKind: CalendarEventKind {
         switch self {
-        case .product: Color(.GrocyColors.grocyRedBackground)
-        case .belowMinStock: Color(.GrocyColors.grocyBlueBackground)
-        case .chore: Color(.GrocyColors.grocyTurquoiseBackground)
-        case .task: Color(.GrocyColors.grocyYellowBackground)
-        case .battery: Color(.GrocyColors.grocyGreenBackground)
+        case .product: .product
+        case .task: .task
+        case .chore: .chore
+        case .battery: .battery
+        case .mealPlan: .mealPlan
         }
+    }
+
+    /// The kind's color: the calendar color configured in Grocy, else its own.
+    func color(in userSettings: GrocyUserSettings?) -> Color {
+        calendarKind.color(in: userSettings)
     }
 
     /// The complete list of this kind.
     var place: PhonePlace {
         switch self {
-        case .product, .belowMinStock: .stock
-        case .chore: .chores
+        case .product: .stock
         case .task: .tasks
+        case .chore: .chores
         case .battery: .batteries
+        case .mealPlan: .mealPlan
         }
     }
 }
 
-/// One entry of the due agenda: a product to use up, a chore to do, a task to complete or a battery to charge.
+/// One entry of the calendar's next up agenda: a product to use up, a task to complete, a chore to do, a battery to
+/// charge or a planned meal.
 struct DueItem: Identifiable {
     enum Source {
         case product(StockElement)
-        /// `inStock` is nil for a product that isn't in stock at all.
-        case belowMinStock(product: MDProduct, inStock: StockElement?, amountMissing: Double)
-        case chore(Chore)
         case task(GrocyTask)
+        case chore(Chore)
         case battery(Battery)
+        /// `title` is the recipe's or product's name or the note, `recipe` the planned recipe, `section` the section's name.
+        case mealPlan(MealPlanEntry, title: String, recipe: Recipe?, section: String?)
     }
 
     var source: Source
-    /// Products below their minimum stock amount have no date.
     var date: Date?
     var urgency: DueUrgency
 
     var kind: DueKind {
         switch source {
         case .product: .product
-        case .belowMinStock: .belowMinStock
-        case .chore: .chore
         case .task: .task
+        case .chore: .chore
         case .battery: .battery
+        case .mealPlan: .mealPlan
         }
     }
 
@@ -199,30 +186,34 @@ struct DueItem: Identifiable {
     var id: String {
         switch source {
         case .product(let element): "product-\(element.id)"
-        case .belowMinStock(let product, let inStock, _): "missing-\(product.id)-\(inStock?.id.uuidString ?? "")"
-        case .chore(let chore): "chore-\(chore.id)"
         case .task(let task): "task-\(task.id)"
+        case .chore(let chore): "chore-\(chore.id)"
         case .battery(let battery): "battery-\(battery.id)"
+        case .mealPlan(let entry, _, _, _): "mealplan-\(entry.id)"
         }
     }
 
     var name: String {
         switch source {
         case .product(let element): element.product?.name ?? ""
-        case .belowMinStock(let product, _, _): product.name
-        case .chore(let chore): chore.choreName
         case .task(let task): task.name
+        case .chore(let chore): chore.choreName
         case .battery(let battery): battery.batteryName
+        case .mealPlan(_, let title, _, _): title
         }
     }
 
-    /// Everything due within each kind's "due soon" days (from the user settings), most urgent and earliest first.
-    /// Done tasks, kinds the server disabled and kinds the user hid are left out.
+    /// How many days ahead the meal plan is next up (Grocy has no "due soon" setting for it): the coming week.
+    static let mealPlanDays = 6
+
+    /// Everything due within each kind's "due soon" days (from the user settings), most urgent and earliest first,
+    /// and the meals planned for today and the coming week that aren't done yet. Done tasks, kinds the server
+    /// disabled and kinds the user hid are left out.
     ///
     /// Products follow the stock overview (Grocy's volatile stock), so both show the same products.
     ///
     /// `sorted: false` leaves the items in no particular order, for counting: sorting compares the names of SwiftData
-    /// objects, and the due tab's badge counted on every update of the tab bar.
+    /// objects, and the calendar tab's badge counted on every update of the tab bar.
     static func items(
         stock: [StockElement],
         volatileStock: VolatileStock?,
@@ -230,6 +221,9 @@ struct DueItem: Identifiable {
         chores: [Chore],
         tasks: [GrocyTask],
         batteries: [Battery],
+        mealPlan: [MealPlanEntry] = [],
+        mealPlanSections: [MDMealPlanSection] = [],
+        recipes: [Recipe] = [],
         userSettings: GrocyUserSettings?,
         systemConfig: SystemConfig?,
         hiddenKinds: Set<DueKind> = [],
@@ -237,41 +231,26 @@ struct DueItem: Identifiable {
         sorted: Bool = true
     ) -> [DueItem] {
         var items: [DueItem] = []
-        if systemConfig?.featureFlagStock != false, let volatileStock {
+        // Without due date tracking (FEATURE_FLAG_STOCK_BEST_BEFORE_DATE_TRACKING), no product is due.
+        if systemConfig?.featureFlagStock != false, systemConfig?.featureFlagStockBestBeforeDateTracking != false, !hiddenKinds.contains(.product),
+            let volatileStock
+        {
             let stockByProductID = Dictionary(stock.map { ($0.productID, $0) }, uniquingKeysWith: { first, _ in first })
-            // Without due date tracking (FEATURE_FLAG_STOCK_BEST_BEFORE_DATE_TRACKING), no product is due.
-            if !hiddenKinds.contains(.product), systemConfig?.featureFlagStockBestBeforeDateTracking != false {
-                let expiredIDs = Set(volatileStock.expiredProducts.map(\.productID))
-                let overdueIDs = Set(volatileStock.overdueProducts.map(\.productID))
-                let dueIDs = Set(volatileStock.dueProducts.map(\.productID))
-                let dueSoonDays = userSettings?.stockDueSoonDays ?? 5
-                for productID in expiredIDs.union(overdueIDs).union(dueIDs) {
-                    guard let element = stockByProductID[productID] else { continue }
-                    let urgency: DueUrgency
-                    if expiredIDs.contains(productID) {
-                        urgency = .expired
-                    } else if overdueIDs.contains(productID) {
-                        urgency = .overdue
-                    } else {
-                        urgency = DueUrgency.forDay(of: element.bestBeforeDate, dueSoonDays: dueSoonDays) == .dueToday ? .dueToday : .dueSoon
-                    }
-                    items.append(DueItem(source: .product(element), date: element.bestBeforeDate, urgency: urgency))
+            let expiredIDs = Set(volatileStock.expiredProducts.map(\.productID))
+            let overdueIDs = Set(volatileStock.overdueProducts.map(\.productID))
+            let dueIDs = Set(volatileStock.dueProducts.map(\.productID))
+            let dueSoonDays = userSettings?.stockDueSoonDays ?? 5
+            for productID in expiredIDs.union(overdueIDs).union(dueIDs) {
+                guard let element = stockByProductID[productID] else { continue }
+                let urgency: DueUrgency
+                if expiredIDs.contains(productID) {
+                    urgency = .expired
+                } else if overdueIDs.contains(productID) {
+                    urgency = .overdue
+                } else {
+                    urgency = DueUrgency.forDay(of: element.bestBeforeDate, dueSoonDays: dueSoonDays) == .dueToday ? .dueToday : .dueSoon
                 }
-            }
-            if !hiddenKinds.contains(.belowMinStock) {
-                let productsByID = Dictionary(mdProducts.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-                for missing in volatileStock.missingProducts {
-                    guard let product = productsByID[missing.productID] else { continue }
-                    let source = Source.belowMinStock(product: product, inStock: stockByProductID[missing.productID], amountMissing: missing.amountMissing)
-                    items.append(DueItem(source: source, date: nil, urgency: .belowMinStock))
-                }
-            }
-        }
-        if systemConfig?.featureFlagChores != false, !hiddenKinds.contains(.chore) {
-            let dueSoonDays = userSettings?.choresDueSoonDays ?? 5
-            for chore in chores {
-                guard let date = chore.nextEstimatedExecutionTime, let urgency = DueUrgency.forDay(of: date, dueSoonDays: dueSoonDays) else { continue }
-                items.append(DueItem(source: .chore(chore), date: date, urgency: urgency))
+                items.append(DueItem(source: .product(element), date: element.bestBeforeDate, urgency: urgency))
             }
         }
         if systemConfig?.featureFlagTasks != false, !hiddenKinds.contains(.task) {
@@ -279,6 +258,13 @@ struct DueItem: Identifiable {
             for task in tasks where !task.done {
                 guard let date = task.dueDate, let urgency = DueUrgency.forDay(of: date, dueSoonDays: dueSoonDays) else { continue }
                 items.append(DueItem(source: .task(task), date: date, urgency: urgency))
+            }
+        }
+        if systemConfig?.featureFlagChores != false, !hiddenKinds.contains(.chore) {
+            let dueSoonDays = userSettings?.choresDueSoonDays ?? 5
+            for chore in chores {
+                guard let date = chore.nextEstimatedExecutionTime, let urgency = DueUrgency.forDay(of: date, dueSoonDays: dueSoonDays) else { continue }
+                items.append(DueItem(source: .chore(chore), date: date, urgency: urgency))
             }
         }
         if systemConfig?.featureFlagBatteries != false, !hiddenKinds.contains(.battery) {
@@ -296,6 +282,32 @@ struct DueItem: Identifiable {
                 case .all: continue
                 }
                 items.append(DueItem(source: .battery(battery), date: date, urgency: urgency))
+            }
+        }
+        if DueKind.mealPlan.place.isEnabled(in: systemConfig), !hiddenKinds.contains(.mealPlan) {
+            let sectionsByID = Dictionary(mealPlanSections.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            let recipesByID = Dictionary(recipes.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            let productsByID = Dictionary(mdProducts.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            // Past meals aren't overdue: the meal plan only looks ahead.
+            for entry in mealPlan where !entry.done {
+                guard let days = daysDifference(for: entry.day), (0...mealPlanDays).contains(days) else { continue }
+                let recipe = entry.type == .recipe ? entry.recipeID.flatMap { recipesByID[$0] } : nil
+                let title: String
+                switch entry.type {
+                case .recipe: title = recipe?.name ?? ""
+                case .product: title = entry.productID.flatMap { productsByID[$0]?.name } ?? ""
+                case .note: title = entry.note
+                }
+                let section = sectionsByID[entry.sectionID]
+                let date = section.flatMap { CalendarEvent.timeOfDay(of: $0.timeInfo, on: entry.day) } ?? entry.day
+                let sectionName = section.map(\.name).flatMap { $0.isEmpty ? nil : $0 }
+                items.append(
+                    DueItem(
+                        source: .mealPlan(entry, title: title, recipe: recipe, section: sectionName),
+                        date: date,
+                        urgency: days == 0 ? .dueToday : .dueSoon
+                    )
+                )
             }
         }
         guard sorted else { return items }

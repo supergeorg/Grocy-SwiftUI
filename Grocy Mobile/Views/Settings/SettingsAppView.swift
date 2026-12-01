@@ -121,19 +121,19 @@ struct SettingsAppView: View {
                     Section {
                         DueKindToggles()
                     } header: {
-                        Text("Due")
+                        Text("Next up")
                     } footer: {
-                        Text("What the due tab shows.")
+                        Text("What the calendar shows next up.")
                     }
                 }
             #else
-                // The due list is in the Mac's sidebar; its kinds are set here like on the iPhone.
+                // The calendar is in the Mac's sidebar; what it shows next up is set here like on the iPhone.
                 Section {
                     DueKindToggles()
                 } header: {
-                    Text("Due")
+                    Text("Next up")
                 } footer: {
-                    Text("What the due list shows.")
+                    Text("What the calendar shows next up.")
                 }
             #endif
             #if os(iOS)

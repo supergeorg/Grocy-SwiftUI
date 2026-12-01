@@ -9,7 +9,7 @@ import SwiftUI
 
 /// How the app is navigated on iPhone (in every width, see `applies(in:)`) and in compact width on iPad, chosen in the app settings.
 enum PhoneNavigationStyle: String, CaseIterable, Identifiable {
-    /// Stock, shopping list, recipes and an agenda of everything due (chores, tasks, batteries).
+    /// Stock, shopping list, recipes and the calendar, with everything due next up (products, chores, tasks, batteries).
     case smart
     /// Tabs the user picks (at most `PhonePlace.maxTabs`).
     case tabs
@@ -31,7 +31,7 @@ enum PhoneNavigationStyle: String, CaseIterable, Identifiable {
     var footer: LocalizedStringKey {
         switch self {
         case .smart:
-            "Stock, shopping list, recipes and everything that is due: products, chores, tasks and batteries. The complete lists are linked in the due tab."
+            "Stock, shopping list, recipes and the calendar, with everything that is due next up: products, tasks, chores, batteries and the planned meals. The complete lists are linked in the calendar tab."
         case .tabs: "Choose up to four tabs. Everything else opens from the settings button."
         case .sidebar: "All places in one list, as in the iPad sidebar."
         }
@@ -60,9 +60,12 @@ enum PhoneNavigationStyle: String, CaseIterable, Identifiable {
 }
 
 /// A place of the iPhone tab navigation: a tab, or a page pushed onto a tab (from the settings button
-/// or from the due tab). Also the navigation value for pushing it.
+/// or from the calendar tab). Also the navigation value for pushing it.
 enum PhonePlace: String, CaseIterable, Identifiable, Hashable {
-    case stock, shoppingList, recipes, mealPlan, due, chores, tasks, batteries, equipment
+    case stock, shoppingList, recipes, mealPlan
+    /// Stored as "due", its name before it became the calendar, so the tabs people chose are kept.
+    case calendar = "due"
+    case chores, tasks, batteries, equipment
 
     var id: Self { self }
 
@@ -70,11 +73,11 @@ enum PhonePlace: String, CaseIterable, Identifiable, Hashable {
     static let maxTabs = 4
     static let tabsStorageKey = "phoneTabs"
 
-    static let smartTabs: [PhonePlace] = [.stock, .shoppingList, .recipes, .due]
+    static let smartTabs: [PhonePlace] = [.stock, .shoppingList, .recipes, .calendar]
     static let defaultOwnTabs: [PhonePlace] = [.stock, .shoppingList, .recipes, .chores]
     static let defaultOwnTabsValue = encode(defaultOwnTabs)
 
-    /// The places the due tab collects, and links to as complete lists.
+    /// The places the calendar tab collects, and links to as complete lists.
     static let householdPlaces: [PhonePlace] = [.chores, .tasks, .batteries, .equipment]
 
     static func decode(_ value: String) -> [PhonePlace] {
@@ -96,7 +99,7 @@ enum PhonePlace: String, CaseIterable, Identifiable, Hashable {
         case .shoppingList: "Shopping list"
         case .recipes: "Recipes"
         case .mealPlan: "Meal plan"
-        case .due: "Due"
+        case .calendar: "Calendar"
         case .chores: "Chores overview"
         case .tasks: "Tasks"
         case .batteries: "Batteries overview"
@@ -119,7 +122,7 @@ enum PhonePlace: String, CaseIterable, Identifiable, Hashable {
         case .shoppingList: MySymbols.shoppingList
         case .recipes: MySymbols.recipe
         case .mealPlan: MySymbols.mealPlan
-        case .due: MySymbols.due
+        case .calendar: MySymbols.calendar
         case .chores: MySymbols.chores
         case .tasks: MySymbols.tasks
         case .batteries: MySymbols.batteries
@@ -135,7 +138,9 @@ enum PhonePlace: String, CaseIterable, Identifiable, Hashable {
         case .shoppingList: return config.featureFlagShoppinglist
         case .recipes: return config.featureFlagRecipes
         case .mealPlan: return config.featureFlagRecipes && config.featureFlagRecipesMealplan
-        case .due: return config.featureFlagStock || config.featureFlagChores || config.featureFlagTasks || config.featureFlagBatteries
+        case .calendar:
+            return config.featureFlagStock || config.featureFlagChores || config.featureFlagTasks || config.featureFlagBatteries
+                || (config.featureFlagRecipes && config.featureFlagRecipesMealplan)
         case .chores: return config.featureFlagChores
         case .tasks: return config.featureFlagTasks
         case .batteries: return config.featureFlagBatteries
@@ -143,8 +148,8 @@ enum PhonePlace: String, CaseIterable, Identifiable, Hashable {
         }
     }
 
-    /// Whether the due tab already leads to this place.
-    var isInDueTab: Bool {
+    /// Whether the calendar tab already leads to this place.
+    var isInCalendarTab: Bool {
         PhonePlace.householdPlaces.contains(self)
     }
 
@@ -155,7 +160,7 @@ enum PhonePlace: String, CaseIterable, Identifiable, Hashable {
         case .shoppingList: ShoppingListView()
         case .recipes: RecipesView()
         case .mealPlan: MealPlanView()
-        case .due: DueView()
+        case .calendar: CalendarView()
         case .chores: ChoresView()
         case .tasks: TasksView()
         case .batteries: BatteriesView()

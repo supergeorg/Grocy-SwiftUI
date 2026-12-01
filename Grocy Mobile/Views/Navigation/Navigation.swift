@@ -11,7 +11,7 @@ enum NavigationItem: Hashable {
     case quickScan
     case stockOverview
     case shoppingList
-    case due
+    case calendar
     case recipes
     case mealPlan
     case choresOverview
@@ -51,8 +51,8 @@ struct Navigation: View {
             StockView()
         case .shoppingList:
             ShoppingListView()
-        case .due:
-            DueView()
+        case .calendar:
+            CalendarView()
         case .recipes:
             RecipesView()
         case .mealPlan:

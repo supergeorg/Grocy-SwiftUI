@@ -266,6 +266,19 @@ nonisolated struct MySymbols {
     static let household = "house"
     /// The agenda of everything due (chores, tasks, batteries).
     static let due = "calendar.badge.clock"
+    /// The calendar: what's next up, and the month, week and day views, as in the Grocy web app.
+    static let calendar = "calendar"
+    static let calendarNextUp = "list.bullet.below.rectangle"
+    static let calendarMonth = "calendar"
+    static let calendarWeek = "rectangle.split.3x1"
+    static let calendarDay = "calendar.day.timeline.left"
+    /// Subscribing to the calendar's iCal feed in the system calendar.
+    static let calendarSync = "calendar.badge.plus"
+    static let copyLink = "link"
+    /// Copying the calendar's events into a calendar on the device.
+    static let calendarCopy = "calendar.badge.checkmark"
+    static let calendarRemoveCopy = "calendar.badge.minus"
+    static let calendarColors = "paintpalette"
     /// Collapsible section headers (rotated when expanded).
     static let disclosure = "chevron.right"
 

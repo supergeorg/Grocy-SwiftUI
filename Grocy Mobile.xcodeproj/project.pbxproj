@@ -769,6 +769,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Grocy-Mobile-Info.plist";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.shopping";
+				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "Copy the Grocy calendar into Calendar.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "The app uses the camera to scan barcodes.";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Grocy Mobile connects to your Grocy server or Home Assistant in your local network.";
 				INFOPLIST_KEY_NSRemindersFullAccessUsageDescription = "Sync shopping lists, tasks and chores between Grocy Mobile and Reminders.";
@@ -835,6 +836,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Grocy-Mobile-Info.plist";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.shopping";
+				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "Copy the Grocy calendar into Calendar.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "The app uses the camera to scan barcodes.";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Grocy Mobile connects to your Grocy server or Home Assistant in your local network.";
 				INFOPLIST_KEY_NSRemindersFullAccessUsageDescription = "Sync shopping lists, tasks and chores between Grocy Mobile and Reminders.";
@@ -900,6 +902,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Grocy-Mobile-Info.plist";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.shopping";
+				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "Copy the Grocy calendar into Calendar.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "The app uses the camera to scan barcodes.";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Grocy Mobile connects to your Grocy server or Home Assistant in your local network.";
 				INFOPLIST_KEY_NSRemindersFullAccessUsageDescription = "Sync shopping lists, tasks and chores between Grocy Mobile and Reminders.";
