@@ -143,6 +143,11 @@ struct TableItemGroup<Item: Identifiable>: Identifiable {
         @State private var webState: String?
         @State private var isLoaded = false
         @State private var saveTask: Task<Void, Never>?
+        /// The layout waiting to be saved, sent right away when the table goes away.
+        @State private var pendingState: String?
+
+        /// How long a change waits before it's saved, so clicking around (sorting, showing columns) saves once.
+        private static var saveDelay: Duration { .seconds(10) }
 
         func body(content: Content) -> some View {
             content
@@ -155,6 +160,12 @@ struct TableItemGroup<Item: Identifiable>: Identifiable {
                 }
                 .onChange(of: sortOrder) {
                     save()
+                }
+                .onDisappear {
+                    // Leaving the table doesn't drop a change that's still waiting.
+                    guard let pendingState else { return }
+                    saveTask?.cancel()
+                    Task { await send(pendingState) }
                 }
         }
 
@@ -198,6 +209,7 @@ struct TableItemGroup<Item: Identifiable>: Identifiable {
             // Each change restarts the wait, so quick clicks are saved once. Cancelled before the check below too: a
             // change back to the saved layout drops the save that's still waiting.
             saveTask?.cancel()
+            pendingState = nil
             var visibilities: [Int: Bool] = [:]
             for column in columns {
                 visibilities[column.index] =
@@ -220,16 +232,24 @@ struct TableItemGroup<Item: Identifiable>: Identifiable {
                 ),
                 !GrocyWebTableState.isEquivalent(newState, webState)
             else { return }
+            pendingState = newState
             saveTask = Task {
-                try? await Task.sleep(for: .seconds(1))
+                try? await Task.sleep(for: Self.saveDelay)
                 guard !Task.isCancelled else { return }
-                do {
-                    try await grocyVM.putUserSettingsEntry(settingKey: table.settingKey, content: GrocyUserSettingsString(value: newState))
-                    webState = newState
-                    GrocyLogger.info("Saving the layout of the table \(table.id) for Grocy web was successful.")
-                } catch {
-                    GrocyLogger.error("Saving the layout of the table \(table.id) for Grocy web failed. \(error)")
-                }
+                await send(newState)
+            }
+        }
+
+        private func send(_ state: String) async {
+            if pendingState == state {
+                pendingState = nil
+            }
+            do {
+                try await grocyVM.putUserSettingsEntry(settingKey: table.settingKey, content: GrocyUserSettingsString(value: state))
+                webState = state
+                GrocyLogger.info("Saving the layout of the table \(table.id) for Grocy web was successful.")
+            } catch {
+                GrocyLogger.error("Saving the layout of the table \(table.id) for Grocy web failed. \(error)")
             }
         }
     }
