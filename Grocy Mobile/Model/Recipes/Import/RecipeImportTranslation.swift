@@ -41,11 +41,20 @@ enum RecipeImportTranslation {
         let translated = try await translations(of: texts, with: session)
         var names: [UUID: String] = [:]
         for (id, text) in translated {
-            let name = wholeLines.contains(id) ? IngredientLineParser.parse(text, language: mapper.householdLanguage).name : text
+            let name = wholeLines.contains(id) ? ingredientName(inTranslatedLine: text, from: draft.language, to: mapper.householdLanguage) : text
             names[id] = name.isEmpty ? text : name
         }
         mapper.applyTranslations(names, to: &draft)
         GrocyLogger.info("Translated \(names.count) ingredient names of \(draft.name).")
+    }
+
+    /// The ingredient's name in a translated line. Translation often keeps the source's unit abbreviation ("1.5 TL Salz" becomes
+    /// "1.5 TL salt"), so a line whose unit isn't known in the household's language is parsed in the recipe's language too.
+    static func ingredientName(inTranslatedLine text: String, from recipeLanguage: String?, to householdLanguage: String?) -> String {
+        let parsed = IngredientLineParser.parse(text, language: householdLanguage)
+        guard parsed.unit == nil, recipeLanguage != householdLanguage else { return parsed.name }
+        let inRecipeLanguage = IngredientLineParser.parse(text, language: recipeLanguage)
+        return inRecipeLanguage.unit != nil && !inRecipeLanguage.name.isEmpty ? inRecipeLanguage.name : parsed.name
     }
 
     /// Translates the texts in one batch. The session isn't `Sendable`, so it's used outside the main actor only here.

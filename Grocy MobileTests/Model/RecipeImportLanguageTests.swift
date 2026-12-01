@@ -204,4 +204,15 @@ struct RecipeImportPageTests {
         mapper.applyTranslations([ingredient.id: "gelbe Paprika"], to: &draft)
         #expect(draft.ingredients[0].translatedName == "Gelbe Paprika")
     }
+
+    @Test("A unit abbreviation kept by the translation isn't part of the name")
+    func translatedLineKeepsSourceUnit() {
+        #expect(RecipeImportTranslation.ingredientName(inTranslatedLine: "1.5 TL salt", from: "de", to: "en") == "salt")
+        #expect(RecipeImportTranslation.ingredientName(inTranslatedLine: "2 tbsp oil", from: "de", to: "en") == "oil")
+        // A line with a unit of the household's language is parsed only in that language.
+        #expect(
+            RecipeImportTranslation.ingredientName(inTranslatedLine: "2 EL Öl", from: "en", to: "de")
+                == IngredientLineParser.parse("2 EL Öl", language: "de").name
+        )
+    }
 }
