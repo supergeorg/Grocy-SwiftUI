@@ -104,7 +104,9 @@ enum RecipePreparationWriter {
             onProgress(steps(from: partialSteps))
         }
         let response = try await stream.collect()
-        return RecipePreparationFormat.html(steps: steps(from: response.content.steps.map { step -> (section: String?, text: String) in (step.section, step.text) }))
+        return RecipePreparationFormat.html(
+            steps: steps(from: response.content.steps.map { step -> (section: String?, text: String) in (step.section, step.text) })
+        )
     }
 
     private static func steps(from generated: [(section: String?, text: String)]) -> [RecipePreparationStep] {
