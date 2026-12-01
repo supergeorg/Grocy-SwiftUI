@@ -182,6 +182,11 @@ struct RecipeImportIngredientFormView: View {
 
                 if product != nil {
                     amountSection
+                } else if websiteUnit != nil {
+                    detectedUnitSection
+                }
+
+                if product != nil {
 
                     MyToggle(
                         isOn: $ingredient.onlyCheckSingleUnitInStock,
@@ -338,6 +343,34 @@ struct RecipeImportIngredientFormView: View {
         }
     }
 
+    /// The amount and unit found on the website, shown before a product is chosen. They can be changed once it is.
+    private var detectedUnitSection: some View {
+        Section {
+            if let quantityUnit {
+                LabeledContent {
+                    Text(
+                        ingredient.variableAmount.isEmpty
+                            ? "\(ingredient.amount.formattedAmount) \(quantityUnit.getName(amount: ingredient.amount))" : ingredient.variableAmount
+                    )
+                } label: {
+                    Label("Quantity unit", systemImage: MySymbols.quantityUnit)
+                        .foregroundStyle(.primary)
+                }
+            } else if let websiteUnit, ingredient.hasUnmatchedUnit {
+                Label {
+                    Text("Unit “\(websiteUnit)” not found")
+                } icon: {
+                    Image(systemName: MySymbols.warning)
+                        .foregroundStyle(Color(.GrocyColors.grocyYellow))
+                }
+            }
+        } header: {
+            Text("Amount")
+        } footer: {
+            Text("Found on the website. It can be changed once a product is selected.")
+        }
+    }
+
     private var amountSection: some View {
         Section {
             MyDoubleStepper(
@@ -454,6 +487,23 @@ struct RecipeImportIngredientFormView: View {
         unitMatch: .none,
         newUnitName: "Bund",
         newUnitNamePlural: "Bund"
+    )
+    NavigationStack {
+        RecipeImportIngredientFormView(ingredient: $ingredient)
+    }
+}
+
+#Preview("No product", traits: .previewData) {
+    @Previewable @State var ingredient = ImportedIngredient(
+        line: IngredientLineParser.parse("2 EL Olivenöl"),
+        amount: 2,
+        quID: 1,
+        note: "",
+        ingredientGroup: "",
+        variableAmount: "",
+        onlyCheckSingleUnitInStock: false,
+        productMatch: .none,
+        unitMatch: .exact
     )
     NavigationStack {
         RecipeImportIngredientFormView(ingredient: $ingredient)

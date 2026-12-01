@@ -6930,6 +6930,16 @@
         }
       }
     },
+    "Found on the website. It can be changed once a product is selected." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von der Website erkannt. Lässt sich ändern, sobald ein Produkt ausgewählt ist."
+          }
+        }
+      }
+    },
     "•" : {
       "shouldTranslate" : false
     },
