@@ -26,6 +26,9 @@ struct RecipeFormView: View {
 
     @Environment(\.dismiss) var dismiss
 
+    @AppStorage("useAppleIntelligence") private var useAppleIntelligence: Bool = true
+    @AppStorage("localizationKey") private var localizationKey: String = "en"
+
     @State private var isProcessing: Bool = false
     @State private var isSuccessful: Bool? = nil
     @State private var errorMessage: String? = nil
@@ -39,6 +42,15 @@ struct RecipeFormView: View {
     @State private var interactionToEdit: RecipeFormInteraction?
     @State private var showAddNestedRecipe: Bool = false
     @State private var showPreparationEditor: Bool = false
+    /// The preparation before it was split into steps or written with Apple Intelligence, so that can be undone.
+    @State private var preparationBeforeChange: String?
+    @State private var preparationWritingTask: Task<Void, Never>?
+    @State private var writtenStepCount: Int = 0
+    @State private var preparationWritingError: String?
+    @State private var showReplacePreparationConfirmation: Bool = false
+    @State private var showRewritePreparation: Bool = false
+    /// The changes the person asks Apple Intelligence to make to the preparation, e.g. "make it vegetarian".
+    @State private var rewriteRequest: String = ""
 
     @State private var existingRecipe: Recipe?
     @State private var recipe: Recipe
@@ -154,6 +166,210 @@ struct RecipeFormView: View {
             await updateData()
         } catch {
             GrocyLogger.error("Deleting ingredient failed. \(error)")
+        }
+    }
+
+    // MARK: - Preparation
+
+    private var canWritePreparation: Bool {
+        useAppleIntelligence && AppleIntelligenceStatus.isAppleIntelligenceAvailable
+    }
+
+    /// The ingredients and included recipes, one line each, for writing the preparation.
+    private var ingredientLines: [String] {
+        let ingredients = groupedRecipes.sorted(by: { $0.key < $1.key }).flatMap { (groupName, ingredients) in
+            ingredients.compactMap { ingredient -> String? in
+                guard let product = mdProducts.first(where: { $0.id == ingredient.productID }) else { return nil }
+                let amount = RecipeAmountConversion.displayAmount(
+                    forStored: ingredient.amount,
+                    quID: ingredient.quID,
+                    onlyCheckSingleUnitInStock: ingredient.onlyCheckSingleUnitInStock,
+                    product: product,
+                    conversions: mdQuantityUnitConversions
+                )
+                let unit = mdQuantityUnits.first(where: { $0.id == ingredient.quID })?.getName(amount: amount) ?? ""
+                let amountText = ingredient.variableAmount.isEmpty ? amount.formattedAmount : ingredient.variableAmount
+                var line = [amountText, unit, product.name].filter { !$0.isEmpty }.joined(separator: " ")
+                if !ingredient.note.isEmpty {
+                    line += " (\(ingredient.note))"
+                }
+                return groupName.isEmpty ? line : "\(groupName): \(line)"
+            }
+        }
+        let included = nestedRecipes.compactMap { nesting in
+            recipes.first(where: { $0.id == nesting.includesRecipeID }).map { "Included recipe: \($0.name)" }
+        }
+        return ingredients + included
+    }
+
+    private func splitPreparationIntoSteps() {
+        guard let structured = RecipePreparationFormat.structuredHTML(fromHTML: recipe.recipeDescription) else { return }
+        preparationBeforeChange = recipe.recipeDescription
+        recipe.recipeDescription = structured
+    }
+
+    private func writePreparation() {
+        let name = recipe.name
+        let servings = recipe.baseServings
+        let ingredients = ingredientLines
+        let languageCode = Locale(identifier: localizationKey).language.languageCode?.identifier ?? "en"
+        runPreparationWriting { onProgress in
+            try await RecipePreparationWriter.write(
+                name: name,
+                servings: servings,
+                ingredients: ingredients,
+                languageCode: languageCode,
+                onProgress: onProgress
+            )
+        }
+    }
+
+    private func rewritePreparation() {
+        let request = rewriteRequest.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !request.isEmpty else { return }
+        let steps = RecipePreparationFormat.steps(fromHTML: recipe.recipeDescription)
+        let name = recipe.name
+        let servings = recipe.baseServings
+        let ingredients = ingredientLines
+        rewriteRequest = ""
+        runPreparationWriting { onProgress in
+            try await RecipePreparationWriter.rewrite(
+                steps: steps,
+                request: request,
+                name: name,
+                servings: servings,
+                ingredients: ingredients,
+                onProgress: onProgress
+            )
+        }
+    }
+
+    /// Runs `generate`, which writes the preparation with Apple Intelligence, and shows the steps while they're written.
+    /// The preparation before can be restored with Undo; on an error it's restored right away.
+    private func runPreparationWriting(_ generate: @escaping (_ onProgress: ([RecipePreparationStep]) -> Void) async throws -> String) {
+        let previous = recipe.recipeDescription
+        let name = recipe.name
+        preparationWritingError = nil
+        writtenStepCount = 0
+        isPreparationExpanded = true
+        preparationWritingTask = Task {
+            do {
+                let html = try await generate { steps in
+                    guard !Task.isCancelled, !steps.isEmpty else { return }
+                    writtenStepCount = steps.count
+                    recipe.recipeDescription = RecipePreparationFormat.html(steps: steps)
+                }
+                recipe.recipeDescription = html
+                GrocyLogger.info("Writing the preparation of recipe \(name) with Apple Intelligence was successful.")
+            } catch is CancellationError {
+                GrocyLogger.info("Writing the preparation of recipe \(name) was stopped.")
+            } catch {
+                GrocyLogger.error("Writing the preparation of recipe \(name) failed. \(error)")
+                preparationWritingError = error.localizedDescription
+                recipe.recipeDescription = previous
+            }
+            if recipe.recipeDescription != previous {
+                preparationBeforeChange = previous
+            }
+            preparationWritingTask = nil
+        }
+    }
+
+    @ViewBuilder
+    private var preparationActions: some View {
+        if let preparationWritingTask {
+            HStack(alignment: .firstTextBaseline, spacing: Spacing.medium) {
+                AppleIntelligenceSymbol(isActive: true)
+                VStack(alignment: .leading, spacing: Spacing.hairline) {
+                    Text("Writing the preparation")
+                    Text("\(writtenStepCount) steps")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                        .contentTransition(.numericText(value: Double(writtenStepCount)))
+                }
+                Spacer(minLength: Spacing.small)
+                Button("Stop") {
+                    preparationWritingTask.cancel()
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+            }
+            .animation(.default, value: writtenStepCount)
+        } else {
+            if RecipePreparationFormat.structuredHTML(fromHTML: recipe.recipeDescription) != nil {
+                Button(action: splitPreparationIntoSteps) {
+                    Label("Split into steps", systemImage: MySymbols.splitIntoSteps)
+                }
+            }
+            if canWritePreparation {
+                Button(
+                    action: {
+                        if recipe.recipeDescription.strippingHTML.collapsingWhitespace.isEmpty {
+                            writePreparation()
+                        } else {
+                            showReplacePreparationConfirmation = true
+                        }
+                    },
+                    label: {
+                        Label {
+                            Text("Write with Apple Intelligence")
+                        } icon: {
+                            AppleIntelligenceSymbol()
+                        }
+                    }
+                )
+                .disabled(recipe.name.isEmpty)
+                .confirmationDialog(
+                    "Replace the preparation?",
+                    isPresented: $showReplacePreparationConfirmation,
+                    titleVisibility: .visible
+                ) {
+                    Button("Replace", role: .destructive, action: writePreparation)
+                } message: {
+                    Text("Apple Intelligence writes new steps from the name and the ingredients. You can undo it until you save.")
+                }
+            }
+            if canWritePreparation, !RecipePreparationFormat.steps(fromHTML: recipe.recipeDescription).isEmpty {
+                Button(
+                    action: {
+                        showRewritePreparation = true
+                    },
+                    label: {
+                        Label {
+                            Text("Rewrite with Apple Intelligence")
+                        } icon: {
+                            AppleIntelligenceSymbol()
+                        }
+                    }
+                )
+                .alert("Rewrite the preparation", isPresented: $showRewritePreparation) {
+                    TextField("Changes", text: $rewriteRequest, prompt: Text("Make it vegetarian"))
+                    Button("Cancel", role: .cancel) {
+                        rewriteRequest = ""
+                    }
+                    Button("Rewrite", action: rewritePreparation)
+                        .disabled(rewriteRequest.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                } message: {
+                    Text("Describe what Apple Intelligence should change, e.g. use the oven instead of the pan. The ingredients list stays as it is.")
+                }
+            }
+            if let preparationBeforeChange {
+                Button(
+                    action: {
+                        recipe.recipeDescription = preparationBeforeChange
+                        self.preparationBeforeChange = nil
+                    },
+                    label: {
+                        Label("Undo", systemImage: MySymbols.undo)
+                    }
+                )
+            }
+        }
+        if let preparationWritingError {
+            Text(preparationWritingError)
+                .font(.footnote)
+                .foregroundStyle(Color(.GrocyColors.grocyRed))
         }
     }
 
@@ -305,10 +521,15 @@ struct RecipeFormView: View {
                         HTMLPreviewView(htmlContent: $recipe.recipeDescription)
 
                         Button(action: {
+                            // Edits in the editor can't be undone by restoring an older preparation.
+                            preparationBeforeChange = nil
                             showPreparationEditor.toggle()
                         }) {
                             Label("Edit", systemImage: MySymbols.editPreparation)
                         }
+                        .disabled(preparationWritingTask != nil)
+
+                        preparationActions
                     },
                     label: {
                         Label("Preparation", systemImage: MySymbols.steps)
@@ -398,7 +619,7 @@ struct RecipeFormView: View {
                                 .labelStyle(.titleAndIcon)
                         }
                     )
-                    .disabled(!isFormCorrect || isProcessing)
+                    .disabled(!isFormCorrect || isProcessing || preparationWritingTask != nil)
                     .keyboardShortcut(.defaultAction)
 
                     if existingRecipe == nil {
@@ -418,7 +639,7 @@ struct RecipeFormView: View {
                                     .labelStyle(.titleAndIcon)
                             }
                         )
-                        .disabled(!isFormCorrect || isProcessing)
+                        .disabled(!isFormCorrect || isProcessing || preparationWritingTask != nil)
                     }
                 }
             )
@@ -434,6 +655,9 @@ struct RecipeFormView: View {
             } else if !continueEditing {
                 finishForm()
             }
+        }
+        .onDisappear {
+            preparationWritingTask?.cancel()
         }
         .sensoryFeedback(.success, trigger: isSuccessful == true)
         .sensoryFeedback(.error, trigger: isSuccessful == false)

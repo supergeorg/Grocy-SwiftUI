@@ -120,11 +120,51 @@ nonisolated enum RecipePreparationFormat {
     static func steps(fromHTML html: String) -> [RecipePreparationStep] {
         let listSteps = orderedListSteps(in: html)
         if !listSteps.isEmpty { return listSteps }
+        return paragraphSteps(in: html)
+    }
 
-        return blocks(in: html, tags: ["p", "div", "li"])
-            .map { $0.strippingHTML.collapsingWhitespace }
-            .filter { !$0.isEmpty }
-            .map { RecipePreparationStep(section: nil, title: nil, text: $0) }
+    /// Whether the HTML already is in the app's step format, i.e. its steps are the items of an `<ol>`.
+    static func isStructured(_ html: String) -> Bool {
+        !orderedListSteps(in: html).isEmpty
+    }
+
+    /// Rewrites preparation HTML that isn't in the step format yet (e.g. written in Grocy's web UI) into it,
+    /// with the same steps the cooking mode shows, so each step can be edited on its own.
+    ///
+    /// - Returns: `nil` when the HTML already is structured or has no text.
+    static func structuredHTML(fromHTML html: String) -> String? {
+        guard !isStructured(html) else { return nil }
+        let steps = paragraphSteps(in: html)
+        guard !steps.isEmpty else { return nil }
+        return self.html(steps: steps)
+    }
+
+    /// The paragraphs of HTML without an `<ol>`, as steps. A heading names the section of the paragraphs after it,
+    /// and a leading number ("1.", "2)") is left out, because the list numbers the steps.
+    /// Plain text without any paragraphs is split at its line breaks.
+    private static func paragraphSteps(in html: String) -> [RecipePreparationStep] {
+        var steps: [RecipePreparationStep] = []
+        var section: String?
+        for block in taggedBlocks(in: html, tags: ["h[1-6]", "p", "div", "li"]) {
+            let text = block.content.strippingHTML.collapsingWhitespace
+            if block.tag.hasPrefix("h") {
+                section = text.isEmpty ? nil : text
+            } else if let step = paragraphStep(text, section: section) {
+                steps.append(step)
+            }
+        }
+        if steps.isEmpty, !html.contains("<") {
+            steps = html.decodingHTMLEntities
+                .components(separatedBy: .newlines)
+                .compactMap { paragraphStep($0.collapsingWhitespace, section: nil) }
+        }
+        return steps
+    }
+
+    private static func paragraphStep(_ text: String, section: String?) -> RecipePreparationStep? {
+        let text = text.replacingOccurrences(of: #"^\d{1,2}[.)]\s+"#, with: "", options: .regularExpression)
+        guard !text.isEmpty else { return nil }
+        return RecipePreparationStep(section: section, title: nil, text: text)
     }
 
     private static func orderedListSteps(in html: String) -> [RecipePreparationStep] {
@@ -174,12 +214,17 @@ nonisolated enum RecipePreparationFormat {
 
     /// The inner HTML of every element with one of `tags`, in document order.
     private static func blocks(in html: String, tags: [String]) -> [String] {
+        taggedBlocks(in: html, tags: tags).map(\.content)
+    }
+
+    /// The tag name (lowercased) and inner HTML of every element with one of `tags` (regular expressions), in document order.
+    private static func taggedBlocks(in html: String, tags: [String]) -> [(tag: String, content: String)] {
         let names = tags.joined(separator: "|")
         let pattern = "<(\(names))(?:\\s[^>]*)?>([\\s\\S]*?)</\\1>"
         guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive) else { return [] }
         let nsHTML = html as NSString
         return regex.matches(in: html, range: NSRange(location: 0, length: nsHTML.length)).map {
-            nsHTML.substring(with: $0.range(at: 2))
+            (tag: nsHTML.substring(with: $0.range(at: 1)).lowercased(), content: nsHTML.substring(with: $0.range(at: 2)))
         }
     }
 }

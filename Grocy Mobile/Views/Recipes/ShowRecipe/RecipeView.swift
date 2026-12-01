@@ -30,6 +30,7 @@ struct RecipeView: View {
     @State private var showConsumeAllNeeded: Bool = false
     @State private var showAddToShLSelection: Bool = false
     @State private var showCooking: Bool = false
+    @State private var showEditRecipe: Bool = false
     #if os(macOS)
         @Environment(\.openWindow) private var openWindow
     #endif
@@ -310,6 +311,15 @@ struct RecipeView: View {
                     .buttonStyle(.glassProminent)
                 }
                 ToolbarItemGroup(placement: .automatic) {
+                    // Pushed by state, not by a value: the recipe opens from places (calendar, meal plan, stock) whose stacks
+                    // don't register the recipe overview's destinations.
+                    Button {
+                        showEditRecipe = true
+                    } label: {
+                        Label("Edit recipe", systemImage: MySymbols.edit)
+                            .macHelp("Edit recipe")
+                    }
+                    .keyboardShortcut("e", modifiers: .command)
                     Button {
                         showConsumeAllNeeded.toggle()
                     } label: {
@@ -324,6 +334,9 @@ struct RecipeView: View {
                     }
                     .disabled(enoughInStock)
                 }
+            }
+            .navigationDestination(isPresented: $showEditRecipe) {
+                RecipeFormView(existingRecipe: recipe)
             }
             // Short title, details in the message, buttons named after the result instead of "Yes"/"No" (HIG).
             .alert(
