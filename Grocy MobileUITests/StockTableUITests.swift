@@ -170,6 +170,71 @@ final class StockTableUITests: GrocyUITestCase {
             XCTAssertEqual(savedColumns[2]["visible"] as? Bool, false, "The product group column was changed.")
         }
 
+        /// Sorting by any column, the product group too, keeps the app running and changes the order.
+        @MainActor
+        func testSortingByEveryColumn() async throws {
+            let suffix = UUID().uuidString.prefix(8)
+            let name = "UI test product A \(suffix)"
+            let otherName = "UI test product B \(suffix)"
+            for (index, productName) in [name, otherName].enumerated() {
+                let group = try await createObject("product_groups", ["name": "UI test group \(index) \(suffix)"])
+                let product = try await createObject(
+                    "products",
+                    [
+                        "name": productName, "location_id": 2, "qu_id_purchase": 2, "qu_id_stock": 2, "qu_id_consume": 2, "qu_id_price": 2,
+                        "product_group_id": group,
+                    ]
+                )
+                try await callAPI("stock/products/\(product)/add", ["amount": index + 1, "price": 2.5])
+                addTeardownBlock {
+                    try await self.callAPI("stock/products/\(product)/consume", ["amount": index + 1])
+                }
+            }
+            // Every column of Grocy web's stock overview shown, sorted by product group.
+            let columns = (0..<20).map { _ in ["visible": true, "search": ["search": ""]] as [String: Any] }
+            let state: [String: Any] = ["time": 1_764_370_000_000, "start": 0, "length": 10, "order": [[2, "asc"]], "columns": columns]
+            let stateJSON = String(decoding: try JSONSerialization.data(withJSONObject: state), as: UTF8.self)
+            try await callAPI(webStateKey, ["value": stateJSON], method: "PUT")
+            addTeardownBlock {
+                try await self.callAPI(self.webStateKey, method: "DELETE")
+            }
+
+            let app = launchApp(macLayout: "table")
+            let sidebar = app.outlines["Sidebar"].firstMatch
+            XCTAssertTrue(sidebar.waitForExistence(timeout: 10), "No sidebar.")
+            let entry = sidebar.buttons.matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", "Stock overview", "Stock overview, ")).firstMatch
+            XCTAssertTrue(entry.waitForExistence(timeout: 10), "No \"Stock overview\" entry in the sidebar.")
+            entry.click()
+
+            let table = app.outlines.matching(NSPredicate(format: "label != %@", "Sidebar")).firstMatch
+            XCTAssertTrue(table.waitForExistence(timeout: 10), "The stock isn't shown as a table.\n\(app.debugDescription)")
+            let row = table.outlineRows.containing(NSPredicate(format: "value CONTAINS %@ OR label CONTAINS %@", name, name)).firstMatch
+            let otherRow = table.outlineRows.containing(NSPredicate(format: "value CONTAINS %@ OR label CONTAINS %@", otherName, otherName)).firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: 15), "The product isn't in the table.\n\(table.debugDescription)")
+            XCTAssertTrue(otherRow.waitForExistence(timeout: 15), "The other product isn't in the table.")
+            let productGroup = table.buttons["Product group"].firstMatch
+            XCTAssertTrue(productGroup.waitForExistence(timeout: 10), "The product group column isn't shown.\n\(table.debugDescription)")
+            attachScreenshot(of: app, named: "Stock table sorted by product group")
+
+            let headers = table.buttons.allElementsBoundByIndex.map(\.label).filter { !$0.isEmpty && $0 != "Product picture" }
+            for header in Set(headers).sorted() {
+                let button = table.buttons[header].firstMatch
+                guard button.exists, button.isHittable || button.frame.width > 0 else { continue }
+                var orders = [row.frame.minY < otherRow.frame.minY]
+                for _ in 1...2 {
+                    // By coordinate: the header lies under the filter bar's safe area, which fails XCUI's hit test.
+                    button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).click()
+                    sleep(1)
+                    XCTAssertTrue(app.state == .runningForeground, "The app crashed after sorting by \(header).")
+                    guard app.state == .runningForeground else { return }
+                    orders.append(row.frame.minY < otherRow.frame.minY)
+                }
+                if header == "Product group" {
+                    XCTAssertEqual(Set(orders).count, 2, "Clicking the product group column didn't change the order.")
+                }
+            }
+        }
+
         /// The filter for products on a shopping list, which the table has instead of a shopping list column.
         @MainActor
         func testShoppingListFilter() async throws {
