@@ -200,7 +200,8 @@ final class OverviewTablesUITests: GrocyUITestCase {
             attachScreenshot(of: app, named: "Locations table with the description")
 
             var savedColumns: [[String: Any]] = []
-            for _ in 1...10 {
+            // The app saves the layout 10 seconds after the last change.
+            for _ in 1...20 {
                 sleep(1)
                 let data = try await callAPI(webStateKey, method: "GET")
                 let setting = try JSONSerialization.jsonObject(with: data) as? [String: Any]

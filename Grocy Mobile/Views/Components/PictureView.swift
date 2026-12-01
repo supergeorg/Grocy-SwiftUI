@@ -14,10 +14,18 @@ enum PictureType: String {
 }
 
 struct PictureView: View {
-    @Environment(GrocyViewModel.self) private var grocyVM
+    /// Optional: on the Mac, a table lays out its cells in views of their own, and after a sort a cell can miss the
+    /// table's environment. Reading a missing required environment object crashes, so tables pass `viewModel` instead.
+    @Environment(GrocyViewModel.self) private var environmentGrocyVM: GrocyViewModel?
 
     var pictureFileName: String
     var pictureType: PictureType
+    /// The view model, for views whose environment may not have it (a table's cells).
+    var viewModel: GrocyViewModel? = nil
+
+    private var grocyVM: GrocyViewModel? {
+        viewModel ?? environmentGrocyVM
+    }
 
     #if os(iOS)
         @State private var picture: UIImage? = nil
@@ -41,6 +49,10 @@ struct PictureView: View {
         } else {
             ProgressView()
                 .task {
+                    guard let grocyVM else {
+                        GrocyLogger.error("Getting the picture \(pictureFileName) failed: no view model.")
+                        return
+                    }
                     do {
                         if let base64Encoded = pictureFileName.data(using: .utf8)?.base64EncodedString(options: Data.Base64EncodingOptions(rawValue: 0)) {
                             var pictureData: Data? = nil

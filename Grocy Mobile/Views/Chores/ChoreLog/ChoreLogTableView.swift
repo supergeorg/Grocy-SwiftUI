@@ -121,7 +121,7 @@ nonisolated struct ChoreLogTableItem: UserfieldTableRow {
                     .customizationID("doneBy")
                 }
 
-                userfieldTableColumns(userfields.columns(grocyVM: grocyVM))
+                userfieldTableColumns(userfields.columns(grocyVM: grocyVM), grocyVM: grocyVM)
             }
             .tableStyle(.inset)
             .alternatingRowBackgrounds()

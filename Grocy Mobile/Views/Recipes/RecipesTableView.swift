@@ -124,7 +124,7 @@ nonisolated struct RecipesTableItem: UserfieldTableRow {
                 .customizationID("costsPerServing")
                 .defaultVisibility(.hidden)
 
-                userfieldTableColumns(userfields.columns(grocyVM: grocyVM))
+                userfieldTableColumns(userfields.columns(grocyVM: grocyVM), grocyVM: grocyVM)
             }
             .tableStyle(.inset)
             .alternatingRowBackgrounds()

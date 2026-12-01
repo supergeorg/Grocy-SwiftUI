@@ -73,7 +73,7 @@ nonisolated struct BatteriesJournalTableItem: UserfieldTableRow {
                 .width(ideal: Sizes.macOSTableDateColumnIdealWidth)
                 .customizationID("trackedTime")
 
-                userfieldTableColumns(userfields.columns(grocyVM: grocyVM))
+                userfieldTableColumns(userfields.columns(grocyVM: grocyVM), grocyVM: grocyVM)
             }
             .tableStyle(.inset)
             .alternatingRowBackgrounds()
