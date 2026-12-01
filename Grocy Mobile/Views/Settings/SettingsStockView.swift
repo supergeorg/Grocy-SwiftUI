@@ -11,7 +11,6 @@ import SwiftUI
 struct SettingsStockView: View {
     @Environment(GrocyViewModel.self) private var grocyVM
 
-    @AppStorage("devMode") private var devMode: Bool = false
     @Environment(\.grocyFeatures) private var features
 
     @Query private var systemConfigList: [SystemConfig]
@@ -86,12 +85,12 @@ struct SettingsStockView: View {
                     description: "Default amount for purchase",
                     icon: MySymbols.amount
                 )
-                if devMode {
-                    ServerSettingsToggle(
-                        settingKey: GrocyUserSettings.CodingKeys.showPurchasedDateOnPurchase.rawValue,
-                        description: "Show purchased date on purchase and inventory page (otherwise the purchased date defaults to today)",
-                        icon: MySymbols.date
-                    )
+                ServerSettingsToggle(
+                    settingKey: GrocyUserSettings.CodingKeys.showPurchasedDateOnPurchase.rawValue,
+                    description: "Show purchased date on purchase and inventory page (otherwise the purchased date defaults to today)",
+                    icon: MySymbols.date
+                )
+                if features.dueDateTracking {
                     ServerSettingsToggle(
                         settingKey: GrocyUserSettings.CodingKeys.showWarningOnPurchaseWhenDueDateIsEarlierThanNext.rawValue,
                         description: "Show a warning when the due date of the purchased product is earlier than the next due date in stock",
@@ -132,8 +131,6 @@ struct SettingsStockView: View {
                         description: "Decimal places allowed for prices (display)",
                         icon: MySymbols.decimalPlaces
                     )
-                }
-                if devMode && systemConfigList.first?.featureFlagStockPriceTracking != false {
                     ServerSettingsToggle(
                         settingKey: GrocyUserSettings.CodingKeys.stockAutoDecimalSeparatorPrices.rawValue,
                         description: "Add decimal separator automatically for price inputs",

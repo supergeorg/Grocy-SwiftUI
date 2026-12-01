@@ -1,6 +1,172 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Time of tracking" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erfassungszeit"
+          }
+        }
+      }
+    },
+    "Journal summary" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Journal-Zusammenfassung"
+          }
+        }
+      }
+    },
+    "Stock journal summary" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bestandsjournal-Zusammenfassung"
+          }
+        }
+      }
+    },
+    "Consume this stock entry as spoiled" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diesen Bestandseintrag als verdorben verbrauchen"
+          }
+        }
+      }
+    },
+    "Print stock entry label" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etikett des Bestandseintrags drucken"
+          }
+        }
+      }
+    },
+    "Calendar link (iCal)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalender-Link (iCal)"
+          }
+        }
+      }
+    },
+    "Copy to Calendar" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Kalender kopieren"
+          }
+        }
+      }
+    },
+    "Grocy Mobile doesn't have access to Calendar." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grocy Mobile hat keinen Zugriff auf Kalender."
+          }
+        }
+      }
+    },
+    "Kept up to date by Grocy" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von Grocy aktuell gehalten"
+          }
+        }
+      }
+    },
+    "Remove copy from Calendar" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopie aus Kalender entfernen"
+          }
+        }
+      }
+    },
+    "Remove the Grocy calendar from this device?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grocy-Kalender von diesem Gerät entfernen?"
+          }
+        }
+      }
+    },
+    "The copied events are removed from Calendar. Grocy's own calendar isn't changed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die kopierten Ereignisse werden aus Kalender entfernt. Der Kalender in Grocy bleibt unverändert."
+          }
+        }
+      }
+    },
+    "There's no account in Calendar that can hold a new calendar." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Kalender gibt es keinen Account, der einen neuen Kalender aufnehmen kann."
+          }
+        }
+      }
+    },
+    "This device doesn't allow access to Calendar." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Gerät erlaubt keinen Zugriff auf Kalender."
+          }
+        }
+      }
+    },
+    "Updated while the app is open" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualisiert, solange die App geöffnet ist"
+          }
+        }
+      }
+    },
+    "·" : {
+      "shouldTranslate" : false
+    },
+    "^[%lld event](inflect: true)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld Ereignis](inflect: true)"
+          }
+        }
+      }
+    },
+    "%@: %@, %@" : {
+      "shouldTranslate" : false
+    },
     "" : {
       "shouldTranslate" : false
     },
@@ -3102,7 +3268,44 @@
       }
     },
     "%lld products" : {
-
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Produkt"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Produkte"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld product"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld products"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "%lld products are below defined min. stock amount" : {
       "localizations" : {
@@ -5225,6 +5428,46 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld 項物品逾期"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld products, %@ total value" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Produkt, %@ Gesamtwert"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Produkte, %@ Gesamtwert"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld product, %@ total value"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld products, %@ total value"
                 }
               }
             }
@@ -11005,6 +11248,16 @@
         }
       }
     },
+    "Add to Calendar" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Kalender hinzufügen"
+          }
+        }
+      }
+    },
     "Add to meal plan" : {
       "localizations" : {
         "ca" : {
@@ -11598,6 +11851,16 @@
     },
     "All places in one list, as in the iPad sidebar." : {
 
+    },
+    "All-day" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ganztägig"
+          }
+        }
+      }
     },
     "amount" : {
 
@@ -22025,6 +22288,16 @@
         }
       }
     },
+    "Configure colors" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Farben konfigurieren"
+          }
+        }
+      }
+    },
     "Configure user permissions" : {
       "localizations" : {
         "ca" : {
@@ -23981,6 +24254,16 @@
         }
       }
     },
+    "Copy link" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link kopieren"
+          }
+        }
+      }
+    },
     "Copy of %@" : {
       "localizations" : {
         "ca" : {
@@ -24630,6 +24913,26 @@
         }
       }
     },
+    "Costs per serving" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kosten pro Portion"
+          }
+        }
+      }
+    },
+    "Couldn't add the calendar" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Kalender konnte nicht hinzugefügt werden"
+          }
+        }
+      }
+    },
     "Couldn't copy the product" : {
 
     },
@@ -24647,7 +24950,14 @@
 
     },
     "Couldn't save the change" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Änderung konnte nicht gespeichert werden"
+          }
+        }
+      }
     },
     "Couldn't save the product picture" : {
       "localizations" : {
@@ -41314,6 +41624,16 @@
         }
       }
     },
+    "Failed data" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fehlgeschlagene Daten"
+          }
+        }
+      }
+    },
     "Failed to read the reminders." : {
 
     },
@@ -48683,7 +49003,14 @@
       }
     },
     "Mark as done" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als erledigt markieren"
+          }
+        }
+      }
     },
     "Mark as not done" : {
 
@@ -50730,6 +51057,16 @@
         }
       }
     },
+    "Month" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monat"
+          }
+        }
+      }
+    },
     "Monthly" : {
       "localizations" : {
         "ca" : {
@@ -52221,7 +52558,14 @@
 
     },
     "Next day" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächster Tag"
+          }
+        }
+      }
     },
     "Next due date" : {
       "localizations" : {
@@ -52573,6 +52917,16 @@
         }
       }
     },
+    "Next month" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächster Monat"
+          }
+        }
+      }
+    },
     "Next planned charge cycle" : {
       "localizations" : {
         "ca" : {
@@ -52757,8 +53111,35 @@
         }
       }
     },
+    "Next up" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Nächstes"
+          }
+        }
+      }
+    },
     "Next week" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächste Woche"
+          }
+        }
+      }
+    },
+    "No app can subscribe to the calendar. Copy the link and add it to your calendar app." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine App kann den Kalender abonnieren. Kopiere den Link und füge ihn in deiner Kalender-App hinzu."
+          }
+        }
+      }
     },
     "No assignment" : {
       "localizations" : {
@@ -53158,6 +53539,16 @@
     },
     "No equipment defined. Please create one." : {
 
+    },
+    "No events" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Ereignisse"
+          }
+        }
+      }
     },
     "No file selected" : {
       "localizations" : {
@@ -56871,7 +57262,14 @@
       }
     },
     "Nothing due" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts fällig"
+          }
+        }
+      }
     },
     "Nothing left to buy." : {
       "localizations" : {
@@ -58226,6 +58624,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Öffnet Filter"
+          }
+        }
+      }
+    },
+    "Opens the day" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet den Tag"
           }
         }
       }
@@ -60667,10 +61075,34 @@
       }
     },
     "Previous day" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorheriger Tag"
+          }
+        }
+      }
+    },
+    "Previous month" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorheriger Monat"
+          }
+        }
+      }
     },
     "Previous week" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorherige Woche"
+          }
+        }
+      }
     },
     "Price" : {
       "localizations" : {
@@ -62914,6 +63346,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Produkte, Rezepte und mehr"
+          }
+        }
+      }
+    },
+    "Products, tasks, chores and batteries that are overdue or due soon, and the meals planned for the coming week, show up here." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Produkte, Aufgaben, Hausarbeiten und Batterien, die überfällig oder bald fällig sind, und die Mahlzeiten der kommenden Woche erscheinen hier."
           }
         }
       }
@@ -66023,6 +66465,16 @@
     },
     "Required" : {
 
+    },
+    "Requirements fulfilled" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bedarf im Bestand"
+          }
+        }
+      }
     },
     "Reschedule next execution" : {
       "localizations" : {
@@ -70334,6 +70786,16 @@
         }
       }
     },
+    "Show failed data" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fehlgeschlagene Daten anzeigen"
+          }
+        }
+      }
+    },
     "Show in sidebar menu" : {
       "localizations" : {
         "ca" : {
@@ -74584,6 +75046,16 @@
     "Stock, shopping list, recipes and everything that is due: products, chores, tasks and batteries. The complete lists are linked in the due tab." : {
 
     },
+    "Stock, shopping list, recipes and the calendar, with everything that is due next up: products, tasks, chores, batteries and the planned meals. The complete lists are linked in the calendar tab." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bestand, Einkaufsliste, Rezepte und der Kalender, mit allem Fälligen als Nächstes: Produkte, Aufgaben, Hausarbeiten, Batterien und die geplanten Mahlzeiten. Die vollständigen Listen sind im Tab „Kalender“ verlinkt."
+          }
+        }
+      }
+    },
     "Stop" : {
       "localizations" : {
         "de" : {
@@ -74978,6 +75450,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Durchgestrichen"
+          }
+        }
+      }
+    },
+    "Subscribe in Calendar" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Kalender abonnieren"
           }
         }
       }
@@ -76300,6 +76782,16 @@
         }
       }
     },
+    "The colors are saved on the server, so the Grocy web calendar uses them too." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Farben werden auf dem Server gespeichert, damit auch der Kalender der Grocy-Weboberfläche sie verwendet."
+          }
+        }
+      }
+    },
     "The current file will be deleted on save" : {
       "localizations" : {
         "ca" : {
@@ -76629,6 +77121,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die auf diesem Gerät gespeicherten Daten werden gelöscht. Du kannst dich jederzeit wieder anmelden."
+          }
+        }
+      }
+    },
+    "The due date is earlier than the next due date in stock (%@)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Fälligkeitsdatum ist früher als das nächste Fälligkeitsdatum im Bestand (%@)."
           }
         }
       }
@@ -92321,7 +92823,14 @@
 
     },
     "View" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansicht"
+          }
+        }
+      }
     },
     "Waiting for iPhone" : {
 
@@ -92524,7 +93033,14 @@
       }
     },
     "Week" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Woche"
+          }
+        }
+      }
     },
     "Weekly" : {
       "localizations" : {
@@ -92746,6 +93262,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "欢迎使用Grocy Mobile"
+          }
+        }
+      }
+    },
+    "What the calendar shows next up." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was der Kalender als Nächstes anzeigt."
           }
         }
       }

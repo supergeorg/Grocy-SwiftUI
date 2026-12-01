@@ -80,10 +80,6 @@ struct CodeResult: Hashable {
             return scannerViewController
         }
 
-        var scannerAvailable: Bool {
-            DataScannerViewController.isSupported && DataScannerViewController.isAvailable
-        }
-
         func updateUIViewController(
             _ uiViewController: DataScannerViewController,
             context: Context

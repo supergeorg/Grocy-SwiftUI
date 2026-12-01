@@ -81,11 +81,68 @@ extension GrocyWebTable {
         defaultOrder: (4, true)
     )
 
+    /// `views/stockjournal.blade.php`: actions, product, amount, transaction time, transaction type, location, done by
+    /// and note. Its userfields are those of the stock entries.
+    static let stockJournal = GrocyWebTable(
+        id: "stock-journal-table",
+        fixedColumnCount: 8,
+        userfieldEntities: ["stock"],
+        hiddenColumns: [],
+        defaultOrder: (3, false)
+    )
+
+    /// `views/stockjournalsummary.blade.php`: actions, product, transaction type, user and amount.
+    static let stockJournalSummary = GrocyWebTable(
+        id: "stock-journal-summary-table",
+        fixedColumnCount: 5,
+        userfieldEntities: [],
+        hiddenColumns: [],
+        defaultOrder: (1, true)
+    )
+
+    /// `views/choresjournal.blade.php`: actions, chore, tracked time, scheduled tracking time, time of tracking (hidden)
+    /// and done by.
+    static let choresJournal = GrocyWebTable(
+        id: "chores-journal-table",
+        fixedColumnCount: 6,
+        userfieldEntities: ["chores_log"],
+        hiddenColumns: [4],
+        defaultOrder: (2, false)
+    )
+
+    /// `views/batteriesjournal.blade.php`: actions, battery and tracked time.
+    static let batteriesJournal = GrocyWebTable(
+        id: "batteries-journal-table",
+        fixedColumnCount: 3,
+        userfieldEntities: ["battery_charge_cycles"],
+        hiddenColumns: [],
+        defaultOrder: (2, false)
+    )
+
     /// `views/locations.blade.php`: actions, name and description.
     static let locations = GrocyWebTable(
         id: "locations-table",
         fixedColumnCount: 3,
         userfieldEntities: ["locations"],
+        hiddenColumns: [],
+        defaultOrder: (1, true)
+    )
+
+    /// `views/recipes.blade.php`: actions, name, desired servings (hidden), due score, requirements fulfilled and four
+    /// hidden columns (sort, filter, ingredient names, grouping).
+    static let recipes = GrocyWebTable(
+        id: "recipes-table",
+        fixedColumnCount: 9,
+        userfieldEntities: ["recipes"],
+        hiddenColumns: [2],
+        defaultOrder: (1, true)
+    )
+
+    /// `views/equipment.blade.php`: actions and name.
+    static let equipment = GrocyWebTable(
+        id: "equipment-table",
+        fixedColumnCount: 2,
+        userfieldEntities: ["equipment"],
         hiddenColumns: [],
         defaultOrder: (1, true)
     )

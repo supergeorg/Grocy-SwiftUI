@@ -16,6 +16,7 @@ nonisolated struct MySymbols {
     /// The menu of the stock actions (purchase, consume, transfer, inventory) on the iPhone.
     static let stockActions = "plus.forwardslash.minus"
     static let stockJournal = "list.bullet.rectangle"
+    static let stockJournalSummary = "sum"
     static let addToShoppingList = "cart.fill.badge.plus"
     static let shoppingList = "cart.fill"
     static let masterData = "folder"
@@ -133,7 +134,6 @@ nonisolated struct MySymbols {
     static let torchOn = "bolt.circle"
     static let torchOff = "bolt.slash.circle"
     static let app = "app"
-    static let devMode = "wrench.and.screwdriver"
     static let show = "eye"
     static let scanDate = "text.viewfinder"
 
@@ -268,6 +268,19 @@ nonisolated struct MySymbols {
     static let household = "house"
     /// The agenda of everything due (chores, tasks, batteries).
     static let due = "calendar.badge.clock"
+    /// The calendar: what's next up, and the month, week and day views, as in the Grocy web app.
+    static let calendar = "calendar"
+    static let calendarNextUp = "list.bullet.below.rectangle"
+    static let calendarMonth = "calendar"
+    static let calendarWeek = "rectangle.split.3x1"
+    static let calendarDay = "calendar.day.timeline.left"
+    /// Subscribing to the calendar's iCal feed in the system calendar.
+    static let calendarSync = "calendar.badge.plus"
+    static let copyLink = "link"
+    /// Copying the calendar's events into a calendar on the device.
+    static let calendarCopy = "calendar.badge.checkmark"
+    static let calendarRemoveCopy = "calendar.badge.minus"
+    static let calendarColors = "paintpalette"
     /// Collapsible section headers (rotated when expanded).
     static let disclosure = "chevron.right"
 

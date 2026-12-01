@@ -20,6 +20,13 @@ struct EquipmentView: View {
     @State private var equipmentToDelete: MDEquipment? = nil
     @State private var showDeleteConfirmation: Bool = false
     @State private var deleteErrorMessage: String? = nil
+    #if os(macOS)
+        @AppStorage("EquipmentView.macLayout") private var layout: TableLayout = .table
+        /// The equipment the table opens.
+        @State private var openedEquipment: MDEquipment?
+        /// The equipment the table's context menu edits.
+        @State private var equipmentToEdit: MDEquipment?
+    #endif
 
     var equipment: MDEquipments {
         let predicate = #Predicate<MDEquipment> { item in
@@ -72,7 +79,12 @@ struct EquipmentView: View {
         }
     }
 
-    var content: some View {
+    private func markDelete(_ item: MDEquipment) {
+        equipmentToDelete = item
+        showDeleteConfirmation = true
+    }
+
+    private var equipmentList: some View {
         List {
             ForEach(equipment, id: \.id) { item in
                 NavigationLink(value: item) {
@@ -80,94 +92,156 @@ struct EquipmentView: View {
                 }
                 .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                     Button(role: .destructive) {
-                        equipmentToDelete = item
-                        showDeleteConfirmation = true
+                        markDelete(item)
                     } label: {
                         Label("Delete", systemImage: MySymbols.delete)
                     }
                 }
             }
         }
-        .overlay {
-            if equipmentCount == 0 {
-                ContentUnavailableView {
-                    Label("No equipment", systemImage: MySymbols.equipment)
-                } description: {
-                    Text("No equipment defined. Please create one.")
-                } actions: {
-                    Button("Create equipment") {
-                        showAddEquipment = true
+    }
+
+    #if os(macOS)
+        /// The equipment as a table (experimental), like Grocy web's: the name and the userfields shown in tables.
+        private var equipmentTable: some View {
+            MasterDataTableView(
+                items: equipment.map { item in
+                    MasterDataTableItem(
+                        id: item.id,
+                        name: item.name,
+                        values: [],
+                        nameBadge: item.instructionManualFileName == nil
+                            ? nil : MasterDataTableNameBadge(systemImage: MySymbols.instructionManual, help: "Instruction manual")
+                    )
+                },
+                columns: [],
+                webTable: .equipment,
+                storageKey: "EquipmentView.tableColumns",
+                openTitle: "Open",
+                openSystemImage: MySymbols.info,
+                onOpen: { id in openedEquipment = equipment.first(where: { $0.id == id }) },
+                onEdit: { id in equipmentToEdit = equipment.first(where: { $0.id == id }) },
+                onDelete: { id in
+                    if let item = equipment.first(where: { $0.id == id }) {
+                        markDelete(item)
                     }
                 }
-            } else if equipment.isEmpty {
-                ContentUnavailableView.search
+            )
+        }
+    #endif
+
+    @ViewBuilder
+    private var equipmentContent: some View {
+        #if os(macOS)
+            if layout == .table {
+                equipmentTable
+            } else {
+                equipmentList
             }
-        }
-        .sheet(isPresented: $showAddEquipment) {
-            NavigationStack {
-                EquipmentFormView(isPopup: true)
-            }
-            #if os(iOS)
-                .navigationTransition(.zoom(sourceID: ZoomTransitionID.add, in: addTransition))
-            #else
-                .presentationSizing(.form)
-            #endif
-        }
-        .navigationDestination(for: MDEquipment.self) { item in
-            EquipmentDetailsView(equipment: item)
-        }
-        .task {
-            await updateData()
-        }
-        .refreshable {
-            await updateData()
-        }
-        .searchable(text: $searchString, prompt: "Search")
-        .alert(
-            "Are you sure you want to delete equipment \"\(equipmentToDelete?.name ?? "")\"?",
-            isPresented: $showDeleteConfirmation,
-            actions: {
-                Button("Cancel", role: .cancel) {}
-                // No destructive role: the person chose to delete, this button carries out their intent (HIG).
-                Button("Delete") {
-                    if let equipmentToDelete {
-                        Task {
-                            await deleteEquipment(equipmentToDelete)
+        #else
+            equipmentList
+        #endif
+    }
+
+    var content: some View {
+        equipmentContent
+            .overlay {
+                if equipmentCount == 0 {
+                    ContentUnavailableView {
+                        Label("No equipment", systemImage: MySymbols.equipment)
+                    } description: {
+                        Text("No equipment defined. Please create one.")
+                    } actions: {
+                        Button("Create equipment") {
+                            showAddEquipment = true
                         }
                     }
-                }
-            },
-            message: {
-                Text("This can't be undone.")
-            }
-        )
-        .alert(
-            "Couldn't delete \"\(equipmentToDelete?.name ?? "")\"",
-            isPresented: Binding(
-                get: { deleteErrorMessage != nil },
-                set: { if !$0 { deleteErrorMessage = nil } }
-            ),
-            actions: {
-                Button("OK", role: .cancel) {}
-            },
-            message: {
-                Text(deleteErrorMessage ?? "")
-            }
-        )
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button {
-                    showAddEquipment.toggle()
-                } label: {
-                    Label("Create equipment", systemImage: MySymbols.new)
-                        .macHelp("Create equipment")
+                } else if equipment.isEmpty {
+                    ContentUnavailableView.search
                 }
             }
-            #if os(iOS)
-                .matchedTransitionSource(id: ZoomTransitionID.add, in: addTransition)
+            .sheet(isPresented: $showAddEquipment) {
+                NavigationStack {
+                    EquipmentFormView(isPopup: true)
+                }
+                #if os(iOS)
+                    .navigationTransition(.zoom(sourceID: ZoomTransitionID.add, in: addTransition))
+                #else
+                    .presentationSizing(.form)
+                #endif
+            }
+            .navigationDestination(for: MDEquipment.self) { item in
+                EquipmentDetailsView(equipment: item)
+            }
+            #if os(macOS)
+                // Registered here, outside the table's branch of the layout switch, like the other overviews' tables.
+                .navigationDestination(item: $openedEquipment) { item in
+                    EquipmentDetailsView(equipment: item)
+                }
+                .sheet(item: $equipmentToEdit) { item in
+                    NavigationStack {
+                        EquipmentFormView(existingEquipment: item, isPopup: true)
+                    }
+                    .presentationSizing(.form)
+                }
             #endif
-        }
-        .navigationTitle("Equipment")
+            .task {
+                await updateData()
+            }
+            .refreshable {
+                await updateData()
+            }
+            .searchable(text: $searchString, prompt: "Search")
+            .alert(
+                "Are you sure you want to delete equipment \"\(equipmentToDelete?.name ?? "")\"?",
+                isPresented: $showDeleteConfirmation,
+                actions: {
+                    Button("Cancel", role: .cancel) {}
+                    // No destructive role: the person chose to delete, this button carries out their intent (HIG).
+                    Button("Delete") {
+                        if let equipmentToDelete {
+                            Task {
+                                await deleteEquipment(equipmentToDelete)
+                            }
+                        }
+                    }
+                },
+                message: {
+                    Text("This can't be undone.")
+                }
+            )
+            .alert(
+                "Couldn't delete \"\(equipmentToDelete?.name ?? "")\"",
+                isPresented: Binding(
+                    get: { deleteErrorMessage != nil },
+                    set: { if !$0 { deleteErrorMessage = nil } }
+                ),
+                actions: {
+                    Button("OK", role: .cancel) {}
+                },
+                message: {
+                    Text(deleteErrorMessage ?? "")
+                }
+            )
+            .toolbar {
+                #if os(macOS)
+                    ToolbarItem(placement: .navigation) {
+                        TableLayoutPicker(layout: $layout)
+                    }
+                #endif
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        showAddEquipment.toggle()
+                    } label: {
+                        Label("Create equipment", systemImage: MySymbols.new)
+                            .macHelp("Create equipment")
+                    }
+                }
+                #if os(iOS)
+                    .matchedTransitionSource(id: ZoomTransitionID.add, in: addTransition)
+                #endif
+            }
+            .navigationTitle("Equipment")
     }
 }
 

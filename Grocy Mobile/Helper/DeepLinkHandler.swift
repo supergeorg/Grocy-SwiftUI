@@ -14,11 +14,13 @@ import SwiftUI
 /// - `grocy://shoppinglist` and `grocy://shoppinglist/list/<id>`
 /// - `grocy://chores/filter/<ChoreStatus>`
 /// - `grocy://tasks/filter/<TaskStatus>`
+/// - `grocy://calendar`, also with `?event=<CalendarEvent id>` (the events copied into the device's calendar)
 enum GrocyDeepLink: Equatable {
     case stock(filter: ProductStatus)
     case shoppingList(id: Int?)
     case chores(filter: ChoreStatus)
     case tasks(filter: TaskStatus)
+    case calendar
 
     init?(url: URL) {
         guard url.scheme == "grocy" else { return nil }
@@ -52,6 +54,9 @@ enum GrocyDeepLink: Equatable {
         case ("tasks", "filter"):
             guard let value, let status = TaskStatus.fromCaseName(value) else { return nil }
             self = .tasks(filter: status)
+
+        case ("calendar", nil):
+            self = .calendar
 
         default:
             return nil

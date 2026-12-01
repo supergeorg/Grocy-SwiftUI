@@ -36,6 +36,8 @@ struct TransferProductView: View {
     var productToTransferID: Int? {
         return directProductToTransferID ?? stockElement?.productID
     }
+    /// A stock entry to select, like Grocy's web transfer page opened from a stock entry.
+    var directStockEntryID: String? = nil
     var isPopup: Bool = false
 
     @State private var productID: Int?
@@ -49,6 +51,8 @@ struct TransferProductView: View {
     @State private var searchProductTerm: String = ""
     /// A scanned product Grocycode. A stock entry code preselects that entry and its location, like Grocy's web transfer page.
     @State private var scannedGrocyCode: GrocyCode?
+    /// The stock entry to select (`directStockEntryID`), selected once the product's entries are loaded.
+    @State private var stockEntryToSelectID: String?
 
     private let dataToUpdate: [ObjectEntities] = [.products, .locations, .quantity_units, .quantity_unit_conversions]
 
@@ -91,9 +95,18 @@ struct TransferProductView: View {
             && !(locationIDFrom == locationIDTo)
     }
 
-    /// Uses the scanned stock entry Grocycode's entry and its location once the product's entries are loaded.
+    /// Uses the scanned stock entry Grocycode's entry, or the stock entry the form was opened for, and its location
+    /// once the product's entries are loaded.
     private func applyScannedStockEntry() {
-        guard let scannedGrocyCode, scannedGrocyCode.entityID == productID, let stockID = scannedGrocyCode.stockID else { return }
+        let stockID: String
+        if let scannedGrocyCode, scannedGrocyCode.entityID == productID, let scannedStockID = scannedGrocyCode.stockID {
+            stockID = scannedStockID
+        } else if let stockEntryToSelectID {
+            stockID = stockEntryToSelectID
+        } else {
+            return
+        }
+        stockEntryToSelectID = nil
         let descriptor = FetchDescriptor<StockEntry>(predicate: #Predicate<StockEntry> { $0.stockID == stockID })
         guard let entry = try? modelContext.fetch(descriptor).first else { return }
         useSpecificStockEntry = true
@@ -105,6 +118,7 @@ struct TransferProductView: View {
 
     private func resetForm() {
         scannedGrocyCode = nil
+        stockEntryToSelectID = actionPending ? directStockEntryID : nil
         productID = actionPending ? productToTransferID : nil
         locationIDFrom = nil
         amount = 1.0

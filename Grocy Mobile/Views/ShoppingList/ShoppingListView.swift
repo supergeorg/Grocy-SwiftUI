@@ -147,7 +147,6 @@ struct ShoppingListView: View {
 
     @State private var shoppingListInteractionRouter = ShoppingListInteractionNavigationRouter()
 
-    @State private var shlItemToDelete: ShoppingListItem? = nil
     @State private var activeAlert: AlertType?
     @State private var showRemindersAccessAlert: Bool = false
     @State private var reminderSyncSucceeded: Bool = false

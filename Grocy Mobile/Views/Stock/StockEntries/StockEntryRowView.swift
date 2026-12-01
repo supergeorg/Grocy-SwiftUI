@@ -37,6 +37,8 @@ struct StockEntryRowView: View {
     }
 
     var body: some View {
+        // Destination-based: the stock entries are pushed from many stacks (and shown at the root of sheets), and a
+        // destination registered on a pushed page isn't found.
         NavigationLink(
             destination: {
                 StockEntryFormView(existingStockEntry: stockEntry)

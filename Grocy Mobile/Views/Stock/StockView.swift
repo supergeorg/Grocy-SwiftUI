@@ -8,10 +8,6 @@
 import SwiftData
 import SwiftUI
 
-enum StockColumn {
-    case product, productGroup, amount, value, nextDueDate, caloriesPerStockQU, calories
-}
-
 enum StockInteraction: Hashable, Identifiable {
     case purchaseProduct
     case consumeProduct
@@ -25,9 +21,13 @@ enum StockInteraction: Hashable, Identifiable {
     case productInventory(stockElement: StockElement)
     case productOverview(stockElement: StockElement)
     case productJournal(stockElement: StockElement)
+    case productJournalSummary(stockElement: StockElement)
     case productEntries(stockElement: StockElement)
     case productRecipes(stockElement: StockElement)
     case editProduct(stockElement: StockElement)
+    /// The consume and transfer forms with one stock entry of the product selected, from that entry's menu.
+    case stockEntryConsume(stockElement: StockElement, stockEntryID: String)
+    case stockEntryTransfer(stockElement: StockElement, stockEntryID: String)
 
     var id: Self { self }
 
@@ -45,9 +45,18 @@ enum StockInteraction: Hashable, Identifiable {
         switch self {
         case .purchaseProduct, .consumeProduct, .transferProduct, .inventoryProduct, .stockJournal: nil
         case .addToShL(let element), .productPurchase(let element), .productConsume(let element), .productTransfer(let element),
-            .productInventory(let element), .productOverview(let element), .productJournal(let element), .productEntries(let element),
-            .productRecipes(let element), .editProduct(let element):
+            .productInventory(let element), .productOverview(let element), .productJournal(let element), .productJournalSummary(let element),
+            .productEntries(let element),
+            .productRecipes(let element), .editProduct(let element), .stockEntryConsume(let element, _), .stockEntryTransfer(let element, _):
             element
+        }
+    }
+
+    /// The selected stock entry, for the interactions of one stock entry.
+    private var stockEntryID: String? {
+        switch self {
+        case .stockEntryConsume(_, let stockEntryID), .stockEntryTransfer(_, let stockEntryID): stockEntryID
+        default: nil
         }
     }
 
@@ -69,6 +78,9 @@ enum StockInteraction: Hashable, Identifiable {
         case .productEntries: 12
         case .productRecipes: 13
         case .editProduct: 14
+        case .stockEntryConsume: 15
+        case .stockEntryTransfer: 16
+        case .productJournalSummary: 17
         }
     }
 
@@ -76,11 +88,13 @@ enum StockInteraction: Hashable, Identifiable {
     // (the product left the stock), and reading a deleted model's attributes crashes SwiftData.
     static func == (lhs: StockInteraction, rhs: StockInteraction) -> Bool {
         lhs.kind == rhs.kind && lhs.stockElement.map(ObjectIdentifier.init) == rhs.stockElement.map(ObjectIdentifier.init)
+            && lhs.stockEntryID == rhs.stockEntryID
     }
 
     func hash(into hasher: inout Hasher) {
         hasher.combine(kind)
         hasher.combine(stockElement.map(ObjectIdentifier.init))
+        hasher.combine(stockEntryID)
     }
 }
 
@@ -492,22 +506,6 @@ struct StockView: View {
         self.cachedStockList = StockListCache(filtered: filtered, grouped: grouped)
     }
 
-    @State private var cachedSummedValue: Double = 0
-    @State private var lastStockChangeID: Int = 0
-
-    var summedValue: Double {
-        let changeID = stock.count &+ (stock.first?.id.hashValue ?? 0)
-        if lastStockChangeID != changeID {
-            lastStockChangeID = changeID
-            cachedSummedValue = stock.reduce(0) { $0 + $1.value }
-        }
-        return cachedSummedValue
-    }
-
-    var summedValueStr: String {
-        return "\(summedValue.formatted(.number.precision(.fractionLength(0...2)))) \(grocyVM.getCurrencySymbol())"
-    }
-
     /// Whether the groups are keyed by the ID of an object (product group, parent product, location), whose name the header shows.
     private var isGroupedByObject: Bool {
         stockGrouping == .productGroup || stockGrouping == .parentProduct || stockGrouping == .defaultLocation
@@ -629,6 +627,16 @@ struct StockView: View {
                 }
             )
         }
+    }
+
+    /// The subtitle under the title (in the title bar on the Mac), like Grocy's web stock overview: the number of products
+    /// in stock and, with price tracking, their total value ("2 products, $11.92 total value").
+    private var stockSummary: Text {
+        guard features.stockPriceTracking else {
+            return Text("\(stock.count) products")
+        }
+        let totalValue = grocyVM.getFormattedCurrency(amount: stock.reduce(0) { $0 + $1.value })
+        return Text("\(stock.count) products, \(totalValue) total value")
     }
 
     #if os(macOS)
@@ -767,6 +775,7 @@ struct StockView: View {
                 .padding(.vertical, Spacing.small)
         }
         .navigationTitle("Stock overview")
+        .navigationSubtitle(stockSummary)
         .searchable(text: $searchString, prompt: "Search")
         .animation(.default, value: filteredStatus)
         .onAppear {
@@ -865,8 +874,10 @@ struct StockView: View {
                         layoutPicker
                     }
                 #endif
-                ToolbarSpacer(.fixed)
-                ToolbarItem(placement: .automatic) {
+                #if os(iOS)
+                    ToolbarSpacer(.fixed)
+                #endif
+                ToolbarItem(placement: .journal) {
                     Button(
                         action: {
                             stockInteractionRouter.present(.stockJournal)
@@ -880,8 +891,8 @@ struct StockView: View {
                 #if os(iOS)
                     .matchedTransitionSource(id: StockInteractionZoom.journalSourceID, in: stockInteractionTransition)
                 #endif
-                ToolbarSpacer(.fixed)
                 #if os(iOS)
+                    ToolbarSpacer(.fixed)
                     // The iPhone bar has room for one button here: the four actions share a menu instead of
                     // spilling three of them into an overflow menu.
                     if horizontalSizeClass == .compact {

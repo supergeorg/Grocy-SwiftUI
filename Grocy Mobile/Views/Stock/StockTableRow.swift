@@ -85,8 +85,6 @@ struct StockTableRow: View {
     let isOnShoppingList: Bool
     let userSettings: GrocyUserSettings?
 
-    @State private var showDetailView: Bool = false
-
     init(stockElement: StockElement, lookups: StockRowLookups, userSettings: GrocyUserSettings?) {
         self.stockElement = stockElement
         let product = stockElement.product

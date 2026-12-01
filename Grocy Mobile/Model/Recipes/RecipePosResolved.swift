@@ -182,8 +182,6 @@ final class RecipePosResolvedElement: Codable {
     }
 }
 
-typealias RecipePosResolved = [RecipePosResolvedElement]
-
 extension RecipePosResolvedElement {
     /// Identifies the ingredient in the mise en place by recipe, position and product, so it stays the same across syncs
     /// (unlike the element's ID). The recipe screen's checkboxes and the cooking mode share it.

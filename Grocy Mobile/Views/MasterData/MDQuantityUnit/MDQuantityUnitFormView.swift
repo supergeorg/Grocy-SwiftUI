@@ -27,6 +27,8 @@ struct MDQuantityUnitFormView: View {
     @Binding var createdQuantityUnitID: Int?
 
     @State private var showAddQuantityUnitConversion: Bool = false
+    /// The conversion edited in a sheet on the Mac.
+    @State private var conversionToEdit: MDQuantityUnitConversion?
 
     @State private var conversionToDelete: MDQuantityUnitConversion? = nil
     @State private var showConversionDeleteAlert: Bool = false
@@ -146,22 +148,15 @@ struct MDQuantityUnitFormView: View {
                 Section(
                     content: {
                         ForEach(quConversions, id: \.id) { quConversion in
-                            NavigationLink(value: quConversion) {
+                            FormItemRow(
+                                value: quConversion,
+                                onEdit: { conversionToEdit = quConversion },
+                                onDelete: { markDeleteQUConversion(conversion: quConversion) }
+                            ) {
                                 Text(
                                     "\(quConversion.factor.formattedAmount) \(mdQuantityUnits.first(where: { $0.id == quConversion.toQuID })?.name ?? "\(quConversion.id)")"
                                 )
                             }
-                            .swipeActions(
-                                edge: .trailing,
-                                allowsFullSwipe: true,
-                                content: {
-                                    Button(
-                                        role: .destructive,
-                                        action: { markDeleteQUConversion(conversion: quConversion) },
-                                        label: { Label("Delete", systemImage: MySymbols.delete) }
-                                    )
-                                }
-                            )
                         }
                     },
                     header: {
@@ -193,14 +188,26 @@ struct MDQuantityUnitFormView: View {
                 NavigationStack {
                     MDQuantityUnitConversionFormView(quantityUnit: quantityUnit)
                 }
+                #if os(macOS)
+                    .presentationSizing(.form)
+                #endif
             }
         )
-        .navigationDestination(
-            for: MDQuantityUnitConversion.self,
-            destination: { quantityUnitConversion in
-                MDQuantityUnitConversionFormView(quantityUnit: quantityUnit, existingQuantityUnitConversion: quantityUnitConversion)
+        #if os(macOS)
+            .sheet(item: $conversionToEdit) { quantityUnitConversion in
+                NavigationStack {
+                    MDQuantityUnitConversionFormView(quantityUnit: quantityUnit, existingQuantityUnitConversion: quantityUnitConversion)
+                }
+                .presentationSizing(.form)
             }
-        )
+        #else
+            .navigationDestination(
+                for: MDQuantityUnitConversion.self,
+                destination: { quantityUnitConversion in
+                    MDQuantityUnitConversionFormView(quantityUnit: quantityUnit, existingQuantityUnitConversion: quantityUnitConversion)
+                }
+            )
+        #endif
         .navigationTitle(existingQuantityUnit == nil ? "Create quantity unit" : "Edit quantity unit")
         .onChange(of: quantityUnit.name) {
             isNameCorrect = checkNameCorrect()

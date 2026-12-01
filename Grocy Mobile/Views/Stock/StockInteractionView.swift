@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// The screen of a stock interaction, shown in a sheet by the stock overview and the due agenda.
+/// The screen of a stock interaction, shown in a sheet by the stock overview and the calendar's next up agenda.
 struct StockInteractionView: View {
     var interaction: StockInteraction
 
@@ -24,11 +24,16 @@ struct StockInteractionView: View {
         case .productInventory(let stockElement): InventoryProductView(stockElement: stockElement, isPopup: true)
         case .productOverview(let stockElement): StockProductInfoView(stockElement: stockElement, isPopup: true)
         case .productJournal(let stockElement): StockJournalView(stockElement: stockElement, isPopup: true)
+        case .productJournalSummary(let stockElement): StockJournalSummaryView(productID: stockElement.productID, isPopup: true)
         // These screens are usually pushed and have no button of their own to close the sheet.
         case .productEntries(let stockElement): StockEntriesView(stockElement: stockElement).modifier(SheetCloseButton())
         case .productRecipes(let stockElement): StockProductRecipesView(stockElement: stockElement).modifier(SheetCloseButton())
         case .editProduct(let stockElement): MDProductFormView(existingProduct: stockElement.product).modifier(SheetCloseButton())
         case .addToShL(let stockElement): ShoppingListEntryFormView(productIDToSelect: stockElement.productID, isPopup: true)
+        case .stockEntryConsume(let stockElement, let stockEntryID):
+            ConsumeProductView(stockElement: stockElement, directStockEntryID: stockEntryID, isPopup: true)
+        case .stockEntryTransfer(let stockElement, let stockEntryID):
+            TransferProductView(stockElement: stockElement, directStockEntryID: stockEntryID, isPopup: true)
         }
     }
 }

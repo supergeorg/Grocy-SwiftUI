@@ -57,11 +57,6 @@ public actor AICategoryMatcher {
         public static var `default`: Configuration {
             Configuration()
         }
-
-        /// Configuration that only accepts high-confidence matches (0.8+)
-        public static var highConfidenceOnly: Configuration {
-            Configuration(fallbackToFuzzyMatch: false, minimumConfidence: 0.8)
-        }
     }
 
     // MARK: - Properties
@@ -143,25 +138,6 @@ public actor AICategoryMatcher {
         }
 
         return category
-    }
-
-    /// Batch match multiple words to categories (sequential)
-    /// - Parameters:
-    ///   - words: Array of words to categorize
-    ///   - categories: Array of categorizable objects to match against
-    /// - Returns: Dictionary mapping words to their matched categories
-    public func matchBatch<T: Categorizable>(
-        words: [String],
-        in categories: [T]
-    ) async throws -> [String: T] {
-        var results: [String: T] = [:]
-
-        for word in words {
-            let category = try await match(word: word, in: categories)
-            results[word] = category
-        }
-
-        return results
     }
 
     // MARK: - Public Types

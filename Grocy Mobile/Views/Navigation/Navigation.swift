@@ -11,14 +11,13 @@ enum NavigationItem: Hashable {
     case quickScan
     case stockOverview
     case shoppingList
-    case due
+    case calendar
     case recipes
     case mealPlan
     case choresOverview
     case tasks
     case batteriesOverview
     case equipment
-    case calendar
     case purchase
     case consume
     case transfer
@@ -39,7 +38,6 @@ enum NavigationItem: Hashable {
     case mdUserEntities
     case settings
     case userManagement
-    case recipeParsing
 }
 
 struct Navigation: View {
@@ -53,8 +51,8 @@ struct Navigation: View {
             StockView()
         case .shoppingList:
             ShoppingListView()
-        case .due:
-            DueView()
+        case .calendar:
+            CalendarView()
         case .recipes:
             RecipesView()
         case .mealPlan:
@@ -67,8 +65,6 @@ struct Navigation: View {
             BatteriesView()
         case .equipment:
             EquipmentView()
-        case .calendar:
-            EmptyView()
         case .purchase:
             PurchaseProductView()
         case .consume:
@@ -109,8 +105,6 @@ struct Navigation: View {
             MDUserFieldsView()
         case .mdUserEntities:
             MDUserEntitiesView()
-        case .recipeParsing:
-            RecipeParserView()
         }
     }
 }

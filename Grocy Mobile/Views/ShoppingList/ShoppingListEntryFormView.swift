@@ -52,12 +52,6 @@ struct ShoppingListEntryFormView: View {
         self._displayAmount = State(initialValue: entry.amount)
     }
 
-    private func getQuantityUnit() -> MDQuantityUnit? {
-        let quIDP = mdProducts.first(where: { $0.id == shoppingListEntry.productID })?.quIDPurchase
-        let qu = mdQuantityUnits.first(where: { $0.id == quIDP })
-        return qu
-    }
-
     private var currentQuantityUnit: MDQuantityUnit? {
         let quIDP = mdProducts.first(where: { $0.id == shoppingListEntry.productID })?.quIDPurchase
         return mdQuantityUnits.first(where: { $0.id == quIDP })

@@ -85,6 +85,11 @@ struct MealPlanView: View {
     @State private var errorMessage: String? = nil
     @State private var successTrigger: Bool = false
 
+    /// - Parameter initialDate: A day of the period shown first, e.g. of a meal plan entry opened from the calendar.
+    init(initialDate: Date = Date()) {
+        _shownDate = State(initialValue: initialDate)
+    }
+
     private let dataToUpdate: [ObjectEntities] = [.meal_plan, .meal_plan_sections, .recipes, .products, .quantity_units, .shopping_lists]
     private let additionalDataToUpdate: [AdditionalEntities] = [.recipeFulfillments, .stock, .system_config]
 
@@ -587,7 +592,8 @@ struct MealPlanView: View {
             .matchedTransitionSource(id: ZoomTransitionID.add, in: addTransition)
         #endif
         #if os(macOS)
-            ToolbarItem {
+            // Which days are shown, so at the leading edge like the other lists' layout pickers.
+            ToolbarItem(placement: .navigation) {
                 periodPicker
                     .pickerStyle(.segmented)
             }

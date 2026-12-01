@@ -9,7 +9,6 @@ import Foundation
 
 struct Constants {
     #if os(macOS)
-        static let macOSNavWidth: CGFloat = 300.0
         static let macOSMinWindowWidth: CGFloat = 500.0
         static let macOSStockEntriesMinWidth: CGFloat = 350.0
         /// Number fields next to a stepper; macOS text fields would otherwise take the whole row.
@@ -59,7 +58,6 @@ enum Sizes {
     static let toolbarDividerHeight: CGFloat = 20
     static let colorIndicatorHeight: CGFloat = 4
     static let preparationEditorMinHeight: CGFloat = 400
-    static let noteEditorMinHeight: CGFloat = 50
     /// Picture in a recipe list row (scaled with Dynamic Type).
     static let recipeThumbnail: CGFloat = 64
     /// Narrowest card of the recipe gallery; the gallery shows as many columns as fit, but at least two.
@@ -77,11 +75,32 @@ enum Sizes {
     static let mealPlanCardCornerRadius: CGFloat = 12
     /// The circle around today's date in the week grid's header (scaled with Dynamic Type).
     static let mealPlanDayBadge: CGFloat = 34
+    /// A day of the calendar's month grid: narrow (iPhone, only dots for the events) and wide (titles of the events).
+    static let calendarMonthDayHeight: CGFloat = 52
+    static let calendarMonthDayWideHeight: CGFloat = 96
+    /// Narrowest day of the month grid that shows the events' titles; narrower, it shows dots.
+    static let calendarMonthDayTitlesMinWidth: CGFloat = 90
+    /// The circle around a day's number in the month grid and the timeline's header (scaled with Dynamic Type).
+    static let calendarDayBadge: CGFloat = 30
+    /// An event's dot in a narrow day of the month grid.
+    static let calendarEventDot: CGFloat = 6
+    /// The column of the week numbers in the month grid.
+    static let calendarWeekNumberWidth: CGFloat = 28
+    /// One hour of the week and day timelines; an event without an end takes one hour, as in the Grocy web calendar.
+    static let calendarHourHeight: CGFloat = 48
+    /// The column of the hours at the leading edge of the timelines.
+    static let calendarTimeColumnWidth: CGFloat = 48
+    /// The colored edge of an event in the calendar.
+    static let calendarEventBarWidth: CGFloat = 3
+    static let calendarEventCornerRadius: CGFloat = 6
+    /// The line of the current time in the timelines.
+    static let calendarNowLineHeight: CGFloat = 2
     /// Height of the recipe picture above the details (iOS, scaled to the width on narrow screens).
     static let recipeHeaderPictureMaxHeight: CGFloat = 320
-    static let parserTextHeight: CGFloat = 200
-    static let parserResultMaxHeight: CGFloat = 300
     static let popoverFormSize: CGFloat = 500
+    /// The popover with the data that failed to load, on iPad and Mac.
+    static let failedDataListWidth: CGFloat = 260
+    static let failedDataListHeight: CGFloat = 300
     /// Height of the price history chart in the product overview.
     static let priceHistoryChartHeight: CGFloat = 200
     /// Widest line length of the cooking mode's pages, so long steps stay readable on iPad and Mac.
@@ -107,7 +126,7 @@ enum Sizes {
         static let macOSAuxiliaryWindowWidth: CGFloat = 620
         static let macOSAuxiliaryWindowHeight: CGFloat = 560
         /// The first and the smallest size of a journal window (`AppWindow.journal`).
-        static let macOSJournalWindowWidth: CGFloat = 760
+        static let macOSJournalWindowWidth: CGFloat = 900
         static let macOSJournalWindowHeight: CGFloat = 640
         static let macOSJournalWindowMinWidth: CGFloat = 480
         static let macOSJournalWindowMinHeight: CGFloat = 400

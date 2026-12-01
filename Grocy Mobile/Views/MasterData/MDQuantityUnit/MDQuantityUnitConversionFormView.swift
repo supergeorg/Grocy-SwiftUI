@@ -54,7 +54,9 @@ struct MDQuantityUnitConversionFormView: View {
         let fromQuID = quantityUnitConversion.fromQuID
         let toQuID = quantityUnitConversion.toQuID
         let hasUnits = fromQuID > 0 && toQuID > 0 && fromQuID != toQuID
-        return hasUnits && quantityUnitConversion.factor > 0 && !checkConversionExists() && !(createInverseConversion && checkReverseConversionExists())
+        // The inverse conversion is only created with a new one, so an existing inverse only matters then.
+        let inverseBlocks = existingQuantityUnitConversion == nil && createInverseConversion && checkReverseConversionExists()
+        return hasUnits && quantityUnitConversion.factor > 0 && !checkConversionExists() && !inverseBlocks
     }
 
     init(quantityUnit: MDQuantityUnit, existingQuantityUnitConversion: MDQuantityUnitConversion? = nil) {
@@ -202,7 +204,6 @@ struct MDQuantityUnitConversionFormView: View {
                 }
             }
         }
-        .navigationTitle("Create QU conversion")
         .onChange(of: quantityUnitConversion.factor) {
             conversionCorrect = checkConversionCorrect()
         }
@@ -218,10 +219,11 @@ struct MDQuantityUnitConversionFormView: View {
         .formStyle(.grouped)
         .task {
             await updateData()
+            conversionCorrect = checkConversionCorrect()
         }
         .navigationTitle(existingQuantityUnitConversion == nil ? "Create QU conversion" : "Edit QU conversion")
         .toolbar(content: {
-            if existingQuantityUnitConversion == nil {
+            if existingQuantityUnitConversion == nil || FormItemPresentation.editsInSheet {
                 ToolbarItem(
                     placement: .cancellationAction,
                     content: {

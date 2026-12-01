@@ -13,7 +13,7 @@ private enum TabNavigationItem: String, Codable {
     case stockOverview = "stockOverview"
     case stockJournal = "stockJournal"
     case shoppingList = "shoppingList"
-    case due = "due"
+    case calendar = "due"
     case masterData = "masterData"
     case activities = "activities"
     case settings = "settings"
@@ -47,7 +47,6 @@ struct AppTabNavigation: View {
 
     @AppStorage("tabSelection") private var tabSelection: TabNavigationItem = .stockOverview
     @AppStorage("appTabCustomization") private var appTabCustomization: TabViewCustomization
-    @AppStorage("devMode") private var devMode: Bool = false
 
     @AppStorage("enableQuickScan") var enableQuickScan: Bool = true
     @AppStorage("enableStockOverview") var enableStockOverview: Bool = true
@@ -101,19 +100,6 @@ struct AppTabNavigation: View {
 
             // Grouped, because a tab builder takes at most 10 items.
             Group {
-                // Everything due, as in the smart iPhone navigation.
-                Tab("Due", systemImage: MySymbols.due, value: TabNavigationItem.due) {
-                    NavigationStack {
-                        DueView()
-                    }
-                }
-                .customizationID("georgappdev.Grocy.due")
-                .hidden(!PhonePlace.due.isEnabled(in: systemConfig))
-                // New tabs start in the sidebar, so the tab bar of existing users doesn't change.
-                #if os(iOS)
-                    .defaultVisibility(.hidden, for: .tabBar)
-                #endif
-
                 Tab("Meal plan", systemImage: MySymbols.mealPlan, value: TabNavigationItem.mealPlan) {
                     NavigationStack {
                         MealPlanView()
@@ -161,6 +147,20 @@ struct AppTabNavigation: View {
                 }
                 .customizationID("georgappdev.Grocy.equipment")
                 .hidden(systemConfig?.featureFlagEquipment == false)
+                #if os(iOS)
+                    .defaultVisibility(.hidden, for: .tabBar)
+                #endif
+
+                // The calendar, with everything due next up, after equipment as in the Grocy web app.
+                // Its customization ID is kept from when it was the due tab, so the tab stays where people put it.
+                Tab("Calendar", systemImage: MySymbols.calendar, value: TabNavigationItem.calendar) {
+                    NavigationStack {
+                        CalendarView()
+                    }
+                }
+                .customizationID("georgappdev.Grocy.due")
+                .hidden(!PhonePlace.calendar.isEnabled(in: systemConfig))
+                // New tabs start in the sidebar, so the tab bar of existing users doesn't change.
                 #if os(iOS)
                     .defaultVisibility(.hidden, for: .tabBar)
                 #endif
@@ -343,6 +343,8 @@ struct AppTabNavigation: View {
             tabSelection = .chores
         case .tasks:
             tabSelection = .tasks
+        case .calendar:
+            tabSelection = .calendar
         }
         deepLinkManager.pendingDestination = nil
     }

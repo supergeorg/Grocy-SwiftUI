@@ -29,6 +29,9 @@ struct BatteriesJournalView: View {
     @State private var sortOption: BatteriesJournalSortOption = .byTrackedTime
     @State private var sortOrder: SortOrder = .reverse
     @State private var errorMessage: String?
+    #if os(macOS)
+        @AppStorage("BatteriesJournalView.macLayout") private var layout: TableLayout = .table
+    #endif
 
     var batteryID: Int? = nil
     var isPopup: Bool = false
@@ -112,7 +115,7 @@ struct BatteriesJournalView: View {
         }
     }
 
-    var body: some View {
+    private var journalList: some View {
         List {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count > 0 {
                 ServerProblemView()
@@ -143,6 +146,51 @@ struct BatteriesJournalView: View {
                     }
             }
         }
+    }
+
+    #if os(macOS)
+        /// The journal as a table, with the same filters, search and sort as the list.
+        private var journalTable: some View {
+            let names = batteryNames
+            let chargeCycles = self.chargeCycles
+            return BatteriesJournalTableView(
+                items: chargeCycles.map { BatteriesJournalTableItem(chargeCycle: $0, batteryName: names[$0.batteryID]) },
+                sortOption: $sortOption,
+                sortOrder: $sortOrder,
+                onUndo: { chargeCycleIDs in
+                    for chargeCycleID in chargeCycleIDs {
+                        if let chargeCycle = chargeCycles.first(where: { $0.id == chargeCycleID }) {
+                            await undoChargeCycle(chargeCycle)
+                        }
+                    }
+                }
+            )
+            .overlay {
+                if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count > 0 {
+                    ServerProblemView()
+                }
+            }
+        }
+    #endif
+
+    @ViewBuilder
+    private var journalContent: some View {
+        #if os(macOS)
+            if layout == .table {
+                journalTable
+            } else {
+                journalList
+            }
+        #else
+            journalList
+        #endif
+    }
+
+    var body: some View {
+        // A group, so the list or the table gets the overlay, the toolbar and the sheets.
+        Group {
+            journalContent
+        }
         .overlay {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 {
                 if chargeCyclesCount == 0 {
@@ -165,9 +213,12 @@ struct BatteriesJournalView: View {
                     }
                     .keyboardShortcut(.cancelAction)
                 }
+                #if os(iOS)
+                    // The Close button in a group of its own, apart from the filter and sort buttons next to it.
+                    ToolbarSpacer(.fixed, placement: .topBarLeading)
+                #endif
             }
-            ToolbarItemGroup(placement: .automatic) {
-                sortGroupMenu
+            ToolbarItemGroup(placement: .navigation) {
                 Button {
                     showingFilterSheet = true
                 } label: {
@@ -175,7 +226,13 @@ struct BatteriesJournalView: View {
                         .macHelp("Filter")
                 }
                 .badge(numFilters)
+                sortGroupMenu
             }
+            #if os(macOS)
+                ToolbarItem(placement: .navigation) {
+                    TableLayoutPicker(layout: $layout)
+                }
+            #endif
             #if os(iOS)
                 ToolbarSpacer(.flexible, placement: .bottomBar)
                 DefaultToolbarItem(kind: .search, placement: .bottomBar)

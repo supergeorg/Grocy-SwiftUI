@@ -11,7 +11,6 @@ import SwiftUI
 struct SettingsAppView: View {
     @Environment(GrocyViewModel.self) private var grocyVM
 
-    @AppStorage("devMode") private var devMode: Bool = false
     @AppStorage("quickScanActionAfterAdd") private var quickScanActionAfterAdd: Bool = false
     @AppStorage("autoReload") private var autoReload: Bool = false
     @AppStorage("autoReloadInterval") private var autoReloadInterval: Int = 0
@@ -117,25 +116,24 @@ struct SettingsAppView: View {
                     MyToggle(isOn: $iPadTabNavigation, description: "iPad: Tab navigation", icon: MySymbols.iPadTabNavigation)
                 }
             #endif
-            MyToggle(isOn: $devMode, description: "DEV MODE", icon: MySymbols.devMode)
             #if os(iOS)
                 if PhoneNavigationStyle.applies(in: horizontalSizeClass) {
                     Section {
                         DueKindToggles()
                     } header: {
-                        Text("Due")
+                        Text("Next up")
                     } footer: {
-                        Text("What the due tab shows.")
+                        Text("What the calendar shows next up.")
                     }
                 }
             #else
-                // The due list is in the Mac's sidebar; its kinds are set here like on the iPhone.
+                // The calendar is in the Mac's sidebar; what it shows next up is set here like on the iPhone.
                 Section {
                     DueKindToggles()
                 } header: {
-                    Text("Due")
+                    Text("Next up")
                 } footer: {
-                    Text("What the due list shows.")
+                    Text("What the calendar shows next up.")
                 }
             #endif
             #if os(iOS)

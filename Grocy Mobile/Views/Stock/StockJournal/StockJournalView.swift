@@ -39,6 +39,9 @@ struct StockJournalView: View {
     @State private var isFirstShown: Bool = true
     @State private var sortOption: StockJournalSortOption = .byTransactionTime
     @State private var sortOrder: SortOrder = .reverse
+    #if os(macOS)
+        @AppStorage("StockJournalView.macLayout") private var layout: TableLayout = .table
+    #endif
 
     var stockElement: StockElement? = nil
     /// Filters the journal by this product, like `stockElement` (for a journal window, which can't take a model).
@@ -214,7 +217,7 @@ struct StockJournalView: View {
         }
     }
 
-    var body: some View {
+    private var journalList: some View {
         List {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count > 0 {
                 ServerProblemView()
@@ -246,6 +249,62 @@ struct StockJournalView: View {
                 )
             }
         }
+    }
+
+    #if os(macOS)
+        /// The journal as a table, with the same filters, search and sort as the list.
+        private var journalTable: some View {
+            let productsByID = Dictionary(mdProducts.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            let locationsByID = Dictionary(mdLocations.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            let quantityUnitsByID = Dictionary(mdQuantityUnits.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            let usersByID = Dictionary(grocyUsers.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            return StockJournalTableView(
+                items: stockJournalSorted.map { entry in
+                    let product = productsByID[entry.productID]
+                    return StockJournalTableItem(
+                        entry: entry,
+                        product: product,
+                        location: locationsByID[entry.locationID],
+                        quantityUnit: product.flatMap { quantityUnitsByID[$0.quIDStock] },
+                        user: usersByID[entry.userID]
+                    )
+                },
+                sortOption: $sortOption,
+                sortOrder: $sortOrder,
+                onUndo: { entryIDs in
+                    for entryID in entryIDs {
+                        if let entry = stockJournal.first(where: { $0.id == entryID }) {
+                            await undoTransaction(stockJournalEntry: entry)
+                        }
+                    }
+                }
+            )
+            .overlay {
+                if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count > 0 {
+                    ServerProblemView()
+                }
+            }
+        }
+    #endif
+
+    @ViewBuilder
+    private var journalContent: some View {
+        #if os(macOS)
+            if layout == .table {
+                journalTable
+            } else {
+                journalList
+            }
+        #else
+            journalList
+        #endif
+    }
+
+    var body: some View {
+        // A group, so the list or the table gets the overlay, the toolbar and the sheets.
+        Group {
+            journalContent
+        }
         .overlay {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 {
                 if stockJournalCount == 0 {
@@ -270,14 +329,32 @@ struct StockJournalView: View {
                         .keyboardShortcut(.cancelAction)
                     }
                 )
+                #if os(iOS)
+                    // The Close button in a group of its own, apart from the filter and sort buttons next to it.
+                    ToolbarSpacer(.fixed, placement: .topBarLeading)
+                #endif
             }
-            ToolbarItemGroup(placement: .automatic) {
-                sortGroupMenu
+            ToolbarItemGroup(placement: .navigation) {
                 Button(action: { showingFilterSheet = true }) {
                     Label("Filter", systemImage: MySymbols.filter)
                         .macHelp("Filter")
                 }
                 .badge(numFilters)
+                sortGroupMenu
+            }
+            #if os(macOS)
+                ToolbarItem(placement: .navigation) {
+                    TableLayoutPicker(layout: $layout)
+                }
+            #endif
+            ToolbarItem(placement: .primaryAction) {
+                // Destination-based: the journal is a sheet, a window on the Mac or pushed from the product overview.
+                NavigationLink {
+                    StockJournalSummaryView(productID: filteredProductID)
+                } label: {
+                    Label("Journal summary", systemImage: MySymbols.stockJournalSummary)
+                        .macHelp("Journal summary")
+                }
             }
             #if os(iOS)
                 ToolbarSpacer(.flexible, placement: .bottomBar)

@@ -169,6 +169,29 @@ struct ChoreTrackingView: View {
                     }
                 )
             }
+            if mdChoreID == nil {
+                ToolbarItem(id: "clear", placement: .clearFormAction) {
+                    Button(
+                        action: {
+                            actionPending = false
+                            resetForm()
+                        },
+                        label: {
+                            Label("Clear", systemImage: MySymbols.cancel)
+                                .macHelp("Clear")
+                        }
+                    )
+                    .keyboardShortcut("r", modifiers: [.command])
+                    // Stays in place while the action runs (the confirm button shows the progress), so the bar doesn't change.
+                    .disabled(isProcessingAction)
+                }
+            }
+            #if os(macOS)
+                // Apart from the actions, so clearing the form isn't clicked by mistake.
+                if mdChoreID == nil {
+                    ToolbarSpacer(.fixed, placement: .primaryAction)
+                }
+            #endif
             // On the Mac, both at the right like the other forms' actions, skipping before tracking, apart.
             ToolbarItem(placement: Self.skipPlacement) {
                 Button(

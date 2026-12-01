@@ -13,8 +13,6 @@ struct Sidebar: View {
 
     @Binding var selection: NavigationItem?
 
-    @AppStorage("devMode") private var devMode: Bool = false
-
     @State private var isMasterDataSectionExpanded: Bool = false
 
     @Environment(\.grocyFeatures) private var features
@@ -39,12 +37,6 @@ struct Sidebar: View {
                 if !(systemConfig?.featureFlagShoppinglist == false) {
                     NavigationLink(value: NavigationItem.shoppingList) {
                         Label("Shopping list", systemImage: MySymbols.shoppingList)
-                    }
-                }
-                // Everything due, as in the smart iPhone navigation.
-                if PhonePlace.due.isEnabled(in: systemConfig) {
-                    NavigationLink(value: NavigationItem.due) {
-                        Label("Due", systemImage: MySymbols.due)
                     }
                 }
             }
@@ -86,12 +78,11 @@ struct Sidebar: View {
                 }
             }
 
-            if devMode {
+            // The calendar, with everything due next up: its own section after equipment, as in the Grocy web app.
+            if PhonePlace.calendar.isEnabled(in: systemConfig) {
                 Section {
-                    if !(systemConfig?.featureFlagCalendar == false) {
-                        NavigationLink(value: NavigationItem.calendar) {
-                            Label("Calendar", systemImage: MySymbols.date)
-                        }
+                    NavigationLink(value: NavigationItem.calendar) {
+                        Label("Calendar", systemImage: MySymbols.calendar)
                     }
                 }
             }
@@ -182,15 +173,6 @@ struct Sidebar: View {
                     Label("User management", systemImage: MySymbols.userManagement)
                 }
             )
-
-            if devMode {
-                NavigationLink(
-                    value: NavigationItem.recipeParsing,
-                    label: {
-                        Label("Recipe parsing", systemImage: MySymbols.recipe)
-                    }
-                )
-            }
 
             #if os(iOS)
                 NavigationLink(value: NavigationItem.settings) {

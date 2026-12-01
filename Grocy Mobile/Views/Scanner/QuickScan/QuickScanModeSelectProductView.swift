@@ -20,7 +20,6 @@ struct QuickScanModeSelectProductView: View {
 
     var barcode: String?
 
-    @State private var firstOpen: Bool = true
     @State private var createdProductID: Int? = nil
     @State private var productID: Int?
 
@@ -101,7 +100,7 @@ struct QuickScanModeSelectProductView: View {
                 }
             )
             ToolbarItem(
-                placement: .automatic,
+                placement: .confirmationAction,
                 content: {
                     Button(
                         role: .confirm,
