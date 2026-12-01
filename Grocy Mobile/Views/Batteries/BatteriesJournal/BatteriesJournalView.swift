@@ -129,28 +129,28 @@ struct BatteriesJournalView: View {
                     batteryName: batteryNames[chargeCycle.batteryID],
                     userfields: rowUserfields.rowValues(fields: userfieldFields, objectID: chargeCycle.id)
                 )
-                    .swipeActions(edge: .leading, allowsFullSwipe: true) {
-                        if !chargeCycle.undone {
-                            Button {
-                                Task {
-                                    await undoChargeCycle(chargeCycle)
-                                }
-                            } label: {
-                                Label("Undo charge cycle", systemImage: MySymbols.undo)
+                .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                    if !chargeCycle.undone {
+                        Button {
+                            Task {
+                                await undoChargeCycle(chargeCycle)
                             }
+                        } label: {
+                            Label("Undo charge cycle", systemImage: MySymbols.undo)
                         }
                     }
-                    .contextMenu {
-                        if !chargeCycle.undone {
-                            Button {
-                                Task {
-                                    await undoChargeCycle(chargeCycle)
-                                }
-                            } label: {
-                                Label("Undo charge cycle", systemImage: MySymbols.undo)
+                }
+                .contextMenu {
+                    if !chargeCycle.undone {
+                        Button {
+                            Task {
+                                await undoChargeCycle(chargeCycle)
                             }
+                        } label: {
+                            Label("Undo charge cycle", systemImage: MySymbols.undo)
                         }
                     }
+                }
             }
         }
         .tableUserfieldValues($rowUserfields, objectIDs: chargeCycles.map(\.id))

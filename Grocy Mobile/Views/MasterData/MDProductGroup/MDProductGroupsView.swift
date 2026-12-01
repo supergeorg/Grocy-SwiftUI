@@ -95,7 +95,8 @@ struct MDProductGroupsView: View {
                         MDProductGroupRowView(
                             productGroup: productGroup,
                             productCount: productCounts[productGroup.id] ?? 0,
-                            userfields: rowUserfields.rowValues(fields: userfieldFields, objectID: productGroup.id))
+                            userfields: rowUserfields.rowValues(fields: userfieldFields, objectID: productGroup.id)
+                        )
                     }
                 )
                 .swipeActions(
