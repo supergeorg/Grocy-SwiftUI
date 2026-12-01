@@ -238,7 +238,7 @@ struct StockTableRow: View {
                     }
                 }
                 if userSettings?.showIconOnStockOverviewPageWhenProductIsOnShoppingList ?? true,
-                    isOnShoppingList
+                    item.isOnShoppingList
                 {
                     Image(systemName: MySymbols.shoppingList)
                         .foregroundStyle(Color(.GrocyColors.grocyGray))
