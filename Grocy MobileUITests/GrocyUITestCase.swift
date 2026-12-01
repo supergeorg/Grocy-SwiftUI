@@ -244,6 +244,21 @@ class GrocyUITestCase: XCTestCase {
         return data
     }
 
+    /// Uploads a file through `PUT /files/{group}/{fileName}`, e.g. a product picture (group `productpictures`), and
+    /// deletes it again after the test.
+    func uploadFile(_ data: Data, group: String, fileName: String) async throws {
+        let encodedName = Data(fileName.utf8).base64EncodedString()
+        var urlRequest = try request("files/\(group)/\(encodedName)", method: "PUT")
+        urlRequest.setValue("application/octet-stream", forHTTPHeaderField: "Content-Type")
+        urlRequest.httpBody = data
+        let (responseData, response) = try await URLSession.shared.data(for: urlRequest)
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        XCTAssertTrue((200..<300).contains(status), "Uploading \(fileName) failed: \(String(decoding: responseData, as: UTF8.self))")
+        addTeardownBlock {
+            _ = try? await URLSession.shared.data(for: self.request("files/\(group)/\(encodedName)", method: "DELETE"))
+        }
+    }
+
     private struct CreatedObject: Decodable {
         let createdObjectID: Int
 

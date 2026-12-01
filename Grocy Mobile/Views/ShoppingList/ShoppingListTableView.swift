@@ -150,7 +150,7 @@ nonisolated struct ShoppingListTableItem: UserfieldTableRow {
                 .defaultVisibility(.hidden)
 
                 moreColumns
-                userfieldTableColumns(userfields.columns(grocyVM: grocyVM))
+                userfieldTableColumns(userfields.columns(grocyVM: grocyVM), grocyVM: grocyVM)
             } rows: {
                 ForEach(sortedGroups) { group in
                     if let header = group.header {

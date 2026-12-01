@@ -170,19 +170,22 @@ final class StockTableUITests: GrocyUITestCase {
             XCTAssertEqual(savedColumns[2]["visible"] as? Bool, false, "The product group column was changed.")
         }
 
-        /// Sorting by any column, the product group too, keeps the app running and changes the order.
+        /// Sorting by any column, the product group too, keeps the app running and changes the order. With a product
+        /// picture: after a sort, the Mac's table laid out the picture's cell without the view model and crashed.
         @MainActor
         func testSortingByEveryColumn() async throws {
             let suffix = UUID().uuidString.prefix(8)
             let name = "UI test product A \(suffix)"
             let otherName = "UI test product B \(suffix)"
+            let pictureName = "uitest-\(suffix).png"
+            try await uploadFile(Self.pngPixel, group: "productpictures", fileName: pictureName)
             for (index, productName) in [name, otherName].enumerated() {
                 let group = try await createObject("product_groups", ["name": "UI test group \(index) \(suffix)"])
                 let product = try await createObject(
                     "products",
                     [
                         "name": productName, "location_id": 2, "qu_id_purchase": 2, "qu_id_stock": 2, "qu_id_consume": 2, "qu_id_price": 2,
-                        "product_group_id": group,
+                        "product_group_id": group, "picture_file_name": pictureName,
                     ]
                 )
                 try await callAPI("stock/products/\(product)/add", ["amount": index + 1, "price": 2.5])
@@ -322,6 +325,11 @@ final class StockTableUITests: GrocyUITestCase {
                 sheet.buttons.element(boundBy: sheet.buttons.count - 1).click()
             }
         }
+
+        /// A PNG of one white pixel.
+        private static let pngPixel = Data(
+            base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg=="
+        )!
 
         @MainActor
         private func layoutButton(in app: XCUIApplication, labeled label: String) -> XCUIElement {

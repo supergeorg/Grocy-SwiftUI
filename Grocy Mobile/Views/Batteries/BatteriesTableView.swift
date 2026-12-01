@@ -120,7 +120,7 @@ nonisolated struct BatteriesTableItem: UserfieldTableRow {
                 .width(ideal: Sizes.macOSTableDateColumnIdealWidth)
                 .customizationID("nextChargeCycle")
 
-                userfieldTableColumns(userfields.columns(grocyVM: grocyVM))
+                userfieldTableColumns(userfields.columns(grocyVM: grocyVM), grocyVM: grocyVM)
             }
             .tableStyle(.inset)
             .alternatingRowBackgrounds()

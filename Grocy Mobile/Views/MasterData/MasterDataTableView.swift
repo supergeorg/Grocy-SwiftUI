@@ -297,7 +297,7 @@ struct MasterDataTableAction: Identifiable {
         }
 
         private func valueText(_ value: MasterDataTableValue) -> some View {
-            TableValueText(value: value)
+            TableValueText(value: value, grocyVM: grocyVM)
         }
     }
 

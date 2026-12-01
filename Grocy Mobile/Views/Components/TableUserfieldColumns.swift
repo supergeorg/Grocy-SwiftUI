@@ -109,10 +109,13 @@ struct TableUserfieldColumns {
     /// The userfield columns of an overview table, after its other columns.
     @MainActor
     @TableColumnBuilder<Row, KeyPathComparator<Row>>
-    func userfieldTableColumns<Row: UserfieldTableRow>(_ columns: [TableUserfieldColumn]) -> some TableColumnContent<Row, KeyPathComparator<Row>> {
+    func userfieldTableColumns<Row: UserfieldTableRow>(
+        _ columns: [TableUserfieldColumn],
+        grocyVM: GrocyViewModel
+    ) -> some TableColumnContent<Row, KeyPathComparator<Row>> {
         TableColumnForEach(columns) { column in
             TableColumn(Text(verbatim: column.caption), value: \Row.userfieldValues[userfieldAt: column.index]) { row in
-                TableValueText(value: row.userfieldValues[userfieldAt: column.index])
+                TableValueText(value: row.userfieldValues[userfieldAt: column.index], grocyVM: grocyVM)
             }
             .customizationID(column.id)
             .alignment(column.isNumeric ? .numeric : .automatic)
@@ -122,6 +125,8 @@ struct TableUserfieldColumns {
     /// A value of a table's column, like a userfield's.
     struct TableValueText: View {
         var value: MasterDataTableValue
+        /// Passed in, as a table's cells can miss the table's environment (see `PictureView`).
+        var grocyVM: GrocyViewModel?
 
         var body: some View {
             switch value {
@@ -134,7 +139,7 @@ struct TableUserfieldColumns {
                 Text(LocalizedStringKey(key))
             case .productPicture(let fileName):
                 if !fileName.isEmpty {
-                    PictureView(pictureFileName: fileName, pictureType: .productPictures)
+                    PictureView(pictureFileName: fileName, pictureType: .productPictures, viewModel: grocyVM)
                         .frame(width: Sizes.macOSTablePicture, height: Sizes.macOSTablePicture)
                         .clipShape(.rect(cornerRadius: Spacing.xxSmall))
                         .accessibilityLabel(Text("Product picture"))

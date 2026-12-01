@@ -149,7 +149,7 @@ typealias StockTableGroup = TableItemGroup<StockTableItem>
                 mainColumns
                 moreColumns
                 priceColumns
-                userfieldTableColumns(userfields.columns(grocyVM: grocyVM))
+                userfieldTableColumns(userfields.columns(grocyVM: grocyVM), grocyVM: grocyVM)
             } rows: {
                 tableRows
             }
@@ -357,7 +357,7 @@ typealias StockTableGroup = TableItemGroup<StockTableItem>
 
             TableColumn("Product picture") { item in
                 if let pictureFileName = item.pictureFileName {
-                    PictureView(pictureFileName: pictureFileName, pictureType: .productPictures)
+                    PictureView(pictureFileName: pictureFileName, pictureType: .productPictures, viewModel: grocyVM)
                         .frame(width: Sizes.macOSTablePicture, height: Sizes.macOSTablePicture)
                         .clipShape(.rect(cornerRadius: Spacing.xxSmall))
                         .accessibilityLabel(Text("Product picture"))
