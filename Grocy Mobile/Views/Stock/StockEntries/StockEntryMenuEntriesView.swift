@@ -198,6 +198,15 @@ struct StockEntryMenuEntriesView: View {
                     .labelStyle(.titleAndIcon)
             }
         )
+        Button(
+            action: {
+                stockInteractionRouter.present(.productJournalSummary(stockElement: stockElement))
+            },
+            label: {
+                Label("Stock journal summary", systemImage: MySymbols.stockJournalSummary)
+                    .labelStyle(.titleAndIcon)
+            }
+        )
         if stockElement.product != nil {
             Button(
                 action: {

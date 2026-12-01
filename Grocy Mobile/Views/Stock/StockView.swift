@@ -21,6 +21,7 @@ enum StockInteraction: Hashable, Identifiable {
     case productInventory(stockElement: StockElement)
     case productOverview(stockElement: StockElement)
     case productJournal(stockElement: StockElement)
+    case productJournalSummary(stockElement: StockElement)
     case productEntries(stockElement: StockElement)
     case productRecipes(stockElement: StockElement)
     case editProduct(stockElement: StockElement)
@@ -44,7 +45,7 @@ enum StockInteraction: Hashable, Identifiable {
         switch self {
         case .purchaseProduct, .consumeProduct, .transferProduct, .inventoryProduct, .stockJournal: nil
         case .addToShL(let element), .productPurchase(let element), .productConsume(let element), .productTransfer(let element),
-            .productInventory(let element), .productOverview(let element), .productJournal(let element), .productEntries(let element),
+            .productInventory(let element), .productOverview(let element), .productJournal(let element), .productJournalSummary(let element), .productEntries(let element),
             .productRecipes(let element), .editProduct(let element), .stockEntryConsume(let element, _), .stockEntryTransfer(let element, _):
             element
         }
@@ -78,6 +79,7 @@ enum StockInteraction: Hashable, Identifiable {
         case .editProduct: 14
         case .stockEntryConsume: 15
         case .stockEntryTransfer: 16
+        case .productJournalSummary: 17
         }
     }
 

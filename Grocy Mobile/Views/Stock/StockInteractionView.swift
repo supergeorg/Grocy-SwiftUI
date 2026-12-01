@@ -24,6 +24,7 @@ struct StockInteractionView: View {
         case .productInventory(let stockElement): InventoryProductView(stockElement: stockElement, isPopup: true)
         case .productOverview(let stockElement): StockProductInfoView(stockElement: stockElement, isPopup: true)
         case .productJournal(let stockElement): StockJournalView(stockElement: stockElement, isPopup: true)
+        case .productJournalSummary(let stockElement): StockJournalSummaryView(productID: stockElement.productID, isPopup: true)
         // These screens are usually pushed and have no button of their own to close the sheet.
         case .productEntries(let stockElement): StockEntriesView(stockElement: stockElement).modifier(SheetCloseButton())
         case .productRecipes(let stockElement): StockProductRecipesView(stockElement: stockElement).modifier(SheetCloseButton())

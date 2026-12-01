@@ -16,6 +16,7 @@ nonisolated struct MySymbols {
     /// The menu of the stock actions (purchase, consume, transfer, inventory) on the iPhone.
     static let stockActions = "plus.forwardslash.minus"
     static let stockJournal = "list.bullet.rectangle"
+    static let stockJournalSummary = "sum"
     static let addToShoppingList = "cart.fill.badge.plus"
     static let shoppingList = "cart.fill"
     static let masterData = "folder"

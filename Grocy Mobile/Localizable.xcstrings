@@ -1,6 +1,26 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Journal summary" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Journal-Zusammenfassung"
+          }
+        }
+      }
+    },
+    "Stock journal summary" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bestandsjournal-Zusammenfassung"
+          }
+        }
+      }
+    },
     "Consume this stock entry as spoiled" : {
       "localizations" : {
         "de" : {
