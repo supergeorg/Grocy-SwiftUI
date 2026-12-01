@@ -32,6 +32,9 @@ struct ChoreLogView: View {
     @State private var isFirstShown: Bool = true
     @State private var sortOption: ChoreLogSortOption = .byTrackedTime
     @State private var sortOrder: SortOrder = .reverse
+    #if os(macOS)
+        @AppStorage("ChoreLogView.macLayout") private var layout: TableLayout = .table
+    #endif
 
     var choreID: Int? = nil
     var isPopup: Bool = false
@@ -189,7 +192,7 @@ struct ChoreLogView: View {
         }
     }
 
-    var body: some View {
+    private var journalList: some View {
         List {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count > 0 {
                 ServerProblemView()
@@ -219,6 +222,54 @@ struct ChoreLogView: View {
                     }
                 )
             }
+        }
+    }
+
+    #if os(macOS)
+        /// The journal as a table, with the same filters, search and sort as the list.
+        private var journalTable: some View {
+            let choresByID = Dictionary(chores.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            let usersByID = Dictionary(users.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            let choreLog = self.choreLog
+            return ChoreLogTableView(
+                items: choreLog.map { entry in
+                    ChoreLogTableItem(entry: entry, chore: choresByID[entry.choreID], user: entry.doneByUserID.flatMap { usersByID[$0] })
+                },
+                sortOption: $sortOption,
+                sortOrder: $sortOrder,
+                onUndo: { entryIDs in
+                    for entryID in entryIDs {
+                        if let entry = choreLog.first(where: { $0.id == entryID }) {
+                            await undoExecution(choreLogEntry: entry)
+                        }
+                    }
+                }
+            )
+            .overlay {
+                if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count > 0 {
+                    ServerProblemView()
+                }
+            }
+        }
+    #endif
+
+    @ViewBuilder
+    private var journalContent: some View {
+        #if os(macOS)
+            if layout == .table {
+                journalTable
+            } else {
+                journalList
+            }
+        #else
+            journalList
+        #endif
+    }
+
+    var body: some View {
+        // A group, so the list or the table gets the overlay, the toolbar and the sheets.
+        Group {
+            journalContent
         }
         .overlay {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 {
@@ -256,6 +307,11 @@ struct ChoreLogView: View {
                 }
                 sortGroupMenu
             }
+            #if os(macOS)
+                ToolbarItem(placement: .navigation) {
+                    TableLayoutPicker(layout: $layout)
+                }
+            #endif
             #if os(iOS)
                 ToolbarSpacer(.flexible, placement: .bottomBar)
                 DefaultToolbarItem(kind: .search, placement: .bottomBar)

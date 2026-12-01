@@ -55,6 +55,9 @@ struct StockJournalSummaryView: View {
     @State private var searchString: String = ""
     @State private var filteredTransactionType: TransactionType?
     @State private var filteredUserID: Int?
+    #if os(macOS)
+        @AppStorage("StockJournalSummaryView.macLayout") private var layout: TableLayout = .table
+    #endif
 
     private let dataToUpdate: [ObjectEntities] = [.stock_log, .products, .quantity_units]
     private let additionalDataToUpdate: [AdditionalEntities] = [.users]
@@ -108,8 +111,7 @@ struct StockJournalSummaryView: View {
             }
     }
 
-    var body: some View {
-        let rows = self.rows
+    private func summaryList(_ rows: [Row]) -> some View {
         List {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count > 0 {
                 ServerProblemView()
@@ -131,6 +133,50 @@ struct StockJournalSummaryView: View {
                     .foregroundStyle(.secondary)
                 }
             }
+        }
+    }
+
+    #if os(macOS)
+        /// The summary as a table, with the same filters and search as the list.
+        private func summaryTable(_ rows: [Row]) -> some View {
+            StockJournalSummaryTableView(
+                items: rows.map { row in
+                    StockJournalSummaryTableItem(
+                        id: row.id,
+                        productName: row.productName,
+                        transactionTypeRaw: row.entry.transactionType.rawValue,
+                        userName: row.userName,
+                        amount: row.entry.amount,
+                        quantityUnit: row.quantityUnit?.getName(amount: row.entry.amount) ?? ""
+                    )
+                }
+            )
+            .overlay {
+                if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count > 0 {
+                    ServerProblemView()
+                }
+            }
+        }
+    #endif
+
+    @ViewBuilder
+    private func summaryContent(_ rows: [Row]) -> some View {
+        #if os(macOS)
+            if layout == .table {
+                summaryTable(rows)
+            } else {
+                summaryList(rows)
+            }
+        #else
+            summaryList(rows)
+        #endif
+    }
+
+    var body: some View {
+        let rows = self.rows
+        // A group, so the list or the table gets the overlay, the toolbar and the search.
+        Group {
+            summaryContent(rows)
         }
         .overlay {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 && rows.isEmpty {
@@ -158,6 +204,11 @@ struct StockJournalSummaryView: View {
             ToolbarItem(placement: .navigation) {
                 filterMenu
             }
+            #if os(macOS)
+                ToolbarItem(placement: .navigation) {
+                    TableLayoutPicker(layout: $layout)
+                }
+            #endif
         }
         .searchable(text: $searchString, prompt: "Search")
         .refreshable {

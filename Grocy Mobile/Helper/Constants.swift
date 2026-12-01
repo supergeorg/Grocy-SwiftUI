@@ -126,7 +126,7 @@ enum Sizes {
         static let macOSAuxiliaryWindowWidth: CGFloat = 620
         static let macOSAuxiliaryWindowHeight: CGFloat = 560
         /// The first and the smallest size of a journal window (`AppWindow.journal`).
-        static let macOSJournalWindowWidth: CGFloat = 760
+        static let macOSJournalWindowWidth: CGFloat = 900
         static let macOSJournalWindowHeight: CGFloat = 640
         static let macOSJournalWindowMinWidth: CGFloat = 480
         static let macOSJournalWindowMinHeight: CGFloat = 400
