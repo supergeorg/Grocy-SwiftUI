@@ -338,6 +338,28 @@ struct RecipePreparationFormatTests {
     }
 }
 
+@Suite("Preparation rewrite prompt")
+@MainActor
+struct RecipePreparationRewritePromptTests {
+    @Test("The prompt lists the current steps with their sections and the requested changes")
+    func rewritePrompt() {
+        let prompt = RecipePreparationWriter.rewritePrompt(
+            steps: [
+                RecipePreparationStep(section: "Sauce", title: nil, text: "Fry the bacon."),
+                RecipePreparationStep(section: nil, title: "Serve", text: "Mix with\nthe pasta."),
+            ],
+            request: "Make it vegetarian",
+            name: "Carbonara",
+            servings: 2,
+            ingredients: ["200 g Spaghetti", "100 g Bacon"]
+        )
+        #expect(prompt.contains("- 100 g Bacon"))
+        #expect(prompt.contains("1. [Sauce] Fry the bacon."))
+        #expect(prompt.contains("2. Serve: Mix with the pasta."))
+        #expect(prompt.hasSuffix("Rewrite the preparation with these changes: Make it vegetarian"))
+    }
+}
+
 @Suite("Recipe description")
 @MainActor
 struct RecipeDescriptionTests {

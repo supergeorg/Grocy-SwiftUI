@@ -48,6 +48,9 @@ struct RecipeFormView: View {
     @State private var writtenStepCount: Int = 0
     @State private var preparationWritingError: String?
     @State private var showReplacePreparationConfirmation: Bool = false
+    @State private var showRewritePreparation: Bool = false
+    /// The changes the person asks Apple Intelligence to make to the preparation, e.g. "make it vegetarian".
+    @State private var rewriteRequest: String = ""
 
     @State private var existingRecipe: Recipe?
     @State private var recipe: Recipe
@@ -206,22 +209,52 @@ struct RecipeFormView: View {
     }
 
     private func writePreparation() {
-        let previous = recipe.recipeDescription
         let name = recipe.name
         let servings = recipe.baseServings
         let ingredients = ingredientLines
         let languageCode = Locale(identifier: localizationKey).language.languageCode?.identifier ?? "en"
+        runPreparationWriting { onProgress in
+            try await RecipePreparationWriter.write(
+                name: name,
+                servings: servings,
+                ingredients: ingredients,
+                languageCode: languageCode,
+                onProgress: onProgress
+            )
+        }
+    }
+
+    private func rewritePreparation() {
+        let request = rewriteRequest.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !request.isEmpty else { return }
+        let steps = RecipePreparationFormat.steps(fromHTML: recipe.recipeDescription)
+        let name = recipe.name
+        let servings = recipe.baseServings
+        let ingredients = ingredientLines
+        rewriteRequest = ""
+        runPreparationWriting { onProgress in
+            try await RecipePreparationWriter.rewrite(
+                steps: steps,
+                request: request,
+                name: name,
+                servings: servings,
+                ingredients: ingredients,
+                onProgress: onProgress
+            )
+        }
+    }
+
+    /// Runs `generate`, which writes the preparation with Apple Intelligence, and shows the steps while they're written.
+    /// The preparation before can be restored with Undo; on an error it's restored right away.
+    private func runPreparationWriting(_ generate: @escaping (_ onProgress: ([RecipePreparationStep]) -> Void) async throws -> String) {
+        let previous = recipe.recipeDescription
+        let name = recipe.name
         preparationWritingError = nil
         writtenStepCount = 0
         isPreparationExpanded = true
         preparationWritingTask = Task {
             do {
-                let html = try await RecipePreparationWriter.write(
-                    name: name,
-                    servings: servings,
-                    ingredients: ingredients,
-                    languageCode: languageCode
-                ) { steps in
+                let html = try await generate { steps in
                     guard !Task.isCancelled, !steps.isEmpty else { return }
                     writtenStepCount = steps.count
                     recipe.recipeDescription = RecipePreparationFormat.html(steps: steps)
@@ -295,6 +328,30 @@ struct RecipeFormView: View {
                     Button("Replace", role: .destructive, action: writePreparation)
                 } message: {
                     Text("Apple Intelligence writes new steps from the name and the ingredients. You can undo it until you save.")
+                }
+            }
+            if canWritePreparation, !RecipePreparationFormat.steps(fromHTML: recipe.recipeDescription).isEmpty {
+                Button(
+                    action: {
+                        showRewritePreparation = true
+                    },
+                    label: {
+                        Label {
+                            Text("Rewrite with Apple Intelligence")
+                        } icon: {
+                            AppleIntelligenceSymbol()
+                        }
+                    }
+                )
+                .alert("Rewrite the preparation", isPresented: $showRewritePreparation) {
+                    TextField("Changes", text: $rewriteRequest, prompt: Text("Make it vegetarian"))
+                    Button("Cancel", role: .cancel) {
+                        rewriteRequest = ""
+                    }
+                    Button("Rewrite", action: rewritePreparation)
+                        .disabled(rewriteRequest.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                } message: {
+                    Text("Describe what Apple Intelligence should change, e.g. use the oven instead of the pan. The ingredients list stays as it is.")
                 }
             }
             if let preparationBeforeChange {

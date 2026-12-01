@@ -96047,6 +96047,66 @@
           }
         }
       }
+    },
+    "Rewrite with Apple Intelligence" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit Apple Intelligence umschreiben"
+          }
+        }
+      }
+    },
+    "Rewrite the preparation" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zubereitung umschreiben"
+          }
+        }
+      }
+    },
+    "Changes" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Änderungen"
+          }
+        }
+      }
+    },
+    "Make it vegetarian" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mach es vegetarisch"
+          }
+        }
+      }
+    },
+    "Rewrite" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umschreiben"
+          }
+        }
+      }
+    },
+    "Describe what Apple Intelligence should change, e.g. use the oven instead of the pan. The ingredients list stays as it is." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beschreibe, was Apple Intelligence ändern soll, z. B. den Ofen statt der Pfanne verwenden. Die Zutatenliste bleibt, wie sie ist."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
