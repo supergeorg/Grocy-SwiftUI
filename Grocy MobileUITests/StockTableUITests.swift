@@ -216,10 +216,16 @@ final class StockTableUITests: GrocyUITestCase {
             XCTAssertTrue(productGroup.waitForExistence(timeout: 10), "The product group column isn't shown.\n\(table.debugDescription)")
             attachScreenshot(of: app, named: "Stock table sorted by product group")
 
-            let headers = table.buttons.allElementsBoundByIndex.map(\.label).filter { !$0.isEmpty && $0 != "Product picture" }
-            for header in Set(headers).sorted() {
+            // The headers' labels are empty on the Mac, so they're found by their titles.
+            let headers = [
+                "Product group", "Product", "Status", "Amount", "Value", "Next due date", "Min. stock amount", "Product description",
+                "Parent product", "Default location", "Default store", "Last purchased", "Last price", "Average price",
+            ]
+            var clickedHeaders: [String] = []
+            for header in headers {
                 let button = table.buttons[header].firstMatch
-                guard button.exists, button.isHittable || button.frame.width > 0 else { continue }
+                guard button.exists, button.frame.width > 0 else { continue }
+                clickedHeaders.append(header)
                 var orders = [row.frame.minY < otherRow.frame.minY]
                 for _ in 1...2 {
                     // By coordinate: the header lies under the filter bar's safe area, which fails XCUI's hit test.
@@ -233,6 +239,8 @@ final class StockTableUITests: GrocyUITestCase {
                     XCTAssertEqual(Set(orders).count, 2, "Clicking the product group column didn't change the order.")
                 }
             }
+            XCTAssertTrue(clickedHeaders.contains("Product group"), "The product group header wasn't clicked. Clicked: \(clickedHeaders)")
+            XCTContext.runActivity(named: "Sorted by \(clickedHeaders.joined(separator: ", "))") { _ in }
         }
 
         /// The filter for products on a shopping list, which the table has instead of a shopping list column.
