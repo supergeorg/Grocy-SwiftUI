@@ -83,9 +83,8 @@ struct UserfieldFileInput: View {
         if !hasFile {
             Text("None")
                 .foregroundStyle(.secondary)
-        } else if isPicture, let image = pictureData.flatMap(Image.init(data:)) {
-            image
-                .resizable()
+        } else if isPicture, let pictureData {
+            DownsampledImage(data: pictureData, maxPointSize: Sizes.userfieldThumbnail)
                 .scaledToFill()
                 .frame(width: Sizes.userfieldThumbnail, height: Sizes.userfieldThumbnail)
                 .clipShape(.rect(cornerRadius: Spacing.small))
@@ -214,17 +213,4 @@ nonisolated func uprightJPEG(from data: Data, maxPixelSize: Int = 2048) -> Data?
     guard let destination = CGImageDestinationCreateWithData(output, UTType.jpeg.identifier as CFString, 1, nil) else { return nil }
     CGImageDestinationAddImage(destination, image, [kCGImageDestinationLossyCompressionQuality: 0.8] as CFDictionary)
     return CGImageDestinationFinalize(destination) ? output as Data : nil
-}
-
-extension Image {
-    /// A picture from image data, on iOS and macOS.
-    init?(data: Data) {
-        #if os(iOS)
-            guard let image = UIImage(data: data) else { return nil }
-            self.init(uiImage: image)
-        #elseif os(macOS)
-            guard let image = NSImage(data: data) else { return nil }
-            self.init(nsImage: image)
-        #endif
-    }
 }

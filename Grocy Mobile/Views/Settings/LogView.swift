@@ -56,7 +56,7 @@ struct LogView: View {
             } else if grocyVM.logEntries.isEmpty {
                 Text("No log entry found.")
             }
-            ForEach(grocyVM.logEntries.reversed(), id: \.self) { logEntry in
+            ForEach(grocyVM.logEntries.reversed(), id: \.logRowID) { logEntry in
                 VStack(alignment: .leading) {
                     Text(formatDateAsString(logEntry.date, showTime: true, localizationKey: localizationKey) ?? "")
                         .font(.caption)
@@ -111,5 +111,12 @@ struct LogView: View {
 #Preview(traits: .previewData) {
     NavigationStack {
         LogView()
+    }
+}
+
+extension OSLogEntryLog {
+    /// The same for an entry after the log is read again (each read makes new objects), so rows aren't rebuilt.
+    fileprivate var logRowID: String {
+        "\(date.timeIntervalSince1970)-\(category)-\(composedMessage)"
     }
 }

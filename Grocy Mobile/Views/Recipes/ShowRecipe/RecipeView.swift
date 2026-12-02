@@ -194,7 +194,7 @@ struct RecipeView: View {
                     .frame(maxWidth: .infinity)
                     .frame(height: Sizes.recipeHeaderPictureMaxHeight)
                     .overlay {
-                        PictureView(pictureFileName: pictureFileName, pictureType: .recipePictures)
+                        PictureView(pictureFileName: pictureFileName, pictureType: .recipePictures, maxPointSize: Sizes.pictureLargeMaxSize)
                             .scaledToFill()
                     }
                     #if os(macOS)

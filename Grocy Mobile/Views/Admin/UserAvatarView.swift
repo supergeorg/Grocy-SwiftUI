@@ -10,16 +10,18 @@ import SwiftUI
 /// A user's picture in a circle, or a person symbol when the user has none (or it can't be loaded).
 struct UserAvatarView: View {
     @Environment(GrocyViewModel.self) private var grocyVM
+    @Environment(\.displayScale) private var displayScale
 
     var pictureFileName: String?
     var size: CGFloat = Sizes.avatar
 
-    @State private var pictureData: Data?
+    /// Decoded once when loaded, not on every update of the row.
+    @State private var picture: CGImage?
 
     var body: some View {
         Group {
-            if let pictureData, let image = Image(data: pictureData) {
-                image
+            if let picture {
+                Image(decorative: picture, scale: displayScale)
                     .resizable()
                     .scaledToFill()
             } else {
@@ -40,15 +42,16 @@ struct UserAvatarView: View {
 
     private func loadPicture() async {
         guard let pictureFileName, !pictureFileName.isEmpty else {
-            pictureData = nil
+            picture = nil
             return
         }
         do {
             // One size for all avatars (the view model caches a picture by its name), twice the largest for Retina screens.
-            pictureData = try await grocyVM.getUserPicture(
+            let pictureData = try await grocyVM.getUserPicture(
                 fileName: Data(pictureFileName.utf8).base64EncodedString(),
                 bestFitWidth: Int(Sizes.userPicture) * 2
             )
+            picture = pictureData.flatMap { PictureCache.downsampledImage(from: $0, maxPixelSize: Int(size * displayScale)) }
         } catch {
             if !isCancellation(error) {
                 GrocyLogger.warning("Loading the picture of a user failed. \(error)")

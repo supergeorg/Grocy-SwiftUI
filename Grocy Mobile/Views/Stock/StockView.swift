@@ -570,9 +570,7 @@ struct StockView: View {
             }
             return String(describing: a.key) < String(describing: b.key)
         }
-        let dateFormatter = DateFormatter()
-        dateFormatter.dateStyle = .medium
-        dateFormatter.timeStyle = .none
+        let dateFormatter = CachedFormatter.dateFormatter(dateStyle: .medium)
 
         return sortedGroups.map { groupKey, groupElements in
             let header: Text? = {
@@ -746,7 +744,7 @@ struct StockView: View {
         }
         .overlay {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 {
-                if (stock + missingStock).isEmpty {
+                if stock.isEmpty && missingStock.isEmpty {
                     ContentUnavailableView {
                         Label("Stock is empty.", systemImage: MySymbols.stockOverview)
                     } actions: {

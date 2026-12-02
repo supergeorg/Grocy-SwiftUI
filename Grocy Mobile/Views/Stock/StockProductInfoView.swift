@@ -215,7 +215,7 @@ struct StockProductInfoView: View {
     private var headerSection: some View {
         Section("Product") {
             if let pictureFileName = product?.pictureFileName, !pictureFileName.isEmpty {
-                PictureView(pictureFileName: pictureFileName, pictureType: .productPictures)
+                PictureView(pictureFileName: pictureFileName, pictureType: .productPictures, maxPointSize: Sizes.pictureLargeMaxSize)
                     .frame(maxWidth: .infinity, maxHeight: Sizes.picturePreview)
                     .clipShape(.rect(cornerRadius: Sizes.recipeThumbnailCornerRadius))
                     .accessibilityHidden(true)

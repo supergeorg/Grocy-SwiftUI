@@ -340,6 +340,8 @@ struct CalendarView: View {
 
     /// What the device's copy shows, so it's updated only when that changes.
     private var deviceCalendarSignature: Int {
+        // Without a copy on the device there's nothing to update, so the events aren't built just for this.
+        guard deviceCalendar.isLinked else { return 0 }
         var hasher = Hasher()
         hasher.combine(deviceCalendar.isLinked)
         for event in events {

@@ -125,7 +125,9 @@ struct ChoresView: View {
     }
 
     var choreCounts: [ChoreStatus: Int] {
-        Dictionary(
+        // One fetch for all statuses
+        let chores = self.chores
+        return Dictionary(
             uniqueKeysWithValues: ChoreStatus.allCases.map { status in
                 (status, chores.count(where: { matchesFilter($0, for: status) }))
             }
@@ -220,12 +222,13 @@ struct ChoresView: View {
 
     // The capsules float in a bar above the list (the navigation layer), so their glass isn't drawn inside a list row
     private var filterCapsules: some View {
-        ChoresFilterActionsView(
+        let counts = choreCounts
+        return ChoresFilterActionsView(
             filteredStatus: $filteredStatus,
-            numOverdue: choreCounts[ChoreStatus.overdue],
-            numDueToday: choreCounts[ChoreStatus.dueToday],
-            numDueSoon: choreCounts[ChoreStatus.dueSoon],
-            numAssignedToMe: choreCounts[ChoreStatus.assignedToMe]
+            numOverdue: counts[ChoreStatus.overdue],
+            numDueToday: counts[ChoreStatus.dueToday],
+            numDueSoon: counts[ChoreStatus.dueSoon],
+            numAssignedToMe: counts[ChoreStatus.assignedToMe]
         )
     }
 

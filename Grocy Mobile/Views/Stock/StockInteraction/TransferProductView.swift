@@ -87,7 +87,6 @@ struct TransferProductView: View {
         return QuantityUnitConversionResolver(product: product, conversions: mdQuantityUnitConversions).stockAmount(amount, in: quantityUnitID)
     }
 
-    private let priceFormatter = NumberFormatter()
 
     var isFormValid: Bool {
         (productID != nil) && (amount > 0) && (quantityUnitID != nil) && (locationIDFrom != nil) && (locationIDTo != nil)

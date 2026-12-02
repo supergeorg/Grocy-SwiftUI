@@ -105,7 +105,7 @@ struct MDProductPictureFormView: View {
         Form {
             if let pictureFileName = pictureFileName, !pictureFileName.isEmpty {
                 Section("Existing product picture") {
-                    PictureView(pictureFileName: pictureFileName, pictureType: .productPictures)
+                    PictureView(pictureFileName: pictureFileName, pictureType: .productPictures, maxPointSize: Sizes.pictureLargeMaxSize)
                         .clipShape(.rect(cornerRadius: Spacing.small))
                         .frame(maxWidth: Sizes.picturePreview, maxHeight: Sizes.picturePreview)
                     Text(pictureFileName)

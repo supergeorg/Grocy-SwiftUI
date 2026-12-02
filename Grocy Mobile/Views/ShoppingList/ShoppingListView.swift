@@ -183,13 +183,13 @@ struct ShoppingListView: View {
         await grocyVM.requestData(objects: dataToUpdate)
     }
 
-    func checkBelowStock(item: ShoppingListItem) -> Bool {
-        if let product = mdProducts.first(where: { $0.id == item.productID }) {
-            if product.minStockAmount > item.amount {
-                return true
-            }
-        }
-        return false
+    func checkBelowStock(item: ShoppingListItem, product: MDProduct?) -> Bool {
+        guard let product else { return false }
+        return product.minStockAmount > item.amount
+    }
+
+    private var productsByID: [Int: MDProduct] {
+        Dictionary(mdProducts.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     }
 
     private func changeDoneStatus(shoppingListItem: ShoppingListItem) async {
@@ -266,13 +266,17 @@ struct ShoppingListView: View {
     }
 
     var filteredShoppingListItems: [ShoppingListItem] {
+        filteredShoppingListItems(productsByID: productsByID)
+    }
+
+    private func filteredShoppingListItems(productsByID: [Int: MDProduct]) -> [ShoppingListItem] {
         selectedShoppingListItems
             .filter { shLItem in
                 switch filteredStatus {
                 case .all:
                     return true
                 case .belowMinStock:
-                    return checkBelowStock(item: shLItem)
+                    return checkBelowStock(item: shLItem, product: shLItem.productID.flatMap { productsByID[$0] })
                 case .done:
                     return shLItem.done
                 case .undone:
@@ -281,7 +285,7 @@ struct ShoppingListView: View {
             }
             .filter { shLItem in
                 if !searchString.isEmpty {
-                    if let product = mdProducts.first(where: { $0.id == shLItem.productID }) {
+                    if let product = shLItem.productID.flatMap({ productsByID[$0] }) {
                         return product.name.localizedCaseInsensitiveContains(searchString)
                     } else {
                         return false
@@ -292,13 +296,13 @@ struct ShoppingListView: View {
             }
     }
 
-    var groupedShoppingList: [String: [ShoppingListItemWrapped]] {
+    private func groupedShoppingList(items: [ShoppingListItem], lookups: RowLookups) -> [String: [ShoppingListItemWrapped]] {
         var dict: [String: [ShoppingListItemWrapped]] = [:]
-        for listItem in filteredShoppingListItems {
-            let product = mdProducts.first(where: { $0.id == listItem.productID })
+        for listItem in items {
+            let product = listItem.productID.flatMap { lookups.productsByID[$0] }
             switch shoppingListGrouping {
             case .productGroup:
-                let productGroup = mdProductGroups.first(where: { $0.id == product?.productGroupID })
+                let productGroup = product?.productGroupID.flatMap { lookups.productGroupsByID[$0] }
                 if dict[productGroup?.name ?? ""] == nil {
                     dict[productGroup?.name ?? ""] = []
                 }
@@ -306,7 +310,7 @@ struct ShoppingListView: View {
                     ShoppingListItemWrapped(shoppingListItem: listItem, product: product)
                 )
             case .defaultStore:
-                let store = mdStores.first(where: { $0.id == product?.storeID })
+                let store = product?.storeID.flatMap { lookups.storesByID[$0] }
                 if dict[store?.name ?? ""] == nil {
                     dict[store?.name ?? ""] = []
                 }
@@ -326,11 +330,10 @@ struct ShoppingListView: View {
     }
 
     var numBelowStock: Int {
-        selectedShoppingListItems
-            .filter { shLItem in
-                checkBelowStock(item: shLItem)
-            }
-            .count
+        let productsByID = productsByID
+        return selectedShoppingListItems.count { shLItem in
+            checkBelowStock(item: shLItem, product: shLItem.productID.flatMap { productsByID[$0] })
+        }
     }
 
     var numUndone: Int {
@@ -403,6 +406,9 @@ struct ShoppingListView: View {
     // The capsules float in a bar above the list (the navigation layer), so their glass isn't drawn inside a list row
     @ViewBuilder
     private var filterCapsules: some View {
+        let numBelowStock = numBelowStock
+        let numDone = numDone
+        let numUndone = numUndone
         if numBelowStock > 0 || numDone > 0 || numUndone > 0 {
             ShoppingListFilterActionView(
                 filteredStatus: $filteredStatus,
@@ -419,7 +425,7 @@ struct ShoppingListView: View {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count > 0 {
                 ServerProblemView()
             }
-            ForEach(groupedShoppingList.sorted(by: { $0.key < $1.key }), id: \.key) { groupName, groupElements in
+            ForEach(lookups.groups, id: \.key) { groupName, groupElements in
                 #if os(macOS)
                     DisclosureGroup(
                         isExpanded: Binding.constant(true),
@@ -473,14 +479,14 @@ struct ShoppingListView: View {
                 }
             }
         }
-        .tableUserfieldValues($rowUserfields, objectIDs: filteredShoppingListItems.map(\.id))
+        .tableUserfieldValues($rowUserfields, objectIDs: lookups.items.map(\.id))
     }
 
     #if os(macOS)
         /// The shopping list as a table (experimental), with the same groups, filters and search as the list.
         private var shoppingListTable: some View {
             let lookups = rowLookups
-            let groups = groupedShoppingList.sorted(by: { $0.key < $1.key }).map { groupName, groupElements in
+            let groups = lookups.groups.map { groupName, groupElements in
                 TableItemGroup(
                     id: groupName,
                     header: shoppingListGrouping == .none
@@ -493,7 +499,7 @@ struct ShoppingListView: View {
             }
             return ShoppingListTableView(
                 groups: groups,
-                itemsByID: Dictionary(filteredShoppingListItems.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }),
+                itemsByID: Dictionary(lookups.items.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }),
                 userSettings: userSettings,
                 sortOption: $sortOption,
                 sortOrder: sortOrderBinding,
@@ -510,13 +516,26 @@ struct ShoppingListView: View {
 
     /// What the rows (and the table) look up, built once for the list.
     private struct RowLookups {
+        var productsByID: [Int: MDProduct]
+        var quantityUnitsByID: [Int: MDQuantityUnit]
+        var productGroupsByID: [Int: MDProductGroup]
+        var storesByID: [Int: MDStore]
         var lastPricesByProductID: [Int: Double]
         var barcodesByProductID: [Int: [String]]
         var userfieldFields: [(entity: String, field: MDUserField)]
+        /// The filtered and searched items, and their groups sorted by name.
+        var items: [ShoppingListItem] = []
+        var groups: [(key: String, value: [ShoppingListItemWrapped])] = []
     }
 
+    /// Filters, groups and looks up everything once for each update, instead of once for each row.
     private var rowLookups: RowLookups {
-        RowLookups(
+        let productsByID = productsByID
+        var lookups = RowLookups(
+            productsByID: productsByID,
+            quantityUnitsByID: Dictionary(mdQuantityUnits.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }),
+            productGroupsByID: Dictionary(mdProductGroups.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }),
+            storesByID: Dictionary(mdStores.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }),
             lastPricesByProductID: Dictionary(
                 grocyVM.productsLastPurchased.compactMap { purchase in purchase.price.map { (purchase.productID, $0) } },
                 uniquingKeysWith: { first, _ in first }
@@ -524,6 +543,9 @@ struct ShoppingListView: View {
             barcodesByProductID: Dictionary(grouping: mdProductBarcodes, by: \.productID).mapValues { $0.map(\.barcode) },
             userfieldFields: rowUserfields.fields(grocyVM: grocyVM)
         )
+        lookups.items = filteredShoppingListItems(productsByID: productsByID)
+        lookups.groups = groupedShoppingList(items: lookups.items, lookups: lookups).sorted(by: { $0.key < $1.key })
+        return lookups
     }
 
     /// The values of an item that the Mac table shows as columns, and the row as its details.
@@ -538,10 +560,10 @@ struct ShoppingListView: View {
             item: item,
             product: element.product,
             amount: amount,
-            quantityUnit: mdQuantityUnits.first(where: { $0.id == item.quID }),
-            isBelowStock: checkBelowStock(item: item),
-            productGroup: mdProductGroups.first(where: { $0.id == element.product?.productGroupID })?.name ?? "",
-            defaultStore: mdStores.first(where: { $0.id == element.product?.storeID })?.name ?? "",
+            quantityUnit: item.quID.flatMap { lookups.quantityUnitsByID[$0] },
+            isBelowStock: checkBelowStock(item: item, product: element.product),
+            productGroup: element.product?.productGroupID.flatMap { lookups.productGroupsByID[$0]?.name } ?? "",
+            defaultStore: element.product?.storeID.flatMap { lookups.storesByID[$0]?.name } ?? "",
             // Grocy keeps the price per stock quantity unit; Grocy web shows it per the item's unit.
             lastPriceUnit: element.product.flatMap { product in
                 lookups.lastPricesByProductID[product.id].map { price in
@@ -671,7 +693,7 @@ struct ShoppingListView: View {
             text: $searchString,
             prompt: "Search"
         )
-        .animation(.default, value: groupedShoppingList.count)
+        .animation(.default, value: filteredShoppingListItems.count)
         .animation(.default, value: filteredStatus)
         .sheet(isPresented: $showFilterSheet) {
             NavigationStack {
@@ -1024,7 +1046,7 @@ struct ShoppingListView: View {
 
     @ViewBuilder
     private func shoppingListRowWithNavigation(element: ShoppingListItemWrapped, lookups: RowLookups) -> some View {
-        let isBelowStock = checkBelowStock(item: element.shoppingListItem)
+        let isBelowStock = checkBelowStock(item: element.shoppingListItem, product: element.product)
         let tableItem = tableItem(for: element, lookups: lookups)
 
         NavigationLink(
@@ -1034,7 +1056,7 @@ struct ShoppingListView: View {
                     shoppingListItem: element.shoppingListItem,
                     isBelowStock: isBelowStock,
                     product: element.product,
-                    quantityUnit: mdQuantityUnits.first(where: { $0.id == element.shoppingListItem.quID }),
+                    quantityUnit: element.shoppingListItem.quID.flatMap { lookups.quantityUnitsByID[$0] },
                     userSettings: userSettings,
                     conversions: mdQuantityUnitConversions,
                     details: tableItem,

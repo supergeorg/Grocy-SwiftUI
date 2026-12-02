@@ -46,6 +46,10 @@ enum Sizes {
     /// Picture of a product in a stock list row (scaled with Dynamic Type), smaller than the products list's.
     static let stockRowThumbnail: CGFloat = 44
     static let picturePreview: CGFloat = 300
+    /// The longest side a picture in a row or card is decoded at (the widest gallery card).
+    static let pictureThumbnailMaxSize: CGFloat = 320
+    /// The longest side a large picture (a recipe's header, a product's picture in its form) is decoded at.
+    static let pictureLargeMaxSize: CGFloat = 1200
     static let userfieldThumbnail: CGFloat = 32
     /// The product picture in the Mac's product form.
     static let productPictureThumbnail: CGFloat = 48

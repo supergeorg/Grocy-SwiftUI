@@ -101,7 +101,9 @@ struct TasksView: View {
     }
 
     var taskCounts: [TaskStatus: Int] {
-        Dictionary(
+        // One fetch for all statuses
+        let grocyTasks = self.grocyTasks
+        return Dictionary(
             uniqueKeysWithValues: TaskStatus.allCases.map { status in
                 (status, grocyTasks.count(where: { matchesFilter($0, for: status) }))
             }
@@ -168,9 +170,10 @@ struct TasksView: View {
                     : aDate > bDate
             }
         case .byCategory:
+            let categoryNames = Dictionary(mdTaskCategories.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
             return { a, b in
-                let aCategoryName = self.mdTaskCategories.first(where: { $0.id == a.categoryID })?.name ?? ""
-                let bCategoryName = self.mdTaskCategories.first(where: { $0.id == b.categoryID })?.name ?? ""
+                let aCategoryName = a.categoryID.flatMap { categoryNames[$0] } ?? ""
+                let bCategoryName = b.categoryID.flatMap { categoryNames[$0] } ?? ""
 
                 // Empty strings always come last
                 if aCategoryName.isEmpty && !bCategoryName.isEmpty {
@@ -186,9 +189,10 @@ struct TasksView: View {
                     : comparison == .orderedDescending
             }
         case .byUser:
+            let userNames = Dictionary(grocyUsers.map { ($0.id, $0.displayName) }, uniquingKeysWith: { first, _ in first })
             return { a, b in
-                let aUserName = self.grocyUsers.first(where: { $0.id == a.assignedToUserID })?.displayName ?? ""
-                let bUserName = self.grocyUsers.first(where: { $0.id == b.assignedToUserID })?.displayName ?? ""
+                let aUserName = a.assignedToUserID.flatMap { userNames[$0] } ?? ""
+                let bUserName = b.assignedToUserID.flatMap { userNames[$0] } ?? ""
 
                 // Empty strings always come last
                 if aUserName.isEmpty && !bUserName.isEmpty {
@@ -248,12 +252,13 @@ struct TasksView: View {
 
     // The capsules float in a bar above the list (the navigation layer), so their glass isn't drawn inside a list row
     private var filterCapsules: some View {
-        TasksFilterActionsView(
+        let counts = taskCounts
+        return TasksFilterActionsView(
             filteredStatus: $filteredStatus,
-            numOverdue: taskCounts[TaskStatus.overdue],
-            numDueToday: taskCounts[TaskStatus.dueToday],
-            numDueSoon: taskCounts[TaskStatus.dueSoon],
-            numAssignedToMe: taskCounts[TaskStatus.assignedToMe]
+            numOverdue: counts[TaskStatus.overdue],
+            numDueToday: counts[TaskStatus.dueToday],
+            numDueSoon: counts[TaskStatus.dueSoon],
+            numAssignedToMe: counts[TaskStatus.assignedToMe]
         )
     }
 

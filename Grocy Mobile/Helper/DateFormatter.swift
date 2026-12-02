@@ -7,21 +7,99 @@
 
 import Foundation
 
+/// Formatters are expensive to create, and list rows format dates and amounts on every update.
+/// Each thread keeps its own formatters (formatters aren't Sendable), keyed by their configuration.
+nonisolated enum CachedFormatter {
+    static func cached<F: Formatter>(_ key: String, make: () -> F) -> F {
+        let dictionary = Thread.current.threadDictionary
+        let fullKey = "georgappdev.Grocy.formatter.\(F.self).\(key)"
+        if let formatter = dictionary[fullKey] as? F {
+            return formatter
+        }
+        let formatter = make()
+        dictionary[fullKey] = formatter
+        return formatter
+    }
+
+    static func locale(_ localizationKey: String?) -> Locale {
+        localizationKey.map { Locale(identifier: $0) } ?? .current
+    }
+
+    /// A `DateFormatter` with the given styles in the current time zone.
+    static func dateFormatter(
+        dateStyle: DateFormatter.Style,
+        timeStyle: DateFormatter.Style = .none,
+        relative: Bool = false,
+        localizationKey: String? = nil
+    ) -> DateFormatter {
+        let locale = locale(localizationKey)
+        let timeZone = TimeZone.current
+        let key = "\(dateStyle.rawValue).\(timeStyle.rawValue).\(relative).\(locale.identifier).\(timeZone.identifier)"
+        return cached(key) {
+            let formatter = DateFormatter()
+            formatter.locale = locale
+            formatter.timeZone = timeZone
+            formatter.dateStyle = dateStyle
+            formatter.timeStyle = timeStyle
+            formatter.doesRelativeDateFormatting = relative
+            return formatter
+        }
+    }
+
+    /// A `DateFormatter` with a fixed format (POSIX locale and the Gregorian calendar, for values sent to Grocy).
+    static func fixedFormatDateFormatter(_ format: String) -> DateFormatter {
+        let timeZone = TimeZone.current
+        return cached("fixed.\(format).\(timeZone.identifier)") {
+            let formatter = DateFormatter()
+            formatter.locale = Locale(identifier: "en_US_POSIX")
+            formatter.calendar = Calendar(identifier: .gregorian)
+            formatter.timeZone = timeZone
+            formatter.dateFormat = format
+            return formatter
+        }
+    }
+
+    static func relativeDateTimeFormatter(localizationKey: String? = nil) -> RelativeDateTimeFormatter {
+        let locale = locale(localizationKey)
+        return cached("relative.\(locale.identifier)") {
+            let formatter = RelativeDateTimeFormatter()
+            formatter.locale = locale
+            formatter.dateTimeStyle = .named
+            return formatter
+        }
+    }
+
+    static func decimalFormatter() -> NumberFormatter {
+        let locale = Locale.current
+        return cached("decimal.\(locale.identifier)") {
+            let formatter = NumberFormatter()
+            formatter.locale = locale
+            formatter.numberStyle = .decimal
+            return formatter
+        }
+    }
+
+    static func currencyFormatter(currencyCode: String?, localizationKey: String) -> NumberFormatter {
+        cached("currency.\(currencyCode ?? "").\(localizationKey)") {
+            let formatter = NumberFormatter()
+            formatter.numberStyle = .currency
+            formatter.currencyCode = currencyCode
+            formatter.maximumFractionDigits = 2
+            formatter.locale = Locale(identifier: localizationKey)
+            return formatter
+        }
+    }
+}
+
 extension Date {
     var asJSONDateString: String {
-        let dateFormatter = DateFormatter()
-        dateFormatter.dateFormat = "yyyy-MM-dd"
-        return dateFormatter.string(from: self)
+        CachedFormatter.fixedFormatDateFormatter("yyyy-MM-dd").string(from: self)
     }
 
     /// Local date and time as Grocy's `IsIsoDateTime` expects it (`Y-m-d H:i:s`), e.g. for `tracked_time`.
     /// Grocy ignores other formats and uses the current time instead.
     nonisolated var grocyDateTimeString: String {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM-dd HH:mm:ss"
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.timeZone = .current
-        return formatter.string(from: self)
+        CachedFormatter.fixedFormatDateFormatter("yyyy-MM-dd HH:mm:ss").string(from: self)
     }
 
     nonisolated var hasTimeComponent: Bool {
@@ -58,37 +136,17 @@ func formatDateOutput(_ dateStrIN: String) -> String? {
 }
 
 func formatDateAsString(_ date: Date?, showTime: Bool? = false, localizationKey: String? = nil) -> String? {
-    if let date = date {
-        let dateFormatter = DateFormatter()
-        dateFormatter.timeZone = TimeZone.current
-        if let localizationKey = localizationKey {
-            dateFormatter.locale = Locale(identifier: localizationKey)
-        } else {
-            dateFormatter.locale = .current
-        }
-        dateFormatter.dateStyle = .medium
-        if showTime == true {
-            dateFormatter.timeStyle = .medium
-        }
-        let dateStr = dateFormatter.string(from: date)
-        return dateStr
-    } else {
-        return nil
-    }
+    guard let date else { return nil }
+    return CachedFormatter.dateFormatter(dateStyle: .medium, timeStyle: showTime == true ? .medium : .none, localizationKey: localizationKey)
+        .string(from: date)
 }
 
 /// Formats a date from Grocy and adds the time when the value has one (see `Date.hasTimeOfDay`).
 /// - Parameter dateOnly: Hides the time, e.g. for chores that are tracked by date only.
 nonisolated func formatDateTimeAsString(_ date: Date?, dateOnly: Bool = false, localizationKey: String? = nil) -> String? {
     guard let date else { return nil }
-    let dateFormatter = DateFormatter()
-    dateFormatter.timeZone = TimeZone.current
-    dateFormatter.locale = localizationKey.map { Locale(identifier: $0) } ?? .current
-    dateFormatter.dateStyle = .medium
-    if !dateOnly && date.hasTimeOfDay {
-        dateFormatter.timeStyle = .short
-    }
-    return dateFormatter.string(from: date)
+    let timeStyle: DateFormatter.Style = !dateOnly && date.hasTimeOfDay ? .short : .none
+    return CachedFormatter.dateFormatter(dateStyle: .medium, timeStyle: timeStyle, localizationKey: localizationKey).string(from: date)
 }
 
 func formatTimestampOutput(_ timeStamp: String, localizationKey: String? = nil) -> String? {
@@ -214,30 +272,11 @@ func formatDays(daysToFormat: Int?) -> String? {
 }
 
 func getRelativeDateAsText(_ date: Date?, localizationKey: String? = nil) -> String? {
-    if let date = date {
-        if Calendar.current.isDateInToday(date) || Calendar.current.isDateInTomorrow(date) || Calendar.current.isDateInYesterday(date) {
-            let dateFormatter = DateFormatter()
-            dateFormatter.dateStyle = .medium
-            dateFormatter.doesRelativeDateFormatting = true
-            if let localizationKey = localizationKey {
-                dateFormatter.locale = Locale(identifier: localizationKey)
-            } else {
-                dateFormatter.locale = .current
-            }
-            return dateFormatter.string(from: date)
-        } else {
-            let dateFormatter = RelativeDateTimeFormatter()
-            if let localizationKey = localizationKey {
-                dateFormatter.locale = Locale(identifier: localizationKey)
-            } else {
-                dateFormatter.locale = .current
-            }
-            dateFormatter.dateTimeStyle = .named
-            return dateFormatter.localizedString(for: date, relativeTo: Date())
-        }
-    } else {
-        return nil
+    guard let date else { return nil }
+    if Calendar.current.isDateInToday(date) || Calendar.current.isDateInTomorrow(date) || Calendar.current.isDateInYesterday(date) {
+        return CachedFormatter.dateFormatter(dateStyle: .medium, relative: true, localizationKey: localizationKey).string(from: date)
     }
+    return CachedFormatter.relativeDateTimeFormatter(localizationKey: localizationKey).localizedString(for: date, relativeTo: Date())
 }
 
 func formatDuration(value: Int, unit: Calendar.Component, localizationKey: String? = nil) -> String? {

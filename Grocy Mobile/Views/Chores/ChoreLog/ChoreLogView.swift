@@ -55,8 +55,23 @@ struct ChoreLogView: View {
         }
     }
 
+    /// Whether the filters and the search leave any entry, counted without fetching them.
+    private var hasChoreLogResults: Bool {
+        let descriptor = FetchDescriptor<ChoreLogEntry>(predicate: choreLogPredicate)
+        return ((try? modelContext.fetchCount(descriptor)) ?? 0) > 0
+    }
+
     // Fetch the data with a dynamic predicate
     var choreLog: ChoreLog {
+        let descriptor = FetchDescriptor<ChoreLogEntry>(
+            predicate: choreLogPredicate,
+            sortBy: sortDescriptor != nil ? [sortDescriptor!] : []
+        )
+        return sortedByName(fetched: descriptor)
+    }
+
+    /// The date range, search, chore and user filters combined.
+    private var choreLogPredicate: Predicate<ChoreLogEntry>? {
         var predicates: [Predicate<ChoreLogEntry>] = []
 
         // Date range predicate
@@ -122,12 +137,11 @@ struct ChoreLogView: View {
             }
             return predicate
         }
+        return finalPredicate
+    }
 
-        let descriptor = FetchDescriptor<ChoreLogEntry>(
-            predicate: finalPredicate,
-            sortBy: sortDescriptor != nil ? [sortDescriptor!] : []
-        )
-
+    /// Fetches the entries and sorts them by chore or user name in memory, which SwiftData can't do.
+    private func sortedByName(fetched descriptor: FetchDescriptor<ChoreLogEntry>) -> ChoreLog {
         let fetchedResults = (try? modelContext.fetch(descriptor)) ?? []
 
         // Apply user name sorting in-memory
@@ -196,6 +210,9 @@ struct ChoreLogView: View {
 
     private var journalList: some View {
         let userfieldFields = rowUserfields.fields(grocyVM: grocyVM)
+        let choreLog = self.choreLog
+        let choresByID = Dictionary(chores.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let usersByID = Dictionary(users.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         return List {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count > 0 {
                 ServerProblemView()
@@ -203,8 +220,8 @@ struct ChoreLogView: View {
             ForEach(choreLog, id: \.id) { (choreLogEntry: ChoreLogEntry) in
                 ChoreLogRowView(
                     choreLogEntry: choreLogEntry,
-                    chore: chores.first(where: { $0.id == choreLogEntry.choreID }),
-                    user: users.first(where: { $0.id == choreLogEntry.doneByUserID }),
+                    chore: choresByID[choreLogEntry.choreID],
+                    user: choreLogEntry.doneByUserID.flatMap { usersByID[$0] },
                     userfields: rowUserfields.rowValues(fields: userfieldFields, objectID: choreLogEntry.id)
                 )
                 .swipeActions(
@@ -280,7 +297,7 @@ struct ChoreLogView: View {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 {
                 if choreLogCount == 0 {
                     ContentUnavailableView("No chore log entries found.", systemImage: MySymbols.chores)
-                } else if choreLog.isEmpty {
+                } else if !hasChoreLogResults {
                     ContentUnavailableView.search
                 }
             }

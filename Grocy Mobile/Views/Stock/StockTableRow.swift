@@ -110,8 +110,16 @@ struct StockTableRow: View {
         self.isPreview = isPreview
     }
 
+    /// The setting, parsed once for all rows: each row asks about a dozen fields on every update.
+    private static var parsedHiddenFields: (value: String, fields: Set<StockRowField>)?
+
     private var hiddenFields: Set<StockRowField> {
-        StockRowField.hiddenFields(from: hiddenFieldsValue)
+        if let parsed = Self.parsedHiddenFields, parsed.value == hiddenFieldsValue {
+            return parsed.fields
+        }
+        let fields = StockRowField.hiddenFields(from: hiddenFieldsValue)
+        Self.parsedHiddenFields = (hiddenFieldsValue, fields)
+        return fields
     }
 
     private func shows(_ field: StockRowField) -> Bool {

@@ -178,10 +178,7 @@ struct UserfieldInput: View {
     private var hasTime: Bool { field.fieldType == .dateTime }
 
     private var dateFormatter: DateFormatter {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.dateFormat = hasTime ? "yyyy-MM-dd HH:mm:ss" : "yyyy-MM-dd"
-        return formatter
+        CachedFormatter.fixedFormatDateFormatter(hasTime ? "yyyy-MM-dd HH:mm:ss" : "yyyy-MM-dd")
     }
 
     /// Like the due date of a task: a switch sets the date, which is then picked below it. Unset dates stay empty.

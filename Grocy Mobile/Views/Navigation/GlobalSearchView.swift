@@ -80,19 +80,54 @@ struct GlobalSearchView: View {
     private var batteryResults: MDBatteries { batteries.filter { matches($0.name) || matches($0.usedIn) } }
     private var equipmentResults: MDEquipments { equipment.filter { matches($0.name) } }
 
-    private var hasMasterDataResults: Bool {
-        !productResults.isEmpty || !locationResults.isEmpty || !storeResults.isEmpty || !quantityUnitResults.isEmpty
-            || !productGroupResults.isEmpty || !choreResults.isEmpty || !taskCategoryResults.isEmpty || !batteryResults.isEmpty
+    /// Every result, worked out once for each update (the body checks and lists them).
+    private struct Results {
+        var stock: [StockElement]
+        var recipes: [Recipe]
+        var products: [MDProduct]
+        var locations: MDLocations
+        var stores: MDStores
+        var quantityUnits: MDQuantityUnits
+        var productGroups: MDProductGroups
+        var chores: MDChores
+        var taskCategories: MDTaskCategories
+        var batteries: MDBatteries
+        var equipment: MDEquipments
+
+        var hasMasterData: Bool {
+            !products.isEmpty || !locations.isEmpty || !stores.isEmpty || !quantityUnits.isEmpty || !productGroups.isEmpty
+                || !chores.isEmpty || !taskCategories.isEmpty || !batteries.isEmpty
+        }
+
+        var isEmpty: Bool {
+            stock.isEmpty && recipes.isEmpty && equipment.isEmpty && !hasMasterData
+        }
     }
 
-    private var hasResults: Bool {
-        !stockResults.isEmpty || !recipeResults.isEmpty || !equipmentResults.isEmpty || hasMasterDataResults
+    private var results: Results {
+        Results(
+            stock: stockResults,
+            recipes: recipeResults,
+            products: productResults,
+            locations: locationResults,
+            stores: storeResults,
+            quantityUnits: quantityUnitResults,
+            productGroups: productGroupResults,
+            chores: choreResults,
+            taskCategories: taskCategoryResults,
+            batteries: batteryResults,
+            equipment: equipmentResults
+        )
     }
 
     var body: some View {
-        List {
-            if !query.isEmpty {
-                if !stockResults.isEmpty {
+        let results = query.isEmpty ? nil : self.results
+        let quantityUnitsByID = Dictionary(quantityUnits.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let stockByProductID = Dictionary(stock.map { ($0.productID, $0) }, uniquingKeysWith: { first, _ in first })
+        let fulfilmentsByRecipeID = Dictionary(recipeFulfilments.map { ($0.recipeID, $0) }, uniquingKeysWith: { first, _ in first })
+        return List {
+            if let results {
+                if !results.stock.isEmpty {
                     // The stock overview's rows, with its context menu and swipe actions.
                     Section("Stock overview") {
                         let rowLookups = StockRowLookups(
@@ -103,76 +138,76 @@ struct GlobalSearchView: View {
                             volatileStock: volatileStockList.first,
                             dueDateTracking: features.dueDateTracking
                         )
-                        ForEach(stockResults) { stockElement in
+                        ForEach(results.stock) { stockElement in
                             StockTableRow(stockElement: stockElement, lookups: rowLookups, userSettings: userSettingsList.first)
                         }
                     }
                 }
-                if !recipeResults.isEmpty {
+                if !results.recipes.isEmpty {
                     Section("Recipes") {
-                        ForEach(recipeResults) { recipe in
+                        ForEach(results.recipes) { recipe in
                             NavigationLink(value: RecipeInteraction.showRecipe(recipe: recipe)) {
-                                RecipeRowView(recipe: recipe, fulfillment: recipeFulfilments.first(where: { $0.recipeID == recipe.id }))
+                                RecipeRowView(recipe: recipe, fulfillment: fulfilmentsByRecipeID[recipe.id])
                             }
                             .recipeRowActions(recipe)
                         }
                     }
                 }
-                if !equipmentResults.isEmpty {
+                if !results.equipment.isEmpty {
                     Section("Equipment") {
-                        ForEach(equipmentResults) { item in
+                        ForEach(results.equipment) { item in
                             NavigationLink(value: item) {
                                 ListRowLabel(item.name, systemImage: MySymbols.equipment)
                             }
                         }
                     }
                 }
-                if hasMasterDataResults {
+                if results.hasMasterData {
                     // Each entry says which kind of master data it is, since names can repeat across kinds.
                     Section("Master data") {
-                        ForEach(productResults) { product in
+                        ForEach(results.products) { product in
                             NavigationLink(value: product) {
                                 ListRowLabel(product.name, subtitle: "Product", systemImage: MySymbols.product)
                             }
                             // The stock overview's menu, also for a product that isn't in stock (as its "below min. stock" filter shows them).
                             .contextMenu {
                                 StockTableMenuEntriesView(
-                                    stockElement: stock.first(where: { $0.productID == product.id }) ?? StockElement(notInStock: product),
-                                    quantityUnit: quantityUnits.first(where: { $0.id == product.quIDStock })
+                                    stockElement: stockByProductID[product.id] ?? StockElement(notInStock: product),
+                                    quantityUnit: quantityUnitsByID[product.quIDStock]
                                 )
                             }
                         }
-                        ForEach(locationResults) { location in
+                        ForEach(results.locations) { location in
                             NavigationLink(value: location) {
                                 ListRowLabel(location.name, subtitle: "Location", systemImage: MySymbols.location)
                             }
                         }
-                        ForEach(storeResults) { store in
+                        ForEach(results.stores) { store in
                             NavigationLink(value: store) {
                                 ListRowLabel(store.name, subtitle: "Store", systemImage: MySymbols.store)
                             }
                         }
-                        ForEach(quantityUnitResults) { quantityUnit in
+                        ForEach(results.quantityUnits) { quantityUnit in
                             NavigationLink(value: quantityUnit) {
                                 ListRowLabel(quantityUnit.name, subtitle: "Quantity unit", systemImage: MySymbols.quantityUnit)
                             }
                         }
-                        ForEach(productGroupResults) { productGroup in
+                        ForEach(results.productGroups) { productGroup in
                             NavigationLink(value: productGroup) {
                                 ListRowLabel(productGroup.name, subtitle: "Product group", systemImage: MySymbols.productGroup)
                             }
                         }
-                        ForEach(choreResults) { chore in
+                        ForEach(results.chores) { chore in
                             NavigationLink(value: chore) {
                                 ListRowLabel(chore.name, subtitle: "Chore", systemImage: MySymbols.chores)
                             }
                         }
-                        ForEach(taskCategoryResults) { taskCategory in
+                        ForEach(results.taskCategories) { taskCategory in
                             NavigationLink(value: taskCategory) {
                                 ListRowLabel(taskCategory.name, subtitle: "Task category", systemImage: MySymbols.tasks)
                             }
                         }
-                        ForEach(batteryResults) { battery in
+                        ForEach(results.batteries) { battery in
                             NavigationLink(value: battery) {
                                 ListRowLabel(battery.name, subtitle: "Battery", systemImage: MySymbols.batteries)
                             }
@@ -189,7 +224,7 @@ struct GlobalSearchView: View {
                     systemImage: MySymbols.search,
                     description: Text("Find stock, products, recipes, equipment and master data by name or barcode.")
                 )
-            } else if !hasResults {
+            } else if results?.isEmpty == true {
                 ContentUnavailableView.search(text: query)
             }
         }
