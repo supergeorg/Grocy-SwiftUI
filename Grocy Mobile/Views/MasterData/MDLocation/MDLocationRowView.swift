@@ -11,6 +11,8 @@ struct MDLocationRowView: View {
     @Environment(\.grocyFeatures) private var features
 
     var location: MDLocation
+    /// The userfields that are shown in tables.
+    var userfields: [RowUserfieldValue] = []
 
     var body: some View {
         VStack(alignment: .leading) {
@@ -35,6 +37,7 @@ struct MDLocationRowView: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
+            RowUserfieldsLine(values: userfields)
         }
         .multilineTextAlignment(.leading)
         .accessibilityElement(children: .combine)

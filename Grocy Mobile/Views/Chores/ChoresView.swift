@@ -53,6 +53,8 @@ struct ChoresView: View {
     @Environment(\.grocyFeatures) private var features
     @Environment(DeepLinkManager.self) private var deepLinkManager: DeepLinkManager?
 
+    /// The chores' userfields that are shown in tables, which the list's rows show too.
+    @State private var rowUserfields = TableUserfieldColumns(.choresOverview)
     @State private var searchString: String = ""
     @State private var showingFilterSheet = false
     @State private var showAddChore = false
@@ -228,7 +230,8 @@ struct ChoresView: View {
     }
 
     private var choresList: some View {
-        List {
+        let userfieldFields = rowUserfields.fields(grocyVM: grocyVM)
+        return List {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count > 0 {
                 ServerProblemView()
             }
@@ -236,6 +239,8 @@ struct ChoresView: View {
                 ChoreRowView(
                     chore: chore,
                     user: grocyUsers.first(where: { $0.id == chore.nextExecutionAssignedToUserID }),
+                    status: tableStatus(of: chore),
+                    userfields: rowUserfields.rowValues(fields: userfieldFields, objectID: chore.choreID)
                 )
                 .listRowBackground(backgroundColorForChore(chore))
                 .contextMenu(menuItems: {
@@ -320,6 +325,7 @@ struct ChoresView: View {
                 }
             }
         }
+        .tableUserfieldValues($rowUserfields, objectIDs: filteredChores.map(\.choreID))
     }
 
     #if os(macOS)
@@ -350,18 +356,18 @@ struct ChoresView: View {
                 }
             }
         }
-
-        /// The status the list shows with the row's color.
-        private func tableStatus(of chore: Chore) -> ChoreStatus? {
-            guard let diff = daysDifference(for: chore.nextEstimatedExecutionTime) else { return nil }
-            switch diff {
-            case ..<0: return .overdue
-            case 0: return .dueToday
-            case 0...(userSettings?.choresDueSoonDays ?? 5): return .dueSoon
-            default: return nil
-            }
-        }
     #endif
+
+    /// The status the row's color shows, which the row and the table also spell out.
+    private func tableStatus(of chore: Chore) -> ChoreStatus? {
+        guard let diff = daysDifference(for: chore.nextEstimatedExecutionTime) else { return nil }
+        switch diff {
+        case ..<0: return .overdue
+        case 0: return .dueToday
+        case 0...(userSettings?.choresDueSoonDays ?? 5): return .dueSoon
+        default: return nil
+        }
+    }
 
     @ViewBuilder
     private var choresContent: some View {

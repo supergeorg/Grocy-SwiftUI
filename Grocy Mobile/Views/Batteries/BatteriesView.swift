@@ -53,6 +53,8 @@ struct BatteriesView: View {
     @Environment(GrocyViewModel.self) private var grocyVM
     @Environment(\.modelContext) private var modelContext
 
+    /// The batteries' userfields that are shown in tables, which the list's rows show too.
+    @State private var rowUserfields = TableUserfieldColumns(.batteriesOverview)
     @State private var searchString: String = ""
     @State private var filteredStatus: BatteryStatus = .all
     @State private var showingFilterSheet = false
@@ -167,63 +169,69 @@ struct BatteriesView: View {
     }
 
     private var batteriesList: some View {
-        List {
+        let userfieldFields = rowUserfields.fields(grocyVM: grocyVM)
+        return List {
             if grocyVM.failedToLoadAdditionalObjects.filter({ additionalDataToUpdate.contains($0) }).count > 0 {
                 ServerProblemView()
             }
             ForEach(filteredBatteries.sorted(by: sortComparator), id: \.id) { battery in
                 let status = BatteryStatus.status(of: battery, dueSoonDays: dueSoonDays)
-                BatteryRowView(battery: battery, status: status)
-                    .listRowBackground(status?.backgroundColor)
-                    .contentShape(.rect)
-                    .onTapGesture {
+                BatteryRowView(
+                    battery: battery,
+                    status: status,
+                    userfields: rowUserfields.rowValues(fields: userfieldFields, objectID: battery.batteryID)
+                )
+                .listRowBackground(status?.backgroundColor)
+                .contentShape(.rect)
+                .onTapGesture {
+                    batteryInteractionRouter.present(.batteryOverview(batteryID: battery.batteryID))
+                }
+                .accessibilityAddTraits(.isButton)
+                .accessibilityHint("Shows the battery overview")
+                .contextMenu {
+                    Button {
+                        Task { await trackChargeCycle(batteryID: battery.batteryID) }
+                    } label: {
+                        Label("Track charge cycle", systemImage: MySymbols.batteryCharge)
+                    }
+                    Button {
+                        batteryInteractionRouter.present(.trackChargeCycle(batteryID: battery.batteryID))
+                    } label: {
+                        Label("Track charge cycle at…", systemImage: MySymbols.date)
+                    }
+                    Divider()
+                    Button {
                         batteryInteractionRouter.present(.batteryOverview(batteryID: battery.batteryID))
+                    } label: {
+                        Label("Battery overview", systemImage: MySymbols.info)
                     }
-                    .accessibilityAddTraits(.isButton)
-                    .accessibilityHint("Shows the battery overview")
-                    .contextMenu {
-                        Button {
-                            Task { await trackChargeCycle(batteryID: battery.batteryID) }
-                        } label: {
-                            Label("Track charge cycle", systemImage: MySymbols.batteryCharge)
-                        }
-                        Button {
-                            batteryInteractionRouter.present(.trackChargeCycle(batteryID: battery.batteryID))
-                        } label: {
-                            Label("Track charge cycle at…", systemImage: MySymbols.date)
-                        }
-                        Divider()
-                        Button {
-                            batteryInteractionRouter.present(.batteryOverview(batteryID: battery.batteryID))
-                        } label: {
-                            Label("Battery overview", systemImage: MySymbols.info)
-                        }
-                        Button {
-                            batteryInteractionRouter.present(.batteryJournal(batteryID: battery.batteryID))
-                        } label: {
-                            Label("Battery journal", systemImage: MySymbols.stockJournal)
-                        }
-                        Button {
-                            if let mdBattery = mdBatteries.first(where: { $0.id == battery.batteryID }) {
-                                batteryInteractionRouter.present(.editBattery(mdBattery: mdBattery))
-                            }
-                        } label: {
-                            Label("Edit battery", systemImage: MySymbols.edit)
-                        }
+                    Button {
+                        batteryInteractionRouter.present(.batteryJournal(batteryID: battery.batteryID))
+                    } label: {
+                        Label("Battery journal", systemImage: MySymbols.stockJournal)
                     }
-                    .swipeActions(edge: .leading, allowsFullSwipe: true) {
-                        // Can be undone in the journal, so it needs no confirmation.
-                        Button {
-                            Task { await trackChargeCycle(batteryID: battery.batteryID) }
-                        } label: {
-                            Label("Charge", systemImage: MySymbols.batteryCharge)
+                    Button {
+                        if let mdBattery = mdBatteries.first(where: { $0.id == battery.batteryID }) {
+                            batteryInteractionRouter.present(.editBattery(mdBattery: mdBattery))
                         }
-                        .tint(.green)
-                        // A swipe action is a VoiceOver action, which reads only its name: the short visible title gets a full one.
-                        .accessibilityLabel("Track charge cycle")
+                    } label: {
+                        Label("Edit battery", systemImage: MySymbols.edit)
                     }
+                }
+                .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                    // Can be undone in the journal, so it needs no confirmation.
+                    Button {
+                        Task { await trackChargeCycle(batteryID: battery.batteryID) }
+                    } label: {
+                        Label("Charge", systemImage: MySymbols.batteryCharge)
+                    }
+                    .tint(.green)
+                    // A swipe action is a VoiceOver action, which reads only its name: the short visible title gets a full one.
+                    .accessibilityLabel("Track charge cycle")
+                }
             }
         }
+        .tableUserfieldValues($rowUserfields, objectIDs: filteredBatteries.map(\.batteryID))
     }
 
     #if os(macOS)

@@ -11,6 +11,10 @@ struct TaskRowView: View {
     var grocyTask: GrocyTask
     var taskCategory: MDTaskCategory?
     var user: GrocyUser?
+    /// The due status, spelled out beside the row's color.
+    var status: TaskStatus? = nil
+    /// The task's userfields that are shown in tables.
+    var userfields: [RowUserfieldValue] = []
 
     @AppStorage("localizationKey") var localizationKey: String = "en"
 
@@ -20,6 +24,10 @@ struct TaskRowView: View {
                 .font(.headline)
                 .foregroundStyle(grocyTask.done ? .secondary : .primary)
                 .strikethrough(grocyTask.done, color: .secondary)
+            // The status is also spelled out, not only shown by the row's background color (HIG).
+            if let status {
+                RowStatusLabel(title: Text(status.title), systemImage: status.icon)
+            }
             if !grocyTask.taskDescription.isEmpty {
                 Text(grocyTask.taskDescription)
                     .font(.subheadline)
@@ -51,7 +59,7 @@ struct TaskRowView: View {
                     Text(user.displayName)
                 }
             }
-
+            RowUserfieldsLine(values: userfields)
         }
         // Done is announced, not only shown by the strikethrough and the dimmed color.
         .accessibilityElement(children: .combine)
@@ -61,7 +69,7 @@ struct TaskRowView: View {
 
 #Preview(traits: .previewData) {
     List {
-        TaskRowView(grocyTask: GrocyTask(name: "Task Past", dueDate: Calendar.current.date(byAdding: .day, value: -1, to: Date())!))
+        TaskRowView(grocyTask: GrocyTask(name: "Task Past", dueDate: Calendar.current.date(byAdding: .day, value: -1, to: Date())!), status: .overdue)
         TaskRowView(grocyTask: GrocyTask(name: "Task Today", dueDate: Date()))
         TaskRowView(grocyTask: GrocyTask(name: "Task in 3 days", dueDate: Calendar.current.date(byAdding: .day, value: 3, to: Date())!))
         TaskRowView(grocyTask: GrocyTask(name: "Task in 10 days", dueDate: Calendar.current.date(byAdding: .day, value: 10, to: Date())!))

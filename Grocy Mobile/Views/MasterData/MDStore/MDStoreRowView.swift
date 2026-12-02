@@ -9,6 +9,8 @@ import SwiftUI
 
 struct MDStoreRowView: View {
     var store: MDStore
+    /// The userfields that are shown in tables.
+    var userfields: [RowUserfieldValue] = []
 
     var body: some View {
         VStack(alignment: .leading) {
@@ -26,6 +28,7 @@ struct MDStoreRowView: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
+            RowUserfieldsLine(values: userfields)
         }
         .multilineTextAlignment(.leading)
         .accessibilityElement(children: .combine)

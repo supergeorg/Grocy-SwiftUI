@@ -12,6 +12,8 @@ struct MDChoresView: View {
     @Environment(GrocyViewModel.self) private var grocyVM
     @Environment(\.modelContext) private var modelContext
 
+    /// The chores' userfields that are shown in tables, which the list's rows show too.
+    @State private var rowUserfields = TableUserfieldColumns(.chores)
     @State private var searchString: String = ""
     #if os(macOS)
         @AppStorage("MDChoresView.macLayout") private var layout: TableLayout = .table
@@ -74,10 +76,11 @@ struct MDChoresView: View {
     }
 
     private var objectsList: some View {
-        List {
+        let userfieldFields = rowUserfields.fields(grocyVM: grocyVM)
+        return List {
             ForEach(mdChores, id: \.id) { chore in
                 NavigationLink(value: chore) {
-                    MDChoreRowView(chore: chore)
+                    MDChoreRowView(chore: chore, userfields: rowUserfields.rowValues(fields: userfieldFields, objectID: chore.id))
                 }
                 .swipeActions(
                     edge: .trailing,
@@ -92,6 +95,7 @@ struct MDChoresView: View {
                 )
             }
         }
+        .tableUserfieldValues($rowUserfields, objectIDs: mdChores.map(\.id))
     }
 
     #if os(macOS)

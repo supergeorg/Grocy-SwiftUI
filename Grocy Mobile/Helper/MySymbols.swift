@@ -17,6 +17,8 @@ nonisolated struct MySymbols {
     static let stockActions = "plus.forwardslash.minus"
     static let stockJournal = "list.bullet.rectangle"
     static let stockJournalSummary = "sum"
+    /// The settings of the facts the stock overview's rows show.
+    static let listRowFields = "list.bullet.below.rectangle"
     static let addToShoppingList = "cart.fill.badge.plus"
     static let shoppingList = "cart.fill"
     static let masterData = "folder"

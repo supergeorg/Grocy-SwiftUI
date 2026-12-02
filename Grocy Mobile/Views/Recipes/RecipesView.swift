@@ -63,6 +63,8 @@ struct RecipesView: View {
     @Query var recipeFulfilments: RecipeFulfilments
 
     @State private var initialLoadDone = false
+    /// The recipes' userfields that are shown in tables, which the list's rows show too.
+    @State private var rowUserfields = TableUserfieldColumns(.recipes)
     @State private var searchString: String = ""
     @State private var showAddRecipe: Bool = false
     /// The form for a new object zooms out of the create button.
@@ -200,14 +202,20 @@ struct RecipesView: View {
                 EmptyView()
             #endif
         case .list:
+            let userfieldFields = rowUserfields.fields(grocyVM: grocyVM)
             List {
                 ForEach(filteredRecipes, id: \.id) { recipe in
                     NavigationLink(value: RecipeInteraction.showRecipe(recipe: recipe)) {
-                        RecipeRowView(recipe: recipe, fulfillment: fulfillment(for: recipe))
+                        RecipeRowView(
+                            recipe: recipe,
+                            fulfillment: fulfillment(for: recipe),
+                            userfields: rowUserfields.rowValues(fields: userfieldFields, objectID: recipe.id)
+                        )
                     }
                     .recipeRowActions(recipe)
                 }
             }
+            .tableUserfieldValues($rowUserfields, objectIDs: filteredRecipes.map(\.id))
         case .gallery:
             ScrollView {
                 LazyVGrid(columns: galleryColumns, spacing: Spacing.medium) {

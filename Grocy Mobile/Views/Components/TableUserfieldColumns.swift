@@ -147,32 +147,37 @@ struct TableUserfieldColumns {
             }
         }
     }
-
-    /// Loads the values of a table's userfield columns when the table appears and when its columns or rows change.
-    struct TableUserfieldValuesLoader: ViewModifier {
-        @Environment(GrocyViewModel.self) private var grocyVM
-        @Binding var userfields: TableUserfieldColumns
-        var objectIDs: [Int]
-
-        private struct Request: Equatable {
-            var columns: [TableUserfieldColumn]
-            var objectIDs: [Int]
-        }
-
-        func body(content: Content) -> some View {
-            let columns = userfields.columns(grocyVM: grocyVM)
-            content
-                .task(id: Request(columns: columns, objectIDs: objectIDs)) {
-                    guard !columns.isEmpty else { return }
-                    userfields.values = await TableUserfieldColumns.loadValues(of: columns, grocyVM: grocyVM)
-                }
-        }
-    }
-
-    extension View {
-        /// Loads the values of a table's userfield columns (see `TableUserfieldValuesLoader`).
-        func tableUserfieldValues(_ userfields: Binding<TableUserfieldColumns>, objectIDs: [Int]) -> some View {
-            modifier(TableUserfieldValuesLoader(userfields: userfields, objectIDs: objectIDs))
-        }
-    }
 #endif
+
+/// Loads the values of a table's userfield columns, or of a list's userfields shown in its rows, when the table or list
+/// appears and when its columns or rows change.
+struct TableUserfieldValuesLoader: ViewModifier {
+    @Environment(GrocyViewModel.self) private var grocyVM
+    @Binding var userfields: TableUserfieldColumns
+    var objectIDs: [Int]
+
+    private struct Request: Equatable {
+        var columns: [TableUserfieldColumn]
+        var objectIDs: [Int]
+    }
+
+    func body(content: Content) -> some View {
+        let columns = userfields.columns(grocyVM: grocyVM)
+        content
+            .task {
+                // Which userfields are shown in tables; the Mac tables also load them with the web table's layout.
+                await grocyVM.requestData(objects: [.userfields])
+            }
+            .task(id: Request(columns: columns, objectIDs: objectIDs)) {
+                guard !columns.isEmpty else { return }
+                userfields.values = await TableUserfieldColumns.loadValues(of: columns, grocyVM: grocyVM)
+            }
+    }
+}
+
+extension View {
+    /// Loads the values of a table's userfield columns (see `TableUserfieldValuesLoader`).
+    func tableUserfieldValues(_ userfields: Binding<TableUserfieldColumns>, objectIDs: [Int]) -> some View {
+        modifier(TableUserfieldValuesLoader(userfields: userfields, objectIDs: objectIDs))
+    }
+}

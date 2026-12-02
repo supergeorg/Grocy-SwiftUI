@@ -20,6 +20,8 @@ struct TasksView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(DeepLinkManager.self) private var deepLinkManager: DeepLinkManager?
 
+    /// The tasks' userfields that are shown in tables, which the list's rows show too.
+    @State private var rowUserfields = TableUserfieldColumns(.tasks)
     @State private var searchString: String = ""
     @State private var showingFilterSheet = false
     @State private var filteredStatus: TaskStatus = .all
@@ -256,7 +258,8 @@ struct TasksView: View {
     }
 
     private var tasksList: some View {
-        List {
+        let userfieldFields = rowUserfields.fields(grocyVM: grocyVM)
+        return List {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count > 0 {
                 ServerProblemView()
             }
@@ -265,7 +268,9 @@ struct TasksView: View {
                     TaskRowView(
                         grocyTask: grocyTask,
                         taskCategory: mdTaskCategories.first(where: { $0.id == grocyTask.categoryID }),
-                        user: grocyUsers.first(where: { $0.id == grocyTask.assignedToUserID })
+                        user: grocyUsers.first(where: { $0.id == grocyTask.assignedToUserID }),
+                        status: tableStatus(of: grocyTask),
+                        userfields: rowUserfields.rowValues(fields: userfieldFields, objectID: grocyTask.id)
                     )
                 }
                 .listRowBackground(backgroundColorForTask(grocyTask))
@@ -351,6 +356,7 @@ struct TasksView: View {
                 }
             }
         }
+        .tableUserfieldValues($rowUserfields, objectIDs: filteredTasks.map(\.id))
     }
 
     #if os(macOS)
@@ -378,18 +384,18 @@ struct TasksView: View {
                 }
             }
         }
-
-        /// The status the list shows with the row's color.
-        private func tableStatus(of task: GrocyTask) -> TaskStatus? {
-            guard !task.done, let diff = daysDifference(for: task.dueDate) else { return nil }
-            switch diff {
-            case ..<0: return .overdue
-            case 0: return .dueToday
-            case 0...(userSettings?.tasksDueSoonDays ?? 5): return .dueSoon
-            default: return nil
-            }
-        }
     #endif
+
+    /// The status the row's color shows, which the row and the table also spell out.
+    private func tableStatus(of task: GrocyTask) -> TaskStatus? {
+        guard !task.done, let diff = daysDifference(for: task.dueDate) else { return nil }
+        switch diff {
+        case ..<0: return .overdue
+        case 0: return .dueToday
+        case 0...(userSettings?.tasksDueSoonDays ?? 5): return .dueSoon
+        default: return nil
+        }
+    }
 
     @ViewBuilder
     private var tasksContent: some View {

@@ -21,6 +21,8 @@ struct BatteriesJournalView: View {
 
     @Query var mdBatteries: MDBatteries
 
+    /// The charge cycles' userfields that are shown in tables, which the list's rows show too.
+    @State private var rowUserfields = TableUserfieldColumns(.batteriesJournal)
     @State private var searchString: String = ""
     @State private var filteredBatteryID: Int?
     @State private var filteredDateRangeMonths: Int? = 24
@@ -116,36 +118,42 @@ struct BatteriesJournalView: View {
     }
 
     private var journalList: some View {
-        List {
+        let userfieldFields = rowUserfields.fields(grocyVM: grocyVM)
+        return List {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count > 0 {
                 ServerProblemView()
             }
             ForEach(chargeCycles, id: \.id) { chargeCycle in
-                BatteriesJournalRowView(chargeCycle: chargeCycle, batteryName: batteryNames[chargeCycle.batteryID])
-                    .swipeActions(edge: .leading, allowsFullSwipe: true) {
-                        if !chargeCycle.undone {
-                            Button {
-                                Task {
-                                    await undoChargeCycle(chargeCycle)
-                                }
-                            } label: {
-                                Label("Undo charge cycle", systemImage: MySymbols.undo)
+                BatteriesJournalRowView(
+                    chargeCycle: chargeCycle,
+                    batteryName: batteryNames[chargeCycle.batteryID],
+                    userfields: rowUserfields.rowValues(fields: userfieldFields, objectID: chargeCycle.id)
+                )
+                .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                    if !chargeCycle.undone {
+                        Button {
+                            Task {
+                                await undoChargeCycle(chargeCycle)
                             }
+                        } label: {
+                            Label("Undo charge cycle", systemImage: MySymbols.undo)
                         }
                     }
-                    .contextMenu {
-                        if !chargeCycle.undone {
-                            Button {
-                                Task {
-                                    await undoChargeCycle(chargeCycle)
-                                }
-                            } label: {
-                                Label("Undo charge cycle", systemImage: MySymbols.undo)
+                }
+                .contextMenu {
+                    if !chargeCycle.undone {
+                        Button {
+                            Task {
+                                await undoChargeCycle(chargeCycle)
                             }
+                        } label: {
+                            Label("Undo charge cycle", systemImage: MySymbols.undo)
                         }
                     }
+                }
             }
         }
+        .tableUserfieldValues($rowUserfields, objectIDs: chargeCycles.map(\.id))
     }
 
     #if os(macOS)

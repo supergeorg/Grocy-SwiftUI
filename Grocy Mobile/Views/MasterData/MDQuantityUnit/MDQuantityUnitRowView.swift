@@ -9,6 +9,8 @@ import SwiftUI
 
 struct MDQuantityUnitRowView: View {
     var quantityUnit: MDQuantityUnit
+    /// The userfields that are shown in tables.
+    var userfields: [RowUserfieldValue] = []
 
     var body: some View {
         VStack(alignment: .leading) {
@@ -33,6 +35,7 @@ struct MDQuantityUnitRowView: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
+            RowUserfieldsLine(values: userfields)
         }
         .multilineTextAlignment(.leading)
         .accessibilityElement(children: .combine)

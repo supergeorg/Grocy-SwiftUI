@@ -9,6 +9,8 @@ import SwiftUI
 
 struct MDChoreRowView: View {
     var chore: MDChore
+    /// The userfields that are shown in tables.
+    var userfields: [RowUserfieldValue] = []
 
     var body: some View {
         VStack(alignment: .leading) {
@@ -29,6 +31,7 @@ struct MDChoreRowView: View {
             Text("\(Text("Period type")): \(Text(chore.periodType.localizedName))")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
+            RowUserfieldsLine(values: userfields)
         }
         .multilineTextAlignment(.leading)
         .accessibilityElement(children: .combine)

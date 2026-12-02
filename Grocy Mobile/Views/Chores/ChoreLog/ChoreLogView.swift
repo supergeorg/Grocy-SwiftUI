@@ -23,6 +23,8 @@ struct ChoreLogView: View {
     @Query var chores: Chores
     @Query var users: GrocyUsers
 
+    /// The journal entries' userfields that are shown in tables, which the list's rows show too.
+    @State private var rowUserfields = TableUserfieldColumns(.choresJournal)
     @State private var searchString: String = ""
 
     @State private var filteredChoreID: Int?
@@ -193,7 +195,8 @@ struct ChoreLogView: View {
     }
 
     private var journalList: some View {
-        List {
+        let userfieldFields = rowUserfields.fields(grocyVM: grocyVM)
+        return List {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count > 0 {
                 ServerProblemView()
             }
@@ -201,7 +204,8 @@ struct ChoreLogView: View {
                 ChoreLogRowView(
                     choreLogEntry: choreLogEntry,
                     chore: chores.first(where: { $0.id == choreLogEntry.choreID }),
-                    user: users.first(where: { $0.id == choreLogEntry.doneByUserID })
+                    user: users.first(where: { $0.id == choreLogEntry.doneByUserID }),
+                    userfields: rowUserfields.rowValues(fields: userfieldFields, objectID: choreLogEntry.id)
                 )
                 .swipeActions(
                     edge: .leading,
@@ -223,6 +227,7 @@ struct ChoreLogView: View {
                 )
             }
         }
+        .tableUserfieldValues($rowUserfields, objectIDs: choreLog.map(\.id))
     }
 
     #if os(macOS)

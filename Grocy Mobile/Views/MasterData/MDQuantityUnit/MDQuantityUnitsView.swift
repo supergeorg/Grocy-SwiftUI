@@ -12,6 +12,8 @@ struct MDQuantityUnitsView: View {
     @Environment(GrocyViewModel.self) private var grocyVM
     @Environment(\.modelContext) private var modelContext
 
+    /// The quantity units' userfields that are shown in tables, which the list's rows show too.
+    @State private var rowUserfields = TableUserfieldColumns(.quantityUnits)
     @State private var searchString: String = ""
     #if os(macOS)
         @AppStorage("MDQuantityUnitsView.macLayout") private var layout: TableLayout = .table
@@ -78,13 +80,14 @@ struct MDQuantityUnitsView: View {
     }
 
     private var objectsList: some View {
-        List {
+        let userfieldFields = rowUserfields.fields(grocyVM: grocyVM)
+        return List {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count > 0 {
                 ServerProblemView()
             }
             ForEach(mdQuantityUnits, id: \.id) { quantityUnit in
                 NavigationLink(value: quantityUnit) {
-                    MDQuantityUnitRowView(quantityUnit: quantityUnit)
+                    MDQuantityUnitRowView(quantityUnit: quantityUnit, userfields: rowUserfields.rowValues(fields: userfieldFields, objectID: quantityUnit.id))
                 }
                 .swipeActions(
                     edge: .trailing,
@@ -99,6 +102,7 @@ struct MDQuantityUnitsView: View {
                 )
             }
         }
+        .tableUserfieldValues($rowUserfields, objectIDs: mdQuantityUnits.map(\.id))
     }
 
     #if os(macOS)

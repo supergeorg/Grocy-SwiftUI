@@ -16,9 +16,51 @@ struct SettingsStockView: View {
     @Query private var systemConfigList: [SystemConfig]
 
     @State private var useQuickConsume: Bool = false
+    #if os(macOS)
+        /// The Mac's settings panes have no navigation stack, so the row fields open in a sheet there.
+        @State private var showRowFields = false
+    #endif
     @State private var isFirst: Bool = true
 
     private let dataToUpdate: [ObjectEntities] = [.locations, .product_groups, .quantity_units]
+
+    /// Opens the settings of the facts the list rows show, with their preview.
+    @ViewBuilder
+    private var rowFieldsLink: some View {
+        let label = Label {
+            Text("List row fields")
+        } icon: {
+            // The text color, like the icons of the other settings rows.
+            Image(systemName: MySymbols.listRowFields)
+                .foregroundStyle(.primary)
+        }
+        #if os(macOS)
+            Button {
+                showRowFields = true
+            } label: {
+                label
+            }
+            .sheet(isPresented: $showRowFields) {
+                NavigationStack {
+                    StockRowFieldsSettingsView()
+                        .toolbar {
+                            ToolbarItem(placement: .confirmationAction) {
+                                Button("Done") {
+                                    showRowFields = false
+                                }
+                            }
+                        }
+                }
+                .presentationSizing(.form)
+            }
+        #else
+            NavigationLink {
+                StockRowFieldsSettingsView()
+            } label: {
+                label
+            }
+        #endif
+    }
 
     var body: some View {
         Form {
@@ -78,6 +120,7 @@ struct SettingsStockView: View {
                         "By default the stock overview page lists all products which are currently in stock or below their min. stock amount - when this is enabled, all (active) products are always shown",
                     icon: MySymbols.stockOverview
                 )
+                rowFieldsLink
             }
             Section("Purchase") {
                 ServerSettingsDoubleStepper(

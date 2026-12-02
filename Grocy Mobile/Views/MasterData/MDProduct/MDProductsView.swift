@@ -14,16 +14,16 @@ struct MDProductsView: View {
 
     @Query var mdLocations: MDLocations
     @Query var mdProductGroups: MDProductGroups
-    #if os(macOS)
-        /// For the table's columns.
-        @Query var mdQuantityUnits: MDQuantityUnits
-        @Query var mdStores: MDStores
-    #endif
+    /// For the rows' and the table's quantity units and stores.
+    @Query var mdQuantityUnits: MDQuantityUnits
+    @Query var mdStores: MDStores
     @Query var userSettingsList: GrocyUserSettingsList
     var userSettings: GrocyUserSettings? {
         userSettingsList.first
     }
 
+    /// The products' userfields that are shown in tables, which the list's rows show too.
+    @State private var rowUserfields = TableUserfieldColumns(.products)
     @State private var searchString: String = ""
     #if os(macOS)
         @AppStorage("MDProductsView.macLayout") private var layout: TableLayout = .table
@@ -76,7 +76,7 @@ struct MDProductsView: View {
         return (try? modelContext.fetchCount(descriptor)) ?? 0
     }
 
-    private let dataToUpdate: [ObjectEntities] = [.products, .locations, .product_groups]
+    private let dataToUpdate: [ObjectEntities] = [.products, .locations, .product_groups, .quantity_units, .shopping_locations]
     private func updateData() async {
         await grocyVM.requestData(objects: dataToUpdate)
     }
@@ -128,7 +128,9 @@ struct MDProductsView: View {
     }
 
     private var objectsList: some View {
-        List {
+        let userfieldFields = rowUserfields.fields(grocyVM: grocyVM)
+        let quantityUnitsByID = Dictionary(mdQuantityUnits.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return List {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count > 0 {
                 ServerProblemView()
             }
@@ -137,7 +139,11 @@ struct MDProductsView: View {
                     MDProductRowView(
                         product: product,
                         location: mdLocations.first(where: { $0.id == product.locationID }),
-                        productGroup: mdProductGroups.first(where: { $0.id == product.productGroupID })
+                        productGroup: mdProductGroups.first(where: { $0.id == product.productGroupID }),
+                        store: product.storeID.flatMap { storeID in mdStores.first(where: { $0.id == storeID }) },
+                        quantityUnitStock: quantityUnitsByID[product.quIDStock],
+                        quantityUnitPurchase: quantityUnitsByID[product.quIDPurchase],
+                        userfields: rowUserfields.rowValues(fields: userfieldFields, objectID: product.id)
                     )
                 }
                 .swipeActions(
@@ -177,6 +183,7 @@ struct MDProductsView: View {
                 }
             }
         }
+        .tableUserfieldValues($rowUserfields, objectIDs: mdProducts.map(\.id))
     }
 
     #if os(macOS)

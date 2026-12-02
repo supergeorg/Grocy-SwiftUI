@@ -12,6 +12,8 @@ struct MDLocationsView: View {
     @Environment(GrocyViewModel.self) private var grocyVM
     @Environment(\.modelContext) private var modelContext
 
+    /// The locations' userfields that are shown in tables, which the list's rows show too.
+    @State private var rowUserfields = TableUserfieldColumns(.locations)
     @State private var searchString: String = ""
     #if os(macOS)
         @AppStorage("MDLocationsView.macLayout") private var layout: TableLayout = .table
@@ -76,10 +78,11 @@ struct MDLocationsView: View {
     }
 
     private var objectsList: some View {
-        List {
+        let userfieldFields = rowUserfields.fields(grocyVM: grocyVM)
+        return List {
             ForEach(mdLocations, id: \.id) { location in
                 NavigationLink(value: location) {
-                    MDLocationRowView(location: location)
+                    MDLocationRowView(location: location, userfields: rowUserfields.rowValues(fields: userfieldFields, objectID: location.id))
                 }
                 .swipeActions(
                     edge: .trailing,
@@ -94,6 +97,7 @@ struct MDLocationsView: View {
                 )
             }
         }
+        .tableUserfieldValues($rowUserfields, objectIDs: mdLocations.map(\.id))
     }
 
     #if os(macOS)

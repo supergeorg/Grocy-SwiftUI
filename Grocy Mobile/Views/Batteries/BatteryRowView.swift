@@ -11,6 +11,8 @@ struct BatteryRowView: View {
     var battery: Battery
     /// The due state, shown as text too, so it isn't conveyed by the row color alone.
     var status: BatteryStatus?
+    /// The battery's userfields that are shown in tables.
+    var userfields: [RowUserfieldValue] = []
 
     @AppStorage("localizationKey") var localizationKey: String = "en"
 
@@ -56,6 +58,7 @@ struct BatteryRowView: View {
                         .italic()
                 }
             }
+            RowUserfieldsLine(values: userfields)
         }
         .accessibilityElement(children: .combine)
     }
