@@ -68,6 +68,8 @@ struct StockTableRow: View {
     @Environment(\.grocyFeatures) private var features
     @Environment(GrocyViewModel.self) private var grocyVM
     @AppStorage("localizationKey") var localizationKey: String = "en"
+    /// The facts the user turned off in the stock settings.
+    @AppStorage(StockRowField.hiddenFieldsStorageKey) private var hiddenFieldsValue: String = ""
 
     #if os(iOS)
         @Environment(\.verticalSizeClass) var verticalSizeClass: UserInterfaceSizeClass?
@@ -86,6 +88,8 @@ struct StockTableRow: View {
     let userfields: [RowUserfieldValue]
     /// Grocy's energy unit (`ENERGY_UNIT`).
     let energyUnit: String
+    /// Only the row's content, without the link and the actions: the preview in the settings.
+    let isPreview: Bool
 
     @ScaledMetric(relativeTo: .headline) private var thumbnailSize: CGFloat = Sizes.stockRowThumbnail
 
@@ -94,7 +98,8 @@ struct StockTableRow: View {
         lookups: StockRowLookups,
         userSettings: GrocyUserSettings?,
         userfields: [RowUserfieldValue] = [],
-        energyUnit: String = "kcal"
+        energyUnit: String = "kcal",
+        isPreview: Bool = false
     ) {
         self.stockElement = stockElement
         quantityUnit = stockElement.product.flatMap { lookups.quantityUnitsByID[$0.quIDStock] }
@@ -102,6 +107,15 @@ struct StockTableRow: View {
         self.userSettings = userSettings
         self.userfields = userfields
         self.energyUnit = energyUnit
+        self.isPreview = isPreview
+    }
+
+    private var hiddenFields: Set<StockRowField> {
+        StockRowField.hiddenFields(from: hiddenFieldsValue)
+    }
+
+    private func shows(_ field: StockRowField) -> Bool {
+        field.isAvailable(with: features) && !hiddenFields.contains(field)
     }
 
     /// The status the row is highlighted for.
@@ -124,7 +138,17 @@ struct StockTableRow: View {
         }
     }
 
+    @ViewBuilder
     var body: some View {
+        if isPreview {
+            content
+                .listRowBackground(backgroundColor)
+        } else {
+            linkedRow
+        }
+    }
+
+    private var linkedRow: some View {
         NavigationLink(
             value: StockEntriesDestination(productID: stockElement.productID),
             label: {
@@ -160,7 +184,7 @@ struct StockTableRow: View {
     var content: some View {
         HStack(alignment: .top, spacing: Spacing.medium) {
             // The product picture, like the products list; the Mac table has it as a column.
-            if let pictureFileName = item.pictureFileName {
+            if shows(.picture), let pictureFileName = item.pictureFileName {
                 PictureView(pictureFileName: pictureFileName, pictureType: .productPictures)
                     .frame(width: thumbnailSize, height: thumbnailSize)
                     .clipShape(.rect(cornerRadius: Spacing.xxSmall))
@@ -246,7 +270,7 @@ struct StockTableRow: View {
                         .macHelp("This product is currently on a shopping list.")
                         .accessibilityLabel(Text("This product is currently on a shopping list."))
                 }
-                if !features.dueDateTracking {
+                if !shows(.dueDate) {
                     EmptyView()
                 } else if stockElement.bestBeforeDate == Date.neverOverdue {
                     Text("Never overdue")
@@ -258,13 +282,15 @@ struct StockTableRow: View {
                 }
             }
             productDetails
-            if !item.productDescription.isEmpty {
+            if shows(.productDescription), !item.productDescription.isEmpty {
                 Text(item.productDescription)
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
             }
-            RowUserfieldsLine(values: userfields)
+            if shows(.userfields) {
+                RowUserfieldsLine(values: userfields)
+            }
         }
     }
 
@@ -272,40 +298,38 @@ struct StockTableRow: View {
     /// energy only with their features, so a product without them keeps a short row.
     var productDetails: some View {
         RowDetailsLine {
-            if !item.productGroup.isEmpty {
+            if shows(.productGroup), !item.productGroup.isEmpty {
                 RowDetail("Product group", systemImage: MySymbols.productGroup, value: item.productGroup)
             }
-            if !item.parentProduct.isEmpty {
+            if shows(.parentProduct), !item.parentProduct.isEmpty {
                 RowDetail("Parent product", systemImage: MySymbols.parentProduct, value: item.parentProduct)
             }
-            if features.locationTracking, !item.defaultLocation.isEmpty {
+            if shows(.defaultLocation), !item.defaultLocation.isEmpty {
                 RowDetail("Default location", systemImage: MySymbols.location, value: item.defaultLocation)
             }
-            if features.stockPriceTracking, !item.defaultStore.isEmpty {
+            if shows(.defaultStore), !item.defaultStore.isEmpty {
                 RowDetail("Default store", systemImage: MySymbols.store, value: item.defaultStore)
             }
-            if item.minStockAmount > 0 {
+            if shows(.minStockAmount), item.minStockAmount > 0 {
                 RowDetail("Min. stock amount", systemImage: MySymbols.belowMinStock, value: item.minStockAmount.formattedAmount, showsTitle: true)
             }
-            if let lastPurchased = item.lastPurchased {
+            if shows(.lastPurchased), let lastPurchased = item.lastPurchased {
                 RowDetail(
                     "Last purchased",
                     systemImage: MySymbols.purchase,
                     value: formatDateAsString(lastPurchased, showTime: false, localizationKey: localizationKey) ?? ""
                 )
             }
-            if features.stockPriceTracking {
-                if item.value > 0 {
-                    RowDetail("Value", systemImage: MySymbols.price, value: grocyVM.getFormattedCurrency(amount: item.value), showsTitle: true)
-                }
-                if let lastPrice = item.lastPrice {
-                    RowDetail("Last price", systemImage: MySymbols.price, value: priceText(lastPrice), showsTitle: true)
-                }
-                if let averagePrice = item.averagePrice {
-                    RowDetail("Average price", systemImage: MySymbols.price, value: priceText(averagePrice), showsTitle: true)
-                }
+            if shows(.value), item.value > 0 {
+                RowDetail("Value", systemImage: MySymbols.price, value: grocyVM.getFormattedCurrency(amount: item.value), showsTitle: true)
             }
-            if item.caloriesPerStockQU > 0 {
+            if shows(.lastPrice), let lastPrice = item.lastPrice {
+                RowDetail("Last price", systemImage: MySymbols.price, value: priceText(lastPrice), showsTitle: true)
+            }
+            if shows(.averagePrice), let averagePrice = item.averagePrice {
+                RowDetail("Average price", systemImage: MySymbols.price, value: priceText(averagePrice), showsTitle: true)
+            }
+            if shows(.energy), item.caloriesPerStockQU > 0 {
                 // The energy of the amount in stock, and per stock quantity unit like the table's two columns.
                 let total = "\(item.calories.formattedAmount) \(energyUnit)"
                 let perUnit = "\(item.caloriesPerStockQU.formattedAmount) \(energyUnit)"
