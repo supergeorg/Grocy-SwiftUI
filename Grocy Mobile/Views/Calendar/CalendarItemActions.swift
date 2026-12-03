@@ -97,7 +97,7 @@ final class CalendarItemActions {
     private func consumeProduct(of entry: MealPlanEntry, grocyVM: GrocyViewModel) async {
         guard let productID = entry.productID else { return }
         do {
-            try await grocyVM.postStockObject(id: productID, stockModePost: .consume, content: ProductConsume(amount: entry.productAmount))
+            try await grocyVM.consumeProduct(id: productID, ProductConsume(amount: entry.productAmount))
             try await grocyVM.putMDObjectWithID(object: .meal_plan, id: entry.id, content: MealPlanDoneModel(done: true))
             GrocyLogger.info("Consuming meal plan product was successful.")
             successCount += 1

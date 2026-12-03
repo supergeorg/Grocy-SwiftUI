@@ -266,30 +266,14 @@ struct ConsumeProductView: View {
             )
             isProcessingAction = true
             isSuccessful = nil
-            var shlActionSuccessful: Bool = false
             do {
-                try await grocyVM.postStockObject(id: transactionProductID, stockModePost: .consume, content: consumeInfo)
+                let shoppingListError = try await grocyVM.consumeProduct(id: transactionProductID, consumeInfo)
                 GrocyLogger.info("Consume \(amount.formattedAmount) \(productName) successful.")
-                if let autoAddBelowMinStock = userSettings?.shoppingListAutoAddBelowMinStockAmount, autoAddBelowMinStock == true,
-                    let shlID = userSettings?.shoppingListAutoAddBelowMinStockAmountListID
-                {
-                    do {
-                        try await grocyVM.shoppingListAction(content: ShoppingListAction(listID: shlID), actionType: .addMissing)
-                        GrocyLogger.info("Consume product successful.")
-                        await grocyVM.requestData(objects: [.shopping_list])
-                    } catch {
-                        GrocyLogger.error("Consume product failed. \(error)")
-                        shlActionSuccessful = false
-                        if let apiError = error as? APIError {
-                            errorMessage = apiError.displayMessage
-                        } else {
-                            errorMessage = error.localizedDescription
-                        }
-                    }
-                } else {
-                    shlActionSuccessful = true
+                if let shoppingListError {
+                    // The consume is booked; only adding the products below min. stock failed.
+                    errorMessage = (shoppingListError as? APIError)?.displayMessage ?? shoppingListError.localizedDescription
                 }
-                isSuccessful = true && shlActionSuccessful
+                isSuccessful = shoppingListError == nil
                 if features.locationTracking, locationID != -1 {
                     quickScanSession?.rememberConsume(locationID: locationID)
                 }
