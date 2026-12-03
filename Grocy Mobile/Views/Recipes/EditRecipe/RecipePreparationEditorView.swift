@@ -122,7 +122,8 @@ struct WYSIWYGEditorView: View {
                         }
                     }
                     .padding()
-                    .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+                    // Without an animation under Reduce Motion, so it appears without moving.
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
             #if os(iOS)

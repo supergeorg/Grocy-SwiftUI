@@ -110,10 +110,11 @@ private struct ServerStatusBarModifier: ViewModifier {
                     .glassEffect(.regular.interactive(), in: .capsule)
                     .padding(.horizontal, Spacing.large)
                     .padding(.bottom, Spacing.small)
-                    .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+                    // Without an animation under Reduce Motion, so it appears without moving.
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
-        .animation(.smooth, value: isShown)
+        .animation(reduceMotion ? nil : .smooth, value: isShown)
     }
 }
 
