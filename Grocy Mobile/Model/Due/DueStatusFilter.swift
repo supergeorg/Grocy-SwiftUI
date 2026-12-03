@@ -9,6 +9,7 @@ import Foundation
 
 /// The status filters of the chores and tasks overviews, which share their rule: the status comes from `DueUrgency.forDay`,
 /// so the overviews, their colors and the calendar agree on what is overdue, due today and due soon.
+@MainActor
 protocol DueStatusFilter: Equatable {
     static var all: Self { get }
     static var overdue: Self { get }
