@@ -126,13 +126,13 @@ struct ServerProblemView: View {
             .sheet(isPresented: $showsLog) {
                 NavigationStack {
                     LogView()
-                        .toolbar {
-                            ToolbarItem(placement: .cancellationAction) {
-                                Button(role: .close) {
-                                    showsLog = false
-                                }
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button(role: .close) {
+                                showsLog = false
                             }
                         }
+                    }
                 }
             }
         #endif

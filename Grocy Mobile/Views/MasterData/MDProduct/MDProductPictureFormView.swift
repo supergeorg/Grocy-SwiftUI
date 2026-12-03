@@ -109,9 +109,14 @@ struct MDProductPictureFormView: View {
         Form {
             if let pictureFileName = pictureFileName, !pictureFileName.isEmpty {
                 Section("Existing product picture") {
-                    PictureView(pictureFileName: pictureFileName, pictureType: .productPictures, maxPointSize: Sizes.pictureLargeMaxSize, accessibilityLabel: "Product picture")
-                        .clipShape(.rect(cornerRadius: Spacing.small))
-                        .frame(maxWidth: Sizes.picturePreview, maxHeight: Sizes.picturePreview)
+                    PictureView(
+                        pictureFileName: pictureFileName,
+                        pictureType: .productPictures,
+                        maxPointSize: Sizes.pictureLargeMaxSize,
+                        accessibilityLabel: "Product picture"
+                    )
+                    .clipShape(.rect(cornerRadius: Spacing.small))
+                    .frame(maxWidth: Sizes.picturePreview, maxHeight: Sizes.picturePreview)
                     Text(pictureFileName)
                         .font(.caption)
                     if let pictureFileNameData = pictureFileName.data(using: .utf8) {

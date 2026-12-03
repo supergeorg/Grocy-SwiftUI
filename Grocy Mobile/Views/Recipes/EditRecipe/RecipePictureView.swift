@@ -108,9 +108,14 @@ struct RecipePictureView: View {
             if let pictureFileName = pictureFileName, !pictureFileName.isEmpty {
                 Section {
                     VStack(alignment: .leading) {
-                        PictureView(pictureFileName: pictureFileName, pictureType: .recipePictures, maxPointSize: Sizes.pictureLargeMaxSize, accessibilityLabel: "Recipe picture")
-                            .clipShape(.rect(cornerRadius: 5.0))
-                            .frame(maxWidth: Sizes.picturePreview, maxHeight: Sizes.picturePreview)
+                        PictureView(
+                            pictureFileName: pictureFileName,
+                            pictureType: .recipePictures,
+                            maxPointSize: Sizes.pictureLargeMaxSize,
+                            accessibilityLabel: "Recipe picture"
+                        )
+                        .clipShape(.rect(cornerRadius: 5.0))
+                        .frame(maxWidth: Sizes.picturePreview, maxHeight: Sizes.picturePreview)
                         Text(pictureFileName)
                             .font(.caption)
                     }

@@ -78,7 +78,6 @@ struct InventoryProductView: View {
         )
     }
 
-
     private var isFormValid: Bool {
         (productID != nil) && (factoredAmount > 0) && (quantityUnitID != nil) && (!features.locationTracking || productInventory.locationID != nil)
             && factoredAmount != selectedProductStock?.amount

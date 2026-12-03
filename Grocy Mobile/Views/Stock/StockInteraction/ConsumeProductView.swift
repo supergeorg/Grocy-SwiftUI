@@ -139,7 +139,6 @@ struct ConsumeProductView: View {
         return totalAmount
     }
 
-
     private var isFormValid: Bool {
         return (productID != nil) && (amount > 0) && (quantityUnitID != nil) && (!features.locationTracking || locationID != -1)
             && !(useSpecificStockEntry && stockEntryID == nil)
