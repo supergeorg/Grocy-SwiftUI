@@ -897,8 +897,9 @@ struct StockView: View {
                     ToolbarSpacer(.fixed)
                     // The iPhone bar has room for one button here: the four actions share a menu instead of
                     // spilling three of them into an overflow menu.
+                    // Also primary items, after the journal, so the more important actions are at the trailing end.
                     if horizontalSizeClass == .compact {
-                        ToolbarItem {
+                        ToolbarItem(placement: .primaryAction) {
                             Menu {
                                 ForEach(stockActions.reversed(), id: \.self) { interaction in
                                     stockActionButton(interaction)
@@ -910,7 +911,7 @@ struct StockView: View {
                         }
                         .matchedTransitionSource(id: StockInteractionZoom.actionsSourceID, in: stockInteractionTransition)
                     } else {
-                        ToolbarItemGroup {
+                        ToolbarItemGroup(placement: .primaryAction) {
                             ForEach(stockActions, id: \.self) { interaction in
                                 stockActionButton(interaction)
                             }
