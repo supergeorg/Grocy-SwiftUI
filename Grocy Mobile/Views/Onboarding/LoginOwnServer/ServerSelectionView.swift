@@ -53,8 +53,8 @@ struct ServerSelectionView: View {
         }
         .confirmationDialog(
             profilesToDelete.count == 1
-                ? "Delete server \"\(profilesToDelete.first.map { $0.name.isEmpty ? $0.grocyServerURL : $0.name } ?? "")\"?"
-                : "Delete \(profilesToDelete.count) servers?",
+                ? Text("Delete server \"\(profilesToDelete.first.map { $0.name.isEmpty ? $0.grocyServerURL : $0.name } ?? "")\"?")
+                : Text("Delete \(profilesToDelete.count) servers?"),
             isPresented: Binding(get: { !profilesToDelete.isEmpty }, set: { if !$0 { profilesToDelete = [] } }),
             titleVisibility: .visible
         ) {

@@ -96127,6 +96127,336 @@
           }
         }
       }
+    },
+    "Added to stock, but not marked as done on the shopping list" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Bestand hinzugefügt, aber auf dem Einkaufszettel nicht als erledigt markiert"
+          }
+        }
+      }
+    },
+    "Couldn't change the picture" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Bild konnte nicht geändert werden"
+          }
+        }
+      }
+    },
+    "Couldn't consume" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konnte nicht verbraucht werden"
+          }
+        }
+      }
+    },
+    "Couldn't copy the recipe" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Rezept konnte nicht kopiert werden"
+          }
+        }
+      }
+    },
+    "Couldn't delete the barcode" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Barcode konnte nicht gelöscht werden"
+          }
+        }
+      }
+    },
+    "Couldn't delete the conversion" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Umrechnung konnte nicht gelöscht werden"
+          }
+        }
+      }
+    },
+    "Couldn't delete the included recipe" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das enthaltene Rezept konnte nicht gelöscht werden"
+          }
+        }
+      }
+    },
+    "Couldn't delete the ingredient" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Zutat konnte nicht gelöscht werden"
+          }
+        }
+      }
+    },
+    "Couldn't delete the user entity" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Benutzerentität konnte nicht gelöscht werden"
+          }
+        }
+      }
+    },
+    "Couldn't delete the user object" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Benutzerobjekt konnte nicht gelöscht werden"
+          }
+        }
+      }
+    },
+    "Couldn't delete the userfield" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Benutzerfeld konnte nicht gelöscht werden"
+          }
+        }
+      }
+    },
+    "Couldn't open" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konnte nicht geöffnet werden"
+          }
+        }
+      }
+    },
+    "Couldn't print the label" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Etikett konnte nicht gedruckt werden"
+          }
+        }
+      }
+    },
+    "Couldn't track the chore" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Hausarbeit konnte nicht erfasst werden"
+          }
+        }
+      }
+    },
+    "Couldn't track the task" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Aufgabe konnte nicht erledigt werden"
+          }
+        }
+      }
+    },
+    "Couldn't undo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konnte nicht rückgängig gemacht werden"
+          }
+        }
+      }
+    },
+    "Delete %lld servers?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Server löschen?"
+          }
+        }
+      }
+    },
+    "Delete server \"%@\"?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server „%@“ löschen?"
+          }
+        }
+      }
+    },
+    "Editor" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editor"
+          }
+        }
+      }
+    },
+    "Highlight color" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hervorhebungsfarbe"
+          }
+        }
+      }
+    },
+    "No item matches the filter." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Eintrag passt zum Filter."
+          }
+        }
+      }
+    },
+    "No items" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Einträge"
+          }
+        }
+      }
+    },
+    "No recipe matches the filter." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Rezept passt zum Filter."
+          }
+        }
+      }
+    },
+    "No recipes" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Rezepte"
+          }
+        }
+      }
+    },
+    "Picture of %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bild von %@"
+          }
+        }
+      }
+    },
+    "Recipe picture" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rezeptbild"
+          }
+        }
+      }
+    },
+    "Rescheduled" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verschoben"
+          }
+        }
+      }
+    },
+    "Selected picture" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgewähltes Bild"
+          }
+        }
+      }
+    },
+    "Show app log" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App-Protokoll anzeigen"
+          }
+        }
+      }
+    },
+    "Text color" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Textfarbe"
+          }
+        }
+      }
+    },
+    "The product was saved, but its barcode couldn't be added" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Produkt wurde gespeichert, aber sein Barcode konnte nicht hinzugefügt werden"
+          }
+        }
+      }
+    },
+    "The server's login is removed from all your devices." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Anmeldung für den Server wird von allen deinen Geräten entfernt."
+          }
+        }
+      }
+    },
+    "Tracked late" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verspätet erfasst"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
