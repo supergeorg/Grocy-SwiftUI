@@ -57,7 +57,7 @@ struct UserFormView: View {
     }
 
     /// The users' userfields entity.
-    static let userfieldEntity = "users"
+    static let userfieldEntity = GrocyViewModel.userUserfieldEntity
 
     @State private var isValidUsername: Bool
     private func checkUsernameCorrect() -> Bool {
@@ -93,56 +93,16 @@ struct UserFormView: View {
         isProcessing = true
         isSuccessful = nil
         do {
-            // The picture first, so the user never points at a file that failed to upload.
-            var pictureFileName = removesPicture ? nil : savedPictureFileName
-            if let newPictureData {
-                let fileName = "\(UUID().uuidString)_\(username.cleanedFileName).jpg"
-                try await grocyVM.uploadUserPicture(jpegData: newPictureData, fileName: fileName)
-                pictureFileName = fileName
-            }
-
-            let userID: Int?
-            if isNewUser {
-                let userPost = GrocyUserPOST(
-                    id: grocyVM.getNewUserID(),
-                    username: username,
-                    firstName: firstName,
-                    lastName: lastName,
-                    password: password,
-                    pictureFileName: pictureFileName,
-                    rowCreatedTimestamp: Date()
-                )
-                try await grocyVM.postUser(user: userPost)
-                GrocyLogger.info("Creating user was successful.")
-                userID = try await grocyVM.userID(username: username)
-            } else if let user {
-                let userPost = GrocyUserPOST(
-                    id: user.id,
-                    username: username,
-                    firstName: firstName,
-                    lastName: lastName,
-                    password: password,
-                    pictureFileName: pictureFileName,
-                    rowCreatedTimestamp: user.rowCreatedTimestamp
-                )
-                try await grocyVM.putUser(id: user.id, user: userPost)
-                GrocyLogger.info("Editing user was successful.")
-                userID = user.id
-            } else {
-                userID = nil
-            }
-
-            if let savedPictureFileName, savedPictureFileName != pictureFileName {
-                do {
-                    try await grocyVM.deleteUserPicture(fileName: savedPictureFileName)
-                } catch {
-                    GrocyLogger.warning("Deleting the replaced user picture failed. \(error)")
-                }
-            }
-            if let userID {
-                try await grocyVM.saveUserfields(entity: Self.userfieldEntity, objectID: userID, changes: userfieldChanges)
-            }
-            await grocyVM.reloadUsers(includingAllUsers: !editsOwnProfile)
+            let draft = UserDraft(
+                username: username,
+                firstName: firstName,
+                lastName: lastName,
+                password: password,
+                newPictureData: newPictureData,
+                removesPicture: removesPicture,
+                userfieldChanges: userfieldChanges
+            )
+            try await grocyVM.saveUser(draft, existing: isNewUser ? nil : user, editsOwnProfile: editsOwnProfile)
             isSuccessful = true
         } catch {
             GrocyLogger.error("Saving user failed. \(error)")
