@@ -139,8 +139,6 @@ struct ConsumeProductView: View {
         return totalAmount
     }
 
-    private let priceFormatter = NumberFormatter()
-
     private var isFormValid: Bool {
         return (productID != nil) && (amount > 0) && (quantityUnitID != nil) && (!features.locationTracking || locationID != -1)
             && !(useSpecificStockEntry && stockEntryID == nil)
@@ -499,7 +497,7 @@ struct ConsumeProductView: View {
                 )
             }
             if productToConsumeID == nil {
-                ToolbarItem(id: "clear", placement: .clearFormAction) {
+                ToolbarItem(id: "clear", placement: .clearFormAction(inSheet: isPopup)) {
                     if !quickScan {
                         Button(
                             action: {
@@ -520,11 +518,11 @@ struct ConsumeProductView: View {
             #if os(macOS)
                 // Apart from the actions, so clearing the form isn't clicked by mistake.
                 if productToConsumeID == nil {
-                    ToolbarSpacer(.fixed, placement: .primaryAction)
+                    ToolbarSpacer(.fixed, placement: .formCommitAction(inSheet: isPopup))
                 }
             #endif
             if features.openedTracking && ((consumeType == .open) || (consumeType == .both)) {
-                ToolbarItem(id: "open", placement: .primaryAction) {
+                ToolbarItem(id: "open", placement: .formCommitAction(inSheet: isPopup)) {
                     Button(
                         role: .confirm,
                         action: {
@@ -549,11 +547,11 @@ struct ConsumeProductView: View {
             #if os(macOS)
                 // Opening and consuming are separate actions, so they don't share a button group.
                 if features.openedTracking && consumeType == .both {
-                    ToolbarSpacer(.fixed, placement: .primaryAction)
+                    ToolbarSpacer(.fixed, placement: .formCommitAction(inSheet: isPopup))
                 }
             #endif
             if (consumeType == .consume) || (consumeType == .both) {
-                ToolbarItem(id: "consume", placement: .primaryAction) {
+                ToolbarItem(id: "consume", placement: .formCommitAction(inSheet: isPopup)) {
                     Button(
                         role: .confirm,
                         action: {

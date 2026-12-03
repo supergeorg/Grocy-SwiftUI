@@ -78,8 +78,6 @@ struct InventoryProductView: View {
         )
     }
 
-    private let priceFormatter = NumberFormatter()
-
     private var isFormValid: Bool {
         (productID != nil) && (factoredAmount > 0) && (quantityUnitID != nil) && (!features.locationTracking || productInventory.locationID != nil)
             && factoredAmount != selectedProductStock?.amount
@@ -292,7 +290,7 @@ struct InventoryProductView: View {
                 )
             }
             if productToInventoryID == nil {
-                ToolbarItem(id: "clear", placement: .clearFormAction) {
+                ToolbarItem(id: "clear", placement: .clearFormAction(inSheet: isPopup)) {
                     Button(
                         action: resetForm,
                         label: {
@@ -308,10 +306,10 @@ struct InventoryProductView: View {
             #if os(macOS)
                 // Apart from the actions, so clearing the form isn't clicked by mistake.
                 if productToInventoryID == nil {
-                    ToolbarSpacer(.fixed, placement: .primaryAction)
+                    ToolbarSpacer(.fixed, placement: .formCommitAction(inSheet: isPopup))
                 }
             #endif
-            ToolbarItem(id: "inventory", placement: .primaryAction) {
+            ToolbarItem(id: "inventory", placement: .formCommitAction(inSheet: isPopup)) {
                 Button(
                     role: .confirm,
                     action: {

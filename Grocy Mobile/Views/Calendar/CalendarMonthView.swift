@@ -24,6 +24,8 @@ struct CalendarMonthView: View {
 
     @Environment(\.locale) private var locale
     @State private var width: CGFloat = 0
+    /// Grows with the text size, so the week numbers don't clip.
+    @ScaledMetric(relativeTo: .caption2) private var weekNumberColumnWidth = Sizes.calendarWeekNumberWidth
 
     /// The most events a wide day lists by title; the others are counted.
     private let maxTitledEvents = 3
@@ -31,7 +33,7 @@ struct CalendarMonthView: View {
     private let maxDots = 4
 
     private var showsTitles: Bool {
-        let weekNumberWidth = showsWeekNumbers ? Sizes.calendarWeekNumberWidth : 0
+        let weekNumberWidth = showsWeekNumbers ? weekNumberColumnWidth : 0
         return (width - weekNumberWidth) / 7 >= Sizes.calendarMonthDayTitlesMinWidth
     }
 
@@ -101,7 +103,7 @@ struct CalendarMonthView: View {
             HStack(spacing: 0) {
                 if showsWeekNumbers {
                     Color.clear
-                        .frame(width: Sizes.calendarWeekNumberWidth, height: 0)
+                        .frame(width: weekNumberColumnWidth, height: 0)
                 }
                 ForEach(Array(weekdaySymbols.enumerated()), id: \.offset) { _, symbol in
                     Text(symbol)
@@ -119,7 +121,7 @@ struct CalendarMonthView: View {
                         Text(calendar.component(.weekOfYear, from: weekStart), format: .number)
                             .font(.caption2)
                             .foregroundStyle(.tertiary)
-                            .frame(width: Sizes.calendarWeekNumberWidth)
+                            .frame(width: weekNumberColumnWidth)
                             .padding(.top, Spacing.xSmall)
                             .accessibilityHidden(true)
                     }

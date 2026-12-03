@@ -39,6 +39,7 @@ struct StockProductInfoView: View {
 
     /// Fetched on demand, like Grocy's product card; `nil` while loading, when it failed, or with price tracking turned off.
     @State private var priceHistory: ProductPriceHistories?
+    @State private var priceHistoryFailed = false
     @State private var isLoadingDetails: Bool = true
     @State private var isDescriptionExpanded: Bool = false
     /// The description as plain text; Grocy's web app stores it as HTML.
@@ -75,8 +76,10 @@ struct StockProductInfoView: View {
         }
         do {
             priceHistory = try await grocyVM.getProductPriceHistory(productID: stockElement.productID)
+            priceHistoryFailed = false
         } catch {
             GrocyLogger.error("Loading the price history failed. \(error)")
+            priceHistoryFailed = true
         }
     }
 
@@ -112,6 +115,16 @@ struct StockProductInfoView: View {
                 linksSection
                 purchasesSection(productDetails)
                 statisticsSection(productDetails)
+                if isPriceTrackingEnabled, priceHistory == nil, priceHistoryFailed {
+                    // Instead of quietly leaving the section out.
+                    Section {
+                        Button("Couldn't load the price history. Try again.", systemImage: MySymbols.reload) {
+                            Task { await loadPriceHistory() }
+                        }
+                    } header: {
+                        Label("Price history", systemImage: MySymbols.priceHistory)
+                    }
+                }
                 if isPriceTrackingEnabled, let priceHistory {
                     if priceHistory.isEmpty {
                         Section {
@@ -139,6 +152,7 @@ struct StockProductInfoView: View {
         }
         .formStyle(.grouped)
         .navigationTitle("Product overview")
+        .actionFailureAlert()
         #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
         #endif
@@ -215,7 +229,7 @@ struct StockProductInfoView: View {
     private var headerSection: some View {
         Section("Product") {
             if let pictureFileName = product?.pictureFileName, !pictureFileName.isEmpty {
-                PictureView(pictureFileName: pictureFileName, pictureType: .productPictures)
+                PictureView(pictureFileName: pictureFileName, pictureType: .productPictures, maxPointSize: Sizes.pictureLargeMaxSize)
                     .frame(maxWidth: .infinity, maxHeight: Sizes.picturePreview)
                     .clipShape(.rect(cornerRadius: Sizes.recipeThumbnailCornerRadius))
                     .accessibilityHidden(true)
@@ -243,6 +257,10 @@ struct StockProductInfoView: View {
                     }
                     .buttonStyle(.borderless)
                     .font(.subheadline)
+                    #if os(iOS)
+                        .frame(minHeight: Sizes.minimumHitTarget)
+                        .contentShape(.rect)
+                    #endif
                 }
             }
         }

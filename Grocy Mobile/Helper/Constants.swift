@@ -46,6 +46,10 @@ enum Sizes {
     /// Picture of a product in a stock list row (scaled with Dynamic Type), smaller than the products list's.
     static let stockRowThumbnail: CGFloat = 44
     static let picturePreview: CGFloat = 300
+    /// The longest side a picture in a row or card is decoded at (the widest gallery card).
+    static let pictureThumbnailMaxSize: CGFloat = 320
+    /// The longest side a large picture (a recipe's header, a product's picture in its form) is decoded at.
+    static let pictureLargeMaxSize: CGFloat = 1200
     static let userfieldThumbnail: CGFloat = 32
     /// The product picture in the Mac's product form.
     static let productPictureThumbnail: CGFloat = 48
@@ -97,8 +101,10 @@ enum Sizes {
     static let calendarEventCornerRadius: CGFloat = 6
     /// The line of the current time in the timelines.
     static let calendarNowLineHeight: CGFloat = 2
-    /// Height of the recipe picture above the details (iOS, scaled to the width on narrow screens).
+    /// Height of the recipe picture above the details (iOS, smaller on low screens).
     static let recipeHeaderPictureMaxHeight: CGFloat = 320
+    /// The recipe picture takes at most this share of the visible height, for example in iPhone landscape.
+    static let recipeHeaderPictureViewportShare: CGFloat = 0.45
     static let popoverFormSize: CGFloat = 500
     /// The popover with the data that failed to load, on iPad and Mac.
     static let failedDataListWidth: CGFloat = 260

@@ -273,9 +273,8 @@ struct UserFormView: View {
         Section {
             HStack {
                 Spacer()
-                if let newPictureData, let image = Image(data: newPictureData) {
-                    image
-                        .resizable()
+                if let newPictureData {
+                    DownsampledImage(data: newPictureData, maxPointSize: Sizes.userPicture)
                         .scaledToFill()
                         .frame(width: Sizes.userPicture, height: Sizes.userPicture)
                         .clipShape(.circle)

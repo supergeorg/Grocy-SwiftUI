@@ -340,6 +340,8 @@ struct CalendarView: View {
 
     /// What the device's copy shows, so it's updated only when that changes.
     private var deviceCalendarSignature: Int {
+        // Without a copy on the device there's nothing to update, so the events aren't built just for this.
+        guard deviceCalendar.isLinked else { return 0 }
         var hasher = Hasher()
         hasher.combine(deviceCalendar.isLinked)
         for event in events {
@@ -367,6 +369,7 @@ struct CalendarView: View {
     var body: some View {
         content
             .navigationTitle("Calendar")
+            .actionFailureAlert()
             .toolbar {
                 toolbarContent
             }
@@ -749,7 +752,8 @@ struct CalendarView: View {
                 StockTableRowActionsView(stockElement: stockElement, shownActions: [.openQA], quantityUnit: quantityUnit(for: stockElement.product))
             }
         }
-        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+        // No full swipe here: it consumed the whole stock by accident, so "All" needs a deliberate tap (#225).
+        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
             if stockElement.amount > 0 {
                 StockTableRowActionsView(stockElement: stockElement, shownActions: [.consumeAll], quantityUnit: quantityUnit(for: stockElement.product))
             }

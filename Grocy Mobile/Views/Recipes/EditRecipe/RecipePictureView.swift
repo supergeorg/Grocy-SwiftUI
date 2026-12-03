@@ -9,6 +9,7 @@ import PhotosUI
 import SwiftUI
 
 struct RecipePictureView: View {
+    @Environment(\.reportActionFailure) private var reportActionFailure
     @Environment(GrocyViewModel.self) private var grocyVM
     @State private var showCamera = false
     #if os(iOS)
@@ -37,6 +38,7 @@ struct RecipePictureView: View {
             await changePicture(newPictureFileName: nil)
         } catch {
             GrocyLogger.error("Picture deletion failed. \(error)")
+            reportActionFailure("Couldn't change the picture", error)
             isProcessing = false
         }
     }
@@ -75,6 +77,7 @@ struct RecipePictureView: View {
                     await changePicture(newPictureFileName: recipeImageFilename)
                 } catch {
                     GrocyLogger.error("Picture upload failed. \(error)")
+                    reportActionFailure("Couldn't change the picture", error)
                     isProcessing = false
                 }
             }
@@ -95,6 +98,7 @@ struct RecipePictureView: View {
             recipeImageData = nil
         } catch {
             GrocyLogger.error("Adding picture to recipe failed. \(error)")
+            reportActionFailure("Couldn't change the picture", error)
         }
         isProcessing = false
     }
@@ -104,9 +108,14 @@ struct RecipePictureView: View {
             if let pictureFileName = pictureFileName, !pictureFileName.isEmpty {
                 Section {
                     VStack(alignment: .leading) {
-                        PictureView(pictureFileName: pictureFileName, pictureType: .recipePictures)
-                            .clipShape(.rect(cornerRadius: 5.0))
-                            .frame(maxWidth: Sizes.picturePreview, maxHeight: Sizes.picturePreview)
+                        PictureView(
+                            pictureFileName: pictureFileName,
+                            pictureType: .recipePictures,
+                            maxPointSize: Sizes.pictureLargeMaxSize,
+                            accessibilityLabel: "Recipe picture"
+                        )
+                        .clipShape(.rect(cornerRadius: 5.0))
+                        .frame(maxWidth: Sizes.picturePreview, maxHeight: Sizes.picturePreview)
                         Text(pictureFileName)
                             .font(.caption)
                     }
@@ -154,7 +163,9 @@ struct RecipePictureView: View {
                     recipeImage
                         .resizable()
                         .scaledToFit()
-                        .frame(width: Sizes.picturePreview, height: Sizes.picturePreview)
+                        // At most the preview size: a fixed size overflows narrow rows and large text sizes.
+                        .frame(maxWidth: Sizes.picturePreview, maxHeight: Sizes.picturePreview)
+                        .accessibilityLabel(Text("Selected picture"))
                     if let recipeImageFilename {
                         Text(recipeImageFilename)
                             .font(.caption)

@@ -67,23 +67,19 @@ struct ProductField: View {
         @State private var isShowingScanner: Bool = false
     #endif
 
-    private func getBarcodes(pID: Int) -> [String] {
-        mdProductBarcodes.filter { $0.productID == pID }.map { $0.barcode }
-    }
-
     private var filteredProducts: MDProducts {
-        mdProducts.filter {
-            searchTerm.isEmpty ? true : ($0.name.localizedCaseInsensitiveContains(searchTerm) || getBarcodes(pID: $0.id).contains(searchTerm))
-        }
-        .filter {
-            !(excludeNoOwnStock && $0.noOwnStock)
-        }
-        .filter({
-            $0.active
-        })
-        .sorted(by: {
-            $0.name.lowercased() < $1.name.lowercased()
-        })
+        // The products with a barcode equal to the search term, found once instead of once for each product.
+        let barcodeProductIDs: Set<Int> =
+            searchTerm.isEmpty ? [] : Set(mdProductBarcodes.lazy.filter { $0.barcode == searchTerm }.map(\.productID))
+        return
+            mdProducts
+            .filter {
+                $0.active && !(excludeNoOwnStock && $0.noOwnStock)
+                    && (searchTerm.isEmpty || barcodeProductIDs.contains($0.id) || $0.name.localizedCaseInsensitiveContains(searchTerm))
+            }
+            .sorted(by: {
+                $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending
+            })
     }
 
     #if os(iOS)

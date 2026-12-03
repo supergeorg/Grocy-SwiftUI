@@ -33,6 +33,8 @@ struct ChoreRowView: View {
                     Spacer()
                     if chore.isRescheduled == true {
                         Image(systemName: MySymbols.choreRescheduled)
+                            .accessibilityLabel(Text("Rescheduled"))
+                            .help("Rescheduled")
                     }
                     Text(formatDateTimeAsString(nextEstimatedExecutionTime, dateOnly: chore.trackDateOnly, localizationKey: localizationKey) ?? "")
                     Text(getRelativeDateAsText(nextEstimatedExecutionTime, localizationKey: localizationKey) ?? "")

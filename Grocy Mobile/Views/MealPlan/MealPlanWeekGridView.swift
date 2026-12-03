@@ -125,8 +125,9 @@ struct MealPlanWeekGridView: View {
             } label: {
                 Label("Add to meal plan", systemImage: MySymbols.new)
                     .labelStyle(.iconOnly)
-                    // A faint plus without a fill, so the planned entries stand out in a mostly empty week.
-                    .foregroundStyle(.quaternary)
+                    // A faint plus without a fill, so the planned entries stand out in a mostly empty week,
+                    // but still visible enough to find.
+                    .foregroundStyle(.tertiary)
                     .frame(maxWidth: .infinity, minHeight: Sizes.minimumHitTarget)
                     .contentShape(.rect(cornerRadius: Sizes.mealPlanCardCornerRadius))
             }

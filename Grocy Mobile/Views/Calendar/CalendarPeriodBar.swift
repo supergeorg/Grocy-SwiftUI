@@ -10,6 +10,7 @@ import SwiftUI
 /// The previous and next buttons around the shown month, week or day, like the meal plan's period bar. Away from
 /// today, a "Today" capsule grows out of the next button.
 struct CalendarPeriodBar: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var mode: CalendarMode
     var title: String
     var showsToday: Bool
@@ -81,7 +82,7 @@ struct CalendarPeriodBar: View {
             }
             .padding(.horizontal, Spacing.large)
         }
-        .animation(.snappy, value: showsToday)
+        .animation(reduceMotion ? nil : .snappy, value: showsToday)
     }
 }
 

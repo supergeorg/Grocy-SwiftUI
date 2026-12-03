@@ -108,7 +108,7 @@ struct BatteriesView: View {
         batteries.filter { filteredStatus.matches($0, dueSoonDays: dueSoonDays) }
     }
 
-    func count(for status: BatteryStatus) -> Int {
+    func count(for status: BatteryStatus, in batteries: Batteries) -> Int {
         batteries.count(where: { status.matches($0, dueSoonDays: dueSoonDays) })
     }
 
@@ -159,11 +159,13 @@ struct BatteriesView: View {
 
     // The capsules float in a bar above the list (the navigation layer), so their glass isn't drawn inside a list row
     private var filterCapsules: some View {
-        BatteriesFilterActionsView(
+        // One fetch for all counts
+        let batteries = self.batteries
+        return BatteriesFilterActionsView(
             filteredStatus: $filteredStatus,
-            numOverdue: count(for: .overdue),
-            numDueToday: count(for: .dueToday),
-            numDueSoon: count(for: .dueSoon),
+            numOverdue: count(for: .overdue, in: batteries),
+            numDueToday: count(for: .dueToday, in: batteries),
+            numDueSoon: count(for: .dueSoon, in: batteries),
             dueSoonDays: dueSoonDays
         )
     }
@@ -394,7 +396,7 @@ struct BatteriesView: View {
                             }
                         }
                         ToolbarItem(placement: .cancellationAction) {
-                            Button(role: .destructive) {
+                            Button("Clear filter", role: .destructive) {
                                 filteredStatus = .all
                                 showingFilterSheet = false
                             }

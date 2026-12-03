@@ -23,9 +23,15 @@ struct BatteryRowView: View {
                     .font(.headline)
                 if let status {
                     Spacer()
-                    Label(status.title, systemImage: status.icon)
-                        .font(.caption)
-                        .foregroundStyle(status.color)
+                    // Like the other rows: readable text, the status color only on the symbol.
+                    Label {
+                        Text(status.title)
+                            .foregroundStyle(.primary)
+                    } icon: {
+                        Image(systemName: status.icon)
+                            .foregroundStyle(status.color)
+                    }
+                    .font(.caption)
                 }
             }
             if !battery.usedIn.isEmpty {

@@ -37,6 +37,8 @@ struct StockFilterCapsuleView: View {
         }) {
             HStack(spacing: Spacing.xSmall) {
                 Image(systemName: ownFilteredStatus.getIconName())
+                    // Only the symbol in the status color: as text, the lighter colors (yellow) are too faint to read.
+                    .foregroundStyle(color)
                 if isSelected {
                     // Show full text
                     Text(ownFilteredStatus.getDescription(amount: num ?? 0, dueSoonDays: userSettings?.stockDueSoonDays ?? 5))
@@ -48,9 +50,12 @@ struct StockFilterCapsuleView: View {
                         .transition(.blurReplace)
                 }
             }
-            .foregroundStyle(color)
+            .foregroundStyle(.primary)
         }
         .filterCapsuleStyle(tint: backgroundColor)
+        // Without the selected text, the capsule only shows a number, so VoiceOver gets the full description.
+        .accessibilityLabel(Text(ownFilteredStatus.getDescription(amount: num ?? 0, dueSoonDays: userSettings?.stockDueSoonDays ?? 5)))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 

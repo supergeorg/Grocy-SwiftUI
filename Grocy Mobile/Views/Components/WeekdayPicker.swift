@@ -38,6 +38,7 @@ enum Weekday: Int, CaseIterable, Identifiable {
 }
 
 struct WeekdayPicker: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Binding var selection: String?
 
     private var selectedWeekdays: Set<Weekday> {
@@ -68,7 +69,7 @@ struct WeekdayPicker: View {
                     weekday: weekday,
                     isSelected: selectedWeekdays.contains(weekday)
                 ) {
-                    withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                    withAnimation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.7)) {
                         toggleWeekday(weekday)
                     }
                 }
@@ -91,10 +92,11 @@ struct WeekdaySelectButton: View {
         }
         .accessibilityAddTraits(isSelected ? .isSelected : [])
 
+        // Bordered, not glass: these buttons are content in a form row, and glass belongs to the navigation layer.
         if isSelected {
-            button.buttonStyle(.glassProminent)
+            button.buttonStyle(.borderedProminent)
         } else {
-            button.buttonStyle(.glass)
+            button.buttonStyle(.bordered)
         }
     }
 }

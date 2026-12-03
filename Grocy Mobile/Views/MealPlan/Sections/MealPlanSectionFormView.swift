@@ -54,17 +54,13 @@ struct MealPlanSectionFormView: View {
     private var time: Binding<Date> {
         Binding(
             get: {
-                let formatter = DateFormatter()
-                formatter.locale = Locale(identifier: "en_US_POSIX")
-                formatter.dateFormat = Self.timeFormat
+                let formatter = CachedFormatter.fixedFormatDateFormatter(Self.timeFormat)
                 guard let parsed = formatter.date(from: section.timeInfo) else { return Calendar.current.startOfDay(for: Date()) }
                 let components = Calendar.current.dateComponents([.hour, .minute], from: parsed)
                 return Calendar.current.date(bySettingHour: components.hour ?? 0, minute: components.minute ?? 0, second: 0, of: Date()) ?? Date()
             },
             set: { date in
-                let formatter = DateFormatter()
-                formatter.locale = Locale(identifier: "en_US_POSIX")
-                formatter.dateFormat = Self.timeFormat
+                let formatter = CachedFormatter.fixedFormatDateFormatter(Self.timeFormat)
                 section.timeInfo = formatter.string(from: date)
             }
         )

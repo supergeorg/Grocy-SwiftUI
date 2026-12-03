@@ -35,6 +35,9 @@ import SwiftUI
         @State private var selection: Selection = .place(.stock)
         /// One navigation path per tab, so deep links can push a place that isn't a tab.
         @State private var paths: [PhonePlace: NavigationPath] = [:]
+        /// The pushed places, settings and master data lists of each tab, so they come back when the system ended
+        /// the app. Only paths of Codable routes are kept: one with a SwiftData object (a product, …) isn't.
+        @SceneStorage("phoneTabPaths") private var storedPaths: Data = Data()
         @State private var showQuickScan: Bool = false
         /// The search field has the keyboard: it then floats above the keyboard, and Quick Scan moves above it.
         @FocusState private var isSearchFieldFocused: Bool
@@ -46,38 +49,12 @@ import SwiftUI
         @Query private var systemConfigList: [SystemConfig]
         private var systemConfig: SystemConfig? { systemConfigList.first }
 
-        // For the calendar tab's badge (what's due next up).
-        @AppStorage(DueKind.hiddenKindsStorageKey) private var hiddenDueKinds: String = ""
-        @Query(filter: #Predicate<StockElement> { $0.amountAggregated > 0 }) private var stock: Stock
-        @Query private var volatileStockList: [VolatileStock]
-        @Query private var chores: Chores
-        @Query(filter: #Predicate<GrocyTask> { !$0.done }) private var openTasks: GrocyTasks
-        @Query private var batteries: Batteries
-        @Query private var userSettingsList: GrocyUserSettingsList
+        /// The calendar tab's badge, counted by `UrgentDueCounter`. The counter reads stock, chores, tasks and batteries
+        /// itself, so a sync of those updates only the counter, and the tab view only when the count changes.
+        @State private var urgentDueCount: Int = 0
 
         private var visiblePlaces: [PhonePlace] {
             places.filter { $0.isEnabled(in: systemConfig) }
-        }
-
-        /// Expired, overdue and due today; "due soon" doesn't need attention yet.
-        ///
-        /// Counted on every update of the tab bar, so without the meal plan (planned meals aren't urgent) and without
-        /// sorting.
-        private var urgentDueCount: Int {
-            guard places.contains(.calendar) else { return 0 }
-            return DueItem.items(
-                stock: stock,
-                volatileStock: volatileStockList.first,
-                mdProducts: [],
-                chores: chores,
-                tasks: openTasks,
-                batteries: batteries,
-                userSettings: userSettingsList.first,
-                systemConfig: systemConfig,
-                hiddenKinds: DueKind.hiddenKinds(from: hiddenDueKinds),
-                sorted: false
-            )
-            .count(where: { $0.urgency.needsAttention })
         }
 
         var body: some View {
@@ -124,6 +101,11 @@ import SwiftUI
             // become a sidebar, with the same places, so the hierarchy doesn't change when the device opens.
             .tabViewStyle(.sidebarAdaptable)
             .tabBarMinimizeBehavior(.onScrollDown)
+            .background {
+                if places.contains(.calendar) {
+                    UrgentDueCounter(count: $urgentDueCount)
+                }
+            }
             // Selecting the search tab puts the cursor straight into the field.
             .tabViewSearchActivation(.searchTabSelection)
             // Only while the server can't be used: says so on every tab, without covering anything.
@@ -138,6 +120,7 @@ import SwiftUI
                 } else if let first = visiblePlaces.first {
                     selection = .place(first)
                 }
+                restorePaths()
                 openPendingDestination()
             }
             .onChange(of: deepLinkManager.pendingDestination) { _, _ in
@@ -146,6 +129,30 @@ import SwiftUI
             .onChange(of: selection) { _, newSelection in
                 if case .place(let place) = newSelection {
                     storedSelection = place.rawValue
+                }
+            }
+            .onChange(of: paths) { _, newPaths in
+                storePaths(newPaths)
+            }
+        }
+
+        private func storePaths(_ paths: [PhonePlace: NavigationPath]) {
+            let codable = paths.reduce(into: [String: NavigationPath.CodableRepresentation]()) { result, entry in
+                if !entry.value.isEmpty, let representation = entry.value.codable {
+                    result[entry.key.rawValue] = representation
+                }
+            }
+            storedPaths = (try? JSONEncoder().encode(codable)) ?? Data()
+        }
+
+        /// Brings back the stored paths once, when the tab view first appears.
+        private func restorePaths() {
+            guard paths.isEmpty, !storedPaths.isEmpty,
+                let codable = try? JSONDecoder().decode([String: NavigationPath.CodableRepresentation].self, from: storedPaths)
+            else { return }
+            for (rawPlace, representation) in codable {
+                if let place = PhonePlace(rawValue: rawPlace), places.contains(place) {
+                    paths[place] = NavigationPath(representation)
                 }
             }
         }
@@ -240,3 +247,44 @@ import SwiftUI
             .environment(DeepLinkManager())
     }
 #endif
+
+/// Counts what's due next up for the calendar tab's badge: expired, overdue and due today ("due soon" doesn't need
+/// attention yet). Without the meal plan (planned meals aren't urgent) and without sorting.
+private struct UrgentDueCounter: View {
+    @Binding var count: Int
+
+    @AppStorage(DueKind.hiddenKindsStorageKey) private var hiddenDueKinds: String = ""
+    @Query(filter: #Predicate<StockElement> { $0.amountAggregated > 0 }) private var stock: Stock
+    @Query private var volatileStockList: [VolatileStock]
+    @Query private var chores: Chores
+    @Query(filter: #Predicate<GrocyTask> { !$0.done }) private var openTasks: GrocyTasks
+    @Query private var batteries: Batteries
+    @Query private var userSettingsList: GrocyUserSettingsList
+    @Query private var systemConfigList: [SystemConfig]
+
+    private var urgentDueCount: Int {
+        DueItem.items(
+            stock: stock,
+            volatileStock: volatileStockList.first,
+            mdProducts: [],
+            chores: chores,
+            tasks: openTasks,
+            batteries: batteries,
+            userSettings: userSettingsList.first,
+            systemConfig: systemConfigList.first,
+            hiddenKinds: DueKind.hiddenKinds(from: hiddenDueKinds),
+            sorted: false
+        )
+        .count(where: { $0.urgency.needsAttention })
+    }
+
+    var body: some View {
+        Color.clear
+            .accessibilityHidden(true)
+            .onChange(of: urgentDueCount, initial: true) { _, newCount in
+                if count != newCount {
+                    count = newCount
+                }
+            }
+    }
+}

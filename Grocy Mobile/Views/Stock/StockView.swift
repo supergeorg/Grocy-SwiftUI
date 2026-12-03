@@ -570,9 +570,7 @@ struct StockView: View {
             }
             return String(describing: a.key) < String(describing: b.key)
         }
-        let dateFormatter = DateFormatter()
-        dateFormatter.dateStyle = .medium
-        dateFormatter.timeStyle = .none
+        let dateFormatter = CachedFormatter.dateFormatter(dateStyle: .medium)
 
         return sortedGroups.map { groupKey, groupElements in
             let header: Text? = {
@@ -746,7 +744,7 @@ struct StockView: View {
         }
         .overlay {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 {
-                if (stock + missingStock).isEmpty {
+                if stock.isEmpty && missingStock.isEmpty {
                     ContentUnavailableView {
                         Label("Stock is empty.", systemImage: MySymbols.stockOverview)
                     } actions: {
@@ -778,6 +776,7 @@ struct StockView: View {
                 .padding(.vertical, Spacing.small)
         }
         .navigationTitle("Stock overview")
+        .actionFailureAlert()
         .navigationSubtitle(stockSummary)
         .searchable(text: $searchString, prompt: "Search")
         .animation(.default, value: filteredStatus)
@@ -895,11 +894,13 @@ struct StockView: View {
                     .matchedTransitionSource(id: StockInteractionZoom.journalSourceID, in: stockInteractionTransition)
                 #endif
                 #if os(iOS)
-                    ToolbarSpacer(.fixed)
+                    // In the journal's place, so it keeps the journal and the actions apart.
+                    ToolbarSpacer(.fixed, placement: .primaryAction)
                     // The iPhone bar has room for one button here: the four actions share a menu instead of
                     // spilling three of them into an overflow menu.
+                    // Also primary items, after the journal, so the more important actions are at the trailing end.
                     if horizontalSizeClass == .compact {
-                        ToolbarItem {
+                        ToolbarItem(placement: .primaryAction) {
                             Menu {
                                 ForEach(stockActions.reversed(), id: \.self) { interaction in
                                     stockActionButton(interaction)
@@ -911,7 +912,7 @@ struct StockView: View {
                         }
                         .matchedTransitionSource(id: StockInteractionZoom.actionsSourceID, in: stockInteractionTransition)
                     } else {
-                        ToolbarItemGroup {
+                        ToolbarItemGroup(placement: .primaryAction) {
                             ForEach(stockActions, id: \.self) { interaction in
                                 stockActionButton(interaction)
                             }
@@ -962,6 +963,7 @@ struct StockView: View {
                             placement: .cancellationAction,
                             content: {
                                 Button(
+                                    "Clear filter",
                                     role: .destructive,
                                     action: {
                                         filteredLocationID = nil

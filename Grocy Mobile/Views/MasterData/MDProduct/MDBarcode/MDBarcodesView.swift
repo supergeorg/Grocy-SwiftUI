@@ -9,6 +9,7 @@ import SwiftData
 import SwiftUI
 
 struct MDBarcodesView: View {
+    @Environment(\.reportActionFailure) private var reportActionFailure
     @Environment(GrocyViewModel.self) private var grocyVM
     @Environment(\.modelContext) private var modelContext
 
@@ -70,6 +71,7 @@ struct MDBarcodesView: View {
             await updateData()
         } catch {
             GrocyLogger.error("Deleting barcode failed. \(error)")
+            reportActionFailure("Couldn't delete the barcode", error)
         }
     }
 
@@ -112,6 +114,7 @@ struct MDBarcodesView: View {
             }
         }
         .navigationTitle("Barcodes")
+        .actionFailureAlert()
         .task {
             await updateData()
         }

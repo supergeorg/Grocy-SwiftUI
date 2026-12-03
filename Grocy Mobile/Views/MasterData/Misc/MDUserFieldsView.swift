@@ -26,6 +26,7 @@ struct MDUserFieldRowView: View {
 }
 
 struct MDUserFieldsView: View {
+    @Environment(\.reportActionFailure) private var reportActionFailure
     @Environment(GrocyViewModel.self) private var grocyVM
 
     @Environment(\.dismiss) var dismiss
@@ -71,6 +72,7 @@ struct MDUserFieldsView: View {
             await updateData()
         } catch {
             GrocyLogger.error("Deleting userfield failed. \(error)")
+            reportActionFailure("Couldn't delete the userfield", error)
         }
     }
 
@@ -107,6 +109,7 @@ struct MDUserFieldsView: View {
                 #endif
             }
             .navigationTitle("Userfields")
+            .actionFailureAlert()
             .sheet(
                 isPresented: self.$showAddUserField,
                 content: {
@@ -125,7 +128,7 @@ struct MDUserFieldsView: View {
     private var objectsList: some View {
         List {
             ForEach(filteredUserFields) { userField in
-                NavigationLink(destination: MDUserFieldFormView(isNewUserField: false, userField: userField, showAddUserField: .constant(false))) {
+                NavigationLink(destination: MDUserFieldFormView(isNewUserField: false, userField: userField)) {
                     MDUserFieldRowView(userField: userField)
                 }
                 .swipeActions(
@@ -199,7 +202,7 @@ struct MDUserFieldsView: View {
         #if os(macOS)
             .navigationDestination(item: $openedObjectID) { id in
                 if let object = grocyVM.mdUserFields.first(where: { $0.id == id }) {
-                    MDUserFieldFormView(isNewUserField: false, userField: object, showAddUserField: .constant(false))
+                    MDUserFieldFormView(isNewUserField: false, userField: object)
                 }
             }
         #endif

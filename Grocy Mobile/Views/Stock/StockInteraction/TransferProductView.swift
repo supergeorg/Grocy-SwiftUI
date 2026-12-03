@@ -87,8 +87,6 @@ struct TransferProductView: View {
         return QuantityUnitConversionResolver(product: product, conversions: mdQuantityUnitConversions).stockAmount(amount, in: quantityUnitID)
     }
 
-    private let priceFormatter = NumberFormatter()
-
     var isFormValid: Bool {
         (productID != nil) && (amount > 0) && (quantityUnitID != nil) && (locationIDFrom != nil) && (locationIDTo != nil)
             && !(useSpecificStockEntry && stockEntryID == nil) && !(useSpecificStockEntry && amount != 1.0)
@@ -310,7 +308,7 @@ struct TransferProductView: View {
                 )
             }
             if productToTransferID == nil {
-                ToolbarItem(id: "reset", placement: .clearFormAction) {
+                ToolbarItem(id: "reset", placement: .clearFormAction(inSheet: isPopup)) {
                     Button(
                         action: {
                             actionPending = false
@@ -329,10 +327,10 @@ struct TransferProductView: View {
             #if os(macOS)
                 // Apart from the actions, so clearing the form isn't clicked by mistake.
                 if productToTransferID == nil {
-                    ToolbarSpacer(.fixed, placement: .primaryAction)
+                    ToolbarSpacer(.fixed, placement: .formCommitAction(inSheet: isPopup))
                 }
             #endif
-            ToolbarItem(id: "transfer", placement: .primaryAction) {
+            ToolbarItem(id: "transfer", placement: .formCommitAction(inSheet: isPopup)) {
                 Button(
                     role: .confirm,
                     action: {

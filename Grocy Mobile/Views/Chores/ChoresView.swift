@@ -48,6 +48,7 @@ class ChoreInteractionNavigationRouter: JournalWindowPresenting {
 }
 
 struct ChoresView: View {
+    @Environment(\.reportActionFailure) private var reportActionFailure
     @Environment(GrocyViewModel.self) private var grocyVM
     @Environment(\.modelContext) private var modelContext
     @Environment(\.grocyFeatures) private var features
@@ -125,7 +126,9 @@ struct ChoresView: View {
     }
 
     var choreCounts: [ChoreStatus: Int] {
-        Dictionary(
+        // One fetch for all statuses
+        let chores = self.chores
+        return Dictionary(
             uniqueKeysWithValues: ChoreStatus.allCases.map { status in
                 (status, chores.count(where: { matchesFilter($0, for: status) }))
             }
@@ -215,17 +218,19 @@ struct ChoresView: View {
             await self.updateData()
         } catch {
             GrocyLogger.error("Tracking chore failed: \(error)")
+            reportActionFailure("Couldn't track the chore", error)
         }
     }
 
     // The capsules float in a bar above the list (the navigation layer), so their glass isn't drawn inside a list row
     private var filterCapsules: some View {
-        ChoresFilterActionsView(
+        let counts = choreCounts
+        return ChoresFilterActionsView(
             filteredStatus: $filteredStatus,
-            numOverdue: choreCounts[ChoreStatus.overdue],
-            numDueToday: choreCounts[ChoreStatus.dueToday],
-            numDueSoon: choreCounts[ChoreStatus.dueSoon],
-            numAssignedToMe: choreCounts[ChoreStatus.assignedToMe]
+            numOverdue: counts[ChoreStatus.overdue],
+            numDueToday: counts[ChoreStatus.dueToday],
+            numDueSoon: counts[ChoreStatus.dueSoon],
+            numAssignedToMe: counts[ChoreStatus.assignedToMe]
         )
     }
 
@@ -425,6 +430,7 @@ struct ChoresView: View {
         )
         .animation(.default, value: filteredStatus)
         .navigationTitle("Chores overview")
+        .actionFailureAlert()
         .journalWindows(for: choreInteractionRouter)
         .sheet(item: $choreInteractionRouter.presentedInteraction) { interaction in
             NavigationStack {
@@ -500,6 +506,7 @@ struct ChoresView: View {
                             placement: .cancellationAction,
                             content: {
                                 Button(
+                                    "Clear filter",
                                     role: .destructive,
                                     action: {
                                         filteredStatus = .all

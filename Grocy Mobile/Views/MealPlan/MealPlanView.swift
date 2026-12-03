@@ -48,6 +48,7 @@ enum MealPlanPeriod: String, CaseIterable, Identifiable {
 /// whether they're in stock. A week is a list of days in narrow windows (iPhone), a grid of days and sections in wide
 /// ones (iPad, Mac); a day is a list of its sections.
 struct MealPlanView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(GrocyViewModel.self) private var grocyVM
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.locale) private var locale
@@ -215,7 +216,7 @@ struct MealPlanView: View {
     private func move(by value: Int) {
         guard let date = calendar.date(byAdding: period.component, value: value, to: shownDate) else { return }
         moveEdge = value > 0 ? .trailing : .leading
-        withAnimation(.snappy) {
+        withAnimation(reduceMotion ? nil : .snappy) {
             shownDate = date
         }
     }
@@ -223,7 +224,7 @@ struct MealPlanView: View {
     private func showToday() {
         let today = Date()
         moveEdge = today > shownDate ? .trailing : .leading
-        withAnimation(.snappy) {
+        withAnimation(reduceMotion ? nil : .snappy) {
             shownDate = today
         }
     }
@@ -414,6 +415,7 @@ struct MealPlanView: View {
                 .padding(.vertical, Spacing.small)
         }
         .navigationTitle("Meal plan")
+        .actionFailureAlert()
         .toolbar {
             toolbarContent(lookup: lookup)
         }
@@ -653,7 +655,7 @@ struct MealPlanView: View {
         Picker(
             selection: Binding(
                 get: { period },
-                set: { newPeriod in withAnimation(.snappy) { period = newPeriod } }
+                set: { newPeriod in withAnimation(reduceMotion ? nil : .snappy) { period = newPeriod } }
             )
         ) {
             ForEach(MealPlanPeriod.allCases) { period in
@@ -749,7 +751,7 @@ struct MealPlanView: View {
             }
             .padding(.horizontal, Spacing.large)
         }
-        .animation(.snappy, value: showsToday)
+        .animation(reduceMotion ? nil : .snappy, value: showsToday)
         #if os(iOS)
             // The bar is always free of swipe actions, so it turns the period in every layout.
             .contentShape(.rect)
@@ -758,9 +760,9 @@ struct MealPlanView: View {
         // Day and week, without the menu: ⌘1 and ⌘2, as in Calendar.
         .background {
             Group {
-                Button("Day") { withAnimation(.snappy) { period = .day } }
+                Button("Day") { withAnimation(reduceMotion ? nil : .snappy) { period = .day } }
                     .keyboardShortcut("1", modifiers: .command)
-                Button("Week") { withAnimation(.snappy) { period = .week } }
+                Button("Week") { withAnimation(reduceMotion ? nil : .snappy) { period = .week } }
                     .keyboardShortcut("2", modifiers: .command)
             }
             .hidden()

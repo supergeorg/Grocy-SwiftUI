@@ -968,11 +968,7 @@ class GrocyViewModel {
     }
 
     func getFormattedCurrency(amount: Double) -> String {
-        let currencyFormatter = NumberFormatter()
-        currencyFormatter.numberStyle = .currency
-        currencyFormatter.currencyCode = self.systemConfig?.currency
-        currencyFormatter.maximumFractionDigits = 2
-        currencyFormatter.locale = Locale(identifier: localizationKey)
+        let currencyFormatter = CachedFormatter.currencyFormatter(currencyCode: systemConfig?.currency, localizationKey: localizationKey)
         let formattedString = currencyFormatter.string(from: NSNumber(value: amount))
         return formattedString ?? amount.formattedAmount
     }

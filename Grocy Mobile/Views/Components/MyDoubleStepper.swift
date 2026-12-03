@@ -32,22 +32,7 @@ struct MyDoubleStepper: View {
     var currencySymbol: String?
 
     var formatter: NumberFormatter {
-        let autoDecimalSeparator = currencySymbol != nil && userSettings?.stockAutoDecimalSeparatorPrices == true
-        let f = autoDecimalSeparator ? AutoDecimalSeparatorFormatter() : NumberFormatter()
-        f.allowsFloats = true
-        if let currencySymbol = currencySymbol {
-            f.numberStyle = .currency
-            f.isLenient = true
-            f.currencySymbol = currencySymbol
-            f.maximumFractionDigits = userSettings?.stockDecimalPlacesPricesInput ?? 2
-            if autoDecimalSeparator {
-                f.minimumFractionDigits = f.maximumFractionDigits
-            }
-        } else {
-            f.numberStyle = .decimal
-            f.maximumFractionDigits = userSettings?.stockDecimalPlacesAmounts ?? 2
-        }
-        return f
+        amountInputFormatter(currencySymbol: currencySymbol, userSettings: userSettings)
     }
 
     var smallestValidAmount: Double {
@@ -145,22 +130,7 @@ struct MyDoubleStepperOptional: View {
     var currencySymbol: String?
 
     var formatter: NumberFormatter {
-        let autoDecimalSeparator = currencySymbol != nil && userSettings?.stockAutoDecimalSeparatorPrices == true
-        let f = autoDecimalSeparator ? AutoDecimalSeparatorFormatter() : NumberFormatter()
-        f.allowsFloats = true
-        if let currencySymbol = currencySymbol {
-            f.numberStyle = .currency
-            f.isLenient = true
-            f.currencySymbol = currencySymbol
-            f.maximumFractionDigits = userSettings?.stockDecimalPlacesPricesInput ?? 2
-            if autoDecimalSeparator {
-                f.minimumFractionDigits = f.maximumFractionDigits
-            }
-        } else {
-            f.numberStyle = .decimal
-            f.maximumFractionDigits = userSettings?.stockDecimalPlacesAmounts ?? 2
-        }
-        return f
+        amountInputFormatter(currencySymbol: currencySymbol, userSettings: userSettings)
     }
 
     var smallestValidAmount: Double {
@@ -289,5 +259,31 @@ struct MyDoubleStepperOptional: View {
             amountName: "Quantityunit",
             systemImage: MySymbols.name
         )
+    }
+}
+
+/// The formatter of an amount or price field, made once for each combination of settings (forms have several fields,
+/// and a new formatter on every update is expensive).
+func amountInputFormatter(currencySymbol: String?, userSettings: GrocyUserSettings?) -> NumberFormatter {
+    let autoDecimalSeparator = currencySymbol != nil && userSettings?.stockAutoDecimalSeparatorPrices == true
+    let decimalPlaces =
+        currencySymbol != nil ? (userSettings?.stockDecimalPlacesPricesInput ?? 2) : (userSettings?.stockDecimalPlacesAmounts ?? 2)
+    let key = "amountInput.\(currencySymbol ?? "-").\(autoDecimalSeparator).\(decimalPlaces).\(Locale.current.identifier)"
+    return CachedFormatter.cached(key) {
+        let f = autoDecimalSeparator ? AutoDecimalSeparatorFormatter() : NumberFormatter()
+        f.allowsFloats = true
+        if let currencySymbol {
+            f.numberStyle = .currency
+            f.isLenient = true
+            f.currencySymbol = currencySymbol
+            f.maximumFractionDigits = decimalPlaces
+            if autoDecimalSeparator {
+                f.minimumFractionDigits = f.maximumFractionDigits
+            }
+        } else {
+            f.numberStyle = .decimal
+            f.maximumFractionDigits = decimalPlaces
+        }
+        return f
     }
 }

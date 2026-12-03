@@ -20,9 +20,11 @@ struct MyIntStepper: View {
     var systemImage: String?
 
     var formatter: NumberFormatter {
-        let f = NumberFormatter()
-        f.allowsFloats = false
-        return f
+        CachedFormatter.cached("integerInput.\(Locale.current.identifier)") {
+            let f = NumberFormatter()
+            f.allowsFloats = false
+            return f
+        }
     }
 
     var body: some View {
@@ -96,9 +98,11 @@ struct MyIntStepperOptional: View {
     var systemImage: String?
 
     var formatter: NumberFormatter {
-        let f = NumberFormatter()
-        f.allowsFloats = false
-        return f
+        CachedFormatter.cached("integerInput.\(Locale.current.identifier)") {
+            let f = NumberFormatter()
+            f.allowsFloats = false
+            return f
+        }
     }
 
     var body: some View {

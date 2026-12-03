@@ -9,10 +9,10 @@ import SwiftData
 import SwiftUI
 
 struct ChoreTrackingView: View {
-    /// Skipping is the secondary action on iOS. A Mac window shows secondary actions at the left, away from tracking.
-    private static var skipPlacement: ToolbarItemPlacement {
+    /// Skipping is the secondary action on iOS. On the Mac it's next to tracking, apart from it by a spacer.
+    private var skipPlacement: ToolbarItemPlacement {
         #if os(macOS)
-            .primaryAction
+            .formCommitAction(inSheet: isPopup)
         #else
             .secondaryAction
         #endif
@@ -170,7 +170,7 @@ struct ChoreTrackingView: View {
                 )
             }
             if mdChoreID == nil {
-                ToolbarItem(id: "clear", placement: .clearFormAction) {
+                ToolbarItem(id: "clear", placement: .clearFormAction(inSheet: isPopup)) {
                     Button(
                         action: {
                             actionPending = false
@@ -189,11 +189,11 @@ struct ChoreTrackingView: View {
             #if os(macOS)
                 // Apart from the actions, so clearing the form isn't clicked by mistake.
                 if mdChoreID == nil {
-                    ToolbarSpacer(.fixed, placement: .primaryAction)
+                    ToolbarSpacer(.fixed, placement: .formCommitAction(inSheet: isPopup))
                 }
             #endif
             // On the Mac, both at the right like the other forms' actions, skipping before tracking, apart.
-            ToolbarItem(placement: Self.skipPlacement) {
+            ToolbarItem(placement: skipPlacement) {
                 Button(
                     action: {
                         Task {
@@ -213,9 +213,9 @@ struct ChoreTrackingView: View {
                 .keyboardShortcut("s", modifiers: [.command])
             }
             #if os(macOS)
-                ToolbarSpacer(.fixed, placement: .primaryAction)
+                ToolbarSpacer(.fixed, placement: .formCommitAction(inSheet: isPopup))
             #endif
-            ToolbarItem(placement: .primaryAction) {
+            ToolbarItem(placement: .formCommitAction(inSheet: isPopup)) {
                 Button(
                     role: .confirm,
                     action: {

@@ -154,7 +154,7 @@ struct BatteryTrackingView: View {
                 }
             }
             if mdBatteryID == nil {
-                ToolbarItem(id: "clear", placement: .clearFormAction) {
+                ToolbarItem(id: "clear", placement: .clearFormAction(inSheet: isPopup)) {
                     Button {
                         resetForm()
                     } label: {

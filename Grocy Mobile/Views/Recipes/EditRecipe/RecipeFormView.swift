@@ -16,6 +16,7 @@ enum RecipeFormInteraction: Hashable, Identifiable {
 }
 
 struct RecipeFormView: View {
+    @Environment(\.reportActionFailure) private var reportActionFailure
     @Environment(GrocyViewModel.self) private var grocyVM
     @Environment(\.modelContext) private var modelContext
 
@@ -156,6 +157,7 @@ struct RecipeFormView: View {
             await updateData()
         } catch {
             GrocyLogger.error("Deleting recipe nesting failed. \(error)")
+            reportActionFailure("Couldn't delete the included recipe", error)
         }
     }
 
@@ -166,6 +168,7 @@ struct RecipeFormView: View {
             await updateData()
         } catch {
             GrocyLogger.error("Deleting ingredient failed. \(error)")
+            reportActionFailure("Couldn't delete the ingredient", error)
         }
     }
 
@@ -557,6 +560,7 @@ struct RecipeFormView: View {
             self.isFormCorrect = checkFormCorrect()
         }
         .navigationTitle(existingRecipe == nil ? "Create recipe" : "Edit recipe")
+        .actionFailureAlert()
         .sheet(
             isPresented: $showAddRecipeIngredient,
             content: {

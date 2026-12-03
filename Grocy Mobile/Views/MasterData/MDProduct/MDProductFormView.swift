@@ -23,6 +23,7 @@ enum ExternalBarcodeLookupState {
 }
 
 struct MDProductFormView: View {
+    @Environment(\.reportActionFailure) private var reportActionFailure
     @Environment(GrocyViewModel.self) private var grocyVM
 
     @Query(sort: \MDProduct.name, order: .forward) var mdProducts: MDProducts
@@ -165,6 +166,8 @@ struct MDProductFormView: View {
                         await grocyVM.requestData(objects: [.product_barcodes])
                     } catch {
                         GrocyLogger.error("Barcode add failed. \(error)")
+                        // The form closes for the saved product; the screen below says what's missing.
+                        reportActionFailure("The product was saved, but its barcode couldn't be added", error)
                     }
                 }
                 GrocyLogger.info("Product \(product.name) successful.")
@@ -427,6 +430,7 @@ struct MDProductFormView: View {
                                     }
                                     if let imageURL = foundExternalBarcode.imageURL {
                                         AsyncImage(url: URL(string: imageURL))
+                                            .accessibilityLabel(Text("Picture of \(foundExternalBarcode.name)"))
                                     }
                                 },
                                 label: {
@@ -589,6 +593,8 @@ struct MDProductFormView: View {
             }
 
             .navigationTitle(existingProduct == nil ? "Create product" : "Edit product")
+            // The picture section reports failures here, also in the create sheet.
+            .actionFailureAlert()
             .toolbar(content: {
                 if existingProduct == nil {
                     ToolbarItem(

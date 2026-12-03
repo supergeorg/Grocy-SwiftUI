@@ -84,6 +84,8 @@ struct TableItemGroup<Item: Identifiable>: Identifiable {
         var dateOnly: Bool = true
         /// Shown before the date, like the rescheduled icon of a chore.
         var systemImage: String?
+        /// What the icon means, for VoiceOver.
+        var imageLabel: LocalizedStringKey?
 
         var body: some View {
             if let date {
@@ -91,6 +93,8 @@ struct TableItemGroup<Item: Identifiable>: Identifiable {
                     if let systemImage {
                         Image(systemName: systemImage)
                             .foregroundStyle(.secondary)
+                            .accessibilityLabel(imageLabel.map { Text($0) } ?? Text(""))
+                            .accessibilityHidden(imageLabel == nil)
                     }
                     Text(formatDateTimeAsString(date, dateOnly: dateOnly, localizationKey: localizationKey) ?? "")
                         // The date is cut last, after the relative date.

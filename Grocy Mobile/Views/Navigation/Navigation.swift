@@ -7,7 +7,8 @@
 
 import SwiftUI
 
-enum NavigationItem: Hashable {
+/// A String raw value, so the sidebar selection can be stored for the scene.
+enum NavigationItem: String, Hashable {
     case quickScan
     case stockOverview
     case shoppingList

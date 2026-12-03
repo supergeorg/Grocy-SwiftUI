@@ -44,7 +44,15 @@ struct GrocyUserInfoView: View {
                     }
                 }
             } else {
-                Text("Unknown")
+                ContentUnavailableView {
+                    Label("Unknown user", systemImage: MySymbols.user)
+                } description: {
+                    Text("The user couldn't be loaded from the server.")
+                } actions: {
+                    Button("Try again", systemImage: MySymbols.reload) {
+                        Task { await grocyVM.requestData(additionalObjects: [.current_user]) }
+                    }
+                }
             }
         }
         .formStyle(.grouped)

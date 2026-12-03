@@ -18,6 +18,7 @@ enum StockJournalSortOption: Hashable, Sendable {
 }
 
 struct StockJournalView: View {
+    @Environment(\.reportActionFailure) private var reportActionFailure
     @Environment(GrocyViewModel.self) private var grocyVM
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) var dismiss
@@ -162,9 +163,10 @@ struct StockJournalView: View {
     var stockJournalSorted: StockJournal {
         switch sortOption {
         case .byProductName:
+            let names = Dictionary(mdProducts.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
             return stockJournal.sorted { fir, sec in
-                let firstName = mdProducts.first(where: { $0.id == fir.productID })?.name ?? ""
-                let secName = mdProducts.first(where: { $0.id == sec.productID })?.name ?? ""
+                let firstName = names[fir.productID] ?? ""
+                let secName = names[sec.productID] ?? ""
                 return sortOrder == .forward
                     ? firstName < secName
                     : firstName > secName
@@ -182,17 +184,19 @@ struct StockJournalView: View {
                 sortOrder == .forward ? $0.transactionTypeRaw < $1.transactionTypeRaw : $0.transactionTypeRaw > $1.transactionTypeRaw
             }
         case .byLocationName:
+            let names = Dictionary(mdLocations.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
             return stockJournal.sorted { fir, sec in
-                let firstName = mdLocations.first(where: { $0.id == fir.locationID })?.name ?? ""
-                let secName = mdLocations.first(where: { $0.id == sec.locationID })?.name ?? ""
+                let firstName = names[fir.locationID] ?? ""
+                let secName = names[sec.locationID] ?? ""
                 return sortOrder == .forward
                     ? firstName < secName
                     : firstName > secName
             }
         case .byUserName:
+            let names = Dictionary(grocyUsers.map { ($0.id, $0.displayName) }, uniquingKeysWith: { first, _ in first })
             return stockJournal.sorted { fir, sec in
-                let firstName = grocyUsers.first(where: { $0.id == fir.userID })?.displayName ?? ""
-                let secName = grocyUsers.first(where: { $0.id == sec.userID })?.displayName ?? ""
+                let firstName = names[fir.userID] ?? ""
+                let secName = names[sec.userID] ?? ""
                 return sortOrder == .forward
                     ? firstName < secName
                     : firstName > secName
@@ -214,21 +218,26 @@ struct StockJournalView: View {
             await grocyVM.requestData(objects: [.stock_log])
         } catch {
             GrocyLogger.error("Undo transaction failed. \(error)")
+            reportActionFailure("Couldn't undo", error)
         }
     }
 
     private var journalList: some View {
-        List {
+        let productsByID = Dictionary(mdProducts.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let locationsByID = Dictionary(mdLocations.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let quantityUnitsByID = Dictionary(mdQuantityUnits.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let usersByID = Dictionary(grocyUsers.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return List {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count > 0 {
                 ServerProblemView()
             }
             ForEach(stockJournalSorted, id: \.id) { (journalEntry: StockJournalEntry) in
                 StockJournalRowView(
                     journalEntry: journalEntry,
-                    product: mdProducts.first(where: { $0.id == journalEntry.productID }),
-                    location: mdLocations.first(where: { $0.id == journalEntry.locationID }),
-                    quantityUnit: mdQuantityUnits.first(where: { $0.id == mdProducts.first(where: { $0.id == journalEntry.productID })?.quIDStock }),
-                    grocyUser: grocyUsers.first(where: { $0.id == journalEntry.userID })
+                    product: productsByID[journalEntry.productID],
+                    location: locationsByID[journalEntry.locationID],
+                    quantityUnit: productsByID[journalEntry.productID].flatMap { quantityUnitsByID[$0.quIDStock] },
+                    grocyUser: usersByID[journalEntry.userID]
                 )
                 .swipeActions(
                     edge: .leading,
@@ -315,6 +324,7 @@ struct StockJournalView: View {
             }
         }
         .navigationTitle("Stock journal")
+        .actionFailureAlert()
         .toolbar {
             if isPopup {
                 ToolbarItem(
@@ -394,6 +404,7 @@ struct StockJournalView: View {
                         placement: .cancellationAction,
                         content: {
                             Button(
+                                "Clear filter",
                                 role: .destructive,
                                 action: {
                                     filteredProductID = nil

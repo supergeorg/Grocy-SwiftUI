@@ -9,6 +9,7 @@ import SwiftData
 import SwiftUI
 
 struct StockTableRowActionsView: View {
+    @Environment(\.reportActionFailure) private var reportActionFailure
     @Environment(GrocyViewModel.self) private var grocyVM
     @Environment(\.grocyFeatures) private var features
 
@@ -44,6 +45,7 @@ struct StockTableRowActionsView: View {
             await grocyVM.requestData(additionalObjects: [.stock])
         } catch {
             GrocyLogger.error("Consume \(stockElement.product?.quickConsumeAmount ?? 1.0) item failed. \(error)")
+            reportActionFailure("Couldn't consume", error)
         }
     }
 
@@ -66,6 +68,7 @@ struct StockTableRowActionsView: View {
             await grocyVM.requestData(additionalObjects: [.stock])
         } catch {
             GrocyLogger.error("Consume all items failed. \(error)")
+            reportActionFailure("Couldn't consume", error)
         }
     }
 
@@ -93,6 +96,7 @@ struct StockTableRowActionsView: View {
             await grocyVM.requestData(additionalObjects: [.stock])
         } catch {
             GrocyLogger.error("Open \(quickOpenAmount) item failed. \(error)")
+            reportActionFailure("Couldn't open", error)
         }
     }
 

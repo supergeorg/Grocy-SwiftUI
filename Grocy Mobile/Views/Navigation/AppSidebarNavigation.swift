@@ -5,6 +5,7 @@
 //  Created by Georg Meissner on 12.11.20.
 //
 
+import SwiftData
 import SwiftUI
 
 struct AppSidebarNavigation: View {
@@ -14,8 +15,15 @@ struct AppSidebarNavigation: View {
         @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     #endif
 
-    /// The stock overview at launch, which the detail shows without a selection too, so the sidebar marks it.
+    /// The stock overview at first launch, which the detail shows without a selection too, so the sidebar marks it.
     @State private var selection: NavigationItem? = .stockOverview
+    /// The selection of this window, kept when the system ends the app.
+    @SceneStorage("sidebarSelection") private var storedSelection: String = NavigationItem.stockOverview.rawValue
+    /// The screens pushed onto the selected place, so a deep link to the place that's already selected shows the place
+    /// itself, not what was pushed on it.
+    @State private var detailPath = NavigationPath()
+
+    @Query private var systemConfigList: [SystemConfig]
 
     var body: some View {
         NavigationSplitView(
@@ -25,7 +33,7 @@ struct AppSidebarNavigation: View {
                     .serverStatusBar(isShown: grocyVM.connectionProblem != nil)
             },
             detail: {
-                NavigationStack {
+                NavigationStack(path: $detailPath) {
                     Navigation(selection: $selection)
                 }
                 #if os(iOS)
@@ -35,7 +43,14 @@ struct AppSidebarNavigation: View {
             }
         )
         .onAppear {
+            if let restored = NavigationItem(rawValue: storedSelection) {
+                selection = restored
+            }
             openPendingDestination()
+        }
+        .onChange(of: selection) { _, newSelection in
+            detailPath = NavigationPath()
+            storedSelection = (newSelection ?? .stockOverview).rawValue
         }
         .onChange(of: deepLinkManager.pendingDestination) { _, _ in
             openPendingDestination()
@@ -44,6 +59,10 @@ struct AppSidebarNavigation: View {
 
     private func openPendingDestination() {
         guard let destination = deepLinkManager.pendingDestination else { return }
+        defer { deepLinkManager.pendingDestination = nil }
+        // A place the server turned off isn't in the sidebar, so the link keeps the current place.
+        guard destination.place.isEnabled(in: systemConfigList.first) else { return }
+        detailPath = NavigationPath()
         switch destination {
         case .stock:
             selection = .stockOverview
@@ -56,7 +75,6 @@ struct AppSidebarNavigation: View {
         case .calendar:
             selection = .calendar
         }
-        deepLinkManager.pendingDestination = nil
     }
 }
 

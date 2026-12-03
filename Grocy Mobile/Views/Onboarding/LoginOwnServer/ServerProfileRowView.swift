@@ -12,6 +12,10 @@ struct ServerProfileRowView: View {
 
     let profile: ServerProfile
 
+    @Environment(\.displayScale) private var displayScale
+    /// Decoded once (and at the avatar's size), not on every update of the row.
+    @State private var picture: CGImage?
+
     var isActive: Bool {
         return profile.id == selectedServerProfileID
     }
@@ -24,29 +28,18 @@ struct ServerProfileRowView: View {
                         .font(profile.name.isEmpty ? .title2 : .largeTitle)
                     if profile.useHassIngress {
                         Image(systemName: MySymbols.homeAssistant)
+                            .accessibilityLabel(Text(verbatim: "Home Assistant"))
                             .foregroundStyle(.tint)
                     }
                 }
                 if !profile.userName.isEmpty || !profile.displayName.isEmpty || profile.profilePicture != nil {
                     HStack(alignment: .center) {
-                        if let profilePicture = profile.profilePicture {
-                            #if os(iOS)
-                                if let image = UIImage(data: profilePicture) {
-                                    Image(uiImage: image)
-                                        .resizable()
-                                        .scaledToFill()
-                                        .frame(width: Sizes.avatar, height: Sizes.avatar)
-                                        .clipShape(.circle)
-                                }
-                            #elseif os(macOS)
-                                if let image = NSImage(data: profilePicture) {
-                                    Image(nsImage: image)
-                                        .resizable()
-                                        .scaledToFill()
-                                        .frame(width: Sizes.avatar, height: Sizes.avatar)
-                                        .clipShape(.circle)
-                                }
-                            #endif
+                        if let picture {
+                            Image(decorative: picture, scale: displayScale)
+                                .resizable()
+                                .scaledToFill()
+                                .frame(width: Sizes.avatar, height: Sizes.avatar)
+                                .clipShape(.circle)
                         }
                         Text(profile.displayName)
                             .font(.subheadline)
@@ -64,6 +57,13 @@ struct ServerProfileRowView: View {
             Spacer()
             Image(systemName: isActive ? "checkmark.circle.fill" : "circle")
                 .foregroundStyle(isActive ? .green : .primary)
+                // The row says whether it's the active profile.
+                .accessibilityHidden(true)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isActive ? .isSelected : [])
+        .task(id: profile.profilePicture) {
+            picture = profile.profilePicture.flatMap { PictureCache.downsampledImage(from: $0, maxPixelSize: Int(Sizes.avatar * displayScale)) }
         }
     }
 }

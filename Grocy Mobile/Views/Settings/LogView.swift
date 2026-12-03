@@ -53,15 +53,18 @@ struct LogView: View {
             if isLoadingLog {
                 ProgressView()
                     .progressViewStyle(.circular)
-            } else if grocyVM.logEntries.isEmpty {
-                Text("No log entry found.")
             }
-            ForEach(grocyVM.logEntries.reversed(), id: \.self) { logEntry in
+            ForEach(grocyVM.logEntries.reversed(), id: \.logRowID) { logEntry in
                 VStack(alignment: .leading) {
                     Text(formatDateAsString(logEntry.date, showTime: true, localizationKey: localizationKey) ?? "")
                         .font(.caption)
                     Text(logEntry.composedMessage)
                 }
+            }
+        }
+        .overlay {
+            if !isLoadingLog && grocyVM.logEntries.isEmpty {
+                ContentUnavailableView("No log entry found.", systemImage: MySymbols.logFile)
             }
         }
         .navigationTitle("App log")
@@ -111,5 +114,12 @@ struct LogView: View {
 #Preview(traits: .previewData) {
     NavigationStack {
         LogView()
+    }
+}
+
+extension OSLogEntryLog {
+    /// The same for an entry after the log is read again (each read makes new objects), so rows aren't rebuilt.
+    fileprivate var logRowID: String {
+        "\(date.timeIntervalSince1970)-\(category)-\(composedMessage)"
     }
 }

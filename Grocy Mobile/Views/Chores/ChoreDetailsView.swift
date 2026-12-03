@@ -35,10 +35,13 @@ struct ChoreDetailsView: View {
 
     var formattedDate: String? {
         if let averageExecutionFrequencyHours = choreDetails?.averageExecutionFrequencyHours {
-            let formatter = DateComponentsFormatter()
-            formatter.allowedUnits = [.year, .month, .weekOfMonth, .day, .hour]
-            formatter.unitsStyle = .full
-            formatter.maximumUnitCount = 1
+            let formatter: DateComponentsFormatter = CachedFormatter.cached("choreFrequency") {
+                let formatter = DateComponentsFormatter()
+                formatter.allowedUnits = [.year, .month, .weekOfMonth, .day, .hour]
+                formatter.unitsStyle = .full
+                formatter.maximumUnitCount = 1
+                return formatter
+            }
             let timeInSeconds = averageExecutionFrequencyHours * 3600
             return formatter.string(from: timeInSeconds)
         } else {

@@ -11,6 +11,8 @@ import SwiftUI
 enum ZoomTransitionID {
     /// The create button (plus) of a list, which opens the form for a new object.
     static let add = "add"
+    /// The import button of the recipes, which opens the recipe import.
+    static let importRecipe = "importRecipe"
 }
 
 #if os(iOS)

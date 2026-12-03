@@ -45,7 +45,10 @@ struct AppTabNavigation: View {
     @Environment(GrocyViewModel.self) private var grocyVM
     @Environment(\.horizontalSizeClass) var horizontalSizeClass
 
-    @AppStorage("tabSelection") private var tabSelection: TabNavigationItem = .stockOverview
+    /// Per window (scene): on iPad, each window keeps its own tab.
+    @SceneStorage("tabSelection") private var tabSelection: TabNavigationItem = .stockOverview
+    /// The paths of the tabs a deep link opens, so the link shows the place itself, not a page pushed on it.
+    @State private var paths: [TabNavigationItem: NavigationPath] = [:]
     @AppStorage("appTabCustomization") private var appTabCustomization: TabViewCustomization
 
     @AppStorage("enableQuickScan") var enableQuickScan: Bool = true
@@ -75,7 +78,7 @@ struct AppTabNavigation: View {
             .hidden(!enableQuickScan)
 
             Tab("Stock overview", systemImage: MySymbols.stockOverview, value: TabNavigationItem.stockOverview) {
-                NavigationStack {
+                NavigationStack(path: path(for: .stockOverview)) {
                     StockView()
                 }
             }
@@ -83,7 +86,7 @@ struct AppTabNavigation: View {
             .hidden(systemConfig?.featureFlagStock == false || !enableStockOverview)
 
             Tab("Shopping list", systemImage: MySymbols.shoppingList, value: TabNavigationItem.shoppingList) {
-                NavigationStack {
+                NavigationStack(path: path(for: .shoppingList)) {
                     ShoppingListView()
                 }
             }
@@ -113,7 +116,7 @@ struct AppTabNavigation: View {
                 #endif
 
                 Tab("Chores overview", systemImage: MySymbols.chores, value: TabNavigationItem.chores) {
-                    NavigationStack {
+                    NavigationStack(path: path(for: .chores)) {
                         ChoresView()
                     }
                 }
@@ -121,7 +124,7 @@ struct AppTabNavigation: View {
                 .hidden(systemConfig?.featureFlagChores == false || !enableChores)
 
                 Tab("Tasks", systemImage: MySymbols.tasks, value: TabNavigationItem.tasks) {
-                    NavigationStack {
+                    NavigationStack(path: path(for: .tasks)) {
                         TasksView()
                     }
                 }
@@ -154,7 +157,7 @@ struct AppTabNavigation: View {
                 // The calendar, with everything due next up, after equipment as in the Grocy web app.
                 // Its customization ID is kept from when it was the due tab, so the tab stays where people put it.
                 Tab("Calendar", systemImage: MySymbols.calendar, value: TabNavigationItem.calendar) {
-                    NavigationStack {
+                    NavigationStack(path: path(for: .calendar)) {
                         CalendarView()
                     }
                 }
@@ -315,6 +318,7 @@ struct AppTabNavigation: View {
             Image("grocy-logo")
                 .resizable()
                 .scaledToFit()
+                .accessibilityLabel(Text(verbatim: "Grocy"))
         })
         #if os(iOS)
             .tabBarMinimizeBehavior(.onScrollDown)
@@ -332,21 +336,40 @@ struct AppTabNavigation: View {
         }
     }
 
+    private func path(for tab: TabNavigationItem) -> Binding<NavigationPath> {
+        Binding(
+            get: { paths[tab] ?? NavigationPath() },
+            set: { paths[tab] = $0 }
+        )
+    }
+
+    /// Whether the tab of a deep link is shown: the server or the settings can hide it.
+    private func isVisible(_ destination: DeepLinkDestination) -> Bool {
+        guard destination.place.isEnabled(in: systemConfig) else { return false }
+        switch destination {
+        case .stock: return enableStockOverview
+        case .shoppingList: return enableShoppingList
+        case .chores: return enableChores
+        case .tasks: return enableTasks
+        case .calendar: return true
+        }
+    }
+
     private func openPendingDestination() {
         guard let destination = deepLinkManager.pendingDestination else { return }
-        switch destination {
-        case .stock:
-            tabSelection = .stockOverview
-        case .shoppingList:
-            tabSelection = .shoppingList
-        case .chores:
-            tabSelection = .chores
-        case .tasks:
-            tabSelection = .tasks
-        case .calendar:
-            tabSelection = .calendar
-        }
-        deepLinkManager.pendingDestination = nil
+        defer { deepLinkManager.pendingDestination = nil }
+        // A hidden tab can't be selected, so the link keeps the current tab.
+        guard isVisible(destination) else { return }
+        let tab: TabNavigationItem =
+            switch destination {
+            case .stock: .stockOverview
+            case .shoppingList: .shoppingList
+            case .chores: .chores
+            case .tasks: .tasks
+            case .calendar: .calendar
+            }
+        paths[tab] = NavigationPath()
+        tabSelection = tab
     }
 }
 

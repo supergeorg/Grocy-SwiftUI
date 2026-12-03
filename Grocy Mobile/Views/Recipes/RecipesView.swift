@@ -107,12 +107,16 @@ struct RecipesView: View {
         await grocyVM.requestData(objects: dataToUpdate, additionalObjects: additionalDataToUpdate)
     }
 
-    private func getFilteredRecipes(for status: RecipeStatus) -> Recipes {
+    private var fulfilmentsByRecipeID: [Int: RecipeFulfilment] {
+        Dictionary(recipeFulfilments.map { ($0.recipeID, $0) }, uniquingKeysWith: { first, _ in first })
+    }
+
+    private func getFilteredRecipes(for status: RecipeStatus, fulfilments: [Int: RecipeFulfilment]) -> Recipes {
         recipes
             .filter({ $0.type == .normal })
             .filter({ searchString.isEmpty ? true : $0.name.localizedCaseInsensitiveContains(searchString) })
             .filter({ recipe in
-                let fulfillment = recipeFulfilments.first(where: { $0.recipeID == recipe.id })
+                let fulfillment = fulfilments[recipe.id]
 
                 switch status {
                 case .all:
@@ -128,7 +132,11 @@ struct RecipesView: View {
     }
 
     var filteredRecipes: Recipes {
-        let filtered = getFilteredRecipes(for: filteredStatus)
+        filteredRecipes(fulfilments: fulfilmentsByRecipeID)
+    }
+
+    private func filteredRecipes(fulfilments: [Int: RecipeFulfilment]) -> Recipes {
+        let filtered = getFilteredRecipes(for: filteredStatus, fulfilments: fulfilments)
 
         switch sortOption {
         case .name:
@@ -139,32 +147,22 @@ struct RecipesView: View {
             }
         case .dueScore:
             return filtered.sorted { recipe1, recipe2 in
-                let fulfillment1 = recipeFulfilments.first(where: { $0.recipeID == recipe1.id })?.dueScore ?? 0
-                let fulfillment2 = recipeFulfilments.first(where: { $0.recipeID == recipe2.id })?.dueScore ?? 0
+                let fulfillment1 = fulfilments[recipe1.id]?.dueScore ?? 0
+                let fulfillment2 = fulfilments[recipe2.id]?.dueScore ?? 0
                 let result = fulfillment1 < fulfillment2
                 return sortOrder == .forward ? result : !result
             }
         }
     }
 
-    private func getRecipeCount(for status: RecipeStatus) -> Int {
-        getFilteredRecipes(for: status).count
-    }
-
-    var enoughInStockCount: Int {
-        getRecipeCount(for: .enoughInStock)
-    }
-
-    var alreadyOnShoppingListCount: Int {
-        getRecipeCount(for: .alreadyOnShoppingList)
-    }
-
-    var notEnoughInStockCount: Int {
-        getRecipeCount(for: .notEnoughInStock)
-    }
-
-    private func fulfillment(for recipe: Recipe) -> RecipeFulfilment? {
-        recipeFulfilments.first(where: { $0.recipeID == recipe.id })
+    /// The number of recipes for each status, with one lookup table for all of them.
+    private var recipeCounts: [RecipeStatus: Int] {
+        let fulfilments = fulfilmentsByRecipeID
+        return Dictionary(
+            uniqueKeysWithValues: [RecipeStatus.enoughInStock, .alreadyOnShoppingList, .notEnoughInStock].map { status in
+                (status, getFilteredRecipes(for: status, fulfilments: fulfilments).count)
+            }
+        )
     }
 
     /// As many columns as fit, but at least two.
@@ -177,8 +175,9 @@ struct RecipesView: View {
     #if os(macOS)
         /// The recipes as a table (experimental), with the same filters and search as the list.
         private var recipesTable: some View {
-            RecipesTableView(
-                items: filteredRecipes.map { RecipesTableItem(recipe: $0, fulfillment: fulfillment(for: $0)) },
+            let fulfilments = fulfilmentsByRecipeID
+            return RecipesTableView(
+                items: filteredRecipes(fulfilments: fulfilments).map { RecipesTableItem(recipe: $0, fulfillment: fulfilments[$0.id]) },
                 sortOption: $sortOption,
                 sortOrder: sortOrder,
                 setSortOrder: setSortOrder,
@@ -193,6 +192,8 @@ struct RecipesView: View {
 
     @ViewBuilder
     private var recipesContent: some View {
+        let fulfilments = fulfilmentsByRecipeID
+        let filteredRecipes = filteredRecipes(fulfilments: fulfilments)
         switch layout {
         case .table:
             #if os(macOS)
@@ -208,7 +209,7 @@ struct RecipesView: View {
                     NavigationLink(value: RecipeInteraction.showRecipe(recipe: recipe)) {
                         RecipeRowView(
                             recipe: recipe,
-                            fulfillment: fulfillment(for: recipe),
+                            fulfillment: fulfilments[recipe.id],
                             userfields: rowUserfields.rowValues(fields: userfieldFields, objectID: recipe.id)
                         )
                     }
@@ -221,7 +222,7 @@ struct RecipesView: View {
                 LazyVGrid(columns: galleryColumns, spacing: Spacing.medium) {
                     ForEach(filteredRecipes, id: \.id) { recipe in
                         NavigationLink(value: RecipeInteraction.showRecipe(recipe: recipe)) {
-                            RecipeCardView(recipe: recipe, fulfillment: fulfillment(for: recipe))
+                            RecipeCardView(recipe: recipe, fulfillment: fulfilments[recipe.id])
                         }
                         .buttonStyle(.plain)
                         .contextMenu { RecipeMenuEntriesView(recipe: recipe) }
@@ -245,10 +246,34 @@ struct RecipesView: View {
     var body: some View {
         recipesContent
             .overlay {
-                if recipes.filter({ $0.type == .normal }).isEmpty {
-                    ContentUnavailableView("No recipe defined. Please create one.", systemImage: MySymbols.recipe)
+                if !grocyVM.failedToLoadObjects.isDisjoint(with: dataToUpdate)
+                    || !grocyVM.failedToLoadAdditionalObjects.isDisjoint(with: additionalDataToUpdate)
+                {
+                    // A failed load isn't "no recipes".
+                    ServerProblemView()
+                } else if !recipes.contains(where: { $0.type == .normal }) {
+                    ContentUnavailableView {
+                        Label("No recipe defined. Please create one.", systemImage: MySymbols.recipe)
+                    } actions: {
+                        Button("Create recipe") {
+                            showAddRecipe = true
+                        }
+                    }
                 } else if filteredRecipes.isEmpty {
-                    ContentUnavailableView.search
+                    if filteredStatus != .all {
+                        // Say that the filter hides recipes, so a recipe that exists isn't taken for missing.
+                        ContentUnavailableView {
+                            Label("No recipes", systemImage: MySymbols.filter)
+                        } description: {
+                            Text("No recipe matches the filter.")
+                        } actions: {
+                            Button("Clear filter") {
+                                filteredStatus = .all
+                            }
+                        }
+                    } else {
+                        ContentUnavailableView.search
+                    }
                 }
             }
             .refreshable(action: {
@@ -256,15 +281,17 @@ struct RecipesView: View {
             })
             // The capsules float in a bar above the recipes (the navigation layer), as in the other overviews
             .floatingTopBar {
+                let counts = recipeCounts
                 RecipeFilterActionsView(
                     filteredStatus: $filteredStatus,
-                    enoughInStockCount: enoughInStockCount,
-                    alreadyOnShoppingListCount: alreadyOnShoppingListCount,
-                    notEnoughInStockCount: notEnoughInStockCount
+                    enoughInStockCount: counts[.enoughInStock] ?? 0,
+                    alreadyOnShoppingListCount: counts[.alreadyOnShoppingList] ?? 0,
+                    notEnoughInStockCount: counts[.notEnoughInStock] ?? 0
                 )
                 .padding(.vertical, Spacing.small)
             }
             .navigationTitle("Recipes")
+            .actionFailureAlert()
             .recipeActions(router: recipeActionsRouter)
             .sheet(isPresented: $showAddRecipe) {
                 NavigationStack {
@@ -281,6 +308,9 @@ struct RecipesView: View {
                     RecipeImportView()
                 }
                 .presentationSizing(.form)
+                #if os(iOS)
+                    .navigationTransition(.zoom(sourceID: ZoomTransitionID.importRecipe, in: addTransition))
+                #endif
             }
             .task {
                 await updateData()
@@ -314,6 +344,9 @@ struct RecipesView: View {
                         )
                     }
                 )
+                #if os(iOS)
+                    .matchedTransitionSource(id: ZoomTransitionID.importRecipe, in: addTransition)
+                #endif
                 ToolbarItem(
                     placement: .primaryAction,
                     content: {

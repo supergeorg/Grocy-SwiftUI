@@ -192,9 +192,12 @@ struct RecipeView: View {
             Section {
                 Color.clear
                     .frame(maxWidth: .infinity)
-                    .frame(height: Sizes.recipeHeaderPictureMaxHeight)
+                    // At most a share of the visible height, so it doesn't fill the screen in landscape.
+                    .containerRelativeFrame(.vertical) { height, _ in
+                        min(height * Sizes.recipeHeaderPictureViewportShare, Sizes.recipeHeaderPictureMaxHeight)
+                    }
                     .overlay {
-                        PictureView(pictureFileName: pictureFileName, pictureType: .recipePictures)
+                        PictureView(pictureFileName: pictureFileName, pictureType: .recipePictures, maxPointSize: Sizes.pictureLargeMaxSize)
                             .scaledToFill()
                     }
                     #if os(macOS)
@@ -293,6 +296,7 @@ struct RecipeView: View {
     var body: some View {
         container
             .navigationTitle(recipe.name)
+            .actionFailureAlert()
             #if os(iOS)
                 .navigationBarTitleDisplayMode(.large)
             #endif

@@ -368,12 +368,17 @@ struct PurchaseProductView: View {
                         MyToggle(isOn: $productDoesntSpoil, description: "Never overdue", descriptionInfo: nil, icon: MySymbols.doesntSpoil)
 
                         if let nextDueDate = earlierNextDueDateInStock {
-                            Label(
-                                "The due date is earlier than the next due date in stock (\(nextDueDate.formatted(date: .abbreviated, time: .omitted))).",
-                                systemImage: MySymbols.warning
-                            )
+                            Label {
+                                Text(
+                                    "The due date is earlier than the next due date in stock (\(nextDueDate.formatted(date: .abbreviated, time: .omitted)))."
+                                )
+                                // Yellow text is too faint to read; the symbol carries the warning color.
+                                .foregroundStyle(.secondary)
+                            } icon: {
+                                Image(systemName: MySymbols.warning)
+                                    .foregroundStyle(Color(.GrocyColors.grocyYellow))
+                            }
                             .font(.caption)
-                            .foregroundStyle(Color(.GrocyColors.grocyYellow))
                         }
                     }
                 }
@@ -483,7 +488,7 @@ struct PurchaseProductView: View {
                 )
             }
             if productToPurchaseID == nil {
-                ToolbarItem(id: "clear", placement: .clearFormAction) {
+                ToolbarItem(id: "clear", placement: .clearFormAction(inSheet: isPopup)) {
                     if !quickScan {
                         Button(
                             action: {
@@ -504,10 +509,10 @@ struct PurchaseProductView: View {
             #if os(macOS)
                 // Apart from the actions, so clearing the form isn't clicked by mistake.
                 if productToPurchaseID == nil {
-                    ToolbarSpacer(.fixed, placement: .primaryAction)
+                    ToolbarSpacer(.fixed, placement: .formCommitAction(inSheet: isPopup))
                 }
             #endif
-            ToolbarItem(placement: .primaryAction) {
+            ToolbarItem(placement: .formCommitAction(inSheet: isPopup)) {
                 Button(
                     role: .confirm,
                     action: {

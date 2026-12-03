@@ -47,7 +47,8 @@ struct MDUserFieldFormView: View {
     var isNewUserField: Bool
     var userField: MDUserField?
 
-    @Binding var showAddUserField: Bool
+    /// Closes the Mac sheet of a new one; an edited one is closed by its screen.
+    var showAddUserField: Binding<Bool>? = nil
 
     @State private var isNameCorrect: Bool = true
     /// Grocy only accepts letters and numbers, and a name once per entity.
@@ -86,7 +87,7 @@ struct MDUserFieldFormView: View {
             self.dismiss()
         #elseif os(macOS)
             if isNewUserField {
-                showAddUserField = false
+                showAddUserField?.wrappedValue = false
             }
         #endif
     }
@@ -308,8 +309,7 @@ struct MDUserFieldFormView: View {
                 caption: "Brand",
                 type: UserFieldType.textSingleLine.rawValue,
                 showAsColumnInTables: true
-            ),
-            showAddUserField: .constant(false)
+            )
         )
     }
 }

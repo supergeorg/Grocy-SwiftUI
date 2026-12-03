@@ -91,18 +91,30 @@ extension View {
     /// Shows the server status in a glass capsule below the content while there's a connection problem,
     /// for the sidebar navigation (iPad, iPhone and Mac), which has no tab bar.
     func serverStatusBar(isShown: Bool) -> some View {
-        safeAreaInset(edge: .bottom) {
+        modifier(ServerStatusBarModifier(isShown: isShown))
+    }
+}
+
+private struct ServerStatusBarModifier: ViewModifier {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    var isShown: Bool
+
+    func body(content: Content) -> some View {
+        // A bar of the navigation layer, so the system draws the scroll edge effect under it.
+        content.safeAreaBar(edge: .bottom) {
             if isShown {
                 ServerStatusView()
                     .padding(.horizontal, Spacing.large)
                     .padding(.vertical, Spacing.small)
-                    .glassEffect(.regular, in: .capsule)
+                    // Interactive: tapping the capsule tries again, so the glass reacts to the touch.
+                    .glassEffect(.regular.interactive(), in: .capsule)
                     .padding(.horizontal, Spacing.large)
                     .padding(.bottom, Spacing.small)
+                    // Without an animation under Reduce Motion, so it appears without moving.
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
-        .animation(.smooth, value: isShown)
+        .animation(reduceMotion ? nil : .smooth, value: isShown)
     }
 }
 

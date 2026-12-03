@@ -9,6 +9,7 @@ import PhotosUI
 import SwiftUI
 
 struct MDProductPictureFormView: View {
+    @Environment(\.reportActionFailure) private var reportActionFailure
     @Environment(GrocyViewModel.self) private var grocyVM
     @State private var showCamera = false
     #if os(iOS)
@@ -37,6 +38,7 @@ struct MDProductPictureFormView: View {
             await changeProductPicture(newPictureFileName: nil)
         } catch {
             GrocyLogger.error("Picture deletion failed. \(error)")
+            reportActionFailure("Couldn't change the picture", error)
             isProcessing = false
         }
     }
@@ -75,6 +77,7 @@ struct MDProductPictureFormView: View {
                     await changeProductPicture(newPictureFileName: productImageFilename)
                 } catch {
                     GrocyLogger.error("Picture upload failed. \(error)")
+                    reportActionFailure("Couldn't change the picture", error)
                     isProcessing = false
                 }
             }
@@ -96,6 +99,7 @@ struct MDProductPictureFormView: View {
                 productImageData = nil
             } catch {
                 GrocyLogger.error("Adding picture to product failed. \(error)")
+                reportActionFailure("Couldn't change the picture", error)
             }
         }
         isProcessing = false
@@ -105,9 +109,14 @@ struct MDProductPictureFormView: View {
         Form {
             if let pictureFileName = pictureFileName, !pictureFileName.isEmpty {
                 Section("Existing product picture") {
-                    PictureView(pictureFileName: pictureFileName, pictureType: .productPictures)
-                        .clipShape(.rect(cornerRadius: Spacing.small))
-                        .frame(maxWidth: Sizes.picturePreview, maxHeight: Sizes.picturePreview)
+                    PictureView(
+                        pictureFileName: pictureFileName,
+                        pictureType: .productPictures,
+                        maxPointSize: Sizes.pictureLargeMaxSize,
+                        accessibilityLabel: "Product picture"
+                    )
+                    .clipShape(.rect(cornerRadius: Spacing.small))
+                    .frame(maxWidth: Sizes.picturePreview, maxHeight: Sizes.picturePreview)
                     Text(pictureFileName)
                         .font(.caption)
                     if let pictureFileNameData = pictureFileName.data(using: .utf8) {
@@ -147,7 +156,9 @@ struct MDProductPictureFormView: View {
                     productImage
                         .resizable()
                         .scaledToFit()
-                        .frame(width: Sizes.picturePreview, height: Sizes.picturePreview)
+                        // At most the preview size: a fixed size overflows narrow rows and large text sizes.
+                        .frame(maxWidth: Sizes.picturePreview, maxHeight: Sizes.picturePreview)
+                        .accessibilityLabel(Text("Selected picture"))
                     if let productImageFilename = productImageFilename {
                         Text(productImageFilename)
                             .font(.caption)

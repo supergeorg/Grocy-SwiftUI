@@ -9,6 +9,7 @@ import SwiftData
 import SwiftUI
 
 struct StockEntriesView: View {
+    @Environment(\.reportActionFailure) private var reportActionFailure
     @Environment(GrocyViewModel.self) private var grocyVM
     @Environment(\.grocyFeatures) private var features
 
@@ -70,6 +71,7 @@ struct StockEntriesView: View {
             await updateData()
         } catch {
             GrocyLogger.error("Consume stock entry failed. \(error)")
+            reportActionFailure("Couldn't consume", error)
         }
     }
 
@@ -87,6 +89,7 @@ struct StockEntriesView: View {
             await updateData()
         } catch {
             GrocyLogger.error("Open stock entry failed. \(error)")
+            reportActionFailure("Couldn't open", error)
         }
     }
 
@@ -97,8 +100,8 @@ struct StockEntriesView: View {
         let locationsByID = Dictionary(mdLocations.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let storesByID = Dictionary(mdStores.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         List {
-            if stockEntries.isEmpty {
-                Text("No matching records found")
+            if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count > 0 {
+                ServerProblemView()
             }
             ForEach(stockEntries, id: \.id) { stockEntry in
                 StockEntryRowView(
@@ -135,9 +138,10 @@ struct StockEntriesView: View {
                         }
                     }
                 )
+                // No full swipe: consuming needs a deliberate tap, as in the stock overview (#225).
                 .swipeActions(
                     edge: .trailing,
-                    allowsFullSwipe: true,
+                    allowsFullSwipe: false,
                     content: {
                         Button(
                             action: {
@@ -158,7 +162,13 @@ struct StockEntriesView: View {
         #if os(macOS)
             .frame(minWidth: Constants.macOSStockEntriesMinWidth)
         #endif
+        .overlay {
+            if stockEntries.isEmpty && grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).isEmpty {
+                ContentUnavailableView("No matching records found", systemImage: MySymbols.stockOverview)
+            }
+        }
         .navigationTitle(stockElement.product?.name ?? "Product")
+        .actionFailureAlert()
         .refreshable {
             await updateData()
         }

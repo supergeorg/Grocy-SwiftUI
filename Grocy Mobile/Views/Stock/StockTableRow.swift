@@ -71,11 +71,6 @@ struct StockTableRow: View {
     /// The facts the user turned off in the stock settings.
     @AppStorage(StockRowField.hiddenFieldsStorageKey) private var hiddenFieldsValue: String = ""
 
-    #if os(iOS)
-        @Environment(\.verticalSizeClass) var verticalSizeClass: UserInterfaceSizeClass?
-        @Environment(\.horizontalSizeClass) var horizontalSizeClass: UserInterfaceSizeClass?
-    #endif
-
     var stockElement: StockElement
 
     // Only the values this row needs, looked up once in the init: SwiftUI compares a view's stored properties on every
@@ -110,8 +105,16 @@ struct StockTableRow: View {
         self.isPreview = isPreview
     }
 
+    /// The setting, parsed once for all rows: each row asks about a dozen fields on every update.
+    private static var parsedHiddenFields: (value: String, fields: Set<StockRowField>)?
+
     private var hiddenFields: Set<StockRowField> {
-        StockRowField.hiddenFields(from: hiddenFieldsValue)
+        if let parsed = Self.parsedHiddenFields, parsed.value == hiddenFieldsValue {
+            return parsed.fields
+        }
+        let fields = StockRowField.hiddenFields(from: hiddenFieldsValue)
+        Self.parsedHiddenFields = (hiddenFieldsValue, fields)
+        return fields
     }
 
     private func shows(_ field: StockRowField) -> Bool {
@@ -195,31 +198,22 @@ struct StockTableRow: View {
     }
 
     var mainContent: some View {
-        #if os(iOS)
-            Group {
-                if horizontalSizeClass == .compact && verticalSizeClass == .regular {
-                    HStack {
-                        VStack(alignment: .leading) {
-                            stockElementNameAndActions
-                            stockElementDetails
-                        }
-                        Spacer()
-                    }
-                } else {
-                    HStack {
-                        stockElementNameAndActions
-                        stockElementDetails
-                        Spacer()
-                    }
-                }
-            }
-        #elseif os(macOS)
+        // Stacked when the name and the facts don't fit in one line, whatever the device or its orientation.
+        // ViewThatFits keeps the row's identity, so open swipe actions survive a rotation or fold.
+        ViewThatFits(in: .horizontal) {
             HStack {
                 stockElementNameAndActions
                 stockElementDetails
                 Spacer()
             }
-        #endif
+            HStack {
+                VStack(alignment: .leading) {
+                    stockElementNameAndActions
+                    stockElementDetails
+                }
+                Spacer()
+            }
+        }
     }
 
     var stockElementNameAndActions: some View {

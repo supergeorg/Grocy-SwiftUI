@@ -50,20 +50,24 @@ struct MDProductsView: View {
 
     // Fetch the data with a dynamic predicate
     var mdProducts: MDProducts {
-        let sortDescriptor = SortDescriptor<MDProduct>(\.name)
-        let predicate =
-            searchString.isEmpty
+        let descriptor = FetchDescriptor<MDProduct>(
+            predicate: searchPredicate,
+            sortBy: [SortDescriptor<MDProduct>(\.name)]
+        )
+        return (try? modelContext.fetch(descriptor)) ?? []
+    }
+
+    private var searchPredicate: Predicate<MDProduct>? {
+        searchString.isEmpty
             ? nil
             : #Predicate<MDProduct> { store in
                 searchString == "" ? true : store.name.localizedStandardContains(searchString)
             }
+    }
 
-        let descriptor = FetchDescriptor<MDProduct>(
-            predicate: predicate,
-            sortBy: [sortDescriptor]
-        )
-
-        return (try? modelContext.fetch(descriptor)) ?? []
+    /// The number of products the search finds, counted without fetching them.
+    private var searchResultCount: Int {
+        (try? modelContext.fetchCount(FetchDescriptor<MDProduct>(predicate: searchPredicate))) ?? 0
     }
 
     // Get the unfiltered count without fetching any data
@@ -129,7 +133,11 @@ struct MDProductsView: View {
 
     private var objectsList: some View {
         let userfieldFields = rowUserfields.fields(grocyVM: grocyVM)
+        let mdProducts = self.mdProducts
         let quantityUnitsByID = Dictionary(mdQuantityUnits.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let locationsByID = Dictionary(mdLocations.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let productGroupsByID = Dictionary(mdProductGroups.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let storesByID = Dictionary(mdStores.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         return List {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count > 0 {
                 ServerProblemView()
@@ -138,9 +146,9 @@ struct MDProductsView: View {
                 NavigationLink(value: product) {
                     MDProductRowView(
                         product: product,
-                        location: mdLocations.first(where: { $0.id == product.locationID }),
-                        productGroup: mdProductGroups.first(where: { $0.id == product.productGroupID }),
-                        store: product.storeID.flatMap { storeID in mdStores.first(where: { $0.id == storeID }) },
+                        location: locationsByID[product.locationID],
+                        productGroup: product.productGroupID.flatMap { productGroupsByID[$0] },
+                        store: product.storeID.flatMap { storesByID[$0] },
                         quantityUnitStock: quantityUnitsByID[product.quIDStock],
                         quantityUnitPurchase: quantityUnitsByID[product.quIDPurchase],
                         userfields: rowUserfields.rowValues(fields: userfieldFields, objectID: product.id)
@@ -189,18 +197,23 @@ struct MDProductsView: View {
     #if os(macOS)
         /// The list as a table (experimental), with the same search.
         private var objectsTable: some View {
-            MasterDataTableView(
+            let mdProducts = self.mdProducts
+            let quantityUnitsByID = Dictionary(mdQuantityUnits.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            let locationsByID = Dictionary(mdLocations.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            let productGroupsByID = Dictionary(mdProductGroups.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            let storesByID = Dictionary(mdStores.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            return MasterDataTableView(
                 items: mdProducts.map { object in
                     MasterDataTableItem(
                         id: object.id,
                         name: object.name,
                         values: [
-                            .text(mdLocations.first(where: { $0.id == object.locationID })?.name ?? ""),
+                            .text(locationsByID[object.locationID]?.name ?? ""),
                             .number(object.minStockAmount),
-                            .text(mdQuantityUnits.first(where: { $0.id == object.quIDPurchase })?.name ?? ""),
-                            .text(mdQuantityUnits.first(where: { $0.id == object.quIDStock })?.name ?? ""),
-                            .text(mdProductGroups.first(where: { $0.id == object.productGroupID })?.name ?? ""),
-                            .text(mdStores.first(where: { $0.id == object.storeID })?.name ?? ""),
+                            .text(quantityUnitsByID[object.quIDPurchase]?.name ?? ""),
+                            .text(quantityUnitsByID[object.quIDStock]?.name ?? ""),
+                            .text(object.productGroupID.flatMap { productGroupsByID[$0] }?.name ?? ""),
+                            .text(object.storeID.flatMap { storesByID[$0] }?.name ?? ""),
                             .text(GrocyCode(entityType: .product, entityID: object.id, stockID: nil).string),
                             .productPicture(object.pictureFileName ?? ""),
                         ],
@@ -278,7 +291,7 @@ struct MDProductsView: View {
                             showAddProduct = true
                         }
                     }
-                } else if mdProducts.isEmpty {
+                } else if searchResultCount == 0 {
                     ContentUnavailableView.search
                 }
             }
@@ -292,7 +305,7 @@ struct MDProductsView: View {
         }
         .animation(
             .default,
-            value: mdProducts.count
+            value: searchResultCount
         )
         .alert(
             "Are you sure you want to delete product \"\(productToDelete?.name ?? "")\"?",
@@ -363,6 +376,7 @@ struct MDProductsView: View {
             #endif
         })
         .navigationTitle("Products")
+        .actionFailureAlert()
         .stockInteractionSheet(router: stockInteractionRouter)
         .sheet(item: $productToMerge) { request in
             NavigationStack {

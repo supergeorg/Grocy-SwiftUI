@@ -24,13 +24,13 @@ struct FieldDescription: View {
         // The glyph is smaller than the HIG minimum hit region (44x44 pt on iOS, 20x20 pt on macOS).
         // Enlarge only the clickable area; the negative padding keeps the row layout unchanged.
         #if os(iOS)
-            .padding(10)
+            .padding(Spacing.medium)
             .contentShape(Rectangle())
-            .padding(-10)
+            .padding(-Spacing.medium)
         #else
-            .padding(4)
+            .padding(Spacing.xxSmall)
             .contentShape(Rectangle())
-            .padding(-4)
+            .padding(-Spacing.xxSmall)
         #endif
         .help(description)
         .accessibilityLabel(Text("Details"))
