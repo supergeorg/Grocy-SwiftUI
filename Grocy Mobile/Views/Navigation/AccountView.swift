@@ -16,7 +16,7 @@ import SwiftUI
 /// above the list until it's pulled down, and in a sheet that pull dismisses the sheet instead.
 struct AccountView: View {
     /// Value-based routes, so the master data lists (which navigate by value, too) work inside the same stack.
-    enum Route: Hashable {
+    enum Route: String, Codable, Hashable {
         case account, settings, userManagement
     }
 

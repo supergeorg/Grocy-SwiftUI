@@ -8,7 +8,8 @@
 import SwiftData
 import SwiftUI
 
-enum MasterDataItem: Hashable {
+/// Codable, so the iPhone tabs can restore a pushed master data list.
+enum MasterDataItem: String, Codable, Hashable {
     case products
     case locations
     case stores

@@ -43,7 +43,8 @@ struct StockEntryFormView: View {
     init(existingStockEntry: StockEntry) {
         _stockEntry = State(initialValue: existingStockEntry)
         self.existingStockEntry = existingStockEntry
-        self.productDoesntSpoil = existingStockEntry.bestBeforeDate == Date.neverOverdue
+        // Through the wrapper: assigning a @State in init is ignored, so the toggle always started off.
+        _productDoesntSpoil = State(initialValue: existingStockEntry.bestBeforeDate == Date.neverOverdue)
 
     }
 

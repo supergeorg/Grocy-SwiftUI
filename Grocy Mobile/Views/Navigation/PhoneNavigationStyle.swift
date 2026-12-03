@@ -61,7 +61,7 @@ enum PhoneNavigationStyle: String, CaseIterable, Identifiable {
 
 /// A place of the iPhone tab navigation: a tab, or a page pushed onto a tab (from the settings button
 /// or from the calendar tab). Also the navigation value for pushing it.
-enum PhonePlace: String, CaseIterable, Identifiable, Hashable {
+enum PhonePlace: String, CaseIterable, Identifiable, Hashable, Codable {
     case stock, shoppingList, recipes, mealPlan
     /// Stored as "due", its name before it became the calendar, so the tabs people chose are kept.
     case calendar = "due"

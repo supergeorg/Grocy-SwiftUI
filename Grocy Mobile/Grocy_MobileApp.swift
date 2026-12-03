@@ -20,6 +20,19 @@ enum DeepLinkDestination: Equatable {
     case calendar
 }
 
+extension DeepLinkDestination {
+    /// The place the link opens, to check that the server hasn't turned it off.
+    var place: PhonePlace {
+        switch self {
+        case .stock: .stock
+        case .shoppingList: .shoppingList
+        case .chores: .chores
+        case .tasks: .tasks
+        case .calendar: .calendar
+        }
+    }
+}
+
 @Observable
 class DeepLinkManager {
     /// The screen the navigation should show. The navigation clears it after selecting the screen.
@@ -320,24 +333,31 @@ struct Grocy_MobileApp: App {
 
     var body: some Scene {
         WindowGroup {
-            if onboardingNeeded {
-                OnboardingView()
-            } else {
-                if !isLoggedIn {
-                    NavigationStack {
-                        LoginView()
-                    }
+            Group {
+                if onboardingNeeded {
+                    OnboardingView()
                 } else {
-                    ContentView()
-                        .grocyFeatures()
-                        .environment(deepLinkManager)
-                        .onOpenURL { url in
-                            if let deepLink = GrocyDeepLink(url: url) {
-                                deepLinkManager.apply(deepLink: deepLink)
-                            }
+                    if !isLoggedIn {
+                        NavigationStack {
+                            LoginView()
                         }
+                    } else {
+                        ContentView()
+                            .grocyFeatures()
+                            .environment(deepLinkManager)
+                    }
                 }
             }
+            // On every screen: a link opened during the login waits in the manager until the app shows its places.
+            .onOpenURL { url in
+                if let deepLink = GrocyDeepLink(url: url) {
+                    deepLinkManager.apply(deepLink: deepLink)
+                }
+            }
+            #if os(macOS)
+                // Widget links go to the open main window instead of opening a new one.
+                .handlesExternalEvents(preferring: ["grocy"], allowing: ["*"])
+            #endif
         }
         .modelContainer(modelContainer)
         .modelContainer(profileModelContainer)

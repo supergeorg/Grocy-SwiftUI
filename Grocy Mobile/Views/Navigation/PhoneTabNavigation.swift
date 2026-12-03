@@ -35,6 +35,9 @@ import SwiftUI
         @State private var selection: Selection = .place(.stock)
         /// One navigation path per tab, so deep links can push a place that isn't a tab.
         @State private var paths: [PhonePlace: NavigationPath] = [:]
+        /// The pushed places, settings and master data lists of each tab, so they come back when the system ended
+        /// the app. Only paths of Codable routes are kept: one with a SwiftData object (a product, …) isn't.
+        @SceneStorage("phoneTabPaths") private var storedPaths: Data = Data()
         @State private var showQuickScan: Bool = false
         /// The search field has the keyboard: it then floats above the keyboard, and Quick Scan moves above it.
         @FocusState private var isSearchFieldFocused: Bool
@@ -117,6 +120,7 @@ import SwiftUI
                 } else if let first = visiblePlaces.first {
                     selection = .place(first)
                 }
+                restorePaths()
                 openPendingDestination()
             }
             .onChange(of: deepLinkManager.pendingDestination) { _, _ in
@@ -125,6 +129,30 @@ import SwiftUI
             .onChange(of: selection) { _, newSelection in
                 if case .place(let place) = newSelection {
                     storedSelection = place.rawValue
+                }
+            }
+            .onChange(of: paths) { _, newPaths in
+                storePaths(newPaths)
+            }
+        }
+
+        private func storePaths(_ paths: [PhonePlace: NavigationPath]) {
+            let codable = paths.reduce(into: [String: NavigationPath.CodableRepresentation]()) { result, entry in
+                if !entry.value.isEmpty, let representation = entry.value.codable {
+                    result[entry.key.rawValue] = representation
+                }
+            }
+            storedPaths = (try? JSONEncoder().encode(codable)) ?? Data()
+        }
+
+        /// Brings back the stored paths once, when the tab view first appears.
+        private func restorePaths() {
+            guard paths.isEmpty, !storedPaths.isEmpty,
+                let codable = try? JSONDecoder().decode([String: NavigationPath.CodableRepresentation].self, from: storedPaths)
+            else { return }
+            for (rawPlace, representation) in codable {
+                if let place = PhonePlace(rawValue: rawPlace), places.contains(place) {
+                    paths[place] = NavigationPath(representation)
                 }
             }
         }
