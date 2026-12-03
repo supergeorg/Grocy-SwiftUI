@@ -96457,6 +96457,86 @@
           }
         }
       }
+    },
+    "The conversion was saved, but its inverse couldn't be added" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Umrechnung wurde gespeichert, aber ihre Umkehrung konnte nicht hinzugefügt werden"
+          }
+        }
+      }
+    },
+    "Couldn't show the picture" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Bild konnte nicht angezeigt werden"
+          }
+        }
+      }
+    },
+    "Couldn't open the file" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei konnte nicht geöffnet werden"
+          }
+        }
+      }
+    },
+    "Couldn't load the picture" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Bild konnte nicht geladen werden"
+          }
+        }
+      }
+    },
+    "Couldn't read the file" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei konnte nicht gelesen werden"
+          }
+        }
+      }
+    },
+    "Unknown user" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unbekannter Benutzer"
+          }
+        }
+      }
+    },
+    "Couldn't load the price history. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Preisverlauf konnte nicht geladen werden. Erneut versuchen."
+          }
+        }
+      }
+    },
+    "The user couldn't be loaded from the server." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Benutzer konnte nicht vom Server geladen werden."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

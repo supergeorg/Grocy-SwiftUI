@@ -203,7 +203,7 @@ struct UserObjectsView: View {
             #endif
             ToolbarItem(placement: .primaryAction) {
                 NavigationLink {
-                    MDUserEntityFormView(isNewUserEntity: false, userEntity: userEntity, showAddUserEntity: .constant(false))
+                    MDUserEntityFormView(isNewUserEntity: false, userEntity: userEntity)
                 } label: {
                     Label("Edit userentity", systemImage: MySymbols.edit)
                         .macHelp("Edit userentity")

@@ -30,6 +30,8 @@ struct UserfieldFileInput: View {
     @State private var showCamera = false
     @State private var previewURL: URL?
     @State private var isLoading = false
+    /// Opening or picking a file that failed, so the tap doesn't seem to do nothing.
+    @State private var failure: ActionFailure?
 
     private var isPicture: Bool { field.fieldType == .image }
     private var hasFile: Bool { MDUserField.encodedStoredFileName(of: value) != nil }
@@ -66,6 +68,15 @@ struct UserfieldFileInput: View {
             pickFile(result)
         }
         .quickLookPreview($previewURL)
+        .alert(
+            failure?.title ?? "",
+            isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } }),
+            presenting: failure
+        ) { _ in
+            Button("OK", role: .cancel) {}
+        } message: { failure in
+            Text(failure.message)
+        }
         #if os(iOS)
             .fullScreenCover(isPresented: $showCamera) {
                 CameraPicker(sourceType: .camera) { image in
@@ -160,6 +171,7 @@ struct UserfieldFileInput: View {
             previewURL = url
         } catch {
             GrocyLogger.error("Opening the file of userfield \(field.name) failed. \(error)")
+            failure = ActionFailure(isPicture ? "Couldn't show the picture" : "Couldn't open the file", error: error)
         }
     }
 
@@ -173,6 +185,7 @@ struct UserfieldFileInput: View {
             }
         } catch {
             GrocyLogger.error("Loading the picked picture failed. \(error)")
+            failure = ActionFailure("Couldn't load the picture", error: error)
         }
         self.pickedPhoto = nil
     }
@@ -188,9 +201,11 @@ struct UserfieldFileInput: View {
                 changes.setFile(try Data(contentsOf: url), named: url.lastPathComponent, for: field.name, savedValue: savedValue)
             } catch {
                 GrocyLogger.error("Reading the picked file failed. \(error)")
+                failure = ActionFailure("Couldn't read the file", error: error)
             }
         case .failure(let error):
             GrocyLogger.error("Picking a file failed. \(error)")
+            failure = ActionFailure("Couldn't read the file", error: error)
         }
     }
 }

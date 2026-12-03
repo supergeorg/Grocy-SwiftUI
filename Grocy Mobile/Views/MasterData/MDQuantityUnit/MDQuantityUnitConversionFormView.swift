@@ -15,6 +15,7 @@ struct MDQuantityUnitConversionFormView: View {
     @Query(filter: #Predicate<MDQuantityUnit> { $0.active }, sort: \MDQuantityUnit.id, order: .forward) var mdQuantityUnits: MDQuantityUnits
 
     @Environment(\.dismiss) var dismiss
+    @Environment(\.reportActionFailure) private var reportActionFailure
 
     @State private var isProcessing: Bool = false
     @State private var isSuccessful: Bool? = nil
@@ -111,6 +112,8 @@ struct MDQuantityUnitConversionFormView: View {
                         GrocyLogger.info("Inverse quantity unit conversion add successful.")
                     } catch {
                         GrocyLogger.error("Inverse quantity unit conversion add failed. \(error)")
+                        // The form closes for the saved conversion; the screen below says what's missing.
+                        reportActionFailure("The conversion was saved, but its inverse couldn't be added", error)
                     }
                 } else {
                     GrocyLogger.info("Quantity unit conversion added successfully.")

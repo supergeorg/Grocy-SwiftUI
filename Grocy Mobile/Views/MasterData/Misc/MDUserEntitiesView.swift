@@ -193,7 +193,7 @@ struct MDUserEntitiesView: View {
             }
             .navigationDestination(item: $editedObjectID) { id in
                 if let object = grocyVM.mdUserEntities.first(where: { $0.id == id }) {
-                    MDUserEntityFormView(isNewUserEntity: false, userEntity: object, showAddUserEntity: .constant(false))
+                    MDUserEntityFormView(isNewUserEntity: false, userEntity: object)
                 }
             }
         #endif

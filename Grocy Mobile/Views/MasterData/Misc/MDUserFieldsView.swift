@@ -128,7 +128,7 @@ struct MDUserFieldsView: View {
     private var objectsList: some View {
         List {
             ForEach(filteredUserFields) { userField in
-                NavigationLink(destination: MDUserFieldFormView(isNewUserField: false, userField: userField, showAddUserField: .constant(false))) {
+                NavigationLink(destination: MDUserFieldFormView(isNewUserField: false, userField: userField)) {
                     MDUserFieldRowView(userField: userField)
                 }
                 .swipeActions(
@@ -202,7 +202,7 @@ struct MDUserFieldsView: View {
         #if os(macOS)
             .navigationDestination(item: $openedObjectID) { id in
                 if let object = grocyVM.mdUserFields.first(where: { $0.id == id }) {
-                    MDUserFieldFormView(isNewUserField: false, userField: object, showAddUserField: .constant(false))
+                    MDUserFieldFormView(isNewUserField: false, userField: object)
                 }
             }
         #endif

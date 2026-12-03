@@ -25,7 +25,8 @@ struct MDUserEntityFormView: View {
     var isNewUserEntity: Bool
     var userEntity: MDUserEntity?
 
-    @Binding var showAddUserEntity: Bool
+    /// Closes the Mac sheet of a new one; an edited one is closed by its screen.
+    var showAddUserEntity: Binding<Bool>? = nil
 
     @State private var isNameCorrect: Bool = true
     /// Grocy only accepts letters and numbers, and each name once.
@@ -59,7 +60,7 @@ struct MDUserEntityFormView: View {
             self.dismiss()
         #elseif os(macOS)
             if isNewUserEntity {
-                showAddUserEntity = false
+                showAddUserEntity?.wrappedValue = false
             }
         #endif
     }
@@ -220,8 +221,7 @@ struct MDUserEntityFormView: View {
     NavigationStack {
         MDUserEntityFormView(
             isNewUserEntity: false,
-            userEntity: MDUserEntity(id: 1, name: "recipesources", caption: "Recipe sources"),
-            showAddUserEntity: .constant(false)
+            userEntity: MDUserEntity(id: 1, name: "recipesources", caption: "Recipe sources")
         )
     }
 }
