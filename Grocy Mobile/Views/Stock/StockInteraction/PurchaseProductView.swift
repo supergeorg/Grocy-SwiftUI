@@ -488,7 +488,7 @@ struct PurchaseProductView: View {
                 )
             }
             if productToPurchaseID == nil {
-                ToolbarItem(id: "clear", placement: .clearFormAction) {
+                ToolbarItem(id: "clear", placement: .clearFormAction(inSheet: isPopup)) {
                     if !quickScan {
                         Button(
                             action: {
@@ -506,7 +506,13 @@ struct PurchaseProductView: View {
                     }
                 }
             }
-            ToolbarItem(placement: .formCommitAction) {
+            #if os(macOS)
+                // Apart from the actions, so clearing the form isn't clicked by mistake.
+                if productToPurchaseID == nil {
+                    ToolbarSpacer(.fixed, placement: .formCommitAction(inSheet: isPopup))
+                }
+            #endif
+            ToolbarItem(placement: .formCommitAction(inSheet: isPopup)) {
                 Button(
                     role: .confirm,
                     action: {

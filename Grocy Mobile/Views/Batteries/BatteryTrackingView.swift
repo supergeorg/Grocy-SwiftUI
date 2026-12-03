@@ -154,7 +154,7 @@ struct BatteryTrackingView: View {
                 }
             }
             if mdBatteryID == nil {
-                ToolbarItem(id: "clear", placement: .clearFormAction) {
+                ToolbarItem(id: "clear", placement: .clearFormAction(inSheet: isPopup)) {
                     Button {
                         resetForm()
                     } label: {
@@ -166,6 +166,12 @@ struct BatteryTrackingView: View {
                     .disabled(isProcessingAction)
                 }
             }
+            #if os(macOS)
+                // Apart from the action, so clearing the form isn't clicked by mistake.
+                if mdBatteryID == nil {
+                    ToolbarSpacer(.fixed, placement: .primaryAction)
+                }
+            #endif
             ToolbarItem(placement: .confirmationAction) {
                 Button(role: .confirm) {
                     Task {

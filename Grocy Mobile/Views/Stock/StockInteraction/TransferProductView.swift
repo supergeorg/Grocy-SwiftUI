@@ -308,7 +308,7 @@ struct TransferProductView: View {
                 )
             }
             if productToTransferID == nil {
-                ToolbarItem(id: "reset", placement: .clearFormAction) {
+                ToolbarItem(id: "reset", placement: .clearFormAction(inSheet: isPopup)) {
                     Button(
                         action: {
                             actionPending = false
@@ -324,7 +324,13 @@ struct TransferProductView: View {
                     .disabled(isProcessingAction)
                 }
             }
-            ToolbarItem(id: "transfer", placement: .formCommitAction) {
+            #if os(macOS)
+                // Apart from the actions, so clearing the form isn't clicked by mistake.
+                if productToTransferID == nil {
+                    ToolbarSpacer(.fixed, placement: .formCommitAction(inSheet: isPopup))
+                }
+            #endif
+            ToolbarItem(id: "transfer", placement: .formCommitAction(inSheet: isPopup)) {
                 Button(
                     role: .confirm,
                     action: {

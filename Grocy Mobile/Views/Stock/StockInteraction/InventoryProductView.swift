@@ -290,7 +290,7 @@ struct InventoryProductView: View {
                 )
             }
             if productToInventoryID == nil {
-                ToolbarItem(id: "clear", placement: .clearFormAction) {
+                ToolbarItem(id: "clear", placement: .clearFormAction(inSheet: isPopup)) {
                     Button(
                         action: resetForm,
                         label: {
@@ -303,7 +303,13 @@ struct InventoryProductView: View {
                     .disabled(isProcessingAction)
                 }
             }
-            ToolbarItem(id: "inventory", placement: .formCommitAction) {
+            #if os(macOS)
+                // Apart from the actions, so clearing the form isn't clicked by mistake.
+                if productToInventoryID == nil {
+                    ToolbarSpacer(.fixed, placement: .formCommitAction(inSheet: isPopup))
+                }
+            #endif
+            ToolbarItem(id: "inventory", placement: .formCommitAction(inSheet: isPopup)) {
                 Button(
                     role: .confirm,
                     action: {
