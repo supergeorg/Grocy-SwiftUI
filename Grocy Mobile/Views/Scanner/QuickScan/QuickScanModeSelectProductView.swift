@@ -26,6 +26,8 @@ struct QuickScanModeSelectProductView: View {
     @Binding var newRecognizedBarcode: MDProductBarcode?
 
     @State private var showProductForm: Bool = false
+    @State private var isProcessing: Bool = false
+    @State private var errorMessage: String? = nil
 
     private func resetForm() {
         productID = nil
@@ -43,6 +45,9 @@ struct QuickScanModeSelectProductView: View {
         if let barcode = barcode,
             let productID = productID
         {
+            isProcessing = true
+            errorMessage = nil
+            defer { isProcessing = false }
             do {
                 let newBarcode = MDProductBarcode(
                     id: try grocyVM.findNextID(.product_barcodes),
@@ -56,12 +61,16 @@ struct QuickScanModeSelectProductView: View {
                 finishForm()
             } catch {
                 GrocyLogger.error("Add barcode failed. \(error)")
+                errorMessage = (error as? APIError)?.displayMessage ?? error.localizedDescription
             }
         }
     }
 
     var body: some View {
         Form {
+            if let errorMessage {
+                ErrorMessageView(errorMessage: errorMessage)
+            }
             Section {
                 Text(barcode ?? "Barcode error").font(.title)
             }
@@ -81,6 +90,7 @@ struct QuickScanModeSelectProductView: View {
         }
         .formStyle(.grouped)
         .navigationTitle("Add barcode")
+        .sensoryFeedback(.error, trigger: errorMessage) { _, new in new != nil }
         .onChange(of: createdProductID) {
             self.productID = createdProductID
         }
@@ -106,7 +116,7 @@ struct QuickScanModeSelectProductView: View {
                         role: .confirm,
                         action: { Task { await addBarcodeForProduct() } },
                     )
-                    .disabled(productID == nil)
+                    .disabled(productID == nil || isProcessing)
                     .keyboardShortcut(.defaultAction)
                 }
             )

@@ -776,6 +776,7 @@ struct StockView: View {
                 .padding(.vertical, Spacing.small)
         }
         .navigationTitle("Stock overview")
+        .actionFailureAlert()
         .navigationSubtitle(stockSummary)
         .searchable(text: $searchString, prompt: "Search")
         .animation(.default, value: filteredStatus)
@@ -960,6 +961,7 @@ struct StockView: View {
                             placement: .cancellationAction,
                             content: {
                                 Button(
+                                    "Clear filter",
                                     role: .destructive,
                                     action: {
                                         filteredLocationID = nil

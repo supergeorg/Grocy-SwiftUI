@@ -9,6 +9,7 @@ import SwiftData
 import SwiftUI
 
 struct MDQuantityUnitFormView: View {
+    @Environment(\.reportActionFailure) private var reportActionFailure
     @Environment(GrocyViewModel.self) private var grocyVM
 
     @Query(sort: \MDQuantityUnit.id, order: .forward) var mdQuantityUnits: MDQuantityUnits
@@ -73,6 +74,7 @@ struct MDQuantityUnitFormView: View {
             await grocyVM.requestData(objects: [.quantity_unit_conversions])
         } catch {
             GrocyLogger.error("QU conversion delete failed. \(error)")
+            reportActionFailure("Couldn't delete the conversion", error)
         }
     }
 
@@ -209,6 +211,7 @@ struct MDQuantityUnitFormView: View {
             )
         #endif
         .navigationTitle(existingQuantityUnit == nil ? "Create quantity unit" : "Edit quantity unit")
+        .actionFailureAlert()
         .onChange(of: quantityUnit.name) {
             isNameCorrect = checkNameCorrect()
         }

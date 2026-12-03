@@ -48,6 +48,7 @@ class ChoreInteractionNavigationRouter: JournalWindowPresenting {
 }
 
 struct ChoresView: View {
+    @Environment(\.reportActionFailure) private var reportActionFailure
     @Environment(GrocyViewModel.self) private var grocyVM
     @Environment(\.modelContext) private var modelContext
     @Environment(\.grocyFeatures) private var features
@@ -217,6 +218,7 @@ struct ChoresView: View {
             await self.updateData()
         } catch {
             GrocyLogger.error("Tracking chore failed: \(error)")
+            reportActionFailure("Couldn't track the chore", error)
         }
     }
 
@@ -428,6 +430,7 @@ struct ChoresView: View {
         )
         .animation(.default, value: filteredStatus)
         .navigationTitle("Chores overview")
+        .actionFailureAlert()
         .journalWindows(for: choreInteractionRouter)
         .sheet(item: $choreInteractionRouter.presentedInteraction) { interaction in
             NavigationStack {
@@ -503,6 +506,7 @@ struct ChoresView: View {
                             placement: .cancellationAction,
                             content: {
                                 Button(
+                                    "Clear filter",
                                     role: .destructive,
                                     action: {
                                         filteredStatus = .all

@@ -26,6 +26,7 @@ struct MDUserFieldRowView: View {
 }
 
 struct MDUserFieldsView: View {
+    @Environment(\.reportActionFailure) private var reportActionFailure
     @Environment(GrocyViewModel.self) private var grocyVM
 
     @Environment(\.dismiss) var dismiss
@@ -71,6 +72,7 @@ struct MDUserFieldsView: View {
             await updateData()
         } catch {
             GrocyLogger.error("Deleting userfield failed. \(error)")
+            reportActionFailure("Couldn't delete the userfield", error)
         }
     }
 
@@ -107,6 +109,7 @@ struct MDUserFieldsView: View {
                 #endif
             }
             .navigationTitle("Userfields")
+            .actionFailureAlert()
             .sheet(
                 isPresented: self.$showAddUserField,
                 content: {

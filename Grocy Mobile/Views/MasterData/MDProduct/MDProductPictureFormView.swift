@@ -9,6 +9,7 @@ import PhotosUI
 import SwiftUI
 
 struct MDProductPictureFormView: View {
+    @Environment(\.reportActionFailure) private var reportActionFailure
     @Environment(GrocyViewModel.self) private var grocyVM
     @State private var showCamera = false
     #if os(iOS)
@@ -37,6 +38,7 @@ struct MDProductPictureFormView: View {
             await changeProductPicture(newPictureFileName: nil)
         } catch {
             GrocyLogger.error("Picture deletion failed. \(error)")
+            reportActionFailure("Couldn't change the picture", error)
             isProcessing = false
         }
     }
@@ -75,6 +77,7 @@ struct MDProductPictureFormView: View {
                     await changeProductPicture(newPictureFileName: productImageFilename)
                 } catch {
                     GrocyLogger.error("Picture upload failed. \(error)")
+                    reportActionFailure("Couldn't change the picture", error)
                     isProcessing = false
                 }
             }
@@ -96,6 +99,7 @@ struct MDProductPictureFormView: View {
                 productImageData = nil
             } catch {
                 GrocyLogger.error("Adding picture to product failed. \(error)")
+                reportActionFailure("Couldn't change the picture", error)
             }
         }
         isProcessing = false

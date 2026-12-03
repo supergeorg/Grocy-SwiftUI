@@ -9,6 +9,7 @@ import SwiftData
 import SwiftUI
 
 struct StockTableMenuEntriesView: View {
+    @Environment(\.reportActionFailure) private var reportActionFailure
     @Environment(StockInteractionNavigationRouter.self) private var stockInteractionRouter
     @Environment(\.grocyFeatures) private var features
 
@@ -42,6 +43,7 @@ struct StockTableMenuEntriesView: View {
             await grocyVM.requestData(additionalObjects: [.stock, .volatileStock])
         } catch {
             GrocyLogger.error("Consuming \(spoiledAmount) of product \(stockElement.productID) as spoiled failed. \(error)")
+            reportActionFailure("Couldn't consume", error)
         }
     }
 

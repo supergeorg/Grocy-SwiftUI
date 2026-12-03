@@ -18,6 +18,8 @@ struct ContentView: View {
 
     var body: some View {
         navigation
+            // Shows failed actions of screens that don't show them themselves.
+            .actionFailureAlert()
             .whatsNewSheet()
             .serverVersionWarning()
     }

@@ -152,6 +152,10 @@ struct ShoppingListView: View {
     @State private var reminderSyncSucceeded: Bool = false
     /// A failed delete or list action, shown to the person instead of only being logged.
     @State private var actionFailure: (title: LocalizedStringKey, message: String)?
+    #if os(macOS)
+        /// The groups the user collapsed (their disclosure chevron).
+        @State private var collapsedGroups: Set<String> = []
+    #endif
 
     private func reportFailure(_ title: LocalizedStringKey, _ error: Error) {
         actionFailure = (title, (error as? APIError)?.displayMessage ?? error.localizedDescription)
@@ -201,6 +205,10 @@ struct ShoppingListView: View {
             await grocyVM.requestData(objects: [.shopping_list])
         } catch {
             GrocyLogger.error("Shopping list done status change failed. \(error)")
+            // The server still has the old status, so the row shows it again.
+            shoppingListItem.done.toggle()
+            try? shoppingListItem.modelContext?.save()
+            reportFailure("Couldn't save the change", error)
         }
     }
 
@@ -428,7 +436,16 @@ struct ShoppingListView: View {
             ForEach(lookups.groups, id: \.key) { groupName, groupElements in
                 #if os(macOS)
                     DisclosureGroup(
-                        isExpanded: Binding.constant(true),
+                        isExpanded: Binding(
+                            get: { !collapsedGroups.contains(groupName) },
+                            set: { isExpanded in
+                                if isExpanded {
+                                    collapsedGroups.remove(groupName)
+                                } else {
+                                    collapsedGroups.insert(groupName)
+                                }
+                            }
+                        ),
                         content: {
                             ForEach(
                                 groupElements.sorted(by: sortComparator),
@@ -595,13 +612,28 @@ struct ShoppingListView: View {
         }
         .overlay {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 {
-                if filteredShoppingListItems.isEmpty {
+                if selectedShoppingListItems.isEmpty {
                     ContentUnavailableView {
                         Label("Shopping list is empty.", systemImage: MySymbols.shoppingList)
                     } actions: {
                         Button("Add item") {
                             shoppingListInteractionRouter.present(.newShoppingListEntry)
                         }
+                    }
+                } else if filteredShoppingListItems.isEmpty {
+                    if numFilters > 0 {
+                        // Say that the filter hides items, so the list isn't taken for empty.
+                        ContentUnavailableView {
+                            Label("No items", systemImage: MySymbols.filter)
+                        } description: {
+                            Text("No item matches the filter.")
+                        } actions: {
+                            Button("Clear filter") {
+                                filteredStatus = .all
+                            }
+                        }
+                    } else {
+                        ContentUnavailableView.search
                     }
                 }
             }
@@ -718,6 +750,7 @@ struct ShoppingListView: View {
                             placement: .cancellationAction,
                             content: {
                                 Button(
+                                    "Clear filter",
                                     role: .destructive,
                                     action: {
                                         filteredStatus = .all

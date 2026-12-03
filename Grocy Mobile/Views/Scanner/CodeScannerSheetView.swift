@@ -37,7 +37,7 @@ import Vision
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     // Close first, the torch next to it.
-                    ToolbarItem(placement: .topBarLeading) {
+                    ToolbarItem(placement: .cancellationAction) {
                         Button(role: .close) {
                             dismiss()
                         }

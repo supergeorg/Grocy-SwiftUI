@@ -139,6 +139,7 @@ struct StockProductInfoView: View {
         }
         .formStyle(.grouped)
         .navigationTitle("Product overview")
+        .actionFailureAlert()
         #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
         #endif

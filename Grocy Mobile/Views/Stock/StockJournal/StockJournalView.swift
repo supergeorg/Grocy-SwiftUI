@@ -18,6 +18,7 @@ enum StockJournalSortOption: Hashable, Sendable {
 }
 
 struct StockJournalView: View {
+    @Environment(\.reportActionFailure) private var reportActionFailure
     @Environment(GrocyViewModel.self) private var grocyVM
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) var dismiss
@@ -217,6 +218,7 @@ struct StockJournalView: View {
             await grocyVM.requestData(objects: [.stock_log])
         } catch {
             GrocyLogger.error("Undo transaction failed. \(error)")
+            reportActionFailure("Couldn't undo", error)
         }
     }
 
@@ -322,6 +324,7 @@ struct StockJournalView: View {
             }
         }
         .navigationTitle("Stock journal")
+        .actionFailureAlert()
         .toolbar {
             if isPopup {
                 ToolbarItem(
@@ -401,6 +404,7 @@ struct StockJournalView: View {
                         placement: .cancellationAction,
                         content: {
                             Button(
+                                "Clear filter",
                                 role: .destructive,
                                 action: {
                                     filteredProductID = nil

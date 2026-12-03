@@ -9,6 +9,7 @@ import PhotosUI
 import SwiftUI
 
 struct RecipePictureView: View {
+    @Environment(\.reportActionFailure) private var reportActionFailure
     @Environment(GrocyViewModel.self) private var grocyVM
     @State private var showCamera = false
     #if os(iOS)
@@ -37,6 +38,7 @@ struct RecipePictureView: View {
             await changePicture(newPictureFileName: nil)
         } catch {
             GrocyLogger.error("Picture deletion failed. \(error)")
+            reportActionFailure("Couldn't change the picture", error)
             isProcessing = false
         }
     }
@@ -75,6 +77,7 @@ struct RecipePictureView: View {
                     await changePicture(newPictureFileName: recipeImageFilename)
                 } catch {
                     GrocyLogger.error("Picture upload failed. \(error)")
+                    reportActionFailure("Couldn't change the picture", error)
                     isProcessing = false
                 }
             }
@@ -95,6 +98,7 @@ struct RecipePictureView: View {
             recipeImageData = nil
         } catch {
             GrocyLogger.error("Adding picture to recipe failed. \(error)")
+            reportActionFailure("Couldn't change the picture", error)
         }
         isProcessing = false
     }

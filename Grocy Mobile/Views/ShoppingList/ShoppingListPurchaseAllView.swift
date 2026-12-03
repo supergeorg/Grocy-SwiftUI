@@ -21,19 +21,26 @@ struct ShoppingListPurchaseAllView: View {
     var items: [ShoppingListItem]
 
     @State private var index: Int = 0
+    /// The item was purchased, but marking it done failed: said before the next item, so it isn't bought twice.
+    @State private var markDoneFailure: ActionFailure?
 
     private var currentItem: ShoppingListItem? {
         items.indices.contains(index) ? items[index] : nil
     }
 
-    private func markDone(_ item: ShoppingListItem) async {
+    /// Marks the item done, or undoes it locally and returns the failure.
+    private func markDone(_ item: ShoppingListItem) async -> ActionFailure? {
         item.done = true
         do {
             try item.modelContext?.save()
             try await grocyVM.putMDObjectWithID(object: .shopping_list, id: item.id, content: item)
             GrocyLogger.info("Marking shopping list item \(item.id) as done was successful.")
+            return nil
         } catch {
             GrocyLogger.error("Marking shopping list item \(item.id) as done failed. \(error)")
+            item.done = false
+            try? item.modelContext?.save()
+            return ActionFailure("Added to stock, but not marked as done on the shopping list", error: error)
         }
     }
 
@@ -60,8 +67,12 @@ struct ShoppingListPurchaseAllView: View {
                 isPopup: true,
                 onPurchased: {
                     Task {
-                        await markDone(item)
-                        next()
+                        if let failure = await markDone(item) {
+                            // Goes on to the next item when the alert is closed.
+                            markDoneFailure = failure
+                        } else {
+                            next()
+                        }
                     }
                 }
             )
@@ -75,6 +86,17 @@ struct ShoppingListPurchaseAllView: View {
                     }
                     .help("Skip this item")
                 }
+            }
+            .alert(
+                markDoneFailure?.title ?? "",
+                isPresented: Binding(get: { markDoneFailure != nil }, set: { if !$0 { markDoneFailure = nil } }),
+                presenting: markDoneFailure
+            ) { _ in
+                Button("OK", role: .cancel) {
+                    next()
+                }
+            } message: { failure in
+                Text(failure.message)
             }
         } else {
             ContentUnavailableView("No items to add to stock", systemImage: MySymbols.purchase)

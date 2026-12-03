@@ -14,6 +14,11 @@ struct ServerProblemView: View {
 
     @State private var isLoading: Bool = false
     @State private var showsFailedData: Bool = false
+    #if os(iOS)
+        @State private var showsLog: Bool = false
+    #else
+        @Environment(\.openWindow) private var openWindow
+    #endif
 
     var isCompact: Bool = false
 
@@ -55,11 +60,12 @@ struct ServerProblemView: View {
     }
 
     func reload() {
+        guard !isLoading else { return }
         isLoading = true
         Task {
             await grocyVM.retryFailedRequests()
+            isLoading = false
         }
-        isLoading = false
     }
 
     var body: some View {
@@ -103,7 +109,33 @@ struct ServerProblemView: View {
                     failedDataList
                 }
             }
+            // The text asks to check the log, so it's one tap away.
+            showLogButton
         }
+    }
+
+    private var showLogButton: some View {
+        Button("Show app log", systemImage: MySymbols.logFile) {
+            #if os(iOS)
+                showsLog = true
+            #else
+                openWindow(id: AppWindow.appLog)
+            #endif
+        }
+        #if os(iOS)
+            .sheet(isPresented: $showsLog) {
+                NavigationStack {
+                    LogView()
+                        .toolbar {
+                            ToolbarItem(placement: .cancellationAction) {
+                                Button(role: .close) {
+                                    showsLog = false
+                                }
+                            }
+                        }
+                }
+            }
+        #endif
     }
 
     /// The API names of the data that failed to load, for a closer look at the problem.

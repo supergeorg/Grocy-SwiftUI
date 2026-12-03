@@ -21,6 +21,7 @@ struct MDUserEntityRowView: View {
 }
 
 struct MDUserEntitiesView: View {
+    @Environment(\.reportActionFailure) private var reportActionFailure
     @Environment(GrocyViewModel.self) private var grocyVM
 
     @Environment(\.dismiss) var dismiss
@@ -67,6 +68,7 @@ struct MDUserEntitiesView: View {
             await updateData()
         } catch {
             GrocyLogger.error("Deleting user entity failed. \(error)")
+            reportActionFailure("Couldn't delete the user entity", error)
         }
     }
 
@@ -103,6 +105,7 @@ struct MDUserEntitiesView: View {
                 #endif
             }
             .navigationTitle("Userentities")
+            .actionFailureAlert()
             .sheet(
                 isPresented: self.$showAddUserEntity,
                 content: {

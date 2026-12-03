@@ -229,6 +229,7 @@ struct GlobalSearchView: View {
             }
         }
         .navigationTitle("Search")
+        .actionFailureAlert()
         .stockInteractionSheet(router: stockInteractionRouter)
         .recipeActions(router: recipeActionsRouter)
         .stockEntriesDestination()

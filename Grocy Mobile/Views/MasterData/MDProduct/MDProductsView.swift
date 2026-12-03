@@ -376,6 +376,7 @@ struct MDProductsView: View {
             #endif
         })
         .navigationTitle("Products")
+        .actionFailureAlert()
         .stockInteractionSheet(router: stockInteractionRouter)
         .sheet(item: $productToMerge) { request in
             NavigationStack {

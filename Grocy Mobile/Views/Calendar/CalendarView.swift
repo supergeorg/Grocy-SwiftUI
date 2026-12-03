@@ -369,6 +369,7 @@ struct CalendarView: View {
     var body: some View {
         content
             .navigationTitle("Calendar")
+            .actionFailureAlert()
             .toolbar {
                 toolbarContent
             }
@@ -751,7 +752,8 @@ struct CalendarView: View {
                 StockTableRowActionsView(stockElement: stockElement, shownActions: [.openQA], quantityUnit: quantityUnit(for: stockElement.product))
             }
         }
-        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+        // No full swipe here: it consumed the whole stock by accident, so "All" needs a deliberate tap (#225).
+        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
             if stockElement.amount > 0 {
                 StockTableRowActionsView(stockElement: stockElement, shownActions: [.consumeAll], quantityUnit: quantityUnit(for: stockElement.product))
             }

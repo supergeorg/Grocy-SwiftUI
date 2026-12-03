@@ -246,10 +246,34 @@ struct RecipesView: View {
     var body: some View {
         recipesContent
             .overlay {
-                if recipes.filter({ $0.type == .normal }).isEmpty {
-                    ContentUnavailableView("No recipe defined. Please create one.", systemImage: MySymbols.recipe)
+                if !grocyVM.failedToLoadObjects.isDisjoint(with: dataToUpdate)
+                    || !grocyVM.failedToLoadAdditionalObjects.isDisjoint(with: additionalDataToUpdate)
+                {
+                    // A failed load isn't "no recipes".
+                    ServerProblemView()
+                } else if !recipes.contains(where: { $0.type == .normal }) {
+                    ContentUnavailableView {
+                        Label("No recipe defined. Please create one.", systemImage: MySymbols.recipe)
+                    } actions: {
+                        Button("Create recipe") {
+                            showAddRecipe = true
+                        }
+                    }
                 } else if filteredRecipes.isEmpty {
-                    ContentUnavailableView.search
+                    if filteredStatus != .all {
+                        // Say that the filter hides recipes, so a recipe that exists isn't taken for missing.
+                        ContentUnavailableView {
+                            Label("No recipes", systemImage: MySymbols.filter)
+                        } description: {
+                            Text("No recipe matches the filter.")
+                        } actions: {
+                            Button("Clear filter") {
+                                filteredStatus = .all
+                            }
+                        }
+                    } else {
+                        ContentUnavailableView.search
+                    }
                 }
             }
             .refreshable(action: {
@@ -267,6 +291,7 @@ struct RecipesView: View {
                 .padding(.vertical, Spacing.small)
             }
             .navigationTitle("Recipes")
+            .actionFailureAlert()
             .recipeActions(router: recipeActionsRouter)
             .sheet(isPresented: $showAddRecipe) {
                 NavigationStack {

@@ -10,10 +10,13 @@ import SwiftUI
 
 struct ServerSettingsToggle: View {
     @Environment(GrocyViewModel.self) private var grocyVM
+    @Environment(\.reportActionFailure) private var reportActionFailure
 
     @State private var isOn: Bool = false
 
     @State private var isFirstShown: Bool = true
+    /// The value the server has, so loading it isn't written back and a failed change can be undone.
+    @State private var savedValue: Bool?
 
     let settingKey: String
     let description: LocalizedStringKey
@@ -27,18 +30,24 @@ struct ServerSettingsToggle: View {
             let userSettingsResult: GrocyUserSettingsBool = try await grocyVM.getUserSettingsEntry(settingKey: settingKey)
             self.isOn = userSettingsResult.value
             toggleFeedback?.wrappedValue = userSettingsResult.value
+            savedValue = isOn
+            // Only a loaded value can be changed: the default isn't what the server has.
+            self.isFirstShown = false
         } catch {
             GrocyLogger.error("Data request failed for getting the user settings entry. Message: \("\(error)")")
         }
-        self.isFirstShown = false
     }
 
     func putSetting() async {
         do {
             try await grocyVM.putUserSettingsEntry(settingKey: settingKey, content: GrocyUserSettingsBool(value: isOn))
+            savedValue = isOn
             await getSetting()
         } catch {
             GrocyLogger.error("Failed to put setting key \(settingKey). Message: \("\(error)")")
+            // The server keeps the old value, so the control shows it again.
+            isOn = savedValue ?? isOn
+            reportActionFailure("Couldn't save the change", error)
         }
     }
 
@@ -51,7 +60,7 @@ struct ServerSettingsToggle: View {
             }
             .disabled(isFirstShown)
             .onChange(of: isOn) {
-                if !self.isFirstShown {
+                if !self.isFirstShown && isOn != savedValue {
                     Task {
                         await putSetting()
                     }
@@ -62,10 +71,13 @@ struct ServerSettingsToggle: View {
 
 struct ServerSettingsIntStepper: View {
     @Environment(GrocyViewModel.self) private var grocyVM
+    @Environment(\.reportActionFailure) private var reportActionFailure
 
     @State private var value: Int = 0
 
     @State private var isFirstShown: Bool = true
+    /// The value the server has, so loading it isn't written back and a failed change can be undone.
+    @State private var savedValue: Int?
 
     let settingKey: String
     let description: LocalizedStringKey
@@ -76,17 +88,23 @@ struct ServerSettingsIntStepper: View {
         do {
             let userSettingsResult: GrocyUserSettingsInt = try await grocyVM.getUserSettingsEntry(settingKey: settingKey)
             self.value = userSettingsResult.value ?? 0
+            savedValue = value
+            // Only a loaded value can be changed: the default isn't what the server has.
+            self.isFirstShown = false
         } catch {
             GrocyLogger.error("Data request failed for getting the user settings entry. Message: \("\(error)")")
         }
-        self.isFirstShown = false
     }
 
     func putSetting() async {
         do {
             try await grocyVM.putUserSettingsEntry(settingKey: settingKey, content: GrocyUserSettingsInt(value: value))
+            savedValue = value
         } catch {
             GrocyLogger.error("Failed to put setting key \(settingKey). Message: \("\(error)")")
+            // The server keeps the old value, so the control shows it again.
+            value = savedValue ?? value
+            reportActionFailure("Couldn't save the change", error)
         }
     }
 
@@ -99,7 +117,7 @@ struct ServerSettingsIntStepper: View {
             }
             .disabled(isFirstShown)
             .onChange(of: value) {
-                if !self.isFirstShown {
+                if !self.isFirstShown && value != savedValue {
                     Task {
                         await putSetting()
                     }
@@ -110,10 +128,13 @@ struct ServerSettingsIntStepper: View {
 
 struct ServerSettingsDoubleStepper: View {
     @Environment(GrocyViewModel.self) private var grocyVM
+    @Environment(\.reportActionFailure) private var reportActionFailure
 
     @State private var value: Double = 0
 
     @State private var isFirstShown: Bool = true
+    /// The value the server has, so loading it isn't written back and a failed change can be undone.
+    @State private var savedValue: Double?
 
     let settingKey: String
     let description: LocalizedStringKey
@@ -124,17 +145,23 @@ struct ServerSettingsDoubleStepper: View {
         do {
             let userSettingsResult: GrocyUserSettingsDouble = try await grocyVM.getUserSettingsEntry(settingKey: settingKey)
             self.value = userSettingsResult.value ?? 0.0
+            savedValue = value
+            // Only a loaded value can be changed: the default isn't what the server has.
+            self.isFirstShown = false
         } catch {
             GrocyLogger.error("Data request failed for getting the user settings entry. Message: \("\(error)")")
         }
-        self.isFirstShown = false
     }
 
     func putSetting() async {
         do {
             try await grocyVM.putUserSettingsEntry(settingKey: settingKey, content: GrocyUserSettingsDouble(value: value))
+            savedValue = value
         } catch {
             GrocyLogger.error("Failed to put setting key \(settingKey). Message: \("\(error)")")
+            // The server keeps the old value, so the control shows it again.
+            value = savedValue ?? value
+            reportActionFailure("Couldn't save the change", error)
         }
     }
 
@@ -147,7 +174,7 @@ struct ServerSettingsDoubleStepper: View {
             }
             .disabled(isFirstShown)
             .onChange(of: value) {
-                if !self.isFirstShown {
+                if !self.isFirstShown && value != savedValue {
                     Task {
                         await putSetting()
                     }
@@ -158,6 +185,7 @@ struct ServerSettingsDoubleStepper: View {
 
 struct ServerSettingsObjectPicker: View {
     @Environment(GrocyViewModel.self) private var grocyVM
+    @Environment(\.reportActionFailure) private var reportActionFailure
 
     @Query(sort: \MDLocation.name, order: .forward) var mdLocations: MDLocations
     @Query(sort: \MDProductGroup.id, order: .forward) var mdProductGroups: MDProductGroups
@@ -166,6 +194,8 @@ struct ServerSettingsObjectPicker: View {
 
     @State private var objectID: Int? = -1
     @State private var isFirstShown: Bool = true
+    /// The value the server has, so loading it isn't written back and a failed change can be undone.
+    @State private var savedValue: Int?
 
     enum Objects {
         case location, productGroup, quantityUnit, shoppingLists
@@ -184,17 +214,23 @@ struct ServerSettingsObjectPicker: View {
             } else {
                 self.objectID = userSettingsResult.value
             }
+            savedValue = objectID
+            // Only a loaded value can be changed: the default isn't what the server has.
+            self.isFirstShown = false
         } catch {
             GrocyLogger.error("Data request failed for getting the user settings entry. Message: \("\(error)")")
         }
-        self.isFirstShown = false
     }
 
     func putSetting() async {
         do {
             try await grocyVM.putUserSettingsEntry(settingKey: settingKey, content: GrocyUserSettingsInt(value: objectID))
+            savedValue = objectID
         } catch {
             GrocyLogger.error("Failed to put setting key \(settingKey). Message: \("\(error)")")
+            // The server keeps the old value, so the control shows it again.
+            objectID = savedValue
+            reportActionFailure("Couldn't save the change", error)
         }
     }
 
@@ -240,7 +276,7 @@ struct ServerSettingsObjectPicker: View {
         }
         .disabled(isFirstShown)
         .onChange(of: objectID) {
-            if !self.isFirstShown {
+            if !self.isFirstShown && objectID != savedValue {
                 Task {
                     await putSetting()
                 }

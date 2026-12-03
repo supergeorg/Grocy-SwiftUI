@@ -28,6 +28,7 @@ class RecipeActionsRouter {
 
 /// The entries of a recipe's context menu, in the recipe overview and the search.
 struct RecipeMenuEntriesView: View {
+    @Environment(\.reportActionFailure) private var reportActionFailure
     @Environment(GrocyViewModel.self) private var grocyVM
     @Environment(RecipeActionsRouter.self) private var router
 
@@ -43,6 +44,7 @@ struct RecipeMenuEntriesView: View {
             await grocyVM.requestData(objects: RecipeActions.dataToUpdate, additionalObjects: RecipeActions.additionalDataToUpdate)
         } catch {
             GrocyLogger.error("Copying recipe failed. \(error)")
+            reportActionFailure("Couldn't copy the recipe", error)
         }
     }
 

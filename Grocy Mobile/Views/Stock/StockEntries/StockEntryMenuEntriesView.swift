@@ -12,6 +12,7 @@ import SwiftUI
 /// and open the entry) and its menu. The forms open with the entry selected, like the web app's consume and transfer
 /// pages opened from an entry. Editing the entry is the row's own link.
 struct StockEntryMenuEntriesView: View {
+    @Environment(\.reportActionFailure) private var reportActionFailure
     @Environment(StockInteractionNavigationRouter.self) private var stockInteractionRouter
     @Environment(GrocyViewModel.self) private var grocyVM
     @Environment(\.grocyFeatures) private var features
@@ -51,6 +52,7 @@ struct StockEntryMenuEntriesView: View {
             await refreshStock()
         } catch {
             GrocyLogger.error("Consuming stock entry\(spoiled ? " as spoiled" : "") failed. \(error)")
+            reportActionFailure("Couldn't consume", error)
         }
     }
 
@@ -67,6 +69,7 @@ struct StockEntryMenuEntriesView: View {
             await refreshStock()
         } catch {
             GrocyLogger.error("Opening stock entry failed. \(error)")
+            reportActionFailure("Couldn't open", error)
         }
     }
 
@@ -77,6 +80,7 @@ struct StockEntryMenuEntriesView: View {
             GrocyLogger.info("Printing the label of stock entry \(entryID) was successful.")
         } catch {
             GrocyLogger.error("Printing the label of stock entry \(entryID) failed. \(error)")
+            reportActionFailure("Couldn't print the label", error)
         }
     }
 

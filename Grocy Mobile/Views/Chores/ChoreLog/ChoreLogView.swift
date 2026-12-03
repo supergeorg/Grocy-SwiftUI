@@ -16,6 +16,7 @@ enum ChoreLogSortOption: Hashable, Sendable {
 }
 
 struct ChoreLogView: View {
+    @Environment(\.reportActionFailure) private var reportActionFailure
     @Environment(GrocyViewModel.self) private var grocyVM
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) var dismiss
@@ -205,6 +206,7 @@ struct ChoreLogView: View {
             await grocyVM.requestData(objects: [.chores_log])
         } catch {
             GrocyLogger.error("Undo chore execution failed. \(error)")
+            reportActionFailure("Couldn't undo", error)
         }
     }
 
@@ -303,6 +305,7 @@ struct ChoreLogView: View {
             }
         }
         .navigationTitle("Chores journal")
+        .actionFailureAlert()
         .toolbar {
             if isPopup {
                 ToolbarItem(
@@ -370,6 +373,7 @@ struct ChoreLogView: View {
                         placement: .cancellationAction,
                         content: {
                             Button(
+                                "Clear filter",
                                 role: .destructive,
                                 action: {
                                     filteredChoreID = nil

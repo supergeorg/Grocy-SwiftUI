@@ -414,6 +414,7 @@ struct MealPlanView: View {
                 .padding(.vertical, Spacing.small)
         }
         .navigationTitle("Meal plan")
+        .actionFailureAlert()
         .toolbar {
             toolbarContent(lookup: lookup)
         }

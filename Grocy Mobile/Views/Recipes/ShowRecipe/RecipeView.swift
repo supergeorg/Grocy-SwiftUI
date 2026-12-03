@@ -293,6 +293,7 @@ struct RecipeView: View {
     var body: some View {
         container
             .navigationTitle(recipe.name)
+            .actionFailureAlert()
             #if os(iOS)
                 .navigationBarTitleDisplayMode(.large)
             #endif

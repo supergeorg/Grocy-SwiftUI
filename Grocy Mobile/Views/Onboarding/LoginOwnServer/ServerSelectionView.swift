@@ -14,6 +14,8 @@ struct ServerSelectionView: View {
     /// The form for a new object zooms out of the create button.
     @Namespace private var addTransition
     @State private var serverProfiles: [ServerProfile] = []
+    /// The profiles waiting for the confirmation to delete them (their login is removed on every device).
+    @State private var profilesToDelete: [ServerProfile] = []
 
     @AppStorage("selectedServerProfileID") private var selectedServerProfileID: UUID?
     @AppStorage("localizationKey") var localizationKey: String = "en"
@@ -45,7 +47,26 @@ struct ServerSelectionView: View {
                     contextMenuContent(for: serverProfile)
                 })
             }
-            .onDelete(perform: deleteProfiles)
+            .onDelete { offsets in
+                profilesToDelete = offsets.map { serverProfiles[$0] }
+            }
+        }
+        .confirmationDialog(
+            profilesToDelete.count == 1
+                ? "Delete server \"\(profilesToDelete.first.map { $0.name.isEmpty ? $0.grocyServerURL : $0.name } ?? "")\"?"
+                : "Delete \(profilesToDelete.count) servers?",
+            isPresented: Binding(get: { !profilesToDelete.isEmpty }, set: { if !$0 { profilesToDelete = [] } }),
+            titleVisibility: .visible
+        ) {
+            Button("Delete", role: .destructive) {
+                deleteProfiles(profilesToDelete)
+                profilesToDelete = []
+            }
+            Button("Cancel", role: .cancel) {
+                profilesToDelete = []
+            }
+        } message: {
+            Text("The server's login is removed from all your devices.")
         }
         .overlay {
             if serverProfiles.isEmpty {
@@ -135,9 +156,8 @@ struct ServerSelectionView: View {
         #endif
     }
 
-    private func deleteProfiles(at offsets: IndexSet) {
-        for index in offsets {
-            let profile = serverProfiles[index]
+    private func deleteProfiles(_ profiles: [ServerProfile]) {
+        for profile in profiles {
             if profile.id == selectedServerProfileID {
                 selectedServerProfileID = nil
             }
@@ -168,7 +188,12 @@ struct ServerSelectionView: View {
                 Label("Copy", systemImage: MySymbols.duplicate)
             }
         )
-    }
+        // Also the way to delete on the Mac, which has no swipe.
+        Button(role: .destructive) {
+            profilesToDelete = [profile]
+        } label: {
+            Label("Delete", systemImage: MySymbols.delete)
+        }
 
     private func duplicateProfile(_ profile: ServerProfile) {
         var resource = LocalizedStringResource("Copy of \(profile.name)")

@@ -396,7 +396,7 @@ struct BatteriesView: View {
                             }
                         }
                         ToolbarItem(placement: .cancellationAction) {
-                            Button(role: .destructive) {
+                            Button("Clear filter", role: .destructive) {
                                 filteredStatus = .all
                                 showingFilterSheet = false
                             }

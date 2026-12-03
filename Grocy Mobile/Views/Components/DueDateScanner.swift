@@ -14,6 +14,7 @@ struct DueDateScanner: View {
 
     @State private var isScanPaused: Bool = true
     @State private var showDateScanner: Bool = false
+    @State private var isTorchOn: Bool = false
     func handleDateScan(result: CodeResult) {
         self.showDateScanner = false
 
@@ -37,15 +38,31 @@ struct DueDateScanner: View {
             .sheet(
                 isPresented: $showDateScanner,
                 content: {
-                    CodeScannerView(isPaused: $isScanPaused, onCodeFound: self.handleDateScan, symbologies: [], recognizeDates: true)
-                        .onAppear { isScanPaused = false }
-                        .onDisappear { isScanPaused = true }
-                        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
-                            isScanPaused = true
-                        }
-                        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
-                            isScanPaused = false
-                        }
+                    // Like the barcode scanner sheet: a visible way out (not only the swipe down) and the torch.
+                    NavigationStack {
+                        CodeScannerView(isPaused: $isScanPaused, onCodeFound: self.handleDateScan, symbologies: [], recognizeDates: true)
+                            .ignoresSafeArea()
+                            .navigationTitle("Scan due date")
+                            .navigationBarTitleDisplayMode(.inline)
+                            .toolbar {
+                                ToolbarItem(placement: .cancellationAction) {
+                                    Button(role: .close) {
+                                        showDateScanner = false
+                                    }
+                                }
+                                ToolbarItem(placement: .topBarLeading) {
+                                    TorchButton(isTorchOn: $isTorchOn)
+                                }
+                            }
+                            .onAppear { isScanPaused = false }
+                            .onDisappear { isScanPaused = true }
+                            .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
+                                isScanPaused = true
+                            }
+                            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+                                isScanPaused = false
+                            }
+                    }
                 }
             )
         #endif

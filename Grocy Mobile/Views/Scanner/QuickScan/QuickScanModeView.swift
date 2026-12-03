@@ -138,7 +138,8 @@ struct QuickScanModeView: View {
     }
 
     var body: some View {
-        if grocyVM.failedToLoadObjects.count == 0 && grocyVM.failedToLoadAdditionalObjects.count == 0 {
+        // Only what Quick Scan needs: a failed load elsewhere in the app doesn't stop scanning.
+        if grocyVM.failedToLoadObjects.isDisjoint(with: dataToUpdate) && grocyVM.failedToLoadAdditionalObjects.isDisjoint(with: additionalDataToUpdate) {
             bodyContent
                 .ignoresSafeArea()
                 #if os(iOS)
@@ -148,6 +149,14 @@ struct QuickScanModeView: View {
             ServerProblemView()
                 .padding()
                 .navigationTitle("Quick Scan")
+                .toolbar {
+                    // In a sheet, the way out stays.
+                    if let onClose {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button(role: .close, action: onClose)
+                        }
+                    }
+                }
         }
     }
 
@@ -192,7 +201,7 @@ struct QuickScanModeView: View {
                 .toolbar {
                     // Leading: close (in a sheet) and the torch, the controls of the camera.
                     if let onClose {
-                        ToolbarItem(placement: .topBarLeading) {
+                        ToolbarItem(placement: .cancellationAction) {
                             Button(role: .close, action: onClose)
                         }
                     }

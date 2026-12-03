@@ -53,8 +53,6 @@ struct LogView: View {
             if isLoadingLog {
                 ProgressView()
                     .progressViewStyle(.circular)
-            } else if grocyVM.logEntries.isEmpty {
-                Text("No log entry found.")
             }
             ForEach(grocyVM.logEntries.reversed(), id: \.logRowID) { logEntry in
                 VStack(alignment: .leading) {
@@ -62,6 +60,11 @@ struct LogView: View {
                         .font(.caption)
                     Text(logEntry.composedMessage)
                 }
+            }
+        }
+        .overlay {
+            if !isLoadingLog && grocyVM.logEntries.isEmpty {
+                ContentUnavailableView("No log entry found.", systemImage: MySymbols.logFile)
             }
         }
         .navigationTitle("App log")

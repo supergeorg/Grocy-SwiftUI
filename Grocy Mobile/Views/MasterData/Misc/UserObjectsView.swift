@@ -9,6 +9,7 @@ import SwiftUI
 
 /// The records of a user entity. Each record consists only of the entity's userfields.
 struct UserObjectsView: View {
+    @Environment(\.reportActionFailure) private var reportActionFailure
     @Environment(GrocyViewModel.self) private var grocyVM
 
     var userEntity: MDUserEntity
@@ -69,6 +70,7 @@ struct UserObjectsView: View {
             await updateData()
         } catch {
             GrocyLogger.error("Deleting user object failed. \(error)")
+            reportActionFailure("Couldn't delete the user object", error)
         }
     }
 
@@ -192,6 +194,7 @@ struct UserObjectsView: View {
             }
         }
         .navigationTitle(userEntity.caption)
+        .actionFailureAlert()
         .toolbar {
             #if os(macOS)
                 ToolbarItem(placement: .navigation) {

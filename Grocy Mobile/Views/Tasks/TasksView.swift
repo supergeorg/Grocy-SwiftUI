@@ -16,6 +16,7 @@ enum TasksSortOption: Hashable, Sendable {
 }
 
 struct TasksView: View {
+    @Environment(\.reportActionFailure) private var reportActionFailure
     @Environment(GrocyViewModel.self) private var grocyVM
     @Environment(\.modelContext) private var modelContext
     @Environment(DeepLinkManager.self) private var deepLinkManager: DeepLinkManager?
@@ -237,6 +238,7 @@ struct TasksView: View {
             await self.updateData()
         } catch {
             GrocyLogger.error("Tracking task failed: \(error)")
+            reportActionFailure("Couldn't track the task", error)
         }
     }
 
@@ -247,6 +249,7 @@ struct TasksView: View {
             await self.updateData()
         } catch {
             GrocyLogger.error("Undo task failed: \(error)")
+            reportActionFailure("Couldn't undo", error)
         }
     }
 
@@ -445,6 +448,7 @@ struct TasksView: View {
                 .padding(.vertical, Spacing.small)
         }
         .navigationTitle("Tasks")
+        .actionFailureAlert()
         .task {
             applyPendingFilter()
             await updateData()
@@ -572,6 +576,7 @@ struct TasksView: View {
                             placement: .cancellationAction,
                             content: {
                                 Button(
+                                    "Clear filter",
                                     role: .destructive,
                                     action: {
                                         filteredStatus = .all
