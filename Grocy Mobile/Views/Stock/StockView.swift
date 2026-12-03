@@ -894,7 +894,8 @@ struct StockView: View {
                     .matchedTransitionSource(id: StockInteractionZoom.journalSourceID, in: stockInteractionTransition)
                 #endif
                 #if os(iOS)
-                    ToolbarSpacer(.fixed)
+                    // In the journal's place, so it keeps the journal and the actions apart.
+                    ToolbarSpacer(.fixed, placement: .primaryAction)
                     // The iPhone bar has room for one button here: the four actions share a menu instead of
                     // spilling three of them into an overflow menu.
                     // Also primary items, after the journal, so the more important actions are at the trailing end.
