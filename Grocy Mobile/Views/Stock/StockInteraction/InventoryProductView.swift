@@ -303,13 +303,7 @@ struct InventoryProductView: View {
                     .disabled(isProcessingAction)
                 }
             }
-            #if os(macOS)
-                // Apart from the actions, so clearing the form isn't clicked by mistake.
-                if productToInventoryID == nil {
-                    ToolbarSpacer(.fixed, placement: .primaryAction)
-                }
-            #endif
-            ToolbarItem(id: "inventory", placement: .primaryAction) {
+            ToolbarItem(id: "inventory", placement: .formCommitAction) {
                 Button(
                     role: .confirm,
                     action: {

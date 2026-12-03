@@ -506,13 +506,7 @@ struct PurchaseProductView: View {
                     }
                 }
             }
-            #if os(macOS)
-                // Apart from the actions, so clearing the form isn't clicked by mistake.
-                if productToPurchaseID == nil {
-                    ToolbarSpacer(.fixed, placement: .primaryAction)
-                }
-            #endif
-            ToolbarItem(placement: .primaryAction) {
+            ToolbarItem(placement: .formCommitAction) {
                 Button(
                     role: .confirm,
                     action: {

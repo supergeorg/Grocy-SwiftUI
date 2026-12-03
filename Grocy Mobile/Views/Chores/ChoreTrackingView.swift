@@ -9,10 +9,10 @@ import SwiftData
 import SwiftUI
 
 struct ChoreTrackingView: View {
-    /// Skipping is the secondary action on iOS. A Mac window shows secondary actions at the left, away from tracking.
+    /// Skipping is the secondary action on iOS. A Mac sheet only shows its bottom buttons, so there it's next to tracking.
     private static var skipPlacement: ToolbarItemPlacement {
         #if os(macOS)
-            .primaryAction
+            .confirmationAction
         #else
             .secondaryAction
         #endif
@@ -186,13 +186,7 @@ struct ChoreTrackingView: View {
                     .disabled(isProcessingAction)
                 }
             }
-            #if os(macOS)
-                // Apart from the actions, so clearing the form isn't clicked by mistake.
-                if mdChoreID == nil {
-                    ToolbarSpacer(.fixed, placement: .primaryAction)
-                }
-            #endif
-            // On the Mac, both at the right like the other forms' actions, skipping before tracking, apart.
+            // On the Mac, both at the right like the other forms' actions, skipping before tracking.
             ToolbarItem(placement: Self.skipPlacement) {
                 Button(
                     action: {
@@ -212,10 +206,7 @@ struct ChoreTrackingView: View {
                 .disabled(!isFormValid || isProcessingAction)
                 .keyboardShortcut("s", modifiers: [.command])
             }
-            #if os(macOS)
-                ToolbarSpacer(.fixed, placement: .primaryAction)
-            #endif
-            ToolbarItem(placement: .primaryAction) {
+            ToolbarItem(placement: .formCommitAction) {
                 Button(
                     role: .confirm,
                     action: {

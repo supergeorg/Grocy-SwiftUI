@@ -515,14 +515,8 @@ struct ConsumeProductView: View {
                     }
                 }
             }
-            #if os(macOS)
-                // Apart from the actions, so clearing the form isn't clicked by mistake.
-                if productToConsumeID == nil {
-                    ToolbarSpacer(.fixed, placement: .primaryAction)
-                }
-            #endif
             if features.openedTracking && ((consumeType == .open) || (consumeType == .both)) {
-                ToolbarItem(id: "open", placement: .primaryAction) {
+                ToolbarItem(id: "open", placement: .formCommitAction) {
                     Button(
                         role: .confirm,
                         action: {
@@ -544,14 +538,8 @@ struct ConsumeProductView: View {
                     .keyboardShortcut("o", modifiers: [.command])
                 }
             }
-            #if os(macOS)
-                // Opening and consuming are separate actions, so they don't share a button group.
-                if features.openedTracking && consumeType == .both {
-                    ToolbarSpacer(.fixed, placement: .primaryAction)
-                }
-            #endif
             if (consumeType == .consume) || (consumeType == .both) {
-                ToolbarItem(id: "consume", placement: .primaryAction) {
+                ToolbarItem(id: "consume", placement: .formCommitAction) {
                     Button(
                         role: .confirm,
                         action: {

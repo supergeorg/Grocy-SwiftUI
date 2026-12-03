@@ -166,12 +166,6 @@ struct BatteryTrackingView: View {
                     .disabled(isProcessingAction)
                 }
             }
-            #if os(macOS)
-                // Apart from the action, so clearing the form isn't clicked by mistake.
-                if mdBatteryID == nil {
-                    ToolbarSpacer(.fixed, placement: .primaryAction)
-                }
-            #endif
             ToolbarItem(placement: .confirmationAction) {
                 Button(role: .confirm) {
                     Task {
