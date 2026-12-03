@@ -9,46 +9,6 @@ import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Saves product pictures in Grocy's file group `productpictures` and in the product.
-enum ProductPictureStore {
-    /// Uploads a picture as an upright JPEG, saves it in the product and deletes the picture it replaces. Returns the
-    /// new file name.
-    static func upload(_ data: Data, for product: MDProduct, grocyVM: GrocyViewModel) async throws -> String {
-        guard let jpegData = uprightJPEG(from: data) else {
-            throw APIError.invalidResponse
-        }
-        let fileName = "\(UUID().uuidString)_\(product.name.cleanedFileName).jpg"
-        try await grocyVM.uploadFileData(fileData: jpegData, groupName: "productpictures", fileName: encoded(fileName))
-        let replacedFileName = product.pictureFileName
-        try await save(fileName, in: product, grocyVM: grocyVM)
-        if let replacedFileName, !replacedFileName.isEmpty {
-            try? await grocyVM.deleteFile(groupName: "productpictures", fileName: encoded(replacedFileName))
-        }
-        GrocyLogger.info("Uploading the product picture was successful.")
-        return fileName
-    }
-
-    /// Deletes the product's picture.
-    static func delete(of product: MDProduct, grocyVM: GrocyViewModel) async throws {
-        if let fileName = product.pictureFileName, !fileName.isEmpty {
-            try await grocyVM.deleteFile(groupName: "productpictures", fileName: encoded(fileName))
-        }
-        try await save(nil, in: product, grocyVM: grocyVM)
-        GrocyLogger.info("Deleting the product picture was successful.")
-    }
-
-    private static func save(_ fileName: String?, in product: MDProduct, grocyVM: GrocyViewModel) async throws {
-        product.pictureFileName = fileName
-        try await grocyVM.putMDObjectWithID(object: .products, id: product.id, content: product)
-        await grocyVM.requestData(objects: [.products])
-    }
-
-    /// Grocy's files API takes the file name base64-encoded.
-    private static func encoded(_ fileName: String) -> String {
-        Data(fileName.utf8).base64EncodedString()
-    }
-}
-
 #if os(macOS)
     /// The product picture as a row of the Mac's product form: a thumbnail and a menu to choose a picture file (or a
     /// photo) or delete it. An image file can also be dropped on the row. A chosen picture is saved right away, like on
