@@ -45,7 +45,9 @@ final class RecipeImportSession {
     }
 
     // Locations and product groups are suggested for products created from an ingredient
-    private static let dataToUpdate: [ObjectEntities] = [.products, .quantity_units, .quantity_unit_conversions, .recipes, .recipes_pos, .locations, .product_groups]
+    private static let dataToUpdate: [ObjectEntities] = [
+        .products, .quantity_units, .quantity_unit_conversions, .recipes, .recipes_pos, .locations, .product_groups,
+    ]
     func updateData(grocyVM: GrocyViewModel) async {
         await grocyVM.requestData(objects: Self.dataToUpdate)
     }
