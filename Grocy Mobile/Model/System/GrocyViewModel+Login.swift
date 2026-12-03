@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import SwiftData
 
 /// How logging in to a server ended, apart from an error.
 enum LoginOutcome: Equatable {
