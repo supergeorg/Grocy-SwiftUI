@@ -308,6 +308,9 @@ struct RecipesView: View {
                     RecipeImportView()
                 }
                 .presentationSizing(.form)
+                #if os(iOS)
+                    .navigationTransition(.zoom(sourceID: ZoomTransitionID.importRecipe, in: addTransition))
+                #endif
             }
             .task {
                 await updateData()
@@ -341,6 +344,9 @@ struct RecipesView: View {
                         )
                     }
                 )
+                #if os(iOS)
+                    .matchedTransitionSource(id: ZoomTransitionID.importRecipe, in: addTransition)
+                #endif
                 ToolbarItem(
                     placement: .primaryAction,
                     content: {
