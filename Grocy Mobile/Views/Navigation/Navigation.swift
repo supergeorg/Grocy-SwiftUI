@@ -41,6 +41,19 @@ enum NavigationItem: String, Hashable {
     case userManagement
 }
 
+extension NavigationItem {
+    /// The sidebar item a link opens.
+    init(_ destination: DeepLinkDestination) {
+        switch destination {
+        case .stock: self = .stockOverview
+        case .shoppingList: self = .shoppingList
+        case .chores: self = .choresOverview
+        case .tasks: self = .tasks
+        case .calendar: self = .calendar
+        }
+    }
+}
+
 struct Navigation: View {
     @Binding var selection: NavigationItem?
 

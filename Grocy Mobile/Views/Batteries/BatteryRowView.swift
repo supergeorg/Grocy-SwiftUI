@@ -35,15 +35,11 @@ struct BatteryRowView: View {
                 }
             }
             if !battery.usedIn.isEmpty {
-                HStack {
-                    Text("\(Text("Used in")):")
-                    Spacer()
+                RowDetailLine(title: "Used in") {
                     Text(battery.usedIn)
                 }
             }
-            HStack {
-                Text("\(Text("Last charged")):")
-                Spacer()
+            RowDetailLine(title: "Last charged") {
                 if let lastTrackedTime = battery.lastTrackedTime {
                     Text(formatDateTimeAsString(lastTrackedTime, localizationKey: localizationKey) ?? "")
                     Text(getRelativeDateAsText(lastTrackedTime, localizationKey: localizationKey) ?? "")
@@ -55,9 +51,7 @@ struct BatteryRowView: View {
                 }
             }
             if let nextEstimatedChargeTime = battery.nextEstimatedChargeTime {
-                HStack {
-                    Text("\(Text("Next planned charge cycle")):")
-                    Spacer()
+                RowDetailLine(title: "Next planned charge cycle") {
                     Text(formatDateTimeAsString(nextEstimatedChargeTime, localizationKey: localizationKey) ?? "")
                     Text(getRelativeDateAsText(nextEstimatedChargeTime, localizationKey: localizationKey) ?? "")
                         .font(.caption)

@@ -59,10 +59,10 @@ struct QuickScanModeView: View {
     /// The choices of the earlier scans, the defaults of the next ones. Kept until the app quits.
     private var session: QuickScanSession { grocyVM.quickScanSession }
 
-    @State var recognizedBarcode: MDProductBarcode? = nil
-    @State var newRecognizedBarcode: MDProductBarcode? = nil
-    @State var recognizedGrocyCode: GrocyCode? = nil
-    @State var notRecognizedBarcode: String? = nil
+    @State private var recognizedBarcode: MDProductBarcode? = nil
+    @State private var newRecognizedBarcode: MDProductBarcode? = nil
+    @State private var recognizedGrocyCode: GrocyCode? = nil
+    @State private var notRecognizedBarcode: String? = nil
 
     @State private var cameraUnauthorized: Bool = false
 

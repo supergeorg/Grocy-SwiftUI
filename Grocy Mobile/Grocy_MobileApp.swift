@@ -33,14 +33,16 @@ extension DeepLinkDestination {
     }
 }
 
+/// Holds what a widget or URL link asked for until the screen it's for takes it.
+/// Each value is taken once, so a link isn't applied again when the screen appears the next time.
 @Observable
-class DeepLinkManager {
-    /// The screen the navigation should show. The navigation clears it after selecting the screen.
-    var pendingDestination: DeepLinkDestination?
-    var pendingStockFilter: ProductStatus?
-    var pendingShoppingListID: Int?
-    var pendingChoreFilter: ChoreStatus?
-    var pendingTaskFilter: TaskStatus?
+final class DeepLinkManager {
+    /// The screen the navigation should show.
+    private(set) var pendingDestination: DeepLinkDestination?
+    private(set) var pendingStockFilter: ProductStatus?
+    private(set) var pendingShoppingListID: Int?
+    private(set) var pendingChoreFilter: ChoreStatus?
+    private(set) var pendingTaskFilter: TaskStatus?
 
     func apply(deepLink: GrocyDeepLink) {
         switch deepLink {
@@ -61,8 +63,29 @@ class DeepLinkManager {
         }
     }
 
-    func consume() {
-        pendingStockFilter = nil
+    func takeDestination() -> DeepLinkDestination? {
+        defer { pendingDestination = nil }
+        return pendingDestination
+    }
+
+    func takeStockFilter() -> ProductStatus? {
+        defer { pendingStockFilter = nil }
+        return pendingStockFilter
+    }
+
+    func takeShoppingListID() -> Int? {
+        defer { pendingShoppingListID = nil }
+        return pendingShoppingListID
+    }
+
+    func takeChoreFilter() -> ChoreStatus? {
+        defer { pendingChoreFilter = nil }
+        return pendingChoreFilter
+    }
+
+    func takeTaskFilter() -> TaskStatus? {
+        defer { pendingTaskFilter = nil }
+        return pendingTaskFilter
     }
 }
 

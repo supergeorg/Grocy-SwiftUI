@@ -380,6 +380,12 @@ struct StockView: View {
         }
     }
 
+    /// Applies the filter a widget link asked for.
+    private func applyPendingFilter() {
+        guard let filter = deepLinkManager.takeStockFilter() else { return }
+        storageFilteredStatus = StockProductStatusStorage(from: filter)
+    }
+
     private func computeFilteredAndGroupedStock() {
         // Capture only Sendable primitives from SwiftData objects (on main thread)
         let searchString = self.searchString
@@ -791,16 +797,10 @@ struct StockView: View {
             updateMissingStock()
             computeFilteredAndGroupedStock()
 
-            if let filter = deepLinkManager.pendingStockFilter {
-                storageFilteredStatus = StockProductStatusStorage(from: filter)
-                deepLinkManager.consume()
-            }
+            applyPendingFilter()
         }
-        .onChange(of: deepLinkManager.pendingStockFilter) { _, newValue in
-            if let filter = newValue {
-                storageFilteredStatus = StockProductStatusStorage(from: filter)
-                deepLinkManager.consume()
-            }
+        .onChange(of: deepLinkManager.pendingStockFilter) {
+            applyPendingFilter()
         }
     }
 

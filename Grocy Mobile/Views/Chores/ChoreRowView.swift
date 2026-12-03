@@ -28,9 +28,7 @@ struct ChoreRowView: View {
                 RowStatusLabel(title: Text(status.title), systemImage: status.icon)
             }
             if let nextEstimatedExecutionTime = chore.nextEstimatedExecutionTime {
-                HStack {
-                    Text("\(Text("Next estimated tracking")):")
-                    Spacer()
+                RowDetailLine(title: "Next estimated tracking") {
                     if chore.isRescheduled == true {
                         Image(systemName: MySymbols.choreRescheduled)
                             .accessibilityLabel(Text("Rescheduled"))
@@ -43,9 +41,7 @@ struct ChoreRowView: View {
                 }
             }
             if let lastTrackedTime = chore.lastTrackedTime {
-                HStack {
-                    Text("\(Text("Last tracked")):")
-                    Spacer()
+                RowDetailLine(title: "Last tracked") {
                     Text(formatDateTimeAsString(lastTrackedTime, dateOnly: chore.trackDateOnly, localizationKey: localizationKey) ?? "")
                     Text(getRelativeDateAsText(lastTrackedTime, localizationKey: localizationKey) ?? "")
                         .font(.caption)
@@ -53,9 +49,7 @@ struct ChoreRowView: View {
                 }
             }
             if features.choreAssignments, let user, chore.nextExecutionAssignedToUserID == user.id {
-                HStack {
-                    Text("\(Text("Assigned to")):")
-                    Spacer()
+                RowDetailLine(title: "Assigned to") {
                     Text(user.displayName)
                 }
             }

@@ -110,9 +110,8 @@ struct ChoresView: View {
     private let additionalDataToUpdate: [AdditionalEntities] = [.chores, .current_user, .users]
     /// Applies the filter a widget link asked for.
     private func applyPendingFilter() {
-        guard let deepLinkManager, let filter = deepLinkManager.pendingChoreFilter else { return }
+        guard let filter = deepLinkManager?.takeChoreFilter() else { return }
         filteredStatus = filter
-        deepLinkManager.pendingChoreFilter = nil
     }
 
     private func updateData() async {

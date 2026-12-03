@@ -195,7 +195,7 @@ struct WYSIWYGEditorView: View {
                 .accessibilityLabel(Text("Hide keyboard"))
                 .macHelp("Hide keyboard")
                 .tint(.secondary)
-                .buttonStyle(FormattingButtonStyleAdditional())
+                .formattingButton()
             #endif
 
             Divider()
@@ -209,7 +209,7 @@ struct WYSIWYGEditorView: View {
             .accessibilityLabel(Text("Bold"))
             .macHelp("Bold")
             .tint(.primary)
-            .buttonStyle(FormattingButtonStyle(isSelected: bridge.formatting.hasBold))
+            .formattingButton(isSelected: bridge.formatting.hasBold)
 
             // Italic
             Button(action: { bridge.italic() }) {
@@ -219,7 +219,7 @@ struct WYSIWYGEditorView: View {
             .accessibilityLabel(Text("Italic"))
             .macHelp("Italic")
             .tint(.primary)
-            .buttonStyle(FormattingButtonStyle(isSelected: bridge.formatting.hasItalic))
+            .formattingButton(isSelected: bridge.formatting.hasItalic)
 
             // Underline
             Button(action: { bridge.underline() }) {
@@ -229,7 +229,7 @@ struct WYSIWYGEditorView: View {
             .accessibilityLabel(Text("Underline"))
             .macHelp("Underline")
             .tint(.primary)
-            .buttonStyle(FormattingButtonStyle(isSelected: bridge.formatting.hasUnderline))
+            .formattingButton(isSelected: bridge.formatting.hasUnderline)
 
             // Strikethrough
             Button(action: { bridge.strikethrough() }) {
@@ -239,7 +239,7 @@ struct WYSIWYGEditorView: View {
             .accessibilityLabel(Text("Strikethrough"))
             .macHelp("Strikethrough")
             .tint(.primary)
-            .buttonStyle(FormattingButtonStyle(isSelected: bridge.formatting.hasStrikethrough))
+            .formattingButton(isSelected: bridge.formatting.hasStrikethrough)
 
             Divider()
                 .frame(height: Sizes.toolbarDividerHeight)
@@ -252,7 +252,7 @@ struct WYSIWYGEditorView: View {
             .accessibilityLabel(Text("Bulleted list"))
             .macHelp("Bulleted list")
             .tint(.primary)
-            .buttonStyle(FormattingButtonStyle(isSelected: bridge.formatting.hasUnorderedList))
+            .formattingButton(isSelected: bridge.formatting.hasUnorderedList)
 
             // Numbered List
             Button(action: { bridge.orderedList() }) {
@@ -262,7 +262,7 @@ struct WYSIWYGEditorView: View {
             .accessibilityLabel(Text("Numbered list"))
             .macHelp("Numbered list")
             .tint(.primary)
-            .buttonStyle(FormattingButtonStyle(isSelected: bridge.formatting.hasOrderedList))
+            .formattingButton(isSelected: bridge.formatting.hasOrderedList)
 
             Divider()
                 .frame(height: Sizes.toolbarDividerHeight)
@@ -275,7 +275,7 @@ struct WYSIWYGEditorView: View {
             .accessibilityLabel(Text("Align left"))
             .macHelp("Align left")
             .tint(.primary)
-            .buttonStyle(FormattingButtonStyle(isSelected: bridge.formatting.textJustification == .left))
+            .formattingButton(isSelected: bridge.formatting.textJustification == .left)
 
             // Align Center
             Button(action: { bridge.justify(.center) }) {
@@ -285,7 +285,7 @@ struct WYSIWYGEditorView: View {
             .accessibilityLabel(Text("Center"))
             .macHelp("Center")
             .tint(.primary)
-            .buttonStyle(FormattingButtonStyle(isSelected: bridge.formatting.textJustification == .center))
+            .formattingButton(isSelected: bridge.formatting.textJustification == .center)
 
             // Align Right
             Button(action: { bridge.justify(.right) }) {
@@ -295,7 +295,7 @@ struct WYSIWYGEditorView: View {
             .accessibilityLabel(Text("Align right"))
             .macHelp("Align right")
             .tint(.primary)
-            .buttonStyle(FormattingButtonStyle(isSelected: bridge.formatting.textJustification == .right))
+            .formattingButton(isSelected: bridge.formatting.textJustification == .right)
 
             // Justify
             Button(action: { bridge.justify(.full) }) {
@@ -305,7 +305,7 @@ struct WYSIWYGEditorView: View {
             .accessibilityLabel(Text("Justify"))
             .macHelp("Justify")
             .tint(.primary)
-            .buttonStyle(FormattingButtonStyle(isSelected: bridge.formatting.textJustification == .full))
+            .formattingButton(isSelected: bridge.formatting.textJustification == .full)
 
             Divider()
                 .frame(height: Sizes.toolbarDividerHeight)
@@ -318,7 +318,7 @@ struct WYSIWYGEditorView: View {
             .accessibilityLabel(Text("Increase indent"))
             .macHelp("Increase indent")
             .tint(.primary)
-            .buttonStyle(FormattingButtonStyleAdditional())
+            .formattingButton()
 
             // Outdent
             Button(action: { bridge.outdent() }) {
@@ -328,7 +328,7 @@ struct WYSIWYGEditorView: View {
             .accessibilityLabel(Text("Decrease indent"))
             .macHelp("Decrease indent")
             .tint(.primary)
-            .buttonStyle(FormattingButtonStyleAdditional())
+            .formattingButton()
 
             Divider()
                 .frame(height: Sizes.toolbarDividerHeight)
@@ -358,7 +358,7 @@ struct WYSIWYGEditorView: View {
             .accessibilityLabel(Text("Insert link"))
             .macHelp("Insert link")
             .tint(.primary)
-            .buttonStyle(FormattingButtonStyle(isSelected: bridge.formatting.hasLink))
+            .formattingButton(isSelected: bridge.formatting.hasLink)
 
             Divider()
                 .frame(height: Sizes.toolbarDividerHeight)
@@ -371,7 +371,7 @@ struct WYSIWYGEditorView: View {
             .accessibilityLabel(Text("Undo"))
             .macHelp("Undo")
             .tint(.primary)
-            .buttonStyle(FormattingButtonStyleAdditional())
+            .formattingButton()
 
             // Redo
             Button(action: { bridge.redo() }) {
@@ -381,7 +381,7 @@ struct WYSIWYGEditorView: View {
             .accessibilityLabel(Text("Redo"))
             .macHelp("Redo")
             .tint(.primary)
-            .buttonStyle(FormattingButtonStyleAdditional())
+            .formattingButton()
 
             // Clear Format
             Button(action: { bridge.removeFormat() }) {
@@ -391,30 +391,19 @@ struct WYSIWYGEditorView: View {
             .accessibilityLabel(Text("Clear formatting"))
             .macHelp("Clear formatting")
             .tint(.primary)
-            .buttonStyle(FormattingButtonStyleAdditional())
+            .formattingButton()
         }
     }
 }
 
 // MARK: - Button Style
-struct FormattingButtonStyleAdditional: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .frame(height: Sizes.minimumHitTarget)
-            .frame(minWidth: Sizes.minimumHitTarget)
-            .glassEffect(.regular.interactive())
 
-    }
-}
-
-struct FormattingButtonStyle: ButtonStyle {
-    let isSelected: Bool
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .frame(height: Sizes.minimumHitTarget)
-            .frame(minWidth: Sizes.minimumHitTarget)
-            .glassEffect(isSelected ? .regular.tint(.blue.opacity(0.2)).interactive() : .regular.interactive())
+extension View {
+    /// A button of the formatting bar: the system glass style, tinted while its formatting is active.
+    fileprivate func formattingButton(isSelected: Bool = false) -> some View {
+        buttonStyle(.glass(isSelected ? .regular.tint(Color.accentColor.opacity(0.2)) : .regular))
+            .buttonBorderShape(.circle)
+            .controlSize(.large)
             // The tint isn't visible to VoiceOver, so the active formatting is told as the selected state.
             .accessibilityAddTraits(isSelected ? .isSelected : [])
     }

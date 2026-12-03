@@ -176,11 +176,10 @@ struct ShoppingListView: View {
     }()
     /// Selects the shopping list a widget link asked for.
     private func applyPendingShoppingList() {
-        guard let deepLinkManager, let listID = deepLinkManager.pendingShoppingListID else { return }
+        guard let listID = deepLinkManager?.takeShoppingListID() else { return }
         if shoppingListDescriptions.contains(where: { $0.id == listID }) {
             selectedShoppingListID = listID
         }
-        deepLinkManager.pendingShoppingListID = nil
     }
 
     func updateData() async {
