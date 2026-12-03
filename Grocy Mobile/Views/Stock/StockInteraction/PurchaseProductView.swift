@@ -368,12 +368,17 @@ struct PurchaseProductView: View {
                         MyToggle(isOn: $productDoesntSpoil, description: "Never overdue", descriptionInfo: nil, icon: MySymbols.doesntSpoil)
 
                         if let nextDueDate = earlierNextDueDateInStock {
-                            Label(
-                                "The due date is earlier than the next due date in stock (\(nextDueDate.formatted(date: .abbreviated, time: .omitted))).",
-                                systemImage: MySymbols.warning
-                            )
+                            Label {
+                                Text(
+                                    "The due date is earlier than the next due date in stock (\(nextDueDate.formatted(date: .abbreviated, time: .omitted)))."
+                                )
+                                // Yellow text is too faint to read; the symbol carries the warning color.
+                                .foregroundStyle(.secondary)
+                            } icon: {
+                                Image(systemName: MySymbols.warning)
+                                    .foregroundStyle(Color(.GrocyColors.grocyYellow))
+                            }
                             .font(.caption)
-                            .foregroundStyle(Color(.GrocyColors.grocyYellow))
                         }
                     }
                 }

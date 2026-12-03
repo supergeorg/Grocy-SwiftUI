@@ -108,7 +108,7 @@ struct RecipePictureView: View {
             if let pictureFileName = pictureFileName, !pictureFileName.isEmpty {
                 Section {
                     VStack(alignment: .leading) {
-                        PictureView(pictureFileName: pictureFileName, pictureType: .recipePictures, maxPointSize: Sizes.pictureLargeMaxSize)
+                        PictureView(pictureFileName: pictureFileName, pictureType: .recipePictures, maxPointSize: Sizes.pictureLargeMaxSize, accessibilityLabel: "Recipe picture")
                             .clipShape(.rect(cornerRadius: 5.0))
                             .frame(maxWidth: Sizes.picturePreview, maxHeight: Sizes.picturePreview)
                         Text(pictureFileName)
@@ -158,7 +158,9 @@ struct RecipePictureView: View {
                     recipeImage
                         .resizable()
                         .scaledToFit()
-                        .frame(width: Sizes.picturePreview, height: Sizes.picturePreview)
+                        // At most the preview size: a fixed size overflows narrow rows and large text sizes.
+                        .frame(maxWidth: Sizes.picturePreview, maxHeight: Sizes.picturePreview)
+                        .accessibilityLabel(Text("Selected picture"))
                     if let recipeImageFilename {
                         Text(recipeImageFilename)
                             .font(.caption)

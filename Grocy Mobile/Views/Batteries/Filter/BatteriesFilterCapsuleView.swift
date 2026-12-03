@@ -25,6 +25,8 @@ struct BatteriesFilterCapsuleView: View {
         }) {
             HStack(spacing: Spacing.xSmall) {
                 Image(systemName: ownFilteredStatus.icon)
+                    // Only the symbol in the status color: as text, the lighter colors (yellow) are too faint to read.
+                    .foregroundStyle(ownFilteredStatus.color)
                 if isSelected {
                     Text(ownFilteredStatus.getDescription(amount: num ?? 0, dueSoonDays: dueSoonDays ?? 5))
                         .transition(.blurReplace)
@@ -34,7 +36,7 @@ struct BatteriesFilterCapsuleView: View {
                         .transition(.blurReplace)
                 }
             }
-            .foregroundStyle(ownFilteredStatus.color)
+            .foregroundStyle(.primary)
         }
         .filterCapsuleStyle(tint: ownFilteredStatus.backgroundColor ?? .clear)
         // Without the selected text, the capsule only shows a number, so VoiceOver gets the full description.

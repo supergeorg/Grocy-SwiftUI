@@ -27,6 +27,8 @@ struct PictureView: View {
     /// The longest side the picture is shown at, in points. The picture is decoded at that size, not at its full
     /// size, so rows and cards don't keep full-size pictures in memory. Larger pictures (a recipe's header) pass more.
     var maxPointSize: CGFloat = Sizes.pictureThumbnailMaxSize
+    /// What VoiceOver reads, where the picture is the subject (a form). Without it, the picture is decorative.
+    var accessibilityLabel: LocalizedStringKey? = nil
 
     private var grocyVM: GrocyViewModel? {
         viewModel ?? environmentGrocyVM
@@ -40,10 +42,17 @@ struct PictureView: View {
 
     var body: some View {
         if let picture {
-            Image(decorative: picture, scale: displayScale)
-                .resizable()
-                .aspectRatio(contentMode: .fit)
-                .background(Color.white)
+            Group {
+                if let accessibilityLabel {
+                    Image(picture, scale: displayScale, label: Text(accessibilityLabel))
+                        .resizable()
+                } else {
+                    Image(decorative: picture, scale: displayScale)
+                        .resizable()
+                }
+            }
+            .aspectRatio(contentMode: .fit)
+            .background(Color.white)
         } else {
             ProgressView()
                 .task(id: "\(pictureFileName)-\(maxPixelSize)") {

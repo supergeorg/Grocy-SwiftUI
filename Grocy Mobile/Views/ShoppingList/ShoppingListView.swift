@@ -832,7 +832,7 @@ struct ShoppingListView: View {
                         }
                     }
                 default:
-                    Button("") {}
+                    Button("OK", role: .cancel) {}
                 }
             },
             message: {

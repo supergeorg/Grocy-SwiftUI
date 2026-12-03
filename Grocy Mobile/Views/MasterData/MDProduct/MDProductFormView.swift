@@ -430,6 +430,7 @@ struct MDProductFormView: View {
                                     }
                                     if let imageURL = foundExternalBarcode.imageURL {
                                         AsyncImage(url: URL(string: imageURL))
+                                            .accessibilityLabel(Text("Picture of \(foundExternalBarcode.name)"))
                                     }
                                 },
                                 label: {

@@ -23,6 +23,10 @@ struct ChoreLogRowView: View {
                 .italic(choreLogEntry.skipped)
                 .foregroundStyle(!choreLogEntry.undone ? .primary : .secondary)
                 .strikethrough(choreLogEntry.undone, color: .secondary)
+            if isTrackedLate {
+                // The red row background alone doesn't tell it.
+                RowStatusLabel(title: Text("Tracked late"), systemImage: MySymbols.overdue)
+            }
             if choreLogEntry.undone {
                 HStack {
                     Text("\(Text("Undone on")):")

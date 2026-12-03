@@ -28,6 +28,7 @@ struct ServerProfileRowView: View {
                         .font(profile.name.isEmpty ? .title2 : .largeTitle)
                     if profile.useHassIngress {
                         Image(systemName: MySymbols.homeAssistant)
+                            .accessibilityLabel(Text(verbatim: "Home Assistant"))
                             .foregroundStyle(.tint)
                     }
                 }

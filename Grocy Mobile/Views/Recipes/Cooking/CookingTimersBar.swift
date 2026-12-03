@@ -169,6 +169,7 @@ private struct CookingTimerCapsule: View {
 
 /// How much of a timer is left, as a ring that empties.
 private struct CookingTimerRing: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var timer: CookingTimer
 
     var body: some View {
@@ -186,7 +187,8 @@ private struct CookingTimerRing: View {
                     Image(systemName: MySymbols.timerDone)
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(Color(.GrocyColors.grocyRed))
-                        .symbolEffect(.wiggle, options: .repeat(.periodic(delay: 1)))
+                        // Not moving with Reduce Motion: the red symbol still says the timer is done.
+                        .symbolEffect(.wiggle, options: .repeat(.periodic(delay: 1)), isActive: !reduceMotion)
                 } else if case .paused = timer.state {
                     Image(systemName: MySymbols.timerPause)
                         .font(.caption2.weight(.bold))

@@ -26,6 +26,8 @@ struct DueFilterActionsView: View {
                 } label: {
                     HStack(spacing: Spacing.xSmall) {
                         Image(systemName: kind.icon)
+                            // Only the symbol in the kind's color: as text, light colors (yellow) are too faint to read.
+                            .foregroundStyle(colors[kind] ?? kind.color)
                         if isSelected {
                             Text("\(Text(kind.title)): \(counts[kind] ?? 0)")
                                 .transition(.blurReplace)
@@ -35,8 +37,8 @@ struct DueFilterActionsView: View {
                                 .transition(.blurReplace)
                         }
                     }
-                    // Each kind in its calendar color, as the stock overview's filters; the selected one also shows its name.
-                    .foregroundStyle(colors[kind] ?? kind.color)
+                    // Each kind's symbol in its calendar color, as the stock overview's filters; the selected one also shows its name.
+                    .foregroundStyle(.primary)
                 }
                 // A light tint of the same color, like the calendar's events.
                 .filterCapsuleStyle(tint: (colors[kind] ?? kind.color).opacity(0.2))

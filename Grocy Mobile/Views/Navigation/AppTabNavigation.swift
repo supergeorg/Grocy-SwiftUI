@@ -318,6 +318,7 @@ struct AppTabNavigation: View {
             Image("grocy-logo")
                 .resizable()
                 .scaledToFit()
+                .accessibilityLabel(Text(verbatim: "Grocy"))
         })
         #if os(iOS)
             .tabBarMinimizeBehavior(.onScrollDown)

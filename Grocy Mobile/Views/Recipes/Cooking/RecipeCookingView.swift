@@ -526,6 +526,12 @@ private struct MiseEnPlaceIngredientLabel: View {
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
+            // A button for the layout, a toggle for VoiceOver: it says whether the ingredient is ready.
+            .accessibilityRepresentation {
+                Toggle(isOn: configuration.$isOn) {
+                    configuration.label
+                }
+            }
         }
     }
 

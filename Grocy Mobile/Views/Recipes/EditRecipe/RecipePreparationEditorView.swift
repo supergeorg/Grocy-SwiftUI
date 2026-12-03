@@ -37,7 +37,7 @@ struct RecipePreparationEditorView: View {
         NavigationStack {
             VStack(spacing: 0) {
                 // Top tab bar — stays visible above keyboard at all times
-                Picker("", selection: $selectedTab) {
+                Picker("Editor", selection: $selectedTab) {
                     Label("WYSIWYG", systemImage: MySymbols.richText)
                         .labelStyle(.titleAndIcon)
                         .tag(RecipePreparationEditorView.TabSelection.wysiwygEditor)
@@ -95,6 +95,7 @@ struct RecipePreparationEditorView: View {
 struct WYSIWYGEditorView: View {
     @Binding var htmlContent: String
     @State private var bridge = RichHTMLEditorBridge()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showLinkDialog = false
     @State private var selectedColor: Color = .black
     @State private var selectedBackgroundColor: Color = .white
@@ -112,7 +113,8 @@ struct WYSIWYGEditorView: View {
         editor
             // The formatting bar attaches to the bottom safe area inset. On iOS,
             // SwiftUI lifts this inset when the keyboard appears, so the bar travels with the keyboard.
-            .safeAreaInset(edge: .bottom, spacing: 0) {
+            // A bar of the navigation layer: the system draws the scroll edge effect under it (no hand-made `.bar`).
+            .safeAreaBar(edge: .bottom, spacing: 0) {
                 if keyboardVisible {
                     GlassEffectContainer {
                         ScrollView(.horizontal, showsIndicators: false) {
@@ -120,21 +122,19 @@ struct WYSIWYGEditorView: View {
                         }
                     }
                     .padding()
-                    .background(.bar)
-                    .overlay(alignment: .top) { Divider() }
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
                 }
             }
             #if os(iOS)
                 .onReceive(
                     NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)
                 ) { _ in
-                    withAnimation(.easeOut(duration: 0.25)) { keyboardVisible = true }
+                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.25)) { keyboardVisible = true }
                 }
                 .onReceive(
                     NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)
                 ) { _ in
-                    withAnimation(.easeIn(duration: 0.2)) { keyboardVisible = false }
+                    withAnimation(reduceMotion ? nil : .easeIn(duration: 0.2)) { keyboardVisible = false }
                 }
             #endif
             .sheet(isPresented: $showLinkDialog) {
@@ -333,14 +333,14 @@ struct WYSIWYGEditorView: View {
                 .frame(height: Sizes.toolbarDividerHeight)
 
             // Foreground Color
-            FormattingColorPicker(selection: $selectedColor, iconName: MySymbols.formatTextColor)
+            FormattingColorPicker(title: "Text color", selection: $selectedColor, iconName: MySymbols.formatTextColor)
                 .onChange(of: selectedColor) {
                     bridge.setForegroundColor(PlatformColor(selectedColor))
                 }
                 .labelsHidden()
 
             // Background Color
-            FormattingColorPicker(selection: $selectedBackgroundColor, iconName: MySymbols.formatHighlightColor)
+            FormattingColorPicker(title: "Highlight color", selection: $selectedBackgroundColor, iconName: MySymbols.formatHighlightColor)
                 .onChange(of: selectedBackgroundColor) {
                     bridge.setBackgroundColor(PlatformColor(selectedBackgroundColor))
                 }
@@ -414,17 +414,21 @@ struct FormattingButtonStyle: ButtonStyle {
             .frame(height: Sizes.minimumHitTarget)
             .frame(minWidth: Sizes.minimumHitTarget)
             .glassEffect(isSelected ? .regular.tint(.blue.opacity(0.2)).interactive() : .regular.interactive())
+            // The tint isn't visible to VoiceOver, so the active formatting is told as the selected state.
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 
 struct FormattingColorPicker: View {
+    /// What VoiceOver reads: the picker shows only a symbol.
+    let title: LocalizedStringKey
     @Binding var selection: Color
     let iconName: String
 
     var body: some View {
         ZStack {
             // Native control: invisible but fully tappable
-            ColorPicker("", selection: $selection)
+            ColorPicker(title, selection: $selection)
                 .labelsHidden()
                 .opacity(0.011)  // 0.0 disables hit testing on some versions, keep just above zero
 

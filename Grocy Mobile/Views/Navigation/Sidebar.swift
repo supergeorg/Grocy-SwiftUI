@@ -189,6 +189,7 @@ struct Sidebar: View {
                             .resizable()
                             .scaledToFill()
                             .frame(height: Sizes.navigationLogoHeight)
+                            .accessibilityLabel(Text(verbatim: "Grocy"))
                     }
                 )
             })

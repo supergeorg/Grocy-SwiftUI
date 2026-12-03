@@ -109,7 +109,7 @@ struct MDProductPictureFormView: View {
         Form {
             if let pictureFileName = pictureFileName, !pictureFileName.isEmpty {
                 Section("Existing product picture") {
-                    PictureView(pictureFileName: pictureFileName, pictureType: .productPictures, maxPointSize: Sizes.pictureLargeMaxSize)
+                    PictureView(pictureFileName: pictureFileName, pictureType: .productPictures, maxPointSize: Sizes.pictureLargeMaxSize, accessibilityLabel: "Product picture")
                         .clipShape(.rect(cornerRadius: Spacing.small))
                         .frame(maxWidth: Sizes.picturePreview, maxHeight: Sizes.picturePreview)
                     Text(pictureFileName)
@@ -151,7 +151,9 @@ struct MDProductPictureFormView: View {
                     productImage
                         .resizable()
                         .scaledToFit()
-                        .frame(width: Sizes.picturePreview, height: Sizes.picturePreview)
+                        // At most the preview size: a fixed size overflows narrow rows and large text sizes.
+                        .frame(maxWidth: Sizes.picturePreview, maxHeight: Sizes.picturePreview)
+                        .accessibilityLabel(Text("Selected picture"))
                     if let productImageFilename = productImageFilename {
                         Text(productImageFilename)
                             .font(.caption)

@@ -9,6 +9,7 @@ import SwiftData
 import SwiftUI
 
 struct UserPicker: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Binding var selection: String?
     let users: GrocyUsers
 
@@ -40,7 +41,7 @@ struct UserPicker: View {
                     user: user,
                     isSelected: selectedUserIDs.contains(user.id)
                 ) {
-                    withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                    withAnimation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.7)) {
                         toggleUser(user.id)
                     }
                 }
@@ -63,10 +64,11 @@ struct UserSelectButton: View {
         }
         .accessibilityAddTraits(isSelected ? .isSelected : [])
 
+        // Bordered, not glass: these buttons are content in a form row, and glass belongs to the navigation layer.
         if isSelected {
-            button.buttonStyle(.glassProminent)
+            button.buttonStyle(.borderedProminent)
         } else {
-            button.buttonStyle(.glass)
+            button.buttonStyle(.bordered)
         }
     }
 }

@@ -169,35 +169,39 @@ struct HTMLPreviewView: View {
     private var controlBar: some View {
         VStack(spacing: Spacing.small) {
             // Line 1: Appearance picker + scale percentage
-            GlassEffectContainer(spacing: Spacing.medium) {
+            // No glass: the bar is part of the content (a list or form row), and glass belongs to the navigation layer.
+            Group {
                 HStack(spacing: Spacing.medium) {
                     Picker("Appearance", selection: $webColorScheme) {
                         ForEach(WebColorScheme.allCases, id: \.self) { scheme in
-                            Image(systemName: scheme.icon).tag(scheme)
+                            // A name for VoiceOver, the symbol on screen.
+                            Label(LocalizedStringKey(scheme.rawValue), systemImage: scheme.icon)
+                                .labelStyle(.iconOnly)
+                                .tag(scheme)
                         }
                     }
                     .pickerStyle(.segmented)
 
                     Spacer()
 
-                    Text(fontScale, format: .percent)
-                        .font(.caption)
-                        .monospacedDigit()
-                        .foregroundStyle(.secondary)
-                        .fixedSize()  // Prevents wrapping
-                        .onTapGesture {
-                            withAnimation(.smooth) { fontScale = 1.0 }
-                        }
-                        // Tapping the percentage resets it, so it's a button for VoiceOver.
-                        .accessibilityAddTraits(.isButton)
-                        .accessibilityHint(Text("Resets the text size to 100 %."))
-                        .macHelp("Reset text size")
+                    // Tapping the percentage resets it: a real button, for VoiceOver, Voice Control and the keyboard.
+                    Button {
+                        withAnimation(.smooth) { fontScale = 1.0 }
+                    } label: {
+                        Text(fontScale, format: .percent)
+                            .font(.caption)
+                            .monospacedDigit()
+                            .foregroundStyle(.secondary)
+                            .fixedSize()  // Prevents wrapping
+                    }
+                    .accessibilityHint(Text("Resets the text size to 100 %."))
+                    .macHelp("Reset text size")
                 }
                 .padding(.vertical, Spacing.xxSmall)
             }
 
             // Line 2: Smaller → Slider → Larger
-            GlassEffectContainer(spacing: Spacing.medium) {
+            Group {
                 HStack(spacing: Spacing.medium) {
                     Button {
                         fontScale = max(minFontScale, (fontScale - 0.1).rounded(toPlaces: 1))
@@ -207,7 +211,7 @@ struct HTMLPreviewView: View {
                     }
                     .accessibilityLabel(Text("Smaller text"))
                     .macHelp("Smaller text")
-                    .glassEffect(.regular.interactive(), in: .circle)
+                    .background(.fill.tertiary, in: .circle)
                     .disabled(fontScale <= minFontScale)
 
                     Slider(value: $fontScale, in: minFontScale...maxFontScale, step: 0.1)
@@ -220,7 +224,7 @@ struct HTMLPreviewView: View {
                     }
                     .accessibilityLabel(Text("Larger text"))
                     .macHelp("Larger text")
-                    .glassEffect(.regular.interactive(), in: .circle)
+                    .background(.fill.tertiary, in: .circle)
                     .disabled(fontScale >= maxFontScale)
                 }
                 .padding(.vertical, Spacing.xxSmall)

@@ -22,18 +22,35 @@ struct StockEntryRowView: View {
     var currency: String?
     var userSettings: GrocyUserSettings?
 
-    var backgroundColor: Color? {
+    /// The entry's due status, shown by the row background and, so it isn't told by color alone, as a label.
+    private var status: ProductStatus? {
         guard features.dueDateTracking else { return nil }
-        if (0..<(userSettings?.stockDueSoonDays ?? 5 + 1)) ~= getTimeDistanceFromNow(date: stockEntry.bestBeforeDate) ?? 100 {
-            return Color(.GrocyColors.grocyYellowBackground)
+        let days = getTimeDistanceFromNow(date: stockEntry.bestBeforeDate) ?? 100
+        if (0..<(userSettings?.stockDueSoonDays ?? 5 + 1)) ~= days {
+            return .expiringSoon
         }
-        if stockElement.dueType == .bestBefore ? (getTimeDistanceFromNow(date: stockEntry.bestBeforeDate) ?? 100 < 0) : false {
-            return Color(.GrocyColors.grocyGrayBackground)
-        }
-        if stockElement.dueType == .expires ? (getTimeDistanceFromNow(date: stockEntry.bestBeforeDate) ?? 100 < 0) : false {
-            return Color(.GrocyColors.grocyRedBackground)
+        if days < 0 {
+            return stockElement.dueType == .expires ? .expired : .overdue
         }
         return nil
+    }
+
+    var backgroundColor: Color? {
+        switch status {
+        case .expiringSoon: Color(.GrocyColors.grocyYellowBackground)
+        case .overdue: Color(.GrocyColors.grocyGrayBackground)
+        case .expired: Color(.GrocyColors.grocyRedBackground)
+        default: nil
+        }
+    }
+
+    private var statusTitle: LocalizedStringKey? {
+        switch status {
+        case .expiringSoon: "Due soon"
+        case .overdue: "Overdue"
+        case .expired: "Expired"
+        default: nil
+        }
     }
 
     var body: some View {
@@ -47,6 +64,9 @@ struct StockEntryRowView: View {
                 VStack(alignment: .leading) {
                     Text("\(Text("Product")): \(product?.name ?? "")")
                         .font(.headline)
+                    if let status, let statusTitle {
+                        RowStatusLabel(title: Text(statusTitle), systemImage: status.getIconName())
+                    }
 
                     Text(
                         "\(Text("Amount")): \(stockEntry.amount.formattedAmount) \(quantityUnit?.getName(amount: stockEntry.amount) ?? "") \(Text(features.openedTracking && stockEntry.stockEntryOpen == true ? "Opened" : ""))"
