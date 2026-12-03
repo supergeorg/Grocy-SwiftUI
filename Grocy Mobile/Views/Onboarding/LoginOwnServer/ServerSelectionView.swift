@@ -52,9 +52,7 @@ struct ServerSelectionView: View {
             }
         }
         .confirmationDialog(
-            profilesToDelete.count == 1
-                ? Text("Delete server \"\(profilesToDelete.first.map { $0.name.isEmpty ? $0.grocyServerURL : $0.name } ?? "")\"?")
-                : Text("Delete \(profilesToDelete.count) servers?"),
+            deleteDialogTitle,
             isPresented: Binding(get: { !profilesToDelete.isEmpty }, set: { if !$0 { profilesToDelete = [] } }),
             titleVisibility: .visible
         ) {
@@ -156,6 +154,14 @@ struct ServerSelectionView: View {
         #endif
     }
 
+    private var deleteDialogTitle: Text {
+        if profilesToDelete.count == 1, let profile = profilesToDelete.first {
+            let name = profile.name.isEmpty ? profile.grocyServerURL : profile.name
+            return Text("Delete server \"\(name)\"?")
+        }
+        return Text("Delete \(profilesToDelete.count) servers?")
+    }
+
     private func deleteProfiles(_ profiles: [ServerProfile]) {
         for profile in profiles {
             if profile.id == selectedServerProfileID {
@@ -194,6 +200,7 @@ struct ServerSelectionView: View {
         } label: {
             Label("Delete", systemImage: MySymbols.delete)
         }
+    }
 
     private func duplicateProfile(_ profile: ServerProfile) {
         var resource = LocalizedStringResource("Copy of \(profile.name)")
