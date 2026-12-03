@@ -118,7 +118,8 @@ nonisolated struct ChoresTableItem: UserfieldTableRow {
                     TableDateText(
                         date: item.nextEstimatedTracking,
                         dateOnly: item.dateOnly,
-                        systemImage: item.isRescheduled ? MySymbols.choreRescheduled : nil
+                        systemImage: item.isRescheduled ? MySymbols.choreRescheduled : nil,
+                        imageLabel: "Rescheduled"
                     )
                 }
                 .width(ideal: Sizes.macOSTableDateColumnIdealWidth)

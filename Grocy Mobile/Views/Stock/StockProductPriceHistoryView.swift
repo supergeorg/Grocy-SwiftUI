@@ -48,6 +48,8 @@ struct StockProductPriceHistoryView: View {
                         y: .value("Price", entry.price)
                     )
                     .foregroundStyle(by: .value("Store", storeName(entry)))
+                    // A shape per store too, so the stores aren't told apart by color only.
+                    .symbol(by: .value("Store", storeName(entry)))
                 }
                 if let trend {
                     // Its own series with a fixed style, so it stays out of the store legend. VoiceOver reads the purchases below.

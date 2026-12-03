@@ -22,6 +22,9 @@ struct CalendarTimelineView: View {
     var eventMenu: (CalendarEvent) -> AnyView? = { _ in nil }
 
     @Environment(\.locale) private var locale
+    /// The hours and the time column grow with the text size, so the hours and the event titles don't clip.
+    @ScaledMetric(relativeTo: .caption2) private var hourHeight = Sizes.calendarHourHeight
+    @ScaledMetric(relativeTo: .caption2) private var timeColumnWidth = Sizes.calendarTimeColumnWidth
 
     /// The most all-day events a day of the week lists; the others are counted.
     private let maxAllDayEventsInWeek = 3
@@ -71,7 +74,7 @@ struct CalendarTimelineView: View {
     private var weekHeader: some View {
         HStack(spacing: 0) {
             Color.clear
-                .frame(width: Sizes.calendarTimeColumnWidth, height: 0)
+                .frame(width: timeColumnWidth, height: 0)
             ForEach(days, id: \.self) { day in
                 let isToday = calendar.isDateInToday(day)
                 Button {
@@ -114,7 +117,7 @@ struct CalendarTimelineView: View {
                 Text("All-day")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
-                    .frame(width: Sizes.calendarTimeColumnWidth, alignment: .leading)
+                    .frame(width: timeColumnWidth, alignment: .leading)
                     .padding(.leading, Spacing.xxSmall)
                     .padding(.top, Spacing.xxSmall)
                     .accessibilityHidden(true)
@@ -137,6 +140,11 @@ struct CalendarTimelineView: View {
                                     .font(.caption2)
                                     .foregroundStyle(.secondary)
                                     .frame(maxWidth: .infinity, alignment: .leading)
+                                    #if os(iOS)
+                                        // Big enough to tap on a touch screen.
+                                        .frame(minHeight: Sizes.minimumHitTarget)
+                                        .contentShape(.rect)
+                                    #endif
                             }
                             .buttonStyle(.plain)
                         }
@@ -159,7 +167,7 @@ struct CalendarTimelineView: View {
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                         .monospacedDigit()
-                        .frame(width: Sizes.calendarTimeColumnWidth, height: Sizes.calendarHourHeight, alignment: .topLeading)
+                        .frame(width: timeColumnWidth, height: hourHeight, alignment: .topLeading)
                         .padding(.leading, Spacing.xxSmall)
                         .id(hour)
                         .accessibilityHidden(true)
@@ -177,10 +185,10 @@ struct CalendarTimelineView: View {
                         Divider()
                         Spacer(minLength: 0)
                     }
-                    .frame(height: Sizes.calendarHourHeight)
+                    .frame(height: hourHeight)
                 }
             }
-            .padding(.leading, Sizes.calendarTimeColumnWidth)
+            .padding(.leading, timeColumnWidth)
         }
     }
 
@@ -191,14 +199,14 @@ struct CalendarTimelineView: View {
     /// The vertical position of a time of day in the grid.
     private func offset(of date: Date, on day: Date) -> CGFloat {
         let minutes = date.timeIntervalSince(calendar.startOfDay(for: day)) / 60
-        return CGFloat(min(max(minutes, 0), 24 * 60)) / 60 * Sizes.calendarHourHeight
+        return CGFloat(min(max(minutes, 0), 24 * 60)) / 60 * hourHeight
     }
 
     private func dayColumn(_ day: Date) -> some View {
         let timed = events(on: day).filter { !$0.isAllDay }
         let lanes = CalendarTimelineView.lanes(of: timed)
         let laneCount = (lanes.values.max() ?? 0) + 1
-        let gridHeight = Sizes.calendarHourHeight * CGFloat(hours.count)
+        let gridHeight = hourHeight * CGFloat(hours.count)
         return GeometryReader { proxy in
             let laneWidth = proxy.size.width / CGFloat(laneCount)
             ZStack(alignment: .topLeading) {
@@ -208,11 +216,11 @@ struct CalendarTimelineView: View {
                         CalendarEventChip(event: event, color: color(of: event), fillsHeight: true)
                     }
                     .buttonStyle(.plain)
-                    .frame(width: max(laneWidth - Spacing.hairline, 0), height: Sizes.calendarHourHeight - Spacing.hairline)
+                    .frame(width: max(laneWidth - Spacing.hairline, 0), height: hourHeight - Spacing.hairline)
                     .offset(
                         x: laneWidth * CGFloat(lanes[event.id] ?? 0),
                         // An event late in the day stays inside the day.
-                        y: min(offset(of: event.start, on: day), gridHeight - Sizes.calendarHourHeight)
+                        y: min(offset(of: event.start, on: day), gridHeight - hourHeight)
                     )
                 }
                 if calendar.isDateInToday(day) {

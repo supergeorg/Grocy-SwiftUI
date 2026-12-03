@@ -8,7 +8,6 @@
 import SwiftUI
 
 struct CodeTypeSelectionView: View {
-    @Environment(\.dismiss) var dismiss
 
     @AppStorage("enabledCodeAztec") var enabledCodeAztec: Bool = true
     @AppStorage("enabledCodeCodabar") var enabledCodeCodabar: Bool = true
@@ -73,19 +72,6 @@ struct CodeTypeSelectionView: View {
             }
         }
         .navigationTitle("Barcode settings")
-        .toolbar {
-            ToolbarItem(
-                placement: .destructiveAction,
-                content: {
-                    Button(
-                        role: .close,
-                        action: {
-                            self.dismiss()
-                        }
-                    )
-                }
-            )
-        }
     }
 }
 

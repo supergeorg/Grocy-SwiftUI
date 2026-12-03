@@ -244,6 +244,10 @@ struct StockProductInfoView: View {
                     }
                     .buttonStyle(.borderless)
                     .font(.subheadline)
+                    #if os(iOS)
+                        .frame(minHeight: Sizes.minimumHitTarget)
+                        .contentShape(.rect)
+                    #endif
                 }
             }
         }

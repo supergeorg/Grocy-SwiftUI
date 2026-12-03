@@ -101,8 +101,10 @@ enum Sizes {
     static let calendarEventCornerRadius: CGFloat = 6
     /// The line of the current time in the timelines.
     static let calendarNowLineHeight: CGFloat = 2
-    /// Height of the recipe picture above the details (iOS, scaled to the width on narrow screens).
+    /// Height of the recipe picture above the details (iOS, smaller on low screens).
     static let recipeHeaderPictureMaxHeight: CGFloat = 320
+    /// The recipe picture takes at most this share of the visible height, for example in iPhone landscape.
+    static let recipeHeaderPictureViewportShare: CGFloat = 0.45
     static let popoverFormSize: CGFloat = 500
     /// The popover with the data that failed to load, on iPad and Mac.
     static let failedDataListWidth: CGFloat = 260
