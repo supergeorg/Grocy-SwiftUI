@@ -199,11 +199,12 @@ struct QuickScanModeView: View {
                     Text("Please enable camera access in Settings to scan barcodes.")
                 }
                 .toolbar {
-                    // Leading: close (in a sheet) and the torch, the controls of the camera.
+                    // Leading, in one placement so the order holds: close (in a sheet) in the corner, then the torch on its own.
                     if let onClose {
-                        ToolbarItem(placement: .cancellationAction) {
+                        ToolbarItem(placement: .topBarLeading) {
                             Button(role: .close, action: onClose)
                         }
+                        ToolbarSpacer(.fixed, placement: .topBarLeading)
                     }
                     ToolbarItem(placement: .topBarLeading) {
                         TorchButton(isTorchOn: $isTorchOn)
