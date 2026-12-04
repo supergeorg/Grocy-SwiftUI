@@ -50,6 +50,7 @@ private enum TabNavigationItem: String, Codable {
     case mdBatteries = "mdBatteries"
     case mdUserFields = "mdUserFields"
     case mdUserEntities = "mdUserEntities"
+    case search = "search"
 }
 
 struct AppTabNavigation: View {
@@ -61,6 +62,7 @@ struct AppTabNavigation: View {
     /// The paths of the tabs a deep link opens, so the link shows the place itself, not a page pushed on it.
     @State private var paths: [TabNavigationItem: NavigationPath] = [:]
     @AppStorage("appTabCustomization") private var appTabCustomization: TabViewCustomization
+    @State private var searchText: String = ""
 
     @AppStorage("enableQuickScan") var enableQuickScan: Bool = true
     @AppStorage("enableStockOverview") var enableStockOverview: Bool = true
@@ -313,6 +315,15 @@ struct AppTabNavigation: View {
                 .defaultVisibility(.hidden, for: .sidebar)
             #endif
             .customizationID("georgappdev.Grocy.masterData")
+
+            // Gets its own place in the tab bar and the sidebar, and turns into the search field when selected, as on iPhone.
+            Tab(value: TabNavigationItem.search, role: .search) {
+                NavigationStack(path: path(for: .search)) {
+                    GlobalSearchView(searchText: $searchText)
+                }
+                .searchable(text: $searchText, prompt: "Products, recipes and more")
+            }
+            .customizationID("georgappdev.Grocy.search")
 
             #if os(iOS)
                 Tab("Settings", systemImage: MySymbols.settings, value: TabNavigationItem.settings) {

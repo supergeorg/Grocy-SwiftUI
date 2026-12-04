@@ -83,8 +83,8 @@ struct MealPlanView: View {
     @State private var entryToConsume: MealPlanEntry? = nil
     @State private var entryToAddToShoppingList: MealPlanEntry? = nil
     @State private var showWeekToShoppingList: Bool = false
-    @State private var errorMessage: String? = nil
-    @State private var successTrigger: Bool = false
+    /// The same actions as the calendar's, so both do the same.
+    @State private var actions = CalendarItemActions()
 
     /// - Parameter initialDate: A day of the period shown first, e.g. of a meal plan entry opened from the calendar.
     init(initialDate: Date = Date()) {
@@ -96,20 +96,6 @@ struct MealPlanView: View {
 
     private func updateData() async {
         await grocyVM.requestData(objects: dataToUpdate, additionalObjects: additionalDataToUpdate)
-    }
-
-    /// Reloads what a change on the server touched. Grocy's change time has a one-second resolution, so a change in the
-    /// same second as the last sync would otherwise be skipped.
-    private func reloadAfterChange(stockChanged: Bool = false) async {
-        grocyVM.timeStampsObjects[.meal_plan] = nil
-        grocyVM.timeStampsObjects[.recipes] = nil
-        grocyVM.timeStampsAdditionalObjects[.recipeFulfillments] = nil
-        var additional: [AdditionalEntities] = [.recipeFulfillments]
-        if stockChanged {
-            grocyVM.timeStampsAdditionalObjects[.stock] = nil
-            additional.append(.stock)
-        }
-        await grocyVM.requestData(objects: [.meal_plan, .recipes], additionalObjects: additional)
     }
 
     // MARK: - Computed
@@ -261,139 +247,26 @@ struct MealPlanView: View {
         case .edit:
             formRequest = MealPlanFormRequest(existingEntry: entry)
         case .toggleDone:
-            Task { await setDone(!entry.done, for: entry) }
+            Task { await actions.setDone(!entry.done, for: entry, grocyVM: grocyVM) }
         case .consume:
             if entry.type == .recipe {
                 entryToConsume = entry
             } else {
-                Task { await consumeProduct(of: entry) }
+                Task { await actions.consumeProduct(of: entry, grocyVM: grocyVM) }
             }
         case .addToShoppingList:
             if entry.type == .recipe {
                 entryToAddToShoppingList = entry
             } else {
-                Task { await addProductToShoppingList(entry) }
+                Task { await actions.addProductToShoppingList(entry, listID: shoppingLists.first?.id, grocyVM: grocyVM) }
             }
         case .delete:
             entryToDelete = entry
         }
     }
 
-    private func handle(_ error: Error, _ message: String) {
-        GrocyLogger.error("\(message) \(error)")
-        errorMessage = (error as? APIError)?.displayMessage ?? error.localizedDescription
-    }
-
-    private func setDone(_ done: Bool, for entry: MealPlanEntry) async {
-        do {
-            try await grocyVM.putMDObjectWithID(object: .meal_plan, id: entry.id, content: MealPlanDoneModel(done: done))
-            GrocyLogger.info("Marking meal plan entry as \(done ? "done" : "not done") was successful.")
-            // Shown at once; the sync confirms it.
-            entry.done = done
-            await reloadAfterChange()
-        } catch {
-            handle(error, "Marking meal plan entry failed.")
-        }
-    }
-
-    private func consumeRecipe(of entry: MealPlanEntry) async {
-        guard let shadowRecipeID = lookup.shadowRecipeID(of: entry) else { return }
-        do {
-            try await grocyVM.consumeRecipe(recipeID: shadowRecipeID)
-            try await grocyVM.putMDObjectWithID(object: .meal_plan, id: entry.id, content: MealPlanDoneModel(done: true))
-            GrocyLogger.info("Consuming meal plan recipe was successful.")
-            successTrigger.toggle()
-            await reloadAfterChange(stockChanged: true)
-        } catch {
-            handle(error, "Consuming meal plan recipe failed.")
-        }
-    }
-
-    private func consumeProduct(of entry: MealPlanEntry) async {
-        guard let productID = entry.productID else { return }
-        do {
-            try await grocyVM.postStockObject(id: productID, stockModePost: .consume, content: ProductConsume(amount: entry.productAmount))
-            try await grocyVM.putMDObjectWithID(object: .meal_plan, id: entry.id, content: MealPlanDoneModel(done: true))
-            GrocyLogger.info("Consuming meal plan product was successful.")
-            successTrigger.toggle()
-            await reloadAfterChange(stockChanged: true)
-        } catch {
-            handle(error, "Consuming meal plan product failed.")
-        }
-    }
-
-    private func addMissingProducts(ofRecipes recipeIDs: [Int]) async {
-        do {
-            for recipeID in recipeIDs {
-                try await grocyVM.addNotFulfilledProductsToShoppinglist(recipeID: recipeID, content: RecipeAddToShLModel())
-            }
-            GrocyLogger.info("Adding missing meal plan products to the shopping list was successful.")
-            successTrigger.toggle()
-            grocyVM.timeStampsObjects[.shopping_list] = nil
-            await grocyVM.requestData(objects: [.shopping_list])
-            await reloadAfterChange()
-        } catch {
-            handle(error, "Adding missing meal plan products to the shopping list failed.")
-        }
-    }
-
-    private func addProductToShoppingList(_ entry: MealPlanEntry) async {
-        guard let productID = entry.productID else { return }
-        do {
-            let content = ShoppingListAddProductModel(
-                productID: productID,
-                listID: shoppingLists.first?.id ?? 1,
-                productAmount: entry.productAmount,
-                note: nil
-            )
-            try await grocyVM.addProductToShoppingList(content: content)
-            GrocyLogger.info("Adding meal plan product to the shopping list was successful.")
-            successTrigger.toggle()
-            grocyVM.timeStampsObjects[.shopping_list] = nil
-            await grocyVM.requestData(objects: [.shopping_list])
-        } catch {
-            handle(error, "Adding meal plan product to the shopping list failed.")
-        }
-    }
-
-    private func deleteEntry(_ entry: MealPlanEntry) async {
-        do {
-            try await grocyVM.deleteMDObject(object: .meal_plan, id: entry.id)
-            GrocyLogger.info("Deleting meal plan entry was successful.")
-            await reloadAfterChange()
-        } catch {
-            handle(error, "Deleting meal plan entry failed.")
-        }
-    }
-
-    /// Copies a day's entries to another day, not done, as the Grocy web app does.
     private func copyDay(_ sourceDay: Date, to targetDay: Date) async -> Bool {
-        let dayName = MealPlanNames.dayName(for: sourceDay)
-        let sourceEntries = entries.filter { MealPlanNames.dayName(for: $0.day) == dayName }
-        var usedIDs = Set(entries.map(\.id))
-        do {
-            // Reloaded first, so new IDs don't collide with entries added elsewhere.
-            await grocyVM.requestData(objects: [.meal_plan])
-            usedIDs.formUnion(grocyVM.mealPlan.map(\.id))
-            for sourceEntry in sourceEntries {
-                var nextID = 1
-                while usedIDs.contains(nextID) { nextID += 1 }
-                usedIDs.insert(nextID)
-                let copy = MealPlanEntry(copying: sourceEntry)
-                copy.id = nextID
-                copy.day = targetDay
-                copy.done = false
-                _ = try await grocyVM.postMDObject(object: .meal_plan, content: copy)
-            }
-            GrocyLogger.info("Copying meal plan day was successful.")
-            successTrigger.toggle()
-            await reloadAfterChange()
-            return true
-        } catch {
-            handle(error, "Copying meal plan day failed.")
-            await reloadAfterChange()
-            return false
-        }
+        await actions.copyDay(sourceDay, to: targetDay, entries: entries, grocyVM: grocyVM)
     }
 
     // MARK: - Views
@@ -472,7 +345,7 @@ struct MealPlanView: View {
                     Button("Cancel", role: .cancel) {}
                     // No destructive role: the person chose to delete, this button carries out their intent (HIG).
                     Button("Delete") {
-                        Task { await deleteEntry(entry) }
+                        Task { await actions.deleteMeal(entry, grocyVM: grocyVM) }
                     }
                 },
                 message: { _ in
@@ -486,7 +359,9 @@ struct MealPlanView: View {
                 actions: { entry in
                     Button("Cancel", role: .cancel) {}
                     Button("Consume") {
-                        Task { await consumeRecipe(of: entry) }
+                        if let shadowRecipeID = lookup.shadowRecipeID(of: entry) {
+                            Task { await actions.consumeRecipe(shadowRecipeID: shadowRecipeID, of: entry, grocyVM: grocyVM) }
+                        }
                     }
                 },
                 message: { _ in
@@ -501,7 +376,7 @@ struct MealPlanView: View {
                     Button("Cancel", role: .cancel) {}
                     Button("Add") {
                         if let shadowRecipeID = lookup.shadowRecipeID(of: entry) {
-                            Task { await addMissingProducts(ofRecipes: [shadowRecipeID]) }
+                            Task { await actions.addMissingProducts(ofRecipes: [shadowRecipeID], grocyVM: grocyVM) }
                         }
                     }
                 }
@@ -514,7 +389,7 @@ struct MealPlanView: View {
                 actions: {
                     Button("Cancel", role: .cancel) {}
                     Button("Add") {
-                        Task { await addMissingProducts(ofRecipes: shownRecipeIDs(lookup: lookup)) }
+                        Task { await actions.addMissingProducts(ofRecipes: shownRecipeIDs(lookup: lookup), grocyVM: grocyVM) }
                     }
                 },
                 message: {
@@ -525,15 +400,15 @@ struct MealPlanView: View {
             )
             .alert(
                 "Error",
-                isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } }),
+                isPresented: Binding(get: { actions.errorMessage != nil }, set: { if !$0 { actions.errorMessage = nil } }),
                 actions: {
                     Button("OK", role: .cancel) {}
                 },
                 message: {
-                    Text(errorMessage ?? "")
+                    Text(actions.errorMessage ?? "")
                 }
             )
-            .sensoryFeedback(.success, trigger: successTrigger)
+            .sensoryFeedback(.success, trigger: actions.successCount)
     }
 
     @ViewBuilder

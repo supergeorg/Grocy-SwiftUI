@@ -84,7 +84,7 @@ struct SettingsAppView: View {
                 systemImage: MySymbols.timeout
             )
             .onChange(of: timeoutInterval) {
-                grocyVM.grocyApi.setTimeoutInterval(timeoutInterval: timeoutInterval)
+                grocyVM.setTimeout(timeoutInterval)
             }
             #if os(iOS)
                 NavigationLink(

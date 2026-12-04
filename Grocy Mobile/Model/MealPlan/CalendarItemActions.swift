@@ -5,10 +5,11 @@
 //  Created by Georg Meißner on 01.12.26.
 //
 
-import SwiftUI
+import Foundation
+import Observation
 
-/// The calendar's actions on meal plan entries and tasks that need a confirmation, a form or the server: the same as
-/// in the meal plan and the tasks list. The context menus set what's pending; `calendarItemActions(_:)` shows it.
+/// The actions on meal plan entries and tasks that need a confirmation, a form or the server, shared by the calendar
+/// and the meal plan, so both do the same. The context menus set what's pending; `calendarItemActions(_:)` shows it.
 @Observable
 final class CalendarItemActions {
     /// A meal plan entry with the title it's shown with.
@@ -94,10 +95,10 @@ final class CalendarItemActions {
         }
     }
 
-    private func consumeProduct(of entry: MealPlanEntry, grocyVM: GrocyViewModel) async {
+    func consumeProduct(of entry: MealPlanEntry, grocyVM: GrocyViewModel) async {
         guard let productID = entry.productID else { return }
         do {
-            try await grocyVM.postStockObject(id: productID, stockModePost: .consume, content: ProductConsume(amount: entry.productAmount))
+            try await grocyVM.consumeProduct(id: productID, ProductConsume(amount: entry.productAmount))
             try await grocyVM.putMDObjectWithID(object: .meal_plan, id: entry.id, content: MealPlanDoneModel(done: true))
             GrocyLogger.info("Consuming meal plan product was successful.")
             successCount += 1
@@ -108,8 +109,15 @@ final class CalendarItemActions {
     }
 
     func addMissingProducts(ofRecipe recipeID: Int, grocyVM: GrocyViewModel) async {
+        await addMissingProducts(ofRecipes: [recipeID], grocyVM: grocyVM)
+    }
+
+    /// Puts the missing products of the recipes on the shopping list, e.g. of the meal plan's day or week recipes.
+    func addMissingProducts(ofRecipes recipeIDs: [Int], grocyVM: GrocyViewModel) async {
         do {
-            try await grocyVM.addNotFulfilledProductsToShoppinglist(recipeID: recipeID, content: RecipeAddToShLModel())
+            for recipeID in recipeIDs {
+                try await grocyVM.addNotFulfilledProductsToShoppinglist(recipeID: recipeID, content: RecipeAddToShLModel())
+            }
             GrocyLogger.info("Adding missing meal plan products to the shopping list was successful.")
             successCount += 1
             grocyVM.timeStampsObjects[.shopping_list] = nil
@@ -120,7 +128,7 @@ final class CalendarItemActions {
         }
     }
 
-    private func addProductToShoppingList(_ entry: MealPlanEntry, listID: Int?, grocyVM: GrocyViewModel) async {
+    func addProductToShoppingList(_ entry: MealPlanEntry, listID: Int?, grocyVM: GrocyViewModel) async {
         guard let productID = entry.productID else { return }
         do {
             let content = ShoppingListAddProductModel(productID: productID, listID: listID ?? 1, productAmount: entry.productAmount, note: nil)
@@ -144,6 +152,37 @@ final class CalendarItemActions {
         }
     }
 
+    /// Copies a day's entries to another day, not done, as the Grocy web app does.
+    /// - Returns: Whether all of them were copied.
+    func copyDay(_ sourceDay: Date, to targetDay: Date, entries: MealPlanEntries, grocyVM: GrocyViewModel) async -> Bool {
+        let dayName = MealPlanNames.dayName(for: sourceDay)
+        let sourceEntries = entries.filter { MealPlanNames.dayName(for: $0.day) == dayName }
+        var usedIDs = Set(entries.map(\.id))
+        do {
+            // Reloaded first, so new IDs don't collide with entries added elsewhere.
+            await grocyVM.requestData(objects: [.meal_plan])
+            usedIDs.formUnion(grocyVM.mealPlan.map(\.id))
+            for sourceEntry in sourceEntries {
+                var nextID = 1
+                while usedIDs.contains(nextID) { nextID += 1 }
+                usedIDs.insert(nextID)
+                let copy = MealPlanEntry(copying: sourceEntry)
+                copy.id = nextID
+                copy.day = targetDay
+                copy.done = false
+                _ = try await grocyVM.postMDObject(object: .meal_plan, content: copy)
+            }
+            GrocyLogger.info("Copying meal plan day was successful.")
+            successCount += 1
+            await reloadMealPlan(grocyVM: grocyVM)
+            return true
+        } catch {
+            handle(error, "Copying meal plan day failed.")
+            await reloadMealPlan(grocyVM: grocyVM)
+            return false
+        }
+    }
+
     func deleteTask(_ task: GrocyTask, grocyVM: GrocyViewModel) async {
         do {
             try await grocyVM.deleteMDObject(object: .tasks, id: task.id)
@@ -153,103 +192,5 @@ final class CalendarItemActions {
         } catch {
             handle(error, "Deleting task failed.")
         }
-    }
-}
-
-extension View {
-    /// The confirmations, the meal plan entry form and the errors of the calendar's actions.
-    func calendarItemActions(_ actions: CalendarItemActions, lookup: MealPlanLookup) -> some View {
-        modifier(CalendarItemActionsPresentations(actions: actions, lookup: lookup))
-    }
-}
-
-private struct CalendarItemActionsPresentations: ViewModifier {
-    @Bindable var actions: CalendarItemActions
-    var lookup: MealPlanLookup
-
-    @Environment(GrocyViewModel.self) private var grocyVM
-
-    private func binding<Value>(_ keyPath: ReferenceWritableKeyPath<CalendarItemActions, Value?>) -> Binding<Bool> {
-        Binding(get: { actions[keyPath: keyPath] != nil }, set: { if !$0 { actions[keyPath: keyPath] = nil } })
-    }
-
-    func body(content: Content) -> some View {
-        content
-            .sheet(item: $actions.mealToEdit) { meal in
-                NavigationStack {
-                    MealPlanEntryFormView(existingEntry: meal.entry)
-                }
-                .presentationSizing(.form)
-            }
-            .alert(
-                "Are you sure you want to delete \"\(actions.mealToDelete?.title ?? "")\" from the meal plan?",
-                isPresented: binding(\.mealToDelete),
-                presenting: actions.mealToDelete,
-                actions: { meal in
-                    Button("Cancel", role: .cancel) {}
-                    // No destructive role: the person chose to delete, this button carries out their intent (HIG).
-                    Button("Delete") {
-                        Task { await actions.deleteMeal(meal.entry, grocyVM: grocyVM) }
-                    }
-                },
-                message: { _ in
-                    Text("This can't be undone.")
-                }
-            )
-            .alert(
-                "Are you sure you want to consume all ingredients needed by recipe \"\(actions.mealToConsume?.title ?? "")\"?",
-                isPresented: binding(\.mealToConsume),
-                presenting: actions.mealToConsume,
-                actions: { meal in
-                    Button("Cancel", role: .cancel) {}
-                    Button("Consume") {
-                        if let shadowRecipeID = lookup.shadowRecipeID(of: meal.entry) {
-                            Task { await actions.consumeRecipe(shadowRecipeID: shadowRecipeID, of: meal.entry, grocyVM: grocyVM) }
-                        }
-                    }
-                },
-                message: { _ in
-                    Text("For ingredients that are only partially in stock, the in stock amount will be consumed.")
-                }
-            )
-            .alert(
-                "Are you sure you want to put all missing ingredients for recipe \"\(actions.mealToAddToShoppingList?.title ?? "")\" on the shopping list?",
-                isPresented: binding(\.mealToAddToShoppingList),
-                presenting: actions.mealToAddToShoppingList,
-                actions: { meal in
-                    Button("Cancel", role: .cancel) {}
-                    Button("Add") {
-                        if let shadowRecipeID = lookup.shadowRecipeID(of: meal.entry) {
-                            Task { await actions.addMissingProducts(ofRecipe: shadowRecipeID, grocyVM: grocyVM) }
-                        }
-                    }
-                }
-            )
-            .alert(
-                "Are you sure you want to delete task \"\(actions.taskToDelete?.name ?? "")\"?",
-                isPresented: binding(\.taskToDelete),
-                presenting: actions.taskToDelete,
-                actions: { task in
-                    Button("Cancel", role: .cancel) {}
-                    // No destructive role: the person chose to delete, this button carries out their intent (HIG).
-                    Button("Delete") {
-                        Task { await actions.deleteTask(task, grocyVM: grocyVM) }
-                    }
-                },
-                message: { _ in
-                    Text("This can't be undone.")
-                }
-            )
-            .alert(
-                "Error",
-                isPresented: binding(\.errorMessage),
-                actions: {
-                    Button("OK", role: .cancel) {}
-                },
-                message: {
-                    Text(actions.errorMessage ?? "")
-                }
-            )
-            .sensoryFeedback(.success, trigger: actions.successCount)
     }
 }

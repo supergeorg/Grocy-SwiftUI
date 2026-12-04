@@ -22,6 +22,8 @@ struct AppSidebarNavigation: View {
     /// The screens pushed onto the selected place, so a deep link to the place that's already selected shows the place
     /// itself, not what was pushed on it.
     @State private var detailPath = NavigationPath()
+    /// The search in the sidebar, across stock, products, recipes and master data. While it has text, the detail shows the results.
+    @State private var searchText: String = ""
 
     @Query private var systemConfigList: [SystemConfig]
 
@@ -34,7 +36,11 @@ struct AppSidebarNavigation: View {
             },
             detail: {
                 NavigationStack(path: $detailPath) {
-                    Navigation(selection: $selection)
+                    if searchText.isEmpty {
+                        Navigation(selection: $selection)
+                    } else {
+                        GlobalSearchView(searchText: $searchText)
+                    }
                 }
                 #if os(iOS)
                     // Collapsed (iPhone), the sidebar isn't visible on the screens opened from it, so they show it too.
@@ -42,6 +48,11 @@ struct AppSidebarNavigation: View {
                 #endif
             }
         )
+        .searchable(text: $searchText, placement: .sidebar, prompt: "Products, recipes and more")
+        .onChange(of: searchText.isEmpty) {
+            // Results and the place have their own pages, so switching between them starts at the top.
+            detailPath = NavigationPath()
+        }
         .onAppear {
             if let restored = NavigationItem(rawValue: storedSelection) {
                 selection = restored
@@ -50,6 +61,8 @@ struct AppSidebarNavigation: View {
         }
         .onChange(of: selection) { _, newSelection in
             detailPath = NavigationPath()
+            // Choosing a place ends the search, so the place shows.
+            searchText = ""
             storedSelection = (newSelection ?? .stockOverview).rawValue
         }
         .onChange(of: deepLinkManager.pendingDestination) { _, _ in

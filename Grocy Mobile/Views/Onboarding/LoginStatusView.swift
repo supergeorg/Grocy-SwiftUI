@@ -22,12 +22,22 @@ struct LoginStatusView: View {
     @AppStorage("demoServerURL") var demoServerURL: String = GrocyAPP.DemoServers.noLanguage.rawValue
     @AppStorage(ServerVersionWarning.storageKey) private var serverVersionWarningShown: String = ""
 
-    @State var loginState: LoginState = .loading
+    @State private var loginState: LoginState = .loading
     @State private var isLoading: Bool = true
-    @State var errorMessage: String? = nil
-    @State var unsupportedVersion: String? = nil
+    @State private var errorMessage: String? = nil
     /// The certificate the system refused, which the person can choose to trust for their own server (#195).
-    @State var untrustedCertificate: UntrustedCertificate? = nil
+    @State private var untrustedCertificate: UntrustedCertificate? = nil
+
+    init(isDemoMode: Bool = false) {
+        self.isDemoMode = isDemoMode
+    }
+
+    /// For the previews: starts in a state, without logging in.
+    init(previewState: LoginState, errorMessage: String? = nil, untrustedCertificate: UntrustedCertificate? = nil) {
+        _loginState = State(initialValue: previewState)
+        _errorMessage = State(initialValue: errorMessage)
+        _untrustedCertificate = State(initialValue: untrustedCertificate)
+    }
 
     /// Explains why the server isn't supported: an outdated server should be updated, a newer one hasn't been tested yet.
     private var unsupportedVersionMessage: LocalizedStringKey {
@@ -49,56 +59,19 @@ struct LoginStatusView: View {
     private func tryLogin() async {
         isLoading = true
         do {
-            if isDemoMode {
-                try await grocyVM.checkServer(
-                    baseURL: demoServerURL,
-                    apiKey: "",
-                    useHassIngress: false,
-                    hassToken: "",
-                    isDemoMode: true,
-                    customHeaders: []
-                )
-            } else if let profile = grocyVM.selectedServerProfile {
-                try await grocyVM.checkServer(
-                    baseURL: profile.grocyServerURL,
-                    apiKey: profile.grocyAPIKey,
-                    useHassIngress: profile.useHassIngress,
-                    hassToken: profile.hassToken,
-                    isDemoMode: false,
-                    customHeaders: profile.customHeaders ?? [],
-                    trustedCertificateFingerprint: profile.trustedCertificateFingerprint
-                )
-            }
-            await grocyVM.requestData(additionalObjects: [.current_user])
-            grocyVM.selectedServerProfile?.userName = grocyVM.currentUser?.username ?? ""
-            grocyVM.selectedServerProfile?.displayName = grocyVM.currentUser?.displayName ?? ""
-            if let pictureFileName = grocyVM.currentUser?.pictureFileName,
-                let base64Encoded = pictureFileName.data(using: .utf8)?.base64EncodedString(options: Data.Base64EncodingOptions(rawValue: 0)),
-                let pictureData = try await grocyVM.getUserPicture(fileName: base64Encoded)
-            {
-                grocyVM.selectedServerProfile?.profilePicture = pictureData
-            }
-            try grocyVM.selectedServerProfile?.modelContext?.save()
-            if GrocyAPP.supportedVersions.contains(grocyVM.systemInfo?.grocyVersion.version ?? "") {
+            switch try await grocyVM.login(demoServerURL: isDemoMode ? demoServerURL : nil) {
+            case .success:
                 loginState = .success
-                isDemoMode ? grocyVM.setDemoModus() : await grocyVM.setLoginModus()
-            } else {
+                await grocyVM.enterApp(demo: isDemoMode)
+            case .unsupportedVersion:
                 loginState = .unsupportedVersion
-            }
-        } catch {
-            // A refused certificate of the person's own server can be trusted from here. The demo servers have valid certificates.
-            if !isDemoMode, error is URLError, let certificate = grocyVM.grocyApi.untrustedCertificate {
+            case .untrustedCertificate(let certificate):
                 untrustedCertificate = certificate
                 loginState = .untrustedCertificate
-                isLoading = false
-                return
             }
+        } catch {
             loginState = .fail
-            if let apiError = error as? APIError {
-                errorMessage = apiError.displayMessage
-            } else {
-                errorMessage = error.localizedDescription
-            }
+            errorMessage = (error as? APIError)?.displayMessage ?? error.localizedDescription
         }
         isLoading = false
     }
@@ -185,8 +158,9 @@ struct LoginStatusView: View {
                 actions: {
                     Button(
                         action: {
-                            grocyVM.selectedServerProfile?.trustedCertificateFingerprint = untrustedCertificate?.fingerprint
-                            try? grocyVM.selectedServerProfile?.modelContext?.save()
+                            if let untrustedCertificate {
+                                grocyVM.trustCertificate(untrustedCertificate)
+                            }
                             loginState = .loading
                         },
                         label: {
@@ -228,11 +202,7 @@ struct LoginStatusView: View {
                                 serverVersion: grocyVM.systemInfo?.grocyVersion.version ?? ""
                             )
                             Task {
-                                if isDemoMode {
-                                    grocyVM.setDemoModus()
-                                } else {
-                                    await grocyVM.setLoginModus()
-                                }
+                                await grocyVM.enterApp(demo: isDemoMode)
                             }
                         },
                         label: {
@@ -255,20 +225,20 @@ struct LoginStatusView: View {
 }
 
 #Preview("Loading", traits: .previewData) {
-    LoginStatusView(loginState: .loading)
+    LoginStatusView(previewState: .loading)
 }
 
 #Preview("Success", traits: .previewData) {
-    LoginStatusView(loginState: .success)
+    LoginStatusView(previewState: .success)
 }
 
 #Preview("Fail", traits: .previewData) {
-    LoginStatusView(loginState: .fail, errorMessage: "Error message")
+    LoginStatusView(previewState: .fail, errorMessage: "Error message")
 }
 
 #Preview("UntrustedCertificate", traits: .previewData) {
     LoginStatusView(
-        loginState: .untrustedCertificate,
+        previewState: .untrustedCertificate,
         untrustedCertificate: UntrustedCertificate(
             host: "grocy.local",
             fingerprint: "3F:2A:9C:11:5E:D0:47:B8:A2:6C:90:1D:E4:73:08:BB:5A:C1:FE:22:67:9D:0E:84:31:C6:7B:A5:12:F0:4E:9D",
@@ -278,5 +248,5 @@ struct LoginStatusView: View {
 }
 
 #Preview("UnsupportedVersion", traits: .previewData) {
-    LoginStatusView(loginState: .unsupportedVersion)
+    LoginStatusView(previewState: .unsupportedVersion)
 }

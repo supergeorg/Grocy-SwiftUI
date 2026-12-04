@@ -187,8 +187,7 @@ struct ShoppingListView: View {
     }
 
     func checkBelowStock(item: ShoppingListItem, product: MDProduct?) -> Bool {
-        guard let product else { return false }
-        return product.minStockAmount > item.amount
+        ShoppingListFilter.isBelowMinStock(item, product: product)
     }
 
     private var productsByID: [Int: MDProduct] {
@@ -277,30 +276,8 @@ struct ShoppingListView: View {
     }
 
     private func filteredShoppingListItems(productsByID: [Int: MDProduct]) -> [ShoppingListItem] {
-        selectedShoppingListItems
-            .filter { shLItem in
-                switch filteredStatus {
-                case .all:
-                    return true
-                case .belowMinStock:
-                    return checkBelowStock(item: shLItem, product: shLItem.productID.flatMap { productsByID[$0] })
-                case .done:
-                    return shLItem.done
-                case .undone:
-                    return !shLItem.done
-                }
-            }
-            .filter { shLItem in
-                if !searchString.isEmpty {
-                    if let product = shLItem.productID.flatMap({ productsByID[$0] }) {
-                        return product.name.localizedCaseInsensitiveContains(searchString)
-                    } else {
-                        return false
-                    }
-                } else {
-                    return true
-                }
-            }
+        ShoppingListFilter(status: filteredStatus, searchString: searchString)
+            .apply(to: selectedShoppingListItems, productsByID: productsByID)
     }
 
     private func groupedShoppingList(items: [ShoppingListItem], lookups: RowLookups) -> [String: [ShoppingListItemWrapped]] {
@@ -373,9 +350,7 @@ struct ShoppingListView: View {
     private func slAction(_ actionType: ShoppingListActionType, actionSHL: ShoppingListDescription) async {
         do {
             if actionType == .clearDone {
-                // this is not clean, but was the fastest way to work around the different data types
-                let jsonContent = try! JSONEncoder().encode(ShoppingListClearAction(listID: actionSHL.id, doneOnly: true))
-                try await grocyVM.grocyApi.shoppingListAction(content: jsonContent, actionType: actionType)
+                try await grocyVM.clearDoneItems(listID: actionSHL.id)
             } else {
                 try await grocyVM.shoppingListAction(content: ShoppingListAction(listID: actionSHL.id), actionType: actionType)
             }

@@ -1228,6 +1228,17 @@ class GrocyViewModel {
         try await grocyApi.shoppingListAction(content: jsonContent, actionType: actionType)
     }
 
+    /// Removes the done items of a shopping list.
+    func clearDoneItems(listID: Int) async throws {
+        let jsonContent = try jsonEncoder.encode(ShoppingListClearAction(listID: listID, doneOnly: true))
+        try await grocyApi.shoppingListAction(content: jsonContent, actionType: .clearDone)
+    }
+
+    /// The time a request to the server may take.
+    func setTimeout(_ timeoutInterval: Double) {
+        grocyApi.setTimeoutInterval(timeoutInterval: timeoutInterval)
+    }
+
     /// Adds a product to a shopping list, or raises the amount of the item that's already there.
     func addProductToShoppingList(content: ShoppingListAddProductModel) async throws {
         let jsonContent = try jsonEncoder.encode(content)
