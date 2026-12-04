@@ -326,7 +326,7 @@ struct RecipesView: View {
             .animation(.default, value: sortOrderKey)
             .animation(.default, value: searchString)
             .toolbar {
-                ToolbarItemGroup(placement: .navigation) {
+                ToolbarItemGroup(placement: .listOptions) {
                     sortMenu
                     layoutPicker
                 }

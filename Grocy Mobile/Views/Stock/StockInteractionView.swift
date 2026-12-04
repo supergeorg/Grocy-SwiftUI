@@ -39,12 +39,11 @@ struct StockInteractionView: View {
 }
 
 /// The toolbar buttons of the stock overview that its interaction sheets zoom out of (iOS 26 zoom transition):
-/// the stock journal button, the purchase button, and the menu (or group) of the other stock actions. Each button is marked with
+/// the stock journal button, and the menu of the four stock actions. Each button is marked with
 /// `.matchedTransitionSource(id:in:)` for its ID and this namespace.
 struct StockInteractionZoom {
     static let journalSourceID = "stockJournal"
     static let actionsSourceID = "stockActions"
-    static let purchaseSourceID = "stockPurchase"
 
     var namespace: Namespace.ID
 
@@ -53,8 +52,7 @@ struct StockInteractionZoom {
     func sourceID(for interaction: StockInteraction) -> String? {
         switch interaction {
         case .stockJournal: Self.journalSourceID
-        case .purchaseProduct: Self.purchaseSourceID
-        case .consumeProduct, .transferProduct, .inventoryProduct: Self.actionsSourceID
+        case .purchaseProduct, .consumeProduct, .transferProduct, .inventoryProduct: Self.actionsSourceID
         default: nil
         }
     }

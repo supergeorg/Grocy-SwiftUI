@@ -418,7 +418,7 @@ struct ChoresView: View {
             .listSheetSize()
         }
         .toolbar {
-            ToolbarItemGroup(placement: .navigation) {
+            ToolbarItemGroup(placement: .listOptions) {
                 Button(
                     action: { showingFilterSheet = true },
                     label: {
@@ -430,7 +430,7 @@ struct ChoresView: View {
                 sortGroupMenu
             }
             #if os(macOS)
-                ToolbarItem(placement: .navigation) {
+                ToolbarItem(placement: .listOptions) {
                     TableLayoutPicker(layout: $layout)
                 }
             #endif

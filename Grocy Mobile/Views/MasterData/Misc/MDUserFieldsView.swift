@@ -89,7 +89,7 @@ struct MDUserFieldsView: View {
         content
             .toolbar {
                 #if os(macOS)
-                    ToolbarItem(placement: .navigation) {
+                    ToolbarItem(placement: .listOptions) {
                         TableLayoutPicker(layout: $layout)
                     }
                 #endif

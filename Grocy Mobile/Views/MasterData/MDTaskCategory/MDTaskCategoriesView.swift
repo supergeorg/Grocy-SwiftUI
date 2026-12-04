@@ -198,7 +198,7 @@ struct MDTaskCategoriesView: View {
         .searchable(text: $searchString, prompt: "Search")
         .toolbar(content: {
             #if os(macOS)
-                ToolbarItem(placement: .navigation) {
+                ToolbarItem(placement: .listOptions) {
                     TableLayoutPicker(layout: $layout)
                 }
             #endif

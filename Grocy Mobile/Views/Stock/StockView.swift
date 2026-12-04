@@ -605,11 +605,6 @@ struct StockView: View {
             : [.inventoryProduct, .consumeProduct, .purchaseProduct]
     }
 
-    /// The stock actions besides purchase, which the iPhone and iPad bar shows on its own.
-    private var otherStockActions: [StockInteraction] {
-        stockActions.filter { $0 != .purchaseProduct }
-    }
-
     private func stockActionButton(_ interaction: StockInteraction) -> some View {
         Button {
             stockInteractionRouter.present(interaction)
@@ -781,7 +776,7 @@ struct StockView: View {
     var body: some View {
         stockWithRefreshes
             .toolbar(content: {
-                ToolbarItemGroup(placement: .navigation) {
+                ToolbarItemGroup(placement: .listOptions) {
                     Button(action: { showingFilterSheet = true }) {
                         Label("Filter", systemImage: MySymbols.filter)
                             .macHelp("Filter")
@@ -790,7 +785,7 @@ struct StockView: View {
                     sortMenu
                 }
                 #if os(macOS)
-                    ToolbarItem(placement: .navigation) {
+                    ToolbarItem(placement: .listOptions) {
                         layoutPicker
                     }
                 #endif
@@ -814,14 +809,13 @@ struct StockView: View {
                 #if os(iOS)
                     // In the journal's place, so it keeps the journal and the actions apart.
                     ToolbarSpacer(.fixed, placement: .primaryAction)
-                    // Purchase adds to the stock, so like the other lists' add button it is the last item, in a
-                    // group of its own. The other actions go before it.
-                    // The iPhone bar has room for one more button: those actions share a menu instead of spilling
-                    // into an overflow menu.
+                    // The iPhone bar has room for one button here: the four actions share a menu instead of
+                    // spilling three of them into an overflow menu.
+                    // Also primary items, after the journal, so the more important actions are at the trailing end.
                     if horizontalSizeClass == .compact {
                         ToolbarItem(placement: .primaryAction) {
                             Menu {
-                                ForEach(otherStockActions.reversed(), id: \.self) { interaction in
+                                ForEach(stockActions.reversed(), id: \.self) { interaction in
                                     stockActionButton(interaction)
                                 }
                             } label: {
@@ -832,16 +826,11 @@ struct StockView: View {
                         .matchedTransitionSource(id: StockInteractionZoom.actionsSourceID, in: stockInteractionTransition)
                     } else {
                         ToolbarItemGroup(placement: .primaryAction) {
-                            ForEach(otherStockActions, id: \.self) { interaction in
+                            ForEach(stockActions, id: \.self) { interaction in
                                 stockActionButton(interaction)
                             }
                         }
                     }
-                    ToolbarSpacer(.fixed, placement: .primaryAction)
-                    ToolbarItem(placement: .primaryAction) {
-                        stockActionButton(.purchaseProduct)
-                    }
-                    .matchedTransitionSource(id: StockInteractionZoom.purchaseSourceID, in: stockInteractionTransition)
                 #else
                     ToolbarItemGroup {
                         ForEach(stockActions, id: \.self) { interaction in

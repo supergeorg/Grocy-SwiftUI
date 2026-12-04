@@ -452,7 +452,7 @@ struct MealPlanView: View {
     @ToolbarContentBuilder
     private func toolbarContent(lookup: MealPlanLookup) -> some ToolbarContent {
         // Which days are shown is a list option, so at the leading edge like the other lists' layout pickers.
-        ToolbarItem(placement: .navigation) {
+        ToolbarItem(placement: .listOptions) {
             #if os(macOS)
                 periodPicker
                     .pickerStyle(.segmented)
