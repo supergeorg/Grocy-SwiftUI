@@ -28,20 +28,19 @@ struct StockTableRowActionsView: View {
 
     private func consumeQuickConsumeAmount() async {
         do {
-            try await grocyVM.postStockObject(
-                id: stockElement.productID,
-                stockModePost: .consume,
-                content: ProductConsume(
-                    amount: stockElement.product?.quickConsumeAmount ?? 1.0,
-                    transactionType: .consume,
-                    spoiled: false,
-                    stockEntryID: nil,
-                    recipeID: nil,
-                    locationID: nil,
-                    exactAmount: nil,
-                    allowSubproductSubstitution: nil
-                )
+            let consume = ProductConsume(
+                amount: stockElement.product?.quickConsumeAmount ?? 1.0,
+                transactionType: .consume,
+                spoiled: false,
+                stockEntryID: nil,
+                recipeID: nil,
+                locationID: nil,
+                exactAmount: nil,
+                allowSubproductSubstitution: nil
             )
+            if let shoppingListError = try await grocyVM.consumeProduct(id: stockElement.productID, consume) {
+                reportActionFailure("Consumed, but the products below min. stock couldn't be added to the shopping list", shoppingListError)
+            }
             await grocyVM.requestData(additionalObjects: [.stock])
         } catch {
             GrocyLogger.error("Consume \(stockElement.product?.quickConsumeAmount ?? 1.0) item failed. \(error)")
@@ -51,20 +50,19 @@ struct StockTableRowActionsView: View {
 
     private func consumeAll() async {
         do {
-            try await grocyVM.postStockObject(
-                id: stockElement.productID,
-                stockModePost: .consume,
-                content: ProductConsume(
-                    amount: stockElement.amount,
-                    transactionType: .consume,
-                    spoiled: false,
-                    stockEntryID: nil,
-                    recipeID: nil,
-                    locationID: nil,
-                    exactAmount: nil,
-                    allowSubproductSubstitution: nil
-                )
+            let consume = ProductConsume(
+                amount: stockElement.amount,
+                transactionType: .consume,
+                spoiled: false,
+                stockEntryID: nil,
+                recipeID: nil,
+                locationID: nil,
+                exactAmount: nil,
+                allowSubproductSubstitution: nil
             )
+            if let shoppingListError = try await grocyVM.consumeProduct(id: stockElement.productID, consume) {
+                reportActionFailure("Consumed, but the products below min. stock couldn't be added to the shopping list", shoppingListError)
+            }
             await grocyVM.requestData(additionalObjects: [.stock])
         } catch {
             GrocyLogger.error("Consume all items failed. \(error)")

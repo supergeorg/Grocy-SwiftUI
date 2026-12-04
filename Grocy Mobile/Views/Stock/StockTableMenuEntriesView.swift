@@ -25,20 +25,19 @@ struct StockTableMenuEntriesView: View {
 
     private func consumeAsSpoiled() async {
         do {
-            try await grocyVM.postStockObject(
-                id: stockElement.productID,
-                stockModePost: .consume,
-                content: ProductConsume(
-                    amount: spoiledAmount,
-                    transactionType: .consume,
-                    spoiled: true,
-                    stockEntryID: nil,
-                    recipeID: nil,
-                    locationID: nil,
-                    exactAmount: nil,
-                    allowSubproductSubstitution: nil
-                )
+            let consume = ProductConsume(
+                amount: spoiledAmount,
+                transactionType: .consume,
+                spoiled: true,
+                stockEntryID: nil,
+                recipeID: nil,
+                locationID: nil,
+                exactAmount: nil,
+                allowSubproductSubstitution: nil
             )
+            if let shoppingListError = try await grocyVM.consumeProduct(id: stockElement.productID, consume) {
+                reportActionFailure("Consumed, but the products below min. stock couldn't be added to the shopping list", shoppingListError)
+            }
             GrocyLogger.info("Consuming \(spoiledAmount) of product \(stockElement.productID) as spoiled was successful.")
             await grocyVM.requestData(additionalObjects: [.stock, .volatileStock])
         } catch {
