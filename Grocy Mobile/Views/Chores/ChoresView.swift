@@ -135,41 +135,19 @@ struct ChoresView: View {
         )
     }
 
+    private var choresDueSoonDays: Int { userSettings?.choresDueSoonDays ?? 5 }
+
     func matchesFilter(_ chore: Chore, for status: ChoreStatus? = nil) -> Bool {
-        let targetStatus = status ?? filteredStatus
-
-        switch targetStatus {
-        case .all:
-            return true
-
-        case .assignedToMe:
-            return chore.nextExecutionAssignedToUserID != nil && chore.nextExecutionAssignedToUserID == grocyVM.currentUser?.id
-
-        case .overdue:
-            return daysDifference(for: chore.nextEstimatedExecutionTime) ?? 0 < 0
-
-        case .dueToday:
-            return daysDifference(for: chore.nextEstimatedExecutionTime) == 0
-
-        case .dueSoon:
-            guard let diff = daysDifference(for: chore.nextEstimatedExecutionTime) else { return false }
-            return (0...(userSettings?.choresDueSoonDays ?? 5)).contains(diff)
-        }
+        (status ?? filteredStatus).includes(
+            dueDate: chore.nextEstimatedExecutionTime,
+            dueSoonDays: choresDueSoonDays,
+            assignedToUserID: chore.nextExecutionAssignedToUserID,
+            currentUserID: grocyVM.currentUser?.id
+        )
     }
 
     private func backgroundColorForChore(_ chore: Chore) -> Color? {
-        guard let diff = daysDifference(for: chore.nextEstimatedExecutionTime) else { return nil }
-
-        switch diff {
-        case ..<0:
-            return Color(.GrocyColors.grocyRedBackground)
-        case 0:
-            return Color(.GrocyColors.grocyBlueBackground)
-        case 0...(userSettings?.choresDueSoonDays ?? 5):
-            return Color(.GrocyColors.grocyYellowBackground)
-        default:
-            return nil
-        }
+        DueUrgency.forDay(of: chore.nextEstimatedExecutionTime, dueSoonDays: choresDueSoonDays)?.backgroundColor
     }
 
     var sortComparator: (Chore, Chore) -> Bool {
@@ -365,13 +343,7 @@ struct ChoresView: View {
 
     /// The status the row's color shows, which the row and the table also spell out.
     private func tableStatus(of chore: Chore) -> ChoreStatus? {
-        guard let diff = daysDifference(for: chore.nextEstimatedExecutionTime) else { return nil }
-        switch diff {
-        case ..<0: return .overdue
-        case 0: return .dueToday
-        case 0...(userSettings?.choresDueSoonDays ?? 5): return .dueSoon
-        default: return nil
-        }
+        ChoreStatus.status(of: chore.nextEstimatedExecutionTime, dueSoonDays: choresDueSoonDays)
     }
 
     @ViewBuilder

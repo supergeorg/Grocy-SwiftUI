@@ -111,44 +111,22 @@ struct TasksView: View {
         )
     }
 
+    private var tasksDueSoonDays: Int { userSettings?.tasksDueSoonDays ?? 5 }
+
     func matchesFilter(_ grocyTask: GrocyTask, for status: TaskStatus? = nil) -> Bool {
         let targetStatus = status ?? filteredStatus
-
-        // Don't show done items in this filter
+        // Done tasks only show in "All" and "Assigned to me".
         guard !(grocyTask.done && ![TaskStatus.all, TaskStatus.assignedToMe].contains(targetStatus)) else { return false }
-
-        switch targetStatus {
-        case .all:
-            return true
-
-        case .assignedToMe:
-            return grocyTask.assignedToUserID != nil && grocyTask.assignedToUserID == grocyVM.currentUser?.id
-
-        case .overdue:
-            return daysDifference(for: grocyTask.dueDate) ?? 0 < 0
-
-        case .dueToday:
-            return daysDifference(for: grocyTask.dueDate) == 0
-
-        case .dueSoon:
-            guard let diff = daysDifference(for: grocyTask.dueDate) else { return false }
-            return (0...(userSettings?.tasksDueSoonDays ?? 5)).contains(diff)
-        }
+        return targetStatus.includes(
+            dueDate: grocyTask.dueDate,
+            dueSoonDays: tasksDueSoonDays,
+            assignedToUserID: grocyTask.assignedToUserID,
+            currentUserID: grocyVM.currentUser?.id
+        )
     }
 
     private func backgroundColorForTask(_ task: GrocyTask) -> Color? {
-        guard let diff = daysDifference(for: task.dueDate) else { return nil }
-
-        switch diff {
-        case ..<0:
-            return Color(.GrocyColors.grocyRedBackground)
-        case 0:
-            return Color(.GrocyColors.grocyBlueBackground)
-        case 0...(userSettings?.tasksDueSoonDays ?? 5):
-            return Color(.GrocyColors.grocyYellowBackground)
-        default:
-            return nil
-        }
+        DueUrgency.forDay(of: task.dueDate, dueSoonDays: tasksDueSoonDays)?.backgroundColor
     }
 
     var sortComparator: (GrocyTask, GrocyTask) -> Bool {
@@ -396,13 +374,7 @@ struct TasksView: View {
 
     /// The status the row's color shows, which the row and the table also spell out.
     private func tableStatus(of task: GrocyTask) -> TaskStatus? {
-        guard !task.done, let diff = daysDifference(for: task.dueDate) else { return nil }
-        switch diff {
-        case ..<0: return .overdue
-        case 0: return .dueToday
-        case 0...(userSettings?.tasksDueSoonDays ?? 5): return .dueSoon
-        default: return nil
-        }
+        task.done ? nil : TaskStatus.status(of: task.dueDate, dueSoonDays: tasksDueSoonDays)
     }
 
     @ViewBuilder

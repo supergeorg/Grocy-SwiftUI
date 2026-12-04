@@ -942,17 +942,12 @@ struct CalendarView: View {
         }
     }
 
+    /// The meal plan's own action, which also reloads the recipes and their fulfilment; it shows its own errors.
     private func markMealDone(_ entry: MealPlanEntry) async {
-        do {
-            try await grocyVM.putMDObjectWithID(object: .meal_plan, id: entry.id, content: MealPlanDoneModel(done: true))
-            GrocyLogger.info("Marking meal plan entry as done was successful.")
+        let successes = itemActions.successCount
+        await itemActions.setDone(true, for: entry, grocyVM: grocyVM)
+        if itemActions.successCount > successes {
             doneCount += 1
-            // Grocy's change time has a one-second resolution, so a change in the same second as the last sync would be skipped.
-            grocyVM.timeStampsObjects[.meal_plan] = nil
-            await grocyVM.requestData(objects: [.meal_plan])
-        } catch {
-            GrocyLogger.error("Marking meal plan entry as done failed. \(error)")
-            show(error)
         }
     }
 
