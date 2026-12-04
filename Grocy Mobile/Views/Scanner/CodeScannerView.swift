@@ -131,22 +131,32 @@ struct CodeResult: Hashable {
                     return  // Skip if not enough time has passed since last scan
                 }
 
+                // Handle the first usable item only, so a detection calls back and buzzes once.
                 for item in addedItems {
+                    let result: CodeResult
                     switch item {
                     case .barcode(let code):
-                        if let payload = code.payloadStringValue, let callback = parent.onCodeFound {
-                            lastScanTime = currentTime
-                            callback(CodeResult(value: payload, type: code.observation.symbology))
-                        }
+                        guard let payload = code.payloadStringValue else { continue }
+                        result = CodeResult(value: payload, type: code.observation.symbology)
                     case .text(let text):
-                        if let callback = parent.onCodeFound {
-                            lastScanTime = currentTime
-                            callback(CodeResult(value: text.transcript))
-                        }
+                        result = CodeResult(value: text.transcript)
                     default:
                         GrocyLogger.debug("Ignoring a recognized item that is neither a barcode nor text.")
+                        continue
                     }
+                    guard let callback = parent.onCodeFound else { return }
+                    lastScanTime = currentTime
+                    playDetectionHaptic(on: dataScanner.view)
+                    callback(result)
+                    return
                 }
+            }
+
+            /// A short haptic tap that tells the user the camera found something (barcode or due date), so they don't have
+            /// to look at the screen. Shared by every scanner: barcode sheet, due date scanner and Quick Scan.
+            private func playDetectionHaptic(on view: UIView) {
+                let feedback = UINotificationFeedbackGenerator(view: view)
+                feedback.notificationOccurred(.success)
             }
         }
     }
