@@ -27,77 +27,30 @@ struct RecipePictureView: View {
     @State private var recipeImageData: Data?
     @State private var recipeImage: Image?
 
-    private func deletePicture(savedPictureFileNameData: Data) async {
+    private func deletePicture() async {
         isProcessing = true
         do {
-            try await grocyVM.deleteFile(
-                groupName: PictureType.recipePictures.rawValue,
-                fileName: savedPictureFileNameData.base64EncodedString(options: Data.Base64EncodingOptions(rawValue: 0))
-            )
-            GrocyLogger.info("Picture successfully deleted.")
-            await changePicture(newPictureFileName: nil)
+            try await RecipePictureStore.delete(of: existingRecipe, grocyVM: grocyVM)
+            pictureFileName = nil
         } catch {
-            GrocyLogger.error("Picture deletion failed. \(error)")
+            GrocyLogger.error("Deleting the recipe picture failed. \(error)")
             reportActionFailure("Couldn't change the picture", error)
-            isProcessing = false
         }
+        isProcessing = false
     }
 
+    /// The same upload as the products': an upright JPEG, saved in the recipe, replacing the old picture.
     private func uploadPicture() async {
-        if let recipeImageData, let recipeImageFilename {
-            #if os(iOS)
-                let imagePicture = UIImage(data: recipeImageData)
-            #elseif os(macOS)
-                let imagePicture = NSImage(data: recipeImageData)
-            #endif
-            if let pictureFileNameData = recipeImageFilename.data(using: .utf8) {
-                #if os(iOS)
-                    let jpegData = imagePicture?.jpegData(compressionQuality: 0.8)
-                    guard let jpegData = jpegData else {
-                        isProcessing = false
-                        return
-                    }
-                #elseif os(macOS)
-                    guard let cgImage = unsafe imagePicture?.cgImage(forProposedRect: nil, context: nil, hints: nil) else {
-                        isProcessing = false
-                        return
-                    }
-                    let bitmapRep = NSBitmapImageRep(cgImage: cgImage)
-                    let jpegData = bitmapRep.representation(using: .jpeg, properties: [.compressionFactor: 0.8])
-                    guard let jpegData = jpegData else {
-                        isProcessing = false
-                        return
-                    }
-                #endif
-                let base64Encoded = pictureFileNameData.base64EncodedString(options: Data.Base64EncodingOptions(rawValue: 0))
-                isProcessing = true
-                do {
-                    try await grocyVM.uploadFileData(fileData: jpegData, groupName: PictureType.recipePictures.rawValue, fileName: base64Encoded)
-                    GrocyLogger.info("Picture successfully uploaded.")
-                    await changePicture(newPictureFileName: recipeImageFilename)
-                } catch {
-                    GrocyLogger.error("Picture upload failed. \(error)")
-                    reportActionFailure("Couldn't change the picture", error)
-                    isProcessing = false
-                }
-            }
-        }
-    }
-
-    private func changePicture(newPictureFileName: String?) async {
-        let updatedRecipe = existingRecipe
-        updatedRecipe.pictureFileName = newPictureFileName
+        guard let recipeImageData else { return }
+        isProcessing = true
         do {
-            try await grocyVM.putMDObjectWithID(object: .recipes, id: updatedRecipe.id, content: updatedRecipe)
-            GrocyLogger.info("Picture successfully changed in recipe.")
-            await grocyVM.requestData(objects: [.recipes])
-            pictureFileName = newPictureFileName
+            pictureFileName = try await RecipePictureStore.upload(recipeImageData, for: existingRecipe, grocyVM: grocyVM)
             recipeImageFilename = nil
             recipeImage = nil
             recipeImageItem = nil
-            recipeImageData = nil
+            self.recipeImageData = nil
         } catch {
-            GrocyLogger.error("Adding picture to recipe failed. \(error)")
+            GrocyLogger.error("Uploading the recipe picture failed. \(error)")
             reportActionFailure("Couldn't change the picture", error)
         }
         isProcessing = false
@@ -119,21 +72,19 @@ struct RecipePictureView: View {
                         Text(pictureFileName)
                             .font(.caption)
                     }
-                    if let pictureFileNameData = pictureFileName.data(using: .utf8) {
-                        // The destructive role colors the button, instead of a hard-coded red label.
-                        Button(
-                            role: .destructive,
-                            action: {
-                                Task {
-                                    await deletePicture(savedPictureFileNameData: pictureFileNameData)
-                                }
-                            },
-                            label: {
-                                Label("Delete", systemImage: MySymbols.delete)
+                    // The destructive role colors the button, instead of a hard-coded red label.
+                    Button(
+                        role: .destructive,
+                        action: {
+                            Task {
+                                await deletePicture()
                             }
-                        )
-                        .disabled(isProcessing)
-                    }
+                        },
+                        label: {
+                            Label("Delete", systemImage: MySymbols.delete)
+                        }
+                    )
+                    .disabled(isProcessing)
                 }
             }
             Section {
