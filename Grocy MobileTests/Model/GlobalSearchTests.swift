@@ -36,6 +36,18 @@ struct GlobalSearchTests {
         #expect(GlobalSearch("mil").products(products, barcodes: barcodes).map(\.id) == [1])
     }
 
+    @Test("A matching parent product brings its child products")
+    func childProducts() {
+        let milk = MDProduct(id: 1, name: "Milk")
+        let cheese = MDProduct(id: 2, name: "Cheese")
+        cheese.parentProductID = 1
+        let bread = MDProduct(id: 3, name: "Bread")
+        let products = [milk, cheese, bread]
+        #expect(GlobalSearch("milk").products(products, barcodes: []).map(\.id) == [1, 2])
+        // Only downwards: a matching child doesn't bring its parent.
+        #expect(GlobalSearch("chee").products(products, barcodes: []).map(\.id) == [2])
+    }
+
     @Test("Quantity units also match their plural")
     func quantityUnitPlural() {
         let units = [MDQuantityUnit(id: 1, name: "Piece", namePlural: "Pieces"), MDQuantityUnit(id: 2, name: "Pack", namePlural: "Packs")]

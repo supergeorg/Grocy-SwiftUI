@@ -9,7 +9,7 @@ import SwiftData
 import SwiftUI
 
 /// One search across stock, products, recipes and master data: the search tab on iPhone and iPad, and the sidebar search on the Mac.
-/// Matches names, and products by an exact barcode (typed in or scanned).
+/// Matches names, and products by an exact barcode (typed in or scanned) or their parent product's name.
 struct GlobalSearchView: View {
     @Environment(GrocyViewModel.self) private var grocyVM
     @Environment(\.grocyFeatures) private var features
@@ -53,7 +53,7 @@ struct GlobalSearchView: View {
         search.matches(name)
     }
 
-    private var stockResults: [StockElement] { search.stock(stock) }
+    private var stockResults: [StockElement] { search.stock(stock, products: products) }
     private var recipeResults: [Recipe] { search.recipes(recipes) }
 
     // MARK: - Master data
