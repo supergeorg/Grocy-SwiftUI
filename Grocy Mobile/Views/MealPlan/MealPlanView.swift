@@ -451,6 +451,28 @@ struct MealPlanView: View {
 
     @ToolbarContentBuilder
     private func toolbarContent(lookup: MealPlanLookup) -> some ToolbarContent {
+        // Which days are shown is a list option, so at the leading edge like the other lists' layout pickers.
+        ToolbarItem(placement: .listOptions) {
+            #if os(macOS)
+                periodPicker
+                    .pickerStyle(.segmented)
+            #else
+                // An inline picker in a menu, like the calendar's view menu: a toolbar menu picker would show its title.
+                Menu {
+                    periodPicker
+                        .pickerStyle(.inline)
+                } label: {
+                    Label("View", systemImage: MySymbols.mealPlanPeriod)
+                }
+            #endif
+        }
+        #if os(iOS)
+            // The other actions come first, in a group of their own, so the add button is the last and separate item.
+            ToolbarItem(placement: .primaryAction) {
+                moreMenu(lookup: lookup)
+            }
+            ToolbarSpacer(.fixed, placement: .primaryAction)
+        #endif
         ToolbarItem(placement: .primaryAction) {
             Button(
                 action: {
@@ -469,30 +491,20 @@ struct MealPlanView: View {
             .matchedTransitionSource(id: ZoomTransitionID.add, in: addTransition)
         #endif
         #if os(macOS)
-            // Which days are shown, so at the leading edge like the other lists' layout pickers.
-            ToolbarItem(placement: .navigation) {
-                periodPicker
-                    .pickerStyle(.segmented)
-            }
-        #endif
-        #if os(macOS)
             // The Mac's toolbar shows secondary actions as bare icons; a menu gives each its name.
             ToolbarItem {
-                Menu {
-                    moreActions(lookup: lookup)
-                } label: {
-                    Label("More", systemImage: MySymbols.moreActions)
-                        .macHelp("More")
-                }
-            }
-        #else
-            ToolbarItemGroup(placement: .secondaryAction) {
-                // A submenu: an inline picker isn't shown in the toolbar's overflow menu.
-                periodPicker
-                    .pickerStyle(.menu)
-                moreActions(lookup: lookup)
+                moreMenu(lookup: lookup)
             }
         #endif
+    }
+
+    private func moreMenu(lookup: MealPlanLookup) -> some View {
+        Menu {
+            moreActions(lookup: lookup)
+        } label: {
+            Label("More", systemImage: MySymbols.moreActions)
+                .macHelp("More")
+        }
     }
 
     @ViewBuilder

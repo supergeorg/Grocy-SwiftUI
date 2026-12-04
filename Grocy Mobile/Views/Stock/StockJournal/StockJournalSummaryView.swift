@@ -201,11 +201,11 @@ struct StockJournalSummaryView: View {
                     ToolbarSpacer(.fixed, placement: .topBarLeading)
                 #endif
             }
-            ToolbarItem(placement: .navigation) {
+            ToolbarItem(placement: .listOptions) {
                 filterMenu
             }
             #if os(macOS)
-                ToolbarItem(placement: .navigation) {
+                ToolbarItem(placement: .listOptions) {
                     TableLayoutPicker(layout: $layout)
                 }
             #endif

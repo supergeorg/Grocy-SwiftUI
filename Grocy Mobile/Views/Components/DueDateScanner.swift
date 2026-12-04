@@ -45,11 +45,12 @@ struct DueDateScanner: View {
                             .navigationTitle("Scan due date")
                             .navigationBarTitleDisplayMode(.inline)
                             .toolbar {
-                                ToolbarItem(placement: .cancellationAction) {
+                                ToolbarItem(placement: .topBarLeading) {
                                     Button(role: .close) {
                                         showDateScanner = false
                                     }
                                 }
+                                ToolbarSpacer(.fixed, placement: .topBarLeading)
                                 ToolbarItem(placement: .topBarLeading) {
                                     TorchButton(isTorchOn: $isTorchOn)
                                 }

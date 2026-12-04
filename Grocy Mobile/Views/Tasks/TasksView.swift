@@ -499,7 +499,7 @@ struct TasksView: View {
             #if os(iOS)
                 .matchedTransitionSource(id: ZoomTransitionID.add, in: addTransition)
             #endif
-            ToolbarItemGroup(placement: .navigation) {
+            ToolbarItemGroup(placement: .listOptions) {
                 Button(
                     action: { showingFilterSheet = true },
                     label: {
@@ -519,7 +519,7 @@ struct TasksView: View {
                 )
             }
             #if os(macOS)
-                ToolbarItem(placement: .navigation) {
+                ToolbarItem(placement: .listOptions) {
                     TableLayoutPicker(layout: $layout)
                 }
             #endif

@@ -350,7 +350,7 @@ struct BatteriesView: View {
         )
         .sensoryFeedback(.success, trigger: trackedCount)
         .toolbar {
-            ToolbarItemGroup(placement: .navigation) {
+            ToolbarItemGroup(placement: .listOptions) {
                 Button {
                     showingFilterSheet = true
                 } label: {
@@ -361,7 +361,7 @@ struct BatteriesView: View {
                 sortGroupMenu
             }
             #if os(macOS)
-                ToolbarItem(placement: .navigation) {
+                ToolbarItem(placement: .listOptions) {
                     TableLayoutPicker(layout: $layout)
                 }
             #endif

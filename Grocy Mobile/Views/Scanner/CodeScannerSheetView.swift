@@ -36,12 +36,13 @@ import Vision
                 .navigationTitle(title)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    // Close first, the torch next to it.
-                    ToolbarItem(placement: .cancellationAction) {
+                    // One placement, so the order holds: close in the corner, then the torch in its own group.
+                    ToolbarItem(placement: .topBarLeading) {
                         Button(role: .close) {
                             dismiss()
                         }
                     }
+                    ToolbarSpacer(.fixed, placement: .topBarLeading)
                     ToolbarItem(placement: .topBarLeading) {
                         TorchButton(isTorchOn: $isTorchOn)
                     }

@@ -212,7 +212,7 @@ struct MDBatteriesView: View {
         )
         .toolbar {
             #if os(macOS)
-                ToolbarItem(placement: .navigation) {
+                ToolbarItem(placement: .listOptions) {
                     TableLayoutPicker(layout: $layout)
                 }
             #endif

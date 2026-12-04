@@ -627,7 +627,7 @@ struct ShoppingListView: View {
         .navigationTitle(selectedShoppingList?.name ?? "Shopping list")
         .toolbar {
             ToolbarItemGroup(
-                placement: .navigation,
+                placement: .listOptions,
                 content: {
                     Button(action: { showFilterSheet = true }) {
                         Label("Filter", systemImage: MySymbols.filter)
@@ -638,7 +638,7 @@ struct ShoppingListView: View {
                 }
             )
             #if os(macOS)
-                ToolbarItem(placement: .navigation) {
+                ToolbarItem(placement: .listOptions) {
                     TableLayoutPicker(layout: $layout)
                 }
             #endif

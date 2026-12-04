@@ -596,14 +596,14 @@ struct CalendarView: View {
         // Which events the calendar shows, and how, are list options: at the leading edge with the other lists' filters.
         #if os(macOS)
             if modes.count > 1 {
-                ToolbarItem(placement: .navigation) {
+                ToolbarItem(placement: .listOptions) {
                     modePicker
                         .labelStyle(.titleOnly)
                         .pickerStyle(.segmented)
                 }
             }
             if shownMode == .nextUp {
-                ToolbarItem(placement: .navigation) {
+                ToolbarItem(placement: .listOptions) {
                     Menu {
                         Section("Show") {
                             DueKindToggles()
@@ -616,7 +616,7 @@ struct CalendarView: View {
                 }
             }
         #else
-            ToolbarItem(placement: .navigation) {
+            ToolbarItem(placement: .listOptions) {
                 Menu {
                     if modes.count > 1 {
                         modePicker

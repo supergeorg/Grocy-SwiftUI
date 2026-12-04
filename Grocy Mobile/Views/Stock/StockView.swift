@@ -776,7 +776,7 @@ struct StockView: View {
     var body: some View {
         stockWithRefreshes
             .toolbar(content: {
-                ToolbarItemGroup(placement: .navigation) {
+                ToolbarItemGroup(placement: .listOptions) {
                     Button(action: { showingFilterSheet = true }) {
                         Label("Filter", systemImage: MySymbols.filter)
                             .macHelp("Filter")
@@ -785,7 +785,7 @@ struct StockView: View {
                     sortMenu
                 }
                 #if os(macOS)
-                    ToolbarItem(placement: .navigation) {
+                    ToolbarItem(placement: .listOptions) {
                         layoutPicker
                     }
                 #endif
