@@ -57,16 +57,15 @@ struct StockEntriesView: View {
 
     private func consumeEntry(stockEntry: StockEntry) async {
         do {
-            try await grocyVM.postStockObject(
-                id: stockEntry.productID,
-                stockModePost: .consume,
-                content: ProductConsume(
-                    amount: product?.quickConsumeAmount ?? stockEntry.amount,
-                    transactionType: .consume,
-                    spoiled: false,
-                    stockEntryID: stockEntry.stockID
-                )
+            let consume = ProductConsume(
+                amount: product?.quickConsumeAmount ?? stockEntry.amount,
+                transactionType: .consume,
+                spoiled: false,
+                stockEntryID: stockEntry.stockID
             )
+            if let shoppingListError = try await grocyVM.consumeProduct(id: stockEntry.productID, consume) {
+                reportActionFailure("Consumed, but the products below min. stock couldn't be added to the shopping list", shoppingListError)
+            }
             await grocyVM.requestData(additionalObjects: [.stock, .volatileStock])
             await updateData()
         } catch {

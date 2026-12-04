@@ -36,18 +36,17 @@ struct StockEntryMenuEntriesView: View {
         let productID = stockEntry.productID
         let stockID = stockEntry.stockID
         do {
-            try await grocyVM.postStockObject(
-                id: productID,
-                stockModePost: .consume,
-                content: ProductConsume(
-                    amount: amount,
-                    transactionType: .consume,
-                    spoiled: spoiled,
-                    stockEntryID: stockID,
-                    locationID: features.locationTracking ? stockEntry.locationID : nil,
-                    exactAmount: true
-                )
+            let consume = ProductConsume(
+                amount: amount,
+                transactionType: .consume,
+                spoiled: spoiled,
+                stockEntryID: stockID,
+                locationID: features.locationTracking ? stockEntry.locationID : nil,
+                exactAmount: true
             )
+            if let shoppingListError = try await grocyVM.consumeProduct(id: productID, consume) {
+                reportActionFailure("Consumed, but the products below min. stock couldn't be added to the shopping list", shoppingListError)
+            }
             GrocyLogger.info("Consuming stock entry \(stockID)\(spoiled ? " as spoiled" : "") was successful.")
             await refreshStock()
         } catch {

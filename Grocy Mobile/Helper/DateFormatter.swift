@@ -122,8 +122,7 @@ func formatDateOutput(_ dateStrIN: String) -> String? {
     if dateStrIN == "2999-12-31" {
         return "unlimited"
     }
-    let dateFormatterIN = DateFormatter()
-    dateFormatterIN.dateFormat = "yyyy-MM-dd"
+    let dateFormatterIN = CachedFormatter.fixedFormatDateFormatter("yyyy-MM-dd")
     let dateToFormat = dateFormatterIN.date(from: dateStrIN)
     let dateFormatterOUT = DateFormatter()
     dateFormatterOUT.dateFormat = "dd.MM.yyyy"

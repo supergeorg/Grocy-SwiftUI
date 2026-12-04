@@ -243,8 +243,8 @@ struct PurchaseProductView: View {
     }
 
     private func purchaseProduct() async {
-        let dateFormatter = DateFormatter()
-        dateFormatter.dateFormat = "yyyy-MM-dd"
+        // POSIX and Gregorian, so a device set to another calendar (e.g. Buddhist or Japanese) still sends the right year.
+        let dateFormatter = CachedFormatter.fixedFormatDateFormatter("yyyy-MM-dd")
         // Without due date tracking, Grocy picks the due date (the product's default due days), like its web frontend.
         let strDueDate: String? = features.dueDateTracking ? (productDoesntSpoil ? "2999-12-31" : dateFormatter.string(from: dueDate)) : nil
         let noteText = note.isEmpty ? nil : note

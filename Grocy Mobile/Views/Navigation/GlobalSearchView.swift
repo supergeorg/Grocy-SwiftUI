@@ -8,7 +8,7 @@
 import SwiftData
 import SwiftUI
 
-/// One search across stock, products, recipes and master data, for the search tab of the iPhone navigation prototype.
+/// One search across stock, products, recipes and master data: the search tab on iPhone and iPad, and the sidebar search on the Mac.
 /// Matches names, and products by an exact barcode (typed in or scanned).
 struct GlobalSearchView: View {
     @Environment(GrocyViewModel.self) private var grocyVM

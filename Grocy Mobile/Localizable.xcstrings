@@ -96537,6 +96537,16 @@
           }
         }
       }
+    },
+    "Consumed, but the products below min. stock couldn't be added to the shopping list" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbraucht, aber die Produkte unter dem Mindestbestand konnten nicht zum Einkaufszettel hinzugefügt werden"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
