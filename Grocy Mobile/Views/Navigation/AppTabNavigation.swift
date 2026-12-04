@@ -9,6 +9,17 @@ import SwiftData
 import SwiftUI
 
 private enum TabNavigationItem: String, Codable {
+    /// The tab a link opens.
+    init(_ destination: DeepLinkDestination) {
+        switch destination {
+        case .stock: self = .stockOverview
+        case .shoppingList: self = .shoppingList
+        case .chores: self = .chores
+        case .tasks: self = .tasks
+        case .calendar: self = .calendar
+        }
+    }
+
     case quickScanMode = "quickScanMode"
     case stockOverview = "stockOverview"
     case stockJournal = "stockJournal"
@@ -367,18 +378,10 @@ struct AppTabNavigation: View {
     }
 
     private func openPendingDestination() {
-        guard let destination = deepLinkManager.pendingDestination else { return }
-        defer { deepLinkManager.pendingDestination = nil }
+        guard let destination = deepLinkManager.takeDestination() else { return }
         // A hidden tab can't be selected, so the link keeps the current tab.
         guard isVisible(destination) else { return }
-        let tab: TabNavigationItem =
-            switch destination {
-            case .stock: .stockOverview
-            case .shoppingList: .shoppingList
-            case .chores: .chores
-            case .tasks: .tasks
-            case .calendar: .calendar
-            }
+        let tab = TabNavigationItem(destination)
         paths[tab] = NavigationPath()
         tabSelection = tab
     }

@@ -71,23 +71,11 @@ struct AppSidebarNavigation: View {
     }
 
     private func openPendingDestination() {
-        guard let destination = deepLinkManager.pendingDestination else { return }
-        defer { deepLinkManager.pendingDestination = nil }
+        guard let destination = deepLinkManager.takeDestination() else { return }
         // A place the server turned off isn't in the sidebar, so the link keeps the current place.
         guard destination.place.isEnabled(in: systemConfigList.first) else { return }
         detailPath = NavigationPath()
-        switch destination {
-        case .stock:
-            selection = .stockOverview
-        case .shoppingList:
-            selection = .shoppingList
-        case .chores:
-            selection = .choresOverview
-        case .tasks:
-            selection = .tasks
-        case .calendar:
-            selection = .calendar
-        }
+        selection = NavigationItem(destination)
     }
 }
 

@@ -380,6 +380,12 @@ struct StockView: View {
         }
     }
 
+    /// Applies the filter a widget link asked for.
+    private func applyPendingFilter() {
+        guard let filter = deepLinkManager.takeStockFilter() else { return }
+        storageFilteredStatus = StockProductStatusStorage(from: filter)
+    }
+
     /// The overview's rules with the current settings and data. Built on the main actor: a later task could read
     /// elements that a sync deleted in between, which crashes SwiftData.
     private var stockOverviewFilter: StockOverviewFilter {
@@ -704,16 +710,10 @@ struct StockView: View {
             updateMissingStock()
             computeFilteredAndGroupedStock()
 
-            if let filter = deepLinkManager.pendingStockFilter {
-                storageFilteredStatus = StockProductStatusStorage(from: filter)
-                deepLinkManager.consume()
-            }
+            applyPendingFilter()
         }
-        .onChange(of: deepLinkManager.pendingStockFilter) { _, newValue in
-            if let filter = newValue {
-                storageFilteredStatus = StockProductStatusStorage(from: filter)
-                deepLinkManager.consume()
-            }
+        .onChange(of: deepLinkManager.pendingStockFilter) {
+            applyPendingFilter()
         }
     }
 

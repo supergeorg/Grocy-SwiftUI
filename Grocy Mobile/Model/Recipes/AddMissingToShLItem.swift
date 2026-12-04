@@ -1,11 +1,11 @@
 //
-//  RecipeAddToShLConfirm.swift
+//  AddMissingToShLItem.swift
 //  Grocy Mobile
 //
 //  Created by Georg Meißner on 29.03.26.
 //
 
-import SwiftUI
+import Foundation
 
 struct AddMissingToShLItem: Identifiable {
     let id: Int

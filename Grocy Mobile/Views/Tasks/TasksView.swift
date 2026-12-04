@@ -84,9 +84,8 @@ struct TasksView: View {
     private let additionalDataToUpdate: [AdditionalEntities] = [.current_user, .users]
     /// Applies the filter a widget link asked for.
     private func applyPendingFilter() {
-        guard let deepLinkManager, let filter = deepLinkManager.pendingTaskFilter else { return }
+        guard let filter = deepLinkManager?.takeTaskFilter() else { return }
         filteredStatus = filter
-        deepLinkManager.pendingTaskFilter = nil
     }
 
     private func updateData() async {

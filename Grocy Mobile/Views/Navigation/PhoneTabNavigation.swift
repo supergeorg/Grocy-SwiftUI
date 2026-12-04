@@ -184,15 +184,8 @@ import SwiftUI
         /// Widgets open stock, shopping list, chores and tasks. A place without a tab is pushed:
         /// onto the calendar tab for chores and tasks, if there is one, otherwise onto the first tab.
         private func openPendingDestination() {
-            guard let destination = deepLinkManager.pendingDestination else { return }
-            switch destination {
-            case .stock: open(.stock)
-            case .shoppingList: open(.shoppingList)
-            case .chores: open(.chores)
-            case .tasks: open(.tasks)
-            case .calendar: open(.calendar)
-            }
-            deepLinkManager.pendingDestination = nil
+            guard let destination = deepLinkManager.takeDestination() else { return }
+            open(destination.place)
         }
 
         private func open(_ place: PhonePlace) {
