@@ -46,38 +46,29 @@ struct GlobalSearchView: View {
     ]
     private let additionalDataToUpdate: [AdditionalEntities] = [.stock, .volatileStock, .user_settings, .recipeFulfillments]
 
-    private var query: String { searchText.trimmingCharacters(in: .whitespaces) }
+    private var search: GlobalSearch { GlobalSearch(searchText) }
+    private var query: String { search.query }
 
     private func matches(_ name: String) -> Bool {
-        name.localizedStandardContains(query)
+        search.matches(name)
     }
 
-    private var stockResults: [StockElement] {
-        stock
-            .filter { matches($0.product?.name ?? "") }
-            .sorted { ($0.product?.name ?? "") < ($1.product?.name ?? "") }
-    }
-
-    private var recipeResults: [Recipe] {
-        recipes.filter { $0.type == .normal && matches($0.name) }
-    }
+    private var stockResults: [StockElement] { search.stock(stock) }
+    private var recipeResults: [Recipe] { search.recipes(recipes) }
 
     // MARK: - Master data
 
     /// All matching products, by name or exact barcode, also those in stock: the stock result opens the stock entries,
     /// this one the product itself.
-    private var productResults: [MDProduct] {
-        let barcodeProductIDs = Set(barcodes.filter { $0.barcode == query }.map(\.productID))
-        return products.filter { matches($0.name) || barcodeProductIDs.contains($0.id) }
-    }
+    private var productResults: [MDProduct] { search.products(products, barcodes: barcodes) }
 
     private var locationResults: MDLocations { locations.filter { matches($0.name) } }
     private var storeResults: MDStores { stores.filter { matches($0.name) } }
-    private var quantityUnitResults: MDQuantityUnits { quantityUnits.filter { matches($0.name) || matches($0.namePlural) } }
+    private var quantityUnitResults: MDQuantityUnits { search.quantityUnits(quantityUnits) }
     private var productGroupResults: MDProductGroups { productGroups.filter { matches($0.name) } }
     private var choreResults: MDChores { chores.filter { matches($0.name) } }
     private var taskCategoryResults: MDTaskCategories { taskCategories.filter { matches($0.name) } }
-    private var batteryResults: MDBatteries { batteries.filter { matches($0.name) || matches($0.usedIn) } }
+    private var batteryResults: MDBatteries { search.batteries(batteries) }
     private var equipmentResults: MDEquipments { equipment.filter { matches($0.name) } }
 
     /// Every result, worked out once for each update (the body checks and lists them).

@@ -380,128 +380,41 @@ struct StockView: View {
         }
     }
 
-    private func computeFilteredAndGroupedStock() {
-        // Capture only Sendable primitives from SwiftData objects (on main thread)
-        let searchString = self.searchString
+    /// The overview's rules with the current settings and data. Built on the main actor: a later task could read
+    /// elements that a sync deleted in between, which crashes SwiftData.
+    private var stockOverviewFilter: StockOverviewFilter {
+        var filter = StockOverviewFilter()
+        filter.searchString = searchString
         // A location filter stored before location tracking was turned off on the server no longer applies.
-        let filteredLocationID = features.locationTracking ? self.filteredLocationID : nil
-        let filteredProductGroupID = self.filteredProductGroupID
-        let filteredShoppingList = self.filteredShoppingList
-        let productIDsOnShoppingList = Set(shoppingList.compactMap(\.productID))
-        let filteredStatus = self.filteredStatus
-        let stockGrouping = self.stockGrouping
-        let sortSetting = self.sortSetting
-        let stock = self.stock
-        let missingStock = self.missingStock
-        let productNamesByID = Dictionary(uniqueKeysWithValues: mdProducts.map { ($0.id, $0.name) })
-
+        if features.locationTracking, let filteredLocationID {
+            filter.productIDsAtLocation = Set(stockLocations.filter { $0.locationID == filteredLocationID }.map(\.productID))
+        }
+        filter.productGroupID = filteredProductGroupID
+        filter.shoppingList = filteredShoppingList
+        filter.productIDsOnShoppingList = Set(shoppingList.compactMap(\.productID))
+        filter.status = filteredStatus
+        filter.grouping = stockGrouping
+        filter.sort = sortSetting
+        filter.productNamesByID = Dictionary(uniqueKeysWithValues: mdProducts.map { ($0.id, $0.name) })
         // Built once per pass, not per element: with "show all out of stock products" the overview has an element for every
         // product, and per-element scans of these lists made a pass quadratic.
-        let dueProductIDs = Set(volatileStock?.dueProducts.map(\.productID) ?? [])
-        let expiredProductIDs = Set(volatileStock?.expiredProducts.map(\.productID) ?? [])
-        let overdueProductIDs = Set(volatileStock?.overdueProducts.map(\.productID) ?? [])
-        let missingProductIDs = Set(volatileStock?.missingProducts.map(\.productID) ?? [])
-        let productIDsAtFilteredLocation: Set<Int>? = filteredLocationID.map { locationID in
-            Set(stockLocations.filter { $0.locationID == locationID }.map(\.productID))
-        }
-        var lastPurchasedByProductID: [Int: Date] = [:]
+        filter.dueProductIDs = Set(volatileStock?.dueProducts.map(\.productID) ?? [])
+        filter.expiredProductIDs = Set(volatileStock?.expiredProducts.map(\.productID) ?? [])
+        filter.overdueProductIDs = Set(volatileStock?.overdueProducts.map(\.productID) ?? [])
+        filter.missingProductIDs = Set(volatileStock?.missingProducts.map(\.productID) ?? [])
         if stockGrouping == .lastPurchased {
             for entry in stockEntries {
                 guard let purchasedDate = entry.purchasedDate else { continue }
-                if let known = lastPurchasedByProductID[entry.productID], known >= purchasedDate { continue }
-                lastPurchasedByProductID[entry.productID] = purchasedDate
+                if let known = filter.lastPurchasedByProductID[entry.productID], known >= purchasedDate { continue }
+                filter.lastPurchasedByProductID[entry.productID] = purchasedDate
             }
         }
+        return filter
+    }
 
-        // Synchronous, on the main actor: a later task could read elements that a sync deleted in between, which crashes SwiftData.
-        var grouped: [AnyHashable: [StockElement]] = [:]
-        var filtered: [StockElement] = []
-
-        let allStock = stock + missingStock
-
-        for element in allStock {
-            // A sync may have removed the element since it was captured; reading it would crash.
-            guard !element.isRemoved else { continue }
-            // Quick reject checks
-            guard !(element.product?.hideOnStockOverview ?? false) else { continue }
-
-            // Search filter
-            if !searchString.isEmpty {
-                let productNameMatches = element.product?.name.localizedStandardContains(searchString) ?? false
-                let parentProductNameMatches =
-                    element.product?.parentProductID.flatMap { productNamesByID[$0]?.localizedStandardContains(searchString) } ?? false
-
-                if !productNameMatches && !parentProductNameMatches {
-                    continue
-                }
-            }
-
-            // Product group filter
-            // Shopping list filter
-            switch filteredShoppingList {
-            case .all: break
-            case .onShoppingList: guard productIDsOnShoppingList.contains(element.productID) else { continue }
-            case .notOnShoppingList: guard !productIDsOnShoppingList.contains(element.productID) else { continue }
-            }
-
-            if let groupID = filteredProductGroupID,
-                element.product?.productGroupID != groupID
-            {
-                continue
-            }
-
-            // Location filter
-            if let productIDsAtFilteredLocation, !productIDsAtFilteredLocation.contains(element.productID) {
-                continue
-            }
-
-            // Status filter
-            let productID = element.productID
-
-            let passesStatus =
-                filteredStatus == .all
-                || (filteredStatus == .belowMinStock && missingProductIDs.contains(productID))
-                || (filteredStatus == .expiringSoon && dueProductIDs.contains(productID))
-                || (filteredStatus == .overdue && overdueProductIDs.contains(productID) && !expiredProductIDs.contains(productID))
-                || (filteredStatus == .expired && expiredProductIDs.contains(productID))
-
-            if !passesStatus { continue }
-
-            // Compute group key
-            let groupKey: AnyHashable = {
-                switch stockGrouping {
-                case .none:
-                    return ""
-                case .productGroup:
-                    return element.product?.productGroupID ?? 0
-                case .nextDueDate:
-                    return element.bestBeforeDate as AnyHashable
-                case .lastPurchased:
-                    return lastPurchasedByProductID[productID] as AnyHashable
-                case .minStockAmount:
-                    return element.product?.minStockAmount ?? 0
-                case .parentProduct:
-                    return element.product?.parentProductID ?? 0
-                case .defaultLocation:
-                    return element.product?.locationID ?? 0
-                }
-            }()
-
-            if grouped[groupKey] != nil {
-                grouped[groupKey]?.append(element)
-            } else {
-                grouped[groupKey] = [element]
-            }
-        }
-
-        // Sort each group
-        for key in grouped.keys {
-            grouped[key]?.sort(using: sortSetting)
-        }
-
-        filtered = grouped.values.flatMap { $0 }
-
-        self.cachedStockList = StockListCache(filtered: filtered, grouped: grouped)
+    private func computeFilteredAndGroupedStock() {
+        let result = stockOverviewFilter.apply(to: stock + missingStock)
+        cachedStockList = StockListCache(filtered: result.filtered, grouped: result.grouped)
     }
 
     /// Whether the groups are keyed by the ID of an object (product group, parent product, location), whose name the header shows.
