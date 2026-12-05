@@ -5,6 +5,7 @@
 //  Created by Georg Meißner on 05.12.26.
 //
 
+import AppIntents
 import Foundation
 import SwiftUI
 

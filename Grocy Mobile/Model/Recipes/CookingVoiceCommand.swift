@@ -155,15 +155,19 @@ nonisolated enum CookingVoiceCommandParser {
 
     /// A word of one starts with a word of the other, with at most three more letters ("egg" and "eggs", "Ei" and "Eier").
     private static func sharesWordStem(_ first: String, _ second: String) -> Bool {
-        let firstWords = first.split(separator: " ").filter { $0.count >= 2 }
-        let secondWords = second.split(separator: " ").filter { $0.count >= 2 }
-        return firstWords.contains { word in
-            secondWords.contains { other in
-                let shorter = word.count <= other.count ? word : other
-                let longer = word.count <= other.count ? other : word
-                return longer.hasPrefix(shorter) && longer.count - shorter.count <= 3
+        let firstWords: [String] = first.split(separator: " ").map(String.init).filter { $0.count >= 2 }
+        let secondWords: [String] = second.split(separator: " ").map(String.init).filter { $0.count >= 2 }
+        for word in firstWords {
+            for other in secondWords where isStem(word, of: other) || isStem(other, of: word) {
+                return true
             }
         }
+        return false
+    }
+
+    /// `word` is the start of `longer`, with at most three more letters.
+    private static func isStem(_ word: String, of longer: String) -> Bool {
+        longer.hasPrefix(word) && longer.count - word.count <= 3
     }
 
     /// "how much flour do I need" is "flour".
