@@ -13,10 +13,19 @@ import SwiftUI
 ///
 /// The pages scroll horizontally and snap. The steps come from the preparation HTML (`RecipePreparationFormat`):
 /// each `<li>` of an `<ol>` is a step; other HTML is split into its paragraphs.
+///
+/// The cooking mode can be used without touching the screen: by Siri ("Next step in Grocy Mobile", `CookingIntents.swift`)
+/// and by its own voice control (`CookingVoiceControl`), which listens for short commands while it's turned on. Both act
+/// on the `CookingSession`, which holds the page.
 struct RecipeCookingView: View {
     @Environment(GrocyViewModel.self) private var grocyVM
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.appearsActive) private var appearsActive
+
+    /// Whether the voice control was on the last time; it starts again with the next cooking mode.
+    @AppStorage("cookingVoiceControl") private var voiceControlEnabled: Bool = false
+    @AppStorage("localizationKey") private var localizationKey: String = "en"
 
     @Query private var mdProducts: MDProducts
     @Query private var mdQuantityUnits: MDQuantityUnits
@@ -28,7 +37,9 @@ struct RecipeCookingView: View {
     /// The ingredients the person has ready, by `RecipePosResolvedElement.miseEnPlaceID`. Owned by the recipe screen,
     /// so its ingredient checkboxes (Grocy's "recipes_show_ingredient_checkbox") show the same state.
     @Binding var readyIngredients: Set<String>
-    @State private var currentPage: Int = 0
+    /// The page and what Siri and the voice control need to know about the recipe.
+    @State private var session: CookingSession
+    @State private var voiceControl = CookingVoiceControl()
 
     @State private var showConsumeConfirmation: Bool = false
     @State private var isProcessing: Bool = false
@@ -42,6 +53,7 @@ struct RecipeCookingView: View {
     init(recipe: Recipe, readyIngredients: Binding<Set<String>>) {
         self.recipe = recipe
         _readyIngredients = readyIngredients
+        _session = State(initialValue: CookingSession(recipeID: recipe.id, recipeName: recipe.name))
         let recipeID = recipe.id
         _ingredients = Query(filter: #Predicate<RecipePosResolvedElement> { $0.recipeID == recipeID })
     }
@@ -85,12 +97,29 @@ struct RecipeCookingView: View {
     /// Page 0 is the mise en place, then one page per step, then the finish page.
     private var pageCount: Int { steps.count + 2 }
     private var finishPage: Int { pageCount - 1 }
-    private var page: Int { currentPage }
+    private var page: Int { session.page }
 
     private func goToPage(_ newPage: Int) {
-        let target = min(max(newPage, 0), finishPage)
-        withAnimation(reduceMotion ? nil : .smooth) {
-            currentPage = target
+        session.goTo(page: newPage)
+    }
+
+    // MARK: Voice
+
+    /// Hands Siri and the voice control the current steps and ingredients.
+    private func updateSession() {
+        session.recipeName = recipe.name
+        session.steps = steps
+        session.ingredients = ingredientGroups.flatMap(\.ingredients)
+        session.reduceMotion = reduceMotion
+    }
+
+    private func toggleVoiceControl() {
+        if voiceControl.isOn {
+            voiceControl.stop()
+            voiceControlEnabled = false
+        } else {
+            voiceControlEnabled = true
+            Task { await voiceControl.start(session: session, localizationKey: localizationKey) }
         }
     }
 
@@ -129,9 +158,12 @@ struct RecipeCookingView: View {
             pager
                 // Above the bottom bar on every page, so a timer is in view whatever the step.
                 .safeAreaBar(edge: .bottom) {
-                    CookingTimersBar(recipeID: recipe.id) { timer in
-                        if let stepNumber = timer.stepNumber, timer.recipeID == recipe.id {
-                            goToPage(stepNumber)
+                    VStack(spacing: 0) {
+                        CookingVoiceStatusView(voiceControl: voiceControl)
+                        CookingTimersBar(recipeID: recipe.id) { timer in
+                            if let stepNumber = timer.stepNumber, timer.recipeID == recipe.id {
+                                goToPage(stepNumber)
+                            }
                         }
                     }
                 }
@@ -149,6 +181,9 @@ struct RecipeCookingView: View {
                                 dismiss()
                             }
                             .keyboardShortcut(.cancelAction)
+                        }
+                        ToolbarItem(placement: .primaryAction) {
+                            voiceControlButton
                         }
                         ToolbarItem(placement: .bottomBar) {
                             previousButton
@@ -170,6 +205,9 @@ struct RecipeCookingView: View {
                             previousButton
                         }
                         ToolbarItem(placement: .primaryAction) {
+                            voiceControlButton
+                        }
+                        ToolbarItem(placement: .primaryAction) {
                             nextButton
                         }
                     #endif
@@ -188,7 +226,25 @@ struct RecipeCookingView: View {
             .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
             .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
         #endif
-        .sensoryFeedback(.selection, trigger: currentPage)
+        .onAppear {
+            updateSession()
+            session.activate()
+            if voiceControlEnabled {
+                Task { await voiceControl.start(session: session, localizationKey: localizationKey) }
+            }
+        }
+        .onDisappear {
+            voiceControl.stop()
+            session.deactivate()
+        }
+        // On the Mac, Siri acts on the cooking window in front.
+        .onChange(of: appearsActive) { _, isActive in
+            if isActive { session.activate() }
+        }
+        .onChange(of: steps) { updateSession() }
+        .onChange(of: ingredientGroups.flatMap(\.ingredients)) { updateSession() }
+        .onChange(of: reduceMotion) { updateSession() }
+        .sensoryFeedback(.selection, trigger: session.page)
         .sensoryFeedback(.success, trigger: isConsumed) { _, newValue in newValue }
         .alert(
             "Consume all ingredients needed by this recipe",
@@ -212,7 +268,7 @@ struct RecipeCookingView: View {
     @ViewBuilder
     private var pager: some View {
         #if os(iOS)
-            TabView(selection: $currentPage) {
+            TabView(selection: $session.page) {
                 ForEach(0..<pageCount, id: \.self) { index in
                     pageContent(index)
                         .tag(index)
@@ -233,9 +289,9 @@ struct RecipeCookingView: View {
             .scrollTargetBehavior(.paging)
             .scrollPosition(
                 id: Binding {
-                    Optional(currentPage)
+                    Optional(session.page)
                 } set: {
-                    if let newPage = $0 { currentPage = newPage }
+                    if let newPage = $0 { session.page = newPage }
                 }
             )
             .scrollIndicators(.hidden)
@@ -253,7 +309,7 @@ struct RecipeCookingView: View {
                 step: steps[index - 1],
                 number: index,
                 count: steps.count,
-                ingredients: ingredientsMentioned(in: steps[index - 1]),
+                ingredients: CookingSession.ingredients(ingredientGroups.flatMap(\.ingredients), mentionedIn: steps[index - 1]),
                 onStartTimer: { duration in
                     Task {
                         await CookingTimerStore.shared.start(
@@ -304,6 +360,17 @@ struct RecipeCookingView: View {
             .buttonStyle(.glassProminent)
             .keyboardShortcut(.rightArrow, modifiers: [])
         }
+    }
+
+    private var voiceControlButton: some View {
+        let title: LocalizedStringKey = voiceControl.isOn ? "Turn off voice control" : "Turn on voice control"
+        return Button {
+            toggleVoiceControl()
+        } label: {
+            Label(title, systemImage: voiceControl.isOn ? MySymbols.voiceControlOn : MySymbols.voiceControl)
+                .macHelp(title)
+        }
+        .symbolEffect(.variableColor.iterative, isActive: voiceControl.state == .listening)
     }
 
     private var pageIndicator: some View {
@@ -399,20 +466,6 @@ extension RecipeCookingView {
         .frame(maxWidth: Sizes.cookingReadableWidth)
         .frame(maxWidth: .infinity)
         .sensoryFeedback(.selection, trigger: readyIngredients)
-    }
-
-    // MARK: Ingredients of a step
-
-    /// The ingredients a step mentions by name, matched at the start of a word (so "egg" also finds "eggs", but "Ei" not "weiter").
-    private func ingredientsMentioned(in step: RecipePreparationStep) -> [CookingIngredient] {
-        let text = [step.title, step.text].compactMap(\.self).joined(separator: " ")
-        return
-            ingredientGroups
-            .flatMap(\.ingredients)
-            .filter { ingredient in
-                guard let pattern = ingredient.mentionPattern else { return false }
-                return text.range(of: pattern, options: CookingIngredient.mentionOptions) != nil
-            }
     }
 
     // MARK: Finish

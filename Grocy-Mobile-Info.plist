@@ -34,6 +34,10 @@
 	</array>
 	<key>NSAlarmKitUsageDescription</key>
 	<string>Cooking timers alert you when the time is up, also when the iPhone is locked or in Silent Mode.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>The cooking mode's voice control listens for commands like “Next”, so you can cook without touching the screen.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>The cooking mode's voice control recognizes commands like “Next” or “How much flour?”, so you can cook without touching the screen.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>UIBackgroundModes</key>

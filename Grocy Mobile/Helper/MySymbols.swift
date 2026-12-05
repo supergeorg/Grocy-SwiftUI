@@ -233,6 +233,12 @@ nonisolated struct MySymbols {
     static let timerResume = "play.fill"
     static let timerDone = "bell.and.waves.left.and.right.fill"
     static let timerRemove = "xmark"
+    /// The cooking mode's hands-free voice control, off and on.
+    static let voiceControl = "mic"
+    static let voiceControlOn = "mic.fill"
+    static let voiceControlUnavailable = "mic.slash"
+    /// The cooking mode reads a step aloud.
+    static let readAloud = "speaker.wave.2"
 
     // MARK: - Meal plan
 

@@ -14,6 +14,7 @@ A big update for Grocy 4.7.1.
 - The app opens where you left it, also after the system ended it, and links from widgets open their page from the top
 - Consuming everything of a product or a stock entry now needs a tap on the swipe button instead of a full swipe, so it doesn't happen by mistake
 - Faster lists and pictures, especially with many products
+- Cook without touching the screen: turn on the voice control in the cooking mode and say “Next”, “Repeat”, “How much flour?” or “Timer for 5 minutes”, or ask Siri, like “Next step in Grocy Mobile”
 - TODO: more highlights
 
 Ein großes Update für Grocy 4.7.1.
@@ -30,4 +31,5 @@ Ein großes Update für Grocy 4.7.1.
 - Die App öffnet sich dort, wo du aufgehört hast, auch nachdem das System sie beendet hat, und Links aus Widgets öffnen ihre Seite von oben
 - Alles von einem Produkt oder einem Bestandseintrag verbrauchen braucht jetzt ein Tippen auf die Wisch-Taste statt eines ganzen Wischens, damit es nicht aus Versehen passiert
 - Schnellere Listen und Bilder, besonders bei vielen Produkten
+- Kochen, ohne den Bildschirm zu berühren: Schalte im Kochmodus die Sprachsteuerung ein und sag „Weiter“, „Nochmal“, „Wie viel Mehl?“ oder „Timer für 5 Minuten“, oder frag Siri, etwa „Nächster Schritt in Grocy Mobile“
 - TODO: weitere Highlights
