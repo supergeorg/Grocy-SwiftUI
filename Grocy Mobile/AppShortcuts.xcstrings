@@ -83,6 +83,72 @@
         }
       }
     },
+    "Continue cooking in ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiterkochen in ${applicationName}"
+          }
+        }
+      }
+    },
+    "Get an ingredient amount in ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frage in ${applicationName} eine Zutatenmenge ab"
+          }
+        }
+      }
+    },
+    "Go back a step in ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geh einen Schritt zurück in ${applicationName}"
+          }
+        }
+      }
+    },
+    "Go to the next step in ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geh zum nächsten Schritt in ${applicationName}"
+          }
+        }
+      }
+    },
+    "How much ${ingredient} do I need in ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie viel ${ingredient} brauche ich in ${applicationName}"
+          }
+        }
+      }
+    },
+    "How much ${ingredient} goes into the recipe in ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie viel ${ingredient} kommt in ${applicationName} ins Rezept"
+          }
+        }
+      }
+    },
     "How much ${product} do I have in ${applicationName}" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -135,6 +201,17 @@
         }
       }
     },
+    "Next step in ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächster Schritt in ${applicationName}"
+          }
+        }
+      }
+    },
     "Open ${product} in ${applicationName}" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -166,12 +243,67 @@
         }
       }
     },
+    "Previous step in ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorheriger Schritt in ${applicationName}"
+          }
+        }
+      }
+    },
     "Put ${product} on my ${applicationName} shopping list" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Setze ${product} auf meinen ${applicationName}-Einkaufszettel"
+          }
+        }
+      }
+    },
+    "Read the step in ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lies den Schritt in ${applicationName} vor"
+          }
+        }
+      }
+    },
+    "Repeat the step in ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiederhole den Schritt in ${applicationName}"
+          }
+        }
+      }
+    },
+    "Start a cooking timer in ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starte einen Koch-Timer in ${applicationName}"
+          }
+        }
+      }
+    },
+    "Start the timer in ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starte den Timer in ${applicationName}"
           }
         }
       }

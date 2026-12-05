@@ -16,6 +16,7 @@ nonisolated enum GrocyIntentError: Error, CustomLocalizedStringResourceConvertib
     case productNotFound
     case openedTrackingDisabled
     case invalidAmount
+    case noCookingMode
     case server(message: String)
 
     var localizedStringResource: LocalizedStringResource {
@@ -28,6 +29,8 @@ nonisolated enum GrocyIntentError: Error, CustomLocalizedStringResourceConvertib
             "Opening products is turned off on your Grocy server."
         case .invalidAmount:
             "The amount must be greater than zero."
+        case .noCookingMode:
+            "Open a recipe in cooking mode in Grocy Mobile first."
         case .server(let message):
             "Grocy couldn't do that: \(message)"
         }
