@@ -93,6 +93,9 @@ struct MDUserFieldsView: View {
                         TableLayoutPicker(layout: $layout)
                     }
                 #endif
+                #if os(macOS)
+                    MacReloadToolbarItems { await updateData() }
+                #endif
                 ToolbarItem(placement: .primaryAction) {
                     Button(
                         action: {
@@ -217,7 +220,7 @@ struct MDUserFieldsView: View {
             await updateData()
         }
         .searchable(text: $searchString, prompt: "Search")
-        .refreshableWithMacReload {
+        .refreshable {
             await updateData()
         }
         .animation(.default, value: filteredUserFields.count)

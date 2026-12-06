@@ -357,6 +357,9 @@ struct StockJournalView: View {
                     TableLayoutPicker(layout: $layout)
                 }
             #endif
+            #if os(macOS)
+                MacReloadToolbarItems { await updateData() }
+            #endif
             ToolbarItem(placement: .primaryAction) {
                 // Destination-based: the journal is a sheet, a window on the Mac or pushed from the product overview.
                 NavigationLink {
@@ -390,7 +393,7 @@ struct StockJournalView: View {
             filteredUserID = nil
             filteredDateRangeMonths = 12
         }
-        .refreshableWithMacReload {
+        .refreshable {
             await updateData()
         }
         .task {

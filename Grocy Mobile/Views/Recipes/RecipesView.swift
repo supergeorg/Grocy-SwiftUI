@@ -276,7 +276,7 @@ struct RecipesView: View {
                     }
                 }
             }
-            .refreshableWithMacReload(action: {
+            .refreshable(action: {
                 await updateData()
             })
             // The capsules float in a bar above the recipes (the navigation layer), as in the other overviews
@@ -330,6 +330,9 @@ struct RecipesView: View {
                     sortMenu
                     layoutPicker
                 }
+                #if os(macOS)
+                    MacReloadToolbarItems { await updateData() }
+                #endif
                 ToolbarItem(
                     placement: .primaryAction,
                     content: {

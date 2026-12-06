@@ -300,7 +300,7 @@ struct MDProductsView: View {
             await updateData()
         }
         .searchable(text: $searchString, prompt: "Search")
-        .refreshableWithMacReload {
+        .refreshable {
             await updateData()
         }
         .animation(
@@ -356,6 +356,9 @@ struct MDProductsView: View {
                 ToolbarItem(placement: .listOptions) {
                     TableLayoutPicker(layout: $layout)
                 }
+            #endif
+            #if os(macOS)
+                MacReloadToolbarItems { await updateData() }
             #endif
             ToolbarItem(
                 placement: .primaryAction,

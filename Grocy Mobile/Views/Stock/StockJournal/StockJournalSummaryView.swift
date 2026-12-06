@@ -208,10 +208,11 @@ struct StockJournalSummaryView: View {
                 ToolbarItem(placement: .listOptions) {
                     TableLayoutPicker(layout: $layout)
                 }
+                MacReloadToolbarItems(separated: false) { await updateData() }
             #endif
         }
         .searchable(text: $searchString, prompt: "Search")
-        .refreshableWithMacReload {
+        .refreshable {
             await updateData()
         }
         .task {

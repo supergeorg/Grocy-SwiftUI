@@ -201,6 +201,9 @@ struct UserObjectsView: View {
                     TableLayoutPicker(layout: $layout)
                 }
             #endif
+            #if os(macOS)
+                MacReloadToolbarItems { await updateData() }
+            #endif
             ToolbarItem(placement: .primaryAction) {
                 NavigationLink {
                     MDUserEntityFormView(isNewUserEntity: false, userEntity: userEntity)
@@ -222,7 +225,7 @@ struct UserObjectsView: View {
         .task {
             await updateData()
         }
-        .refreshableWithMacReload {
+        .refreshable {
             await updateData()
         }
         .searchable(text: $searchString, prompt: "Search")

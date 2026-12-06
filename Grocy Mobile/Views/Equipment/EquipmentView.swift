@@ -188,7 +188,7 @@ struct EquipmentView: View {
             .task {
                 await updateData()
             }
-            .refreshableWithMacReload {
+            .refreshable {
                 await updateData()
             }
             .searchable(text: $searchString, prompt: "Search")
@@ -228,6 +228,9 @@ struct EquipmentView: View {
                     ToolbarItem(placement: .listOptions) {
                         TableLayoutPicker(layout: $layout)
                     }
+                #endif
+                #if os(macOS)
+                    MacReloadToolbarItems { await updateData() }
                 #endif
                 ToolbarItem(placement: .primaryAction) {
                     Button {

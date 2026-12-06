@@ -89,6 +89,9 @@ struct MDUserEntitiesView: View {
                         TableLayoutPicker(layout: $layout)
                     }
                 #endif
+                #if os(macOS)
+                    MacReloadToolbarItems { await updateData() }
+                #endif
                 ToolbarItem(placement: .primaryAction) {
                     Button(
                         action: {
@@ -208,7 +211,7 @@ struct MDUserEntitiesView: View {
             await updateData()
         }
         .searchable(text: $searchString, prompt: "Search")
-        .refreshableWithMacReload {
+        .refreshable {
             await updateData()
         }
         .animation(.default, value: filteredUserEntities.count)

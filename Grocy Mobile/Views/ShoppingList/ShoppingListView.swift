@@ -617,7 +617,7 @@ struct ShoppingListView: View {
             let text = notes.contains("<") ? String(await notes.htmlToAttributedStringAsync().characters) : notes
             notesText = text.trimmingCharacters(in: .whitespacesAndNewlines)
         }
-        .refreshableWithMacReload {
+        .refreshable {
             await updateData()
         }
         .floatingTopBar {
@@ -649,6 +649,9 @@ struct ShoppingListView: View {
                 Divider()
                 shoppingListReminderSyncContent
             }
+            #if os(macOS)
+                MacReloadToolbarItems { await updateData() }
+            #endif
             ToolbarItem(
                 placement: .primaryAction,
                 content: {

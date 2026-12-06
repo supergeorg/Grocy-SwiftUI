@@ -7,26 +7,27 @@
 
 import SwiftUI
 
-extension View {
-    /// Pull to refresh on iOS, and on the Mac, whose lists and tables can't be pulled, a Reload button in the toolbar
-    /// with ⌘R, like Safari's Reload and the app log's. Use it in place of `.refreshable` on the overviews and journals.
-    /// Apply it where `.refreshable` was, before `.floatingTopBar` (see there).
-    func refreshableWithMacReload(action: @escaping @Sendable () async -> Void) -> some View {
-        #if os(macOS)
-            refreshable(action: action)
-                .toolbar {
-                    ToolbarItem(placement: .primaryAction) {
-                        MacReloadButton(action: action)
-                    }
-                }
-        #else
-            refreshable(action: action)
-        #endif
-    }
-}
-
 #if os(macOS)
-    /// Reloads the data of an overview. While it reloads, it shows the progress and can't be pressed again.
+    /// The Reload button of an overview or journal on the Mac, whose lists and tables can't be pulled to refresh: ⌘R,
+    /// like Safari's Reload and the app log's. Declare it in the view's own toolbar right before its primary actions, so
+    /// it's the first trailing item, kept apart from the actions by a spacer (`separated`). The view keeps `.refreshable`
+    /// with the same action for iOS.
+    struct MacReloadToolbarItems: ToolbarContent {
+        /// Whether a spacer follows, for a toolbar with actions after it.
+        var separated = true
+        let action: @Sendable () async -> Void
+
+        var body: some ToolbarContent {
+            ToolbarItem(placement: .primaryAction) {
+                MacReloadButton(action: action)
+            }
+            if separated {
+                ToolbarSpacer(.fixed, placement: .primaryAction)
+            }
+        }
+    }
+
+    /// Reloads the data. While it reloads, it shows the progress and can't be pressed again.
     private struct MacReloadButton: View {
         let action: @Sendable () async -> Void
 

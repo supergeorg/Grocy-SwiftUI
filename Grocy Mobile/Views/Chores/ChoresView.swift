@@ -381,7 +381,7 @@ struct ChoresView: View {
                 }
             }
         }
-        .refreshableWithMacReload {
+        .refreshable {
             await updateData()
         }
         .floatingTopBar {
@@ -445,6 +445,9 @@ struct ChoresView: View {
                     }
                 )
             }
+            #if os(macOS)
+                MacReloadToolbarItems(separated: false) { await updateData() }
+            #endif
         }
         .sheet(isPresented: $showAddChore, onDismiss: { Task { await updateData() } }) {
             NavigationStack {

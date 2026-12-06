@@ -188,7 +188,7 @@ struct MDQuantityUnitsView: View {
         .task {
             await updateData()
         }
-        .refreshableWithMacReload {
+        .refreshable {
             await updateData()
         }
         .searchable(
@@ -200,6 +200,9 @@ struct MDQuantityUnitsView: View {
                 ToolbarItem(placement: .listOptions) {
                     TableLayoutPicker(layout: $layout)
                 }
+            #endif
+            #if os(macOS)
+                MacReloadToolbarItems { await updateData() }
             #endif
             ToolbarItem(placement: .primaryAction) {
                 Button(

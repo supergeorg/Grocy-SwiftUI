@@ -411,7 +411,7 @@ struct TasksView: View {
                 }
             }
         }
-        .refreshableWithMacReload {
+        .refreshable {
             await updateData()
         }
         .floatingTopBar {
@@ -482,6 +482,9 @@ struct TasksView: View {
             }
         )
         .toolbar {
+            #if os(macOS)
+                MacReloadToolbarItems { await updateData() }
+            #endif
             ToolbarItem(
                 placement: .primaryAction,
                 content: {

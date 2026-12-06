@@ -190,7 +190,7 @@ struct MDLocationsView: View {
         .task {
             await updateData()
         }
-        .refreshableWithMacReload {
+        .refreshable {
             await updateData()
         }
         .searchable(
@@ -237,6 +237,9 @@ struct MDLocationsView: View {
                 ToolbarItem(placement: .listOptions) {
                     TableLayoutPicker(layout: $layout)
                 }
+            #endif
+            #if os(macOS)
+                MacReloadToolbarItems { await updateData() }
             #endif
             ToolbarItem(
                 placement: .primaryAction,

@@ -192,7 +192,7 @@ struct MDTaskCategoriesView: View {
         .task {
             await updateData()
         }
-        .refreshableWithMacReload {
+        .refreshable {
             await updateData()
         }
         .searchable(text: $searchString, prompt: "Search")
@@ -201,6 +201,9 @@ struct MDTaskCategoriesView: View {
                 ToolbarItem(placement: .listOptions) {
                     TableLayoutPicker(layout: $layout)
                 }
+            #endif
+            #if os(macOS)
+                MacReloadToolbarItems { await updateData() }
             #endif
             ToolbarItem(
                 placement: .primaryAction,

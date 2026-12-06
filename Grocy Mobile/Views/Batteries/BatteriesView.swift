@@ -305,7 +305,7 @@ struct BatteriesView: View {
                 }
             }
         }
-        .refreshableWithMacReload {
+        .refreshable {
             await updateData()
         }
         .floatingTopBar {
@@ -373,6 +373,9 @@ struct BatteriesView: View {
                         .macHelp("Batteries journal")
                 }
             }
+            #if os(macOS)
+                MacReloadToolbarItems(separated: false) { await updateData() }
+            #endif
         }
         .sheet(isPresented: $showAddBattery, onDismiss: { Task { await updateData() } }) {
             NavigationStack {
