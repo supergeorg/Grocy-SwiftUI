@@ -85,6 +85,10 @@ nonisolated enum CookingVoiceCommandParser {
         if let name = amountQuery(in: words) { return .amount(of: name) }
         if matches(words, stopTimerPhrases) { return .stopTimer }
         if words.contains(where: { ["timer", "wecker", "kurzzeitwecker", "eieruhr"].contains($0) }) {
+            // "… stop the timer", "den Timer bitte ausmachen".
+            if words.contains(where: { ["stop", "stoppen", "stoppe", "aus", "ausmachen", "off", "beenden"].contains($0) }) {
+                return .stopTimer
+            }
             return .startTimer(seconds: CookingDurationParser.durations(in: transcript.lowercased()).first?.seconds)
         }
         if let step = stepNumber(in: words) { return .goToStep(step) }
@@ -94,6 +98,23 @@ nonisolated enum CookingVoiceCommandParser {
         if matches(words, nextPhrases) { return .next }
         return nil
     }
+
+    /// The command the cook said last: the longest end of the transcript, of at most `maximumTailWords` words, that is a
+    /// command. So "… und dann weiter" turns the page after other talk, or after a rest of the app's own voice
+    /// (echo) in the transcript, and "stop the timer" isn't mistaken for "timer".
+    static func command(atEndOf transcript: String) -> CookingVoiceCommand? {
+        let tokens = transcript.split(whereSeparator: \.isWhitespace)
+        guard !tokens.isEmpty else { return nil }
+        for length in stride(from: min(tokens.count, maximumTailWords), through: 1, by: -1) {
+            if let command = command(in: tokens.suffix(length).joined(separator: " ")) {
+                return command
+            }
+        }
+        return nil
+    }
+
+    /// The longest command with words around it: "wie viel von dem Mehl brauche ich bitte".
+    private static let maximumTailWords = 9
 
     // MARK: Ingredients
 

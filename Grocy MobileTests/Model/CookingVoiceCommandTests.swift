@@ -80,6 +80,15 @@ struct CookingVoiceCommandTests {
         #expect(command(text) == nil)
     }
 
+    @Test("The command at the end of what was heard")
+    func commandAtEnd() {
+        #expect(CookingVoiceCommandParser.command(atEndOf: "Rühren bis die Masse glatt ist weiter") == .next)
+        #expect(CookingVoiceCommandParser.command(atEndOf: "and stir it well stop the timer") == .stopTimer)
+        #expect(CookingVoiceCommandParser.command(atEndOf: "add the eggs one by one how much flour do I need") == .amount(of: "flour"))
+        #expect(CookingVoiceCommandParser.command(atEndOf: "Nächster Schritt") == .next)
+        #expect(CookingVoiceCommandParser.command(atEndOf: "Fry the onions until golden") == nil)
+    }
+
     @Test("Finding the ingredient that was asked for")
     func ingredientMatch() {
         let names = ["Sugar", "Wheat flour", "Egg", "Ei", "Mehl"]
