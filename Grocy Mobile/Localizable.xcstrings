@@ -96547,6 +96547,556 @@
           }
         }
       }
+    },
+    "This is the last page." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist die letzte Seite."
+          }
+        }
+      }
+    },
+    "This is the first page." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist die erste Seite."
+          }
+        }
+      }
+    },
+    "This recipe has %lld steps." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Rezept hat %lld Schritte."
+          }
+        }
+      }
+    },
+    "Mise en place. Get all ingredients ready before you start cooking." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mise en place. Stelle alle Zutaten bereit, bevor du mit dem Kochen beginnst."
+          }
+        }
+      }
+    },
+    "Mise en place. Get these ingredients ready: %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mise en place. Stelle diese Zutaten bereit: %@."
+          }
+        }
+      }
+    },
+    "Finished. Enjoy your meal!" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fertig. Guten Appetit!"
+          }
+        }
+      }
+    },
+    "Step %lld of %lld. %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritt %1$lld von %2$lld. %3$@"
+          }
+        }
+      }
+    },
+    "Step %lld of %lld, %@. %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritt %1$lld von %2$lld, %3$@. %4$@"
+          }
+        }
+      }
+    },
+    "This recipe has no ingredients." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Rezept hat keine Zutaten."
+          }
+        }
+      }
+    },
+    "This step doesn't mention any ingredients." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Schritt nennt keine Zutaten."
+          }
+        }
+      }
+    },
+    "You need %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du brauchst %@."
+          }
+        }
+      }
+    },
+    "%@ isn't an ingredient of this recipe." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ist keine Zutat dieses Rezepts."
+          }
+        }
+      }
+    },
+    "You need %@ %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du brauchst %1$@ %2$@."
+          }
+        }
+      }
+    },
+    "You need %@ %@, %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du brauchst %1$@ %2$@, %3$@."
+          }
+        }
+      }
+    },
+    "This step doesn't mention a time. Say for example “Timer for 5 minutes”." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Schritt nennt keine Zeit. Sag zum Beispiel „Timer für 5 Minuten“."
+          }
+        }
+      }
+    },
+    "Timer for %@ started." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timer für %@ gestartet."
+          }
+        }
+      }
+    },
+    "No timer is running." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es läuft kein Timer."
+          }
+        }
+      }
+    },
+    "No timer is ringing." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es klingelt kein Timer."
+          }
+        }
+      }
+    },
+    "Timer stopped." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timer gestoppt."
+          }
+        }
+      }
+    },
+    "Allow speech recognition for Grocy Mobile in Settings to control the cooking mode by voice." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlaube Grocy Mobile in den Einstellungen die Spracherkennung, um den Kochmodus per Sprache zu steuern."
+          }
+        }
+      }
+    },
+    "Allow microphone access for Grocy Mobile in Settings to control the cooking mode by voice." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlaube Grocy Mobile in den Einstellungen den Zugriff auf das Mikrofon, um den Kochmodus per Sprache zu steuern."
+          }
+        }
+      }
+    },
+    "Speech recognition isn't available right now." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Spracherkennung ist gerade nicht verfügbar."
+          }
+        }
+      }
+    },
+    "The microphone couldn't be started." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Mikrofon konnte nicht gestartet werden."
+          }
+        }
+      }
+    },
+    "Turn off voice control" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprachsteuerung ausschalten"
+          }
+        }
+      }
+    },
+    "Turn on voice control" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprachsteuerung einschalten"
+          }
+        }
+      }
+    },
+    "Voice control isn't available." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Sprachsteuerung ist nicht verfügbar."
+          }
+        }
+      }
+    },
+    "Say “Next”, “Back”, “Repeat”, “How much …?” or “Timer”." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sag „Weiter“, „Zurück“, „Nochmal“, „Wie viel …?“ oder „Timer“."
+          }
+        }
+      }
+    },
+    "Next Cooking Step" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächster Kochschritt"
+          }
+        }
+      }
+    },
+    "Previous Cooking Step" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorheriger Kochschritt"
+          }
+        }
+      }
+    },
+    "Read Cooking Step" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kochschritt vorlesen"
+          }
+        }
+      }
+    },
+    "Get Ingredient Amount" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zutatenmenge abfragen"
+          }
+        }
+      }
+    },
+    "Start Cooking Timer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koch-Timer starten"
+          }
+        }
+      }
+    },
+    "Goes to the next step of the recipe open in cooking mode and reads it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geht zum nächsten Schritt des Rezepts im Kochmodus und liest ihn vor."
+          }
+        }
+      }
+    },
+    "Goes back to the previous step of the recipe open in cooking mode and reads it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geht zum vorherigen Schritt des Rezepts im Kochmodus zurück und liest ihn vor."
+          }
+        }
+      }
+    },
+    "Reads the current step of the recipe open in cooking mode. With a step number, goes to that step first." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liest den aktuellen Schritt des Rezepts im Kochmodus vor. Mit einer Schrittnummer geht es zuerst zu diesem Schritt."
+          }
+        }
+      }
+    },
+    "Tells how much of an ingredient the recipe open in cooking mode needs." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sagt, wie viel von einer Zutat das Rezept im Kochmodus braucht."
+          }
+        }
+      }
+    },
+    "Starts a cooking timer in the cooking mode. Without a duration, it uses the time the current step mentions." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Startet einen Koch-Timer im Kochmodus. Ohne Dauer gilt die Zeit, die der aktuelle Schritt nennt."
+          }
+        }
+      }
+    },
+    "Step" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritt"
+          }
+        }
+      }
+    },
+    "The number of the step to go to. Leave it empty for the current step." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Nummer des Schritts, zu dem gewechselt wird. Leer lassen für den aktuellen Schritt."
+          }
+        }
+      }
+    },
+    "Read step ${step}" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritt ${step} vorlesen"
+          }
+        }
+      }
+    },
+    "Ingredient" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zutat"
+          }
+        }
+      }
+    },
+    "Get the amount of ${ingredient}" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menge von ${ingredient} abfragen"
+          }
+        }
+      }
+    },
+    "Duration" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dauer"
+          }
+        }
+      }
+    },
+    "Leave it empty for the time the current step mentions." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leer lassen für die Zeit, die der aktuelle Schritt nennt."
+          }
+        }
+      }
+    },
+    "Start a cooking timer for ${duration}" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koch-Timer für ${duration} starten"
+          }
+        }
+      }
+    },
+    "Open a recipe in cooking mode in Grocy Mobile first." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne zuerst ein Rezept im Kochmodus von Grocy Mobile."
+          }
+        }
+      }
+    },
+    "Next Step" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächster Schritt"
+          }
+        }
+      }
+    },
+    "Previous Step" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorheriger Schritt"
+          }
+        }
+      }
+    },
+    "Read Step" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritt vorlesen"
+          }
+        }
+      }
+    },
+    "Ingredient Amount" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zutatenmenge"
+          }
+        }
+      }
+    },
+    "Cooking Timer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koch-Timer"
+          }
+        }
+      }
+    },
+    "%lld ingredients" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Zutat"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Zutaten"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ingredient"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ingredients"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

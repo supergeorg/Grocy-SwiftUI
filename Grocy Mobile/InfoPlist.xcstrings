@@ -85,6 +85,24 @@
         }
       }
     },
+    "NSMicrophoneUsageDescription" : {
+      "comment" : "Privacy - Microphone Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Sprachsteuerung des Kochmodus hört auf Befehle wie „Weiter“, damit du kochen kannst, ohne den Bildschirm zu berühren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The cooking mode's voice control listens for commands like “Next”, so you can cook without touching the screen."
+          }
+        }
+      }
+    },
     "NSRemindersFullAccessUsageDescription" : {
       "comment" : "Privacy - Reminders Full Access Usage Description",
       "extractionState" : "extracted_with_value",
@@ -99,6 +117,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Sync shopping lists, tasks and chores between Grocy Mobile and Reminders."
+          }
+        }
+      }
+    },
+    "NSSpeechRecognitionUsageDescription" : {
+      "comment" : "Privacy - Speech Recognition Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Sprachsteuerung des Kochmodus erkennt Befehle wie „Weiter“ oder „Wie viel Mehl?“, damit du kochen kannst, ohne den Bildschirm zu berühren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The cooking mode's voice control recognizes commands like “Next” or “How much flour?”, so you can cook without touching the screen."
           }
         }
       }
