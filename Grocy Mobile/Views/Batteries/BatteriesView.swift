@@ -382,30 +382,10 @@ struct BatteriesView: View {
                 .presentationSizing(.form)
             #endif
         }
-        .sheet(isPresented: $showingFilterSheet) {
-            NavigationStack {
-                BatteriesFilterView(filteredStatus: $filteredStatus, dueSoonDays: dueSoonDays)
-                    .navigationTitle("Filter")
-                    #if os(iOS)
-                        .navigationBarTitleDisplayMode(.inline)
-                    #endif
-                    .toolbar {
-                        ToolbarItem(placement: .confirmationAction) {
-                            Button(role: .confirm) {
-                                showingFilterSheet = false
-                            }
-                        }
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button("Clear filter", role: .destructive) {
-                                filteredStatus = .all
-                                showingFilterSheet = false
-                            }
-                        }
-                    }
-            }
-            .presentationDetents([.medium])
-            // The filter is a list of pickers.
-            .filterSheetSize()
+        .filterSheet(isPresented: $showingFilterSheet) {
+            BatteriesFilterView(filteredStatus: $filteredStatus, dueSoonDays: dueSoonDays)
+        } onClear: {
+            filteredStatus = .all
         }
         .environment(batteryInteractionRouter)
     }

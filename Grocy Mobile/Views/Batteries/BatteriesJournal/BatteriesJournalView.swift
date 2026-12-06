@@ -247,31 +247,11 @@ struct BatteriesJournalView: View {
             #endif
         }
         .searchable(text: $searchString, placement: .toolbar)
-        .sheet(isPresented: $showingFilterSheet) {
-            NavigationStack {
-                BatteriesJournalFilterView(filteredBatteryID: $filteredBatteryID, filteredDateRangeMonths: $filteredDateRangeMonths)
-                    .navigationTitle("Filter")
-                    #if os(iOS)
-                        .navigationBarTitleDisplayMode(.inline)
-                    #endif
-                    .toolbar {
-                        ToolbarItem(placement: .confirmationAction) {
-                            Button(role: .confirm) {
-                                showingFilterSheet = false
-                            }
-                        }
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button("Clear filter", role: .destructive) {
-                                filteredBatteryID = nil
-                                filteredDateRangeMonths = nil
-                                showingFilterSheet = false
-                            }
-                        }
-                    }
-            }
-            .presentationDetents([.medium])
-            // The filter is a list of pickers.
-            .filterSheetSize()
+        .filterSheet(isPresented: $showingFilterSheet) {
+            BatteriesJournalFilterView(filteredBatteryID: $filteredBatteryID, filteredDateRangeMonths: $filteredDateRangeMonths)
+        } onClear: {
+            filteredBatteryID = nil
+            filteredDateRangeMonths = nil
         }
         .alert(
             "Couldn't undo the charge cycle",

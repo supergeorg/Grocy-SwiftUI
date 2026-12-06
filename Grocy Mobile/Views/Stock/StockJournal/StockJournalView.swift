@@ -375,53 +375,20 @@ struct StockJournalView: View {
             text: $searchString,
             placement: .toolbar,
         )
-        .sheet(isPresented: $showingFilterSheet) {
-            NavigationStack {
-                StockJournalFilterView(
-                    filteredProductID: $filteredProductID,
-                    filteredTransactionType: $filteredTransactionType,
-                    filteredLocationID: $filteredLocationID,
-                    filteredUserID: $filteredUserID,
-                    filteredDateRangeMonths: $filteredDateRangeMonths,
-                )
-                .navigationTitle("Filter")
-                #if os(iOS)
-                    .navigationBarTitleDisplayMode(.inline)
-                #endif
-                .toolbar {
-                    ToolbarItem(
-                        placement: .confirmationAction,
-                        content: {
-                            Button(
-                                role: .confirm,
-                                action: {
-                                    showingFilterSheet = false
-                                }
-                            )
-                        }
-                    )
-                    ToolbarItem(
-                        placement: .cancellationAction,
-                        content: {
-                            Button(
-                                "Clear filter",
-                                role: .destructive,
-                                action: {
-                                    filteredProductID = nil
-                                    filteredTransactionType = nil
-                                    filteredLocationID = nil
-                                    filteredUserID = nil
-                                    filteredDateRangeMonths = 12
-                                    showingFilterSheet = false
-                                }
-                            )
-                        }
-                    )
-                }
-            }
-            .presentationDetents([.medium])
-            // The filter is a list of pickers.
-            .filterSheetSize()
+        .filterSheet(isPresented: $showingFilterSheet) {
+            StockJournalFilterView(
+                filteredProductID: $filteredProductID,
+                filteredTransactionType: $filteredTransactionType,
+                filteredLocationID: $filteredLocationID,
+                filteredUserID: $filteredUserID,
+                filteredDateRangeMonths: $filteredDateRangeMonths,
+            )
+        } onClear: {
+            filteredProductID = nil
+            filteredTransactionType = nil
+            filteredLocationID = nil
+            filteredUserID = nil
+            filteredDateRangeMonths = 12
         }
         .refreshable {
             await updateData()

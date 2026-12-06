@@ -141,7 +141,7 @@ struct ShoppingListView: View {
         )
     }
 
-    @State private var showFilterSheet: Bool = false
+    @State private var showingFilterSheet: Bool = false
     /// The form for a new item zooms out of the toolbar's add button.
     @Namespace private var addTransition
 
@@ -629,7 +629,7 @@ struct ShoppingListView: View {
             ToolbarItemGroup(
                 placement: .listOptions,
                 content: {
-                    Button(action: { showFilterSheet = true }) {
+                    Button(action: { showingFilterSheet = true }) {
                         Label("Filter", systemImage: MySymbols.filter)
                             .macHelp("Filter")
                     }
@@ -701,43 +701,10 @@ struct ShoppingListView: View {
         )
         .animation(.default, value: filteredShoppingListItems.count)
         .animation(.default, value: filteredStatus)
-        .sheet(isPresented: $showFilterSheet) {
-            NavigationStack {
-                ShoppingListFilterView(filteredStatus: $filteredStatus)
-                    .navigationTitle("Filter")
-                    #if os(iOS)
-                        .navigationBarTitleDisplayMode(.inline)
-                    #endif
-                    .toolbar {
-                        ToolbarItem(
-                            placement: .confirmationAction,
-                            content: {
-                                Button(
-                                    role: .confirm,
-                                    action: {
-                                        showFilterSheet = false
-                                    }
-                                )
-                            }
-                        )
-                        ToolbarItem(
-                            placement: .cancellationAction,
-                            content: {
-                                Button(
-                                    "Clear filter",
-                                    role: .destructive,
-                                    action: {
-                                        filteredStatus = .all
-                                        showFilterSheet = false
-                                    }
-                                )
-                            }
-                        )
-                    }
-            }
-            .presentationDetents([.medium])
-            // The filter is a list of pickers.
-            .filterSheetSize()
+        .filterSheet(isPresented: $showingFilterSheet) {
+            ShoppingListFilterView(filteredStatus: $filteredStatus)
+        } onClear: {
+            filteredStatus = .all
         }
         .environment(shoppingListInteractionRouter)
         .sheet(item: $shoppingListInteractionRouter.presentedInteraction) { interaction in

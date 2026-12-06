@@ -848,51 +848,18 @@ struct StockView: View {
                 .stockInteractionSheet(router: stockInteractionRouter)
             #endif
             .stockEntriesDestination()
-            .sheet(isPresented: $showingFilterSheet) {
-                NavigationStack {
-                    StockFilterView(
-                        filteredLocationID: $filteredLocationID,
-                        filteredProductGroupID: $filteredProductGroupID,
-                        filteredStatus: filteredStatusBinding,
-                        filteredShoppingList: $filteredShoppingList
-                    )
-                    .navigationTitle("Filter")
-                    #if os(iOS)
-                        .navigationBarTitleDisplayMode(.inline)
-                    #endif
-                    .toolbar {
-                        ToolbarItem(
-                            placement: .confirmationAction,
-                            content: {
-                                Button(
-                                    role: .confirm,
-                                    action: {
-                                        showingFilterSheet = false
-                                    }
-                                )
-                            }
-                        )
-                        ToolbarItem(
-                            placement: .cancellationAction,
-                            content: {
-                                Button(
-                                    "Clear filter",
-                                    role: .destructive,
-                                    action: {
-                                        filteredLocationID = nil
-                                        filteredProductGroupID = nil
-                                        storageFilteredStatus = .all
-                                        filteredShoppingList = .all
-                                        showingFilterSheet = false
-                                    }
-                                )
-                            }
-                        )
-                    }
-                }
-                .presentationDetents([.medium])
-                // The filter is a list of pickers.
-                .filterSheetSize()
+            .filterSheet(isPresented: $showingFilterSheet) {
+                StockFilterView(
+                    filteredLocationID: $filteredLocationID,
+                    filteredProductGroupID: $filteredProductGroupID,
+                    filteredStatus: filteredStatusBinding,
+                    filteredShoppingList: $filteredShoppingList
+                )
+            } onClear: {
+                filteredLocationID = nil
+                filteredProductGroupID = nil
+                storageFilteredStatus = .all
+                filteredShoppingList = .all
             }
     }
 
