@@ -7,7 +7,9 @@
 
 import SwiftUI
 
-enum TaskStatus: Identifiable, CaseIterable {
+/// The status filter of the tasks overview. Title, icon and the deep link name are shared with the other due filters
+/// (`DueStatusFilter`); the raw value is the name used in deep links.
+enum TaskStatus: String, Identifiable, CaseIterable {
     case all
     case overdue
     case dueToday
@@ -15,16 +17,6 @@ enum TaskStatus: Identifiable, CaseIterable {
     case assignedToMe
 
     var id: Self { self }
-
-    var title: LocalizedStringKey {
-        switch self {
-        case .all: return "All"
-        case .overdue: return "Overdue"
-        case .dueToday: return "Due today"
-        case .dueSoon: return "Due soon"
-        case .assignedToMe: return "Assigned to me"
-        }
-    }
 
     func getDescription(amount: Int, dueSoonDays: Int? = 5) -> LocalizedStringKey {
         switch self {
@@ -36,56 +28,8 @@ enum TaskStatus: Identifiable, CaseIterable {
             return "\(Text("\(amount) tasks are due to be done")) \(Text("within the next \(dueSoonDays ?? 5) days"))"
         case .assignedToMe:
             return "\(amount) tasks are assigned to me"
-        default:
-            return ""
-        }
-    }
-
-    var icon: String {
-        switch self {
-        case .overdue:
-            return MySymbols.overdue
-        case .dueToday:
-            return MySymbols.today
-        case .dueSoon:
-            return MySymbols.soon
-        case .assignedToMe:
-            return MySymbols.me
-        default:
-            return "tag.fill"
-        }
-    }
-
-    var caseName: String {
-        switch self {
         case .all:
-            return "all"
-        case .overdue:
-            return "overdue"
-        case .dueToday:
-            return "dueToday"
-        case .dueSoon:
-            return "dueSoon"
-        case .assignedToMe:
-            return "assignedToMe"
-        }
-    }
-
-    /// Creates a TaskStatus from its case name
-    static func fromCaseName(_ name: String) -> TaskStatus? {
-        switch name {
-        case "all":
-            return .all
-        case "overdue":
-            return .overdue
-        case "dueToday":
-            return .dueToday
-        case "dueSoon":
-            return .dueSoon
-        case "assignedToMe":
-            return .assignedToMe
-        default:
-            return nil
+            return ""
         }
     }
 }

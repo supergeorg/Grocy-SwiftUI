@@ -255,13 +255,6 @@ nonisolated func getDateFromTimestamp(_ dateString: String) -> Date? {
     getDateFromString(dateString)
 }
 
-func getTimeDistanceFromNow(date: Date) -> Int? {
-    let startDate = Date()
-    let endDate = date
-    let components = Calendar.current.dateComponents([.day], from: startDate, to: endDate)
-    return components.day
-}
-
 func formatDays(daysToFormat: Int?) -> String? {
     let datecomponents = DateComponents(day: daysToFormat)
     let dcf = DateComponentsFormatter()
@@ -315,20 +308,14 @@ func formatDuration(value: Int, unit: Calendar.Component, localizationKey: Strin
 }
 
 extension Date {
-    nonisolated static let neverOverdue: Date = {
-        let calendar = Calendar(identifier: .gregorian)
-        let components = DateComponents(
-            calendar: calendar,
-            timeZone: TimeZone(abbreviation: "UTC"),
-            year: 2999,
-            month: 12,
-            day: 31,
-            hour: 0,
-            minute: 0,
-            second: 0
-        )
-        return calendar.startOfDay(for: calendar.date(from: components)!)
-    }()
+    /// Grocy's "never overdue" date, 2999-12-31, at midnight in the local time zone, like every date read from Grocy
+    /// (`getDateFromString`). Not cached, so it follows a change of the time zone. It used to be built at midnight UTC, which
+    /// is 30 December west of UTC, so there it never matched the dates from the server and was sent back a day early.
+    nonisolated static var neverOverdue: Date {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .current
+        return calendar.date(from: DateComponents(year: 2999, month: 12, day: 31)) ?? .distantFuture
+    }
 }
 
 func daysDifference(for date: Date?) -> Int? {

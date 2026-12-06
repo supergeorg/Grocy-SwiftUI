@@ -74,15 +74,7 @@ struct PictureView: View {
         do {
             guard let base64Encoded = pictureFileName.data(using: .utf8)?.base64EncodedString(options: Data.Base64EncodingOptions(rawValue: 0))
             else { return }
-            let pictureData: Data?
-            switch pictureType {
-            case .productPictures:
-                pictureData = try await grocyVM.getProductPicture(fileName: base64Encoded)
-            case .userPictures:
-                pictureData = try await grocyVM.getUserPicture(fileName: base64Encoded)
-            case .recipePictures:
-                pictureData = try await grocyVM.getRecipePicture(fileName: base64Encoded)
-            }
+            let pictureData = try await grocyVM.getPicture(pictureType, fileName: base64Encoded)
             if let pictureData, let image = PictureCache.downsampledImage(from: pictureData, maxPixelSize: maxPixelSize) {
                 PictureCache.store(image, for: cacheKey)
                 picture = image

@@ -41,6 +41,16 @@ struct SwiftDataSynchronizer {
         return
     }
 
+    /// Syncs one part of a collection, such as one product's stock entries. Only the stored objects that match `scope` are
+    /// deleted when the server no longer has them; the rest of the collection stays as it is.
+    func syncPersistentCollection<T: Codable & Equatable & Identifiable & PersistentModel>(
+        _ incomingObjects: [T],
+        scope: Predicate<T>
+    ) throws {
+        let existingObjects = try modelContext.fetch(FetchDescriptor<T>(predicate: scope))
+        try synchronizeObjects(existing: existingObjects, incoming: incomingObjects)
+    }
+
     /// Generic sync for singleton models (one instance exists).
     /// Replaces all with the new value.
     func syncSingletonModel<T: PersistentModel>(

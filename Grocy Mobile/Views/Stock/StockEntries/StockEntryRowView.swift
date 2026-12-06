@@ -25,14 +25,15 @@ struct StockEntryRowView: View {
     /// The entry's due status, shown by the row background and, so it isn't told by color alone, as a label.
     private var status: ProductStatus? {
         guard features.dueDateTracking else { return nil }
-        let days = getTimeDistanceFromNow(date: stockEntry.bestBeforeDate) ?? 100
-        if (0..<(userSettings?.stockDueSoonDays ?? 5 + 1)) ~= days {
-            return .expiringSoon
-        }
-        if days < 0 {
+        // By day, like the stock overview: due today counts as due soon, and the last day of "due soon" is included.
+        switch DueUrgency.forDay(of: stockEntry.bestBeforeDate, dueSoonDays: userSettings?.stockDueSoonDays ?? 5) {
+        case .overdue, .expired:
             return stockElement.dueType == .expires ? .expired : .overdue
+        case .dueToday, .dueSoon:
+            return .expiringSoon
+        case nil:
+            return nil
         }
-        return nil
     }
 
     var backgroundColor: Color? {

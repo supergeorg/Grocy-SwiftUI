@@ -454,44 +454,11 @@ struct ChoresView: View {
                 .presentationSizing(.form)
             #endif
         }
-        .sheet(isPresented: $showingFilterSheet) {
-            NavigationStack {
-                ChoresFilterView(filteredStatus: $filteredStatus, filteredUserID: $filteredUserID)
-                    .navigationTitle("Filter")
-                    #if os(iOS)
-                        .navigationBarTitleDisplayMode(.inline)
-                    #endif
-                    .toolbar {
-                        ToolbarItem(
-                            placement: .confirmationAction,
-                            content: {
-                                Button(
-                                    role: .confirm,
-                                    action: {
-                                        showingFilterSheet = false
-                                    }
-                                )
-                            }
-                        )
-                        ToolbarItem(
-                            placement: .cancellationAction,
-                            content: {
-                                Button(
-                                    "Clear filter",
-                                    role: .destructive,
-                                    action: {
-                                        filteredStatus = .all
-                                        filteredUserID = nil
-                                        showingFilterSheet = false
-                                    }
-                                )
-                            }
-                        )
-                    }
-            }
-            .presentationDetents([.medium])
-            // The filter is a list of pickers.
-            .filterSheetSize()
+        .filterSheet(isPresented: $showingFilterSheet) {
+            ChoresFilterView(filteredStatus: $filteredStatus, filteredUserID: $filteredUserID)
+        } onClear: {
+            filteredStatus = .all
+            filteredUserID = nil
         }
         .environment(choreInteractionRouter)
     }

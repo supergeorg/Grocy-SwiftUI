@@ -48,6 +48,19 @@ struct SwiftDataSyncTests {
         #expect(original.name == "Freezer")
     }
 
+    @Test("Syncing one product's stock entries keeps the other products' entries")
+    func scopedSyncKeepsOtherObjects() throws {
+        try sync.syncPersistentCollection([
+            StockEntry(id: 1, productID: 1), StockEntry(id: 2, productID: 1), StockEntry(id: 3, productID: 2),
+        ])
+
+        let productIDs = [1]
+        try sync.syncPersistentCollection([StockEntry(id: 2, productID: 1)], scope: #Predicate<StockEntry> { productIDs.contains($0.productID) })
+
+        let stored = try context.fetch(FetchDescriptor<StockEntry>(sortBy: [SortDescriptor(\.id)]))
+        #expect(stored.map(\.id) == [2, 3])
+    }
+
     @Test("Objects missing from the server are deleted")
     func removedObjectIsDeleted() throws {
         try sync.syncPersistentCollection([MDLocation(id: 1, name: "Fridge"), MDLocation(id: 2, name: "Pantry")])
@@ -116,6 +129,20 @@ struct SwiftDataSyncTests {
 
         let element = try #require(try context.fetch(FetchDescriptor<StockElement>()).first)
         #expect(element.product?.name == "Milk")
+    }
+
+    @Test("New IDs come after the highest known ID, not in the gap of a deleted object")
+    func nextIDAfterHighest() throws {
+        let profileSchema = Schema([ServerProfile.self, LoginCustomHeader.self])
+        let profileContainer = try ModelContainer(
+            for: profileSchema,
+            configurations: ModelConfiguration(schema: profileSchema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
+        )
+        let grocyVM = GrocyViewModel(modelContext: context, profileModelContext: profileContainer.mainContext)
+
+        #expect(try grocyVM.findNextID(.locations) == 1)
+        grocyVM.mdLocations = [MDLocation(id: 1, name: "Fridge"), MDLocation(id: 3, name: "Pantry")]
+        #expect(try grocyVM.findNextID(.locations) == 4)
     }
 
     @Test("Resetting the cache removes the data from the store")

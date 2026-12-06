@@ -23,16 +23,6 @@ func getHomeAssistantPathFromIngress(ingressPath: String) -> String? {
     }
 }
 
-final class WebSocket: NSObject, URLSessionWebSocketDelegate {
-    func urlSession(_ session: URLSession, webSocketTask: URLSessionWebSocketTask, didOpenWithProtocol protocol: String?) {
-        print("Web Socket did connect")
-    }
-
-    func urlSession(_ session: URLSession, webSocketTask: URLSessionWebSocketTask, didCloseWith closeCode: URLSessionWebSocketTask.CloseCode, reason: Data?) {
-        print("Web Socket did disconnect with code \(closeCode)")
-    }
-}
-
 class HomeAssistantWebSocket {
     private var webSocketTask: URLSessionWebSocketTask?
     private var requestID: Int = 1
@@ -40,30 +30,46 @@ class HomeAssistantWebSocket {
     private var hassToken: String
     private var socketAuthenticated: Bool = false
     private let hassURL: String
+    /// One session for every connection of this socket. It trusts the certificate the person trusted for the server,
+    /// like the API's session, so Ingress works with a self-signed certificate too.
+    private let session: URLSession
 
     // Reconnection state
     private var reconnectAttempts: Int = 0
     private let maxReconnectAttempts: Int = 5
 
-    init(hassURL: String, hassToken: String, timeoutInterval: Double) {
+    init(hassURL: String, hassToken: String, timeoutInterval: Double, trustDelegate: ServerTrustDelegate) {
         self.hassToken = hassToken
         self.timeoutInterval = timeoutInterval
         self.hassURL = hassURL
-        self.webSocketTask = Self.createWebSocketTask(from: hassURL, with: timeoutInterval)
+        self.session = URLSession(configuration: .default, delegate: trustDelegate, delegateQueue: nil)
+        self.webSocketTask = Self.createWebSocketTask(from: hassURL, with: timeoutInterval, in: session)
         self.webSocketTask?.resume()
     }
 
-    private static func createWebSocketTask(from hassURL: String, with timeoutInterval: Double) -> URLSessionWebSocketTask {
-        let webSocketURL =
-            hassURL
-            .replacingOccurrences(of: "https", with: "wss")
-            .replacingOccurrences(of: "http", with: "ws")
-        let webSocketPath = "\(webSocketURL)/api/websocket"
-        guard let url = URL(string: webSocketPath) else {
-            preconditionFailure("Bad URL")
+    deinit {
+        // A session keeps its delegate until it's invalidated.
+        session.invalidateAndCancel()
+    }
+
+    /// The Home Assistant WebSocket API next to the Ingress path: only the scheme changes (`https` to `wss`, `http` to `ws`).
+    nonisolated static func webSocketURL(from hassURL: String) -> URL? {
+        guard var components = URLComponents(string: hassURL), let scheme = components.scheme?.lowercased() else { return nil }
+        switch scheme {
+        case "https": components.scheme = "wss"
+        case "http": components.scheme = "ws"
+        default: return nil
+        }
+        components.path += "/api/websocket"
+        return components.url
+    }
+
+    private static func createWebSocketTask(from hassURL: String, with timeoutInterval: Double, in session: URLSession) -> URLSessionWebSocketTask? {
+        guard let url = webSocketURL(from: hassURL) else {
+            GrocyLogger.error("The Home Assistant URL \(hassURL) can't be used for its WebSocket API.")
+            return nil
         }
         let urlRequest = URLRequest(url: url, timeoutInterval: timeoutInterval)
-        let session = URLSession(configuration: .default, delegate: WebSocket(), delegateQueue: OperationQueue())
         return session.webSocketTask(with: urlRequest)
     }
 
@@ -94,7 +100,10 @@ class HomeAssistantWebSocket {
         try await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
 
         // Create new WebSocket connection
-        let newTask = Self.createWebSocketTask(from: hassURL, with: timeoutInterval)
+        webSocketTask?.cancel(with: .goingAway, reason: nil)
+        guard let newTask = Self.createWebSocketTask(from: hassURL, with: timeoutInterval, in: session) else {
+            throw APIError.hassError(error: APIError.invalidResponse)
+        }
         newTask.resume()
         self.webSocketTask = newTask
 
@@ -116,7 +125,7 @@ class HomeAssistantWebSocket {
 
         // 2. Build auth request
         let authMessage = HomeAssistantSocketAuthRequest(type: "auth", accessToken: hassToken)
-        let jsonAuthMessage = try! JSONEncoder().encode(authMessage)
+        let jsonAuthMessage = try JSONEncoder().encode(authMessage)
         try await self.sendDataAsString(data: jsonAuthMessage)
 
         // 3. Get authentication return
@@ -184,52 +193,58 @@ class HomeAssistantWebSocket {
 actor HomeAssistantAuthenticator {
     private var hassURL: String = ""
     private var hassToken: String
+    private let trustDelegate: ServerTrustDelegate
 
     private var hassIngressToken: String?
     private var hassIngressTokenDate: Date?
+    /// The token request that's running. Requests that need a token meanwhile wait for it, so only one of them talks to
+    /// the socket at a time: two at once could read each other's answers.
+    private var tokenTask: Task<String, Error>?
 
     private var timeoutInterval: Double = 60.0
 
     private var homeAssistantWebSocket: HomeAssistantWebSocket?
 
-    init(hassURL: String, hassToken: String, timeoutInterval: Double = 60) {
+    init(hassURL: String, hassToken: String, trustDelegate: ServerTrustDelegate, timeoutInterval: Double = 60) {
         self.hassURL = hassURL
         self.hassToken = hassToken
+        self.trustDelegate = trustDelegate
         self.timeoutInterval = timeoutInterval
     }
 
     func validTokenAsync(forceRefresh: Bool = false) async throws -> String {
-        // Create new websocket and authenticate if it doesn't exist yet
-        if self.homeAssistantWebSocket == nil {
-            self.homeAssistantWebSocket = await HomeAssistantWebSocket(hassURL: hassURL, hassToken: self.hassToken, timeoutInterval: self.timeoutInterval)
-            try await self.homeAssistantWebSocket?.authenticateSocket()
-        }
-
-        // Scenario 1: The session Token is valid and will be returned
-        if let hassIngressToken = self.hassIngressToken,
-            let tokenDate = self.hassIngressTokenDate,
-            tokenDate.distance(to: Date()) < 60,
-            !forceRefresh
-        {
+        // The session token is still valid.
+        if !forceRefresh, let hassIngressToken, let tokenDate = hassIngressTokenDate, tokenDate.distance(to: Date()) < 60 {
             return hassIngressToken
         }
-
-        // Scenario 2: There is no session Token, create a new one
-        guard let socket = self.homeAssistantWebSocket else {
-            self.homeAssistantWebSocket = await HomeAssistantWebSocket(hassURL: hassURL, hassToken: self.hassToken, timeoutInterval: self.timeoutInterval)
-            try await self.homeAssistantWebSocket?.authenticateSocket()
-            guard let socket = self.homeAssistantWebSocket else {
-                throw APIError.hassError(error: APIError.errorString(description: "Web Socket initialization failed"))
-            }
-            let hassToken = try await socket.getToken()
-            self.hassIngressToken = hassToken
-            self.hassIngressTokenDate = Date()
-            return hassToken
+        if let tokenTask {
+            return try await tokenTask.value
         }
+        let task = Task { try await self.requestNewToken() }
+        tokenTask = task
+        defer { tokenTask = nil }
+        let token = try await task.value
+        hassIngressToken = token
+        hassIngressTokenDate = Date()
+        return token
+    }
 
-        let hassToken = try await socket.getToken()
-        self.hassIngressToken = hassToken
-        self.hassIngressTokenDate = Date()
-        return hassToken
+    /// Asks Home Assistant for a new Ingress session, after connecting and authenticating the socket if needed.
+    private func requestNewToken() async throws -> String {
+        if homeAssistantWebSocket == nil {
+            let socket = await HomeAssistantWebSocket(
+                hassURL: hassURL,
+                hassToken: hassToken,
+                timeoutInterval: timeoutInterval,
+                trustDelegate: trustDelegate
+            )
+            try await socket.authenticateSocket()
+            // Kept only once authenticated, so a failed attempt starts over with the next request.
+            homeAssistantWebSocket = socket
+        }
+        guard let socket = homeAssistantWebSocket else {
+            throw APIError.hassError(error: APIError.errorString(description: "Web Socket initialization failed"))
+        }
+        return try await socket.getToken()
     }
 }

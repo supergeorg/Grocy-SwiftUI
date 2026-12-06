@@ -20,6 +20,18 @@ final class LoginCustomHeader {
         self.headerName = headerName
         self.headerValue = headerValue
     }
+
+    /// The headers to send with each request. Headers without a name are left out, and of several with the same name the last
+    /// one wins: the form lets the person add as many as they like, and a crash here would happen at every launch.
+    static func httpHeaderFields(_ headers: [LoginCustomHeader]) -> [String: String] {
+        var fields: [String: String] = [:]
+        for header in headers {
+            let name = header.headerName.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !name.isEmpty else { continue }
+            fields[name] = header.headerValue
+        }
+        return fields
+    }
 }
 
 @Model

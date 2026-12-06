@@ -123,9 +123,8 @@ class GrocyViewModel {
     var loadingObjectEntities: Set<ObjectEntities> = Set()
     var loadingAdditionalEntities: Set<AdditionalEntities> = Set()
 
-    var productPictures: [String: Data] = [:]
-    var userPictures: [String: Data] = [:]
-    var recipePictures: [String: Data] = [:]
+    /// Product, user and recipe pictures, keyed by `pictureCacheKey`.
+    var pictures: [String: Data] = [:]
 
     var jsonEncoder: JSONEncoder
 
@@ -158,16 +157,10 @@ class GrocyViewModel {
         self.aiCategoryMatcher = nil
         self.jsonEncoder = JSONEncoder()
         self.jsonEncoder.dateEncodingStrategy = .custom({ (date, encoder) in
-            let dateFormatter = DateFormatter()
-            dateFormatter.locale = Locale(identifier: "en_US_POSIX")
-            if date.hasTimeComponent {
-                dateFormatter.dateFormat = "yyyy-MM-dd HH:mm:ss"
-            } else {
-                dateFormatter.dateFormat = "yyyy-MM-dd"
-            }
-            let dateString = dateFormatter.string(from: date)
+            // Grocy's local formats, with the cached POSIX formatters instead of a new formatter for every date.
+            let format = date.hasTimeComponent ? "yyyy-MM-dd HH:mm:ss" : "yyyy-MM-dd"
             var container = encoder.singleValueContainer()
-            try container.encode(dateString)
+            try container.encode(CachedFormatter.fixedFormatDateFormatter(format).string(from: date))
         })
         self.jsonEncoder.outputFormatting = .prettyPrinted
         startNetworkMonitor()
@@ -240,11 +233,7 @@ class GrocyViewModel {
         grocyApi.setLoginData(
             baseURL: selectedServerProfile.grocyServerURL,
             apiKey: selectedServerProfile.grocyAPIKey,
-            customHeaders: Dictionary(
-                uniqueKeysWithValues: (selectedServerProfile.customHeaders ?? []).map { (header: LoginCustomHeader) in
-                    ((header.headerName) as String, (header.headerValue) as String)
-                }
-            )
+            customHeaders: LoginCustomHeader.httpHeaderFields(selectedServerProfile.customHeaders ?? [])
         )
         grocyApi.setTrustedCertificate(fingerprint: selectedServerProfile.trustedCertificateFingerprint)
         grocyApi.setTimeoutInterval(timeoutInterval: timeoutInterval)
@@ -312,7 +301,7 @@ class GrocyViewModel {
         api.setLoginData(
             baseURL: baseURL,
             apiKey: apiKey ?? "",
-            customHeaders: Dictionary(uniqueKeysWithValues: customHeaders.map({ ($0.headerName, $0.headerValue) }))
+            customHeaders: LoginCustomHeader.httpHeaderFields(customHeaders)
         )
         api.setTrustedCertificate(fingerprint: isDemoMode ? nil : trustedCertificateFingerprint)
         api.setTimeoutInterval(timeoutInterval: timeoutInterval)
@@ -386,9 +375,9 @@ class GrocyViewModel {
         default:
             throw APIError.invalidResponse
         }
-        var startvar = 1
-        while ints.contains(startvar) { startvar += 1 }
-        return startvar
+        // After the highest known ID, never in a gap: a gap is usually a deleted object, and reusing its ID would tie the
+        // new object to what still refers to the old one (a linked reminder, userfield values, the journal).
+        return (ints.max() ?? 0) + 1
     }
 
     func requestData(objects: [ObjectEntities]? = nil, additionalObjects: [AdditionalEntities]? = nil) async {
@@ -799,9 +788,7 @@ class GrocyViewModel {
         self.failedToLoadAdditionalObjects.removeAll()
         self.failedToLoadErrors.removeAll()
 
-        self.productPictures.removeAll()
-        self.userPictures.removeAll()
-        self.recipePictures.removeAll()
+        self.pictures.removeAll()
 
         do {
             for modelType in Grocy_MobileApp.mainModelTypes {
@@ -975,12 +962,12 @@ class GrocyViewModel {
 
     // MARK: - USER MANAGEMENT
     func postUser(user: GrocyUserPOST) async throws {
-        let jsonUser = try! jsonEncoder.encode(user)
+        let jsonUser = try jsonEncoder.encode(user)
         try await grocyApi.postUser(user: jsonUser)
     }
 
     func putUser(id: Int, user: GrocyUserPOST) async throws {
-        let jsonUser = try! jsonEncoder.encode(user)
+        let jsonUser = try jsonEncoder.encode(user)
         try await grocyApi.putUserWithID(id: id, user: jsonUser)
     }
 
@@ -1057,7 +1044,7 @@ class GrocyViewModel {
     /// Deletes a user picture by its file name (not yet encoded).
     func deleteUserPicture(fileName: String) async throws {
         try await grocyApi.deleteFile(fileName: Data(fileName.utf8).base64EncodedString(), groupName: PictureType.userPictures.rawValue)
-        userPictures[Data(fileName.utf8).base64EncodedString()] = nil
+        pictures[Self.pictureCacheKey(.userPictures, fileName: Data(fileName.utf8).base64EncodedString())] = nil
     }
 
     func getNewUserID() -> Int {
@@ -1083,7 +1070,7 @@ class GrocyViewModel {
     }
 
     func putUserSettingsEntry<T: Codable>(settingKey: String, content: T) async throws {
-        let jsonContent = try! jsonEncoder.encode(content)
+        let jsonContent = try jsonEncoder.encode(content)
         try await grocyApi.putUserSettingKey(settingKey: settingKey, content: jsonContent)
     }
 
@@ -1121,12 +1108,20 @@ class GrocyViewModel {
             case .locations:
                 let stockLocations: StockLocations = try await grocyApi.getStockProductInfo(stockModeGet: .locations, productID: productID, queries: queries)
                 self.stockProductLocations[productID] = stockLocations
-                try swiftDataSync.syncPersistentCollection(stockLocations)
+                // Only this product's locations: the others aren't in the answer, and syncing all would delete them.
+                try swiftDataSync.syncPersistentCollection(stockLocations, scope: #Predicate<StockLocation> { $0.productID == productID })
 
             case .entries:
                 let stockEntries: StockEntries = try await grocyApi.getStockProductInfo(stockModeGet: .entries, productID: productID, queries: queries)
                 self.stockProductEntries[productID] = stockEntries
-                try swiftDataSync.syncPersistentCollection(stockEntries)
+                // Only the entries of this product (and its sub-products, when asked for): syncing all stock entries would
+                // delete every other product's entries until the stock changes on the server.
+                let productIDs = try stockEntriesScope(
+                    productID: productID,
+                    includingSubProducts: queries?.contains("include_sub_products=true") ?? false,
+                    entries: stockEntries
+                )
+                try swiftDataSync.syncPersistentCollection(stockEntries, scope: #Predicate<StockEntry> { productIDs.contains($0.productID) })
 
             case .priceHistory:
                 _ = try await getProductPriceHistory(productID: productID)
@@ -1135,6 +1130,18 @@ class GrocyViewModel {
             GrocyLogger.error("Data request failed for \(stockModeGet). Message: \("\(error)")")
             self.failedToLoadErrors.append(error)
         }
+    }
+
+    /// The products whose stock entries an answer of `/stock/products/{productId}/entries` holds completely.
+    private func stockEntriesScope(productID: Int, includingSubProducts: Bool, entries: StockEntries) throws -> [Int] {
+        var productIDs: Set<Int> = [productID]
+        productIDs.formUnion(entries.map(\.productID))
+        if includingSubProducts {
+            let parentID: Int? = productID
+            let subProducts = try modelContext.fetch(FetchDescriptor<MDProduct>(predicate: #Predicate { $0.parentProductID == parentID }))
+            productIDs.formUnion(subProducts.map(\.id))
+        }
+        return Array(productIDs)
     }
 
     /// The product's purchase prices, newest first. Kept in memory only (`stockProductPriceHistories`), not in SwiftData.
@@ -1146,7 +1153,7 @@ class GrocyViewModel {
     }
 
     func putStockProductEntry(id: Int, content: StockEntry) async throws -> StockJournal {
-        let jsonContent = try! jsonEncoder.encode(content)
+        let jsonContent = try jsonEncoder.encode(content)
         return try await grocyApi.putStockEntry(entryID: id, content: jsonContent)
     }
 
@@ -1155,7 +1162,7 @@ class GrocyViewModel {
     }
 
     func postStockObject<T: Codable>(id: Int, stockModePost: StockProductPost, content: T) async throws {
-        let jsonContent = try! jsonEncoder.encode(content)
+        let jsonContent = try jsonEncoder.encode(content)
         let stockJournalReturn: StockJournal = try await grocyApi.postStock(id: id, content: jsonContent, stockModePost: stockModePost)
         self.lastStockActions.append(contentsOf: stockJournalReturn)
     }
@@ -1164,50 +1171,20 @@ class GrocyViewModel {
         return try await grocyApi.undoBookingWithID(id: id)
     }
 
-    func getPictureURL(groupName: String, fileName: String) async throws -> String? {
-        try await grocyApi.getPictureURL(groupName: groupName, fileName: fileName)
+    /// A product, user or recipe picture by its encoded file name, cached until the cached data is deleted. All sizes share
+    /// one entry per picture, so the first size loaded is the one every caller gets.
+    func getPicture(_ type: PictureType, fileName: String, bestFitHeight: Int? = nil, bestFitWidth: Int? = nil) async throws -> Data? {
+        let key = Self.pictureCacheKey(type, fileName: fileName)
+        if let cached = pictures[key] {
+            return cached
+        }
+        let pictureData = try await grocyApi.getFile(fileName: fileName, groupName: type.rawValue, bestFitHeight: bestFitHeight, bestFitWidth: bestFitWidth)
+        pictures[key] = pictureData
+        return pictureData
     }
 
-    func getProductPicture(fileName: String, bestFitHeight: Int? = nil, bestFitWidth: Int? = nil) async throws -> Data? {
-        if self.productPictures.keys.contains(fileName) {
-            return self.productPictures[fileName]
-        }
-        let productPictureData = try await grocyApi.getFile(
-            fileName: fileName,
-            groupName: "productpictures",
-            bestFitHeight: bestFitHeight,
-            bestFitWidth: bestFitWidth
-        )
-        self.productPictures[fileName] = productPictureData
-        return productPictureData
-    }
-
-    func getUserPicture(fileName: String, bestFitHeight: Int? = nil, bestFitWidth: Int? = nil) async throws -> Data? {
-        if self.userPictures.keys.contains(fileName) {
-            return self.userPictures[fileName]
-        }
-        let userPictureData = try await grocyApi.getFile(
-            fileName: fileName,
-            groupName: "userpictures",
-            bestFitHeight: bestFitHeight,
-            bestFitWidth: bestFitWidth
-        )
-        self.userPictures[fileName] = userPictureData
-        return userPictureData
-    }
-
-    func getRecipePicture(fileName: String, bestFitHeight: Int? = nil, bestFitWidth: Int? = nil) async throws -> Data? {
-        if self.recipePictures.keys.contains(fileName) {
-            return self.recipePictures[fileName]
-        }
-        let recipePictureData = try await grocyApi.getFile(
-            fileName: fileName,
-            groupName: "recipepictures",
-            bestFitHeight: bestFitHeight,
-            bestFitWidth: bestFitWidth
-        )
-        self.recipePictures[fileName] = recipePictureData
-        return recipePictureData
+    private static func pictureCacheKey(_ type: PictureType, fileName: String) -> String {
+        "\(type.rawValue)/\(fileName)"
     }
 
     func uploadFileData(fileData: Data, groupName: String, fileName: String) async throws {
@@ -1224,7 +1201,7 @@ class GrocyViewModel {
 
     // MARK: - Shopping Lists
     func shoppingListAction(content: ShoppingListAction, actionType: ShoppingListActionType) async throws {
-        let jsonContent = try! jsonEncoder.encode(content)
+        let jsonContent = try jsonEncoder.encode(content)
         try await grocyApi.shoppingListAction(content: jsonContent, actionType: actionType)
     }
 
@@ -1247,7 +1224,7 @@ class GrocyViewModel {
 
     // MARK: - Master Data
     func postMDObject<T: Codable>(object: ObjectEntities, content: T) async throws -> SuccessfulCreationMessage {
-        let jsonContent = try! jsonEncoder.encode(content)
+        let jsonContent = try jsonEncoder.encode(content)
         return try await grocyApi.postObject(object: object, content: jsonContent)
     }
 
@@ -1256,7 +1233,7 @@ class GrocyViewModel {
     }
 
     func putMDObjectWithID<T: Codable>(object: ObjectEntities, id: Int, content: T) async throws {
-        let jsonContent = try! jsonEncoder.encode(content)
+        let jsonContent = try jsonEncoder.encode(content)
         try await grocyApi.putObjectWithID(object: object, id: id, content: jsonContent)
     }
 
@@ -1341,7 +1318,7 @@ class GrocyViewModel {
     }
 
     func executeChore(id: Int, content: ChoreExecuteModel) async throws -> ChoreLogEntry {
-        let jsonContent = try! jsonEncoder.encode(content)
+        let jsonContent = try jsonEncoder.encode(content)
         return try await grocyApi.choreExecute(id: id, content: jsonContent)
     }
 
@@ -1382,7 +1359,7 @@ class GrocyViewModel {
 
     // MARK: - Tasks
     func executeTask(taskID: Int, content: TaskExecuteModel) async throws {
-        let jsonContent = try! jsonEncoder.encode(content)
+        let jsonContent = try jsonEncoder.encode(content)
         try await grocyApi.taskComplete(taskID: taskID, content: jsonContent)
     }
 
@@ -1392,7 +1369,7 @@ class GrocyViewModel {
 
     // MARK: - Recipes
     func addNotFulfilledProductsToShoppinglist(recipeID: Int, content: RecipeAddToShLModel) async throws {
-        let jsonContent = try! jsonEncoder.encode(content)
+        let jsonContent = try jsonEncoder.encode(content)
         try await grocyApi.addNotFulfilledProductsToShoppinglist(id: recipeID, content: jsonContent)
     }
 

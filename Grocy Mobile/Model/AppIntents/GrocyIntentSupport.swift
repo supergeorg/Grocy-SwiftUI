@@ -102,6 +102,10 @@ extension GrocyViewModel {
             GrocyLogger.error("Stock action \(stockModePost.rawValue) from an intent failed. \(error)")
             throw GrocyIntentError.server(message: error.displayMessage)
         }
+        if stockModePost == .consume {
+            // Like every other consume (`consumeProduct`). A failure is logged there; the consume itself is booked.
+            _ = await addMissingProductsIfEnabled()
+        }
         await requestData(additionalObjects: [.stock, .volatileStock])
     }
 }

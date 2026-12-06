@@ -119,7 +119,7 @@ struct UserManagementIntegrationTests {
             let stored = try container.mainContext.fetch(FetchDescriptor<GrocyUser>()).first(where: { $0.id == id })
             #expect(stored?.pictureFileName == fileName)
 
-            let picture = try await grocyVM.getUserPicture(fileName: Data(fileName.utf8).base64EncodedString(), bestFitWidth: 8)
+            let picture = try await grocyVM.getPicture(.userPictures, fileName: Data(fileName.utf8).base64EncodedString(), bestFitWidth: 8)
             #expect(picture?.isEmpty == false)
 
             try await grocyVM.deleteUserPicture(fileName: fileName)

@@ -47,7 +47,8 @@ struct UserAvatarView: View {
         }
         do {
             // One size for all avatars (the view model caches a picture by its name), twice the largest for Retina screens.
-            let pictureData = try await grocyVM.getUserPicture(
+            let pictureData = try await grocyVM.getPicture(
+                .userPictures,
                 fileName: Data(pictureFileName.utf8).base64EncodedString(),
                 bestFitWidth: Int(Sizes.userPicture) * 2
             )

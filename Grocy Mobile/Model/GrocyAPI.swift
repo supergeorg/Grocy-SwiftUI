@@ -114,9 +114,7 @@ protocol GrocyAPI {
     func postStock<T: Codable>(id: Int, content: Data, stockModePost: StockProductPost) async throws -> T
     func copyProduct(id: Int) async throws -> SuccessfulCreationMessage
     func mergeProducts(keepID: Int, removeID: Int) async throws
-    func getBookingWithID(id: Int) async throws -> StockJournalEntry
     func undoBookingWithID(id: Int) async throws
-    func getPictureURL(groupName: String, fileName: String) async throws -> String?
     func externalBarcodeLookup(barcode: String) async throws -> ExternalBarcodeLookup?
     // MARK: - Shopping List
     func shoppingListAddItem(content: Data) async throws
@@ -197,7 +195,8 @@ public class GrocyApi: GrocyAPI {
     }
 
     func setHassData(hassURL: String, hassToken: String) {
-        self.hassAuthenticator = HomeAssistantAuthenticator(hassURL: hassURL, hassToken: hassToken)
+        // The same trust as the API: Ingress runs on the server's host.
+        self.hassAuthenticator = HomeAssistantAuthenticator(hassURL: hassURL, hassToken: hassToken, trustDelegate: trustDelegate ?? ServerTrustDelegate())
     }
 
     func clearHassData() {
@@ -221,14 +220,14 @@ public class GrocyApi: GrocyAPI {
         groupName: String? = nil,
         bestFitHeight: Int? = nil,
         bestFitWidth: Int? = nil,
-        servedAsPicture: Bool = true,
-        hassIngressToken: String? = nil
+        servedAsPicture: Bool = true
     ) async throws -> Data {
         // Grocy only serves images with this; other files (e.g. PDF manuals) must be fetched without it.
         var queries = servedAsPicture ? ["force_serve_as=picture"] : []
         if let bestFitHeight = bestFitHeight { queries.append("best_fit_height=\(bestFitHeight)") }
         if let bestFitWidth = bestFitWidth { queries.append("best_fit_width=\(bestFitWidth)") }
 
+        let hassIngressToken = try await currentHassIngressToken()
         let urlRequest = request(
             for: endPoint,
             method: .GET,
@@ -245,9 +244,8 @@ public class GrocyApi: GrocyAPI {
             } else if httpResponse.statusCode == 204 {
                 throw APIError.serverError(errorMessage: "No content found. Wrong image?")
             } else {
+                try Self.throwIfGatewayError(httpResponse)
                 do {
-                    print(httpResponse.statusCode)
-                    print(resultData)
                     let responseErrorDecoded = try JSONDecoder().decode(ErrorMessage.self, from: resultData)
                     throw APIError.errorString(description: responseErrorDecoded.errorMessage)
                 } catch let error as DecodingError {
@@ -264,9 +262,9 @@ public class GrocyApi: GrocyAPI {
         fileData: Data,
         id: String? = nil,
         fileName: String? = nil,
-        groupName: String? = nil,
-        hassIngressToken: String? = nil
+        groupName: String? = nil
     ) async throws {
+        let hassIngressToken = try await currentHassIngressToken()
         let urlRequest = request(
             for: endPoint,
             method: .PUT,
@@ -279,6 +277,7 @@ public class GrocyApi: GrocyAPI {
         let (resultData, resultCode) = try await session.upload(for: urlRequest, from: fileData)
         if let httpResponse = resultCode as? HTTPURLResponse {
             if httpResponse.statusCode != 204 {
+                try Self.throwIfGatewayError(httpResponse)
                 do {
                     let responseErrorDecoded = try JSONDecoder().decode(ErrorMessage.self, from: resultData)
                     throw APIError.errorString(description: responseErrorDecoded.errorMessage)
@@ -301,31 +300,18 @@ public class GrocyApi: GrocyAPI {
         content: Data? = nil,
         queries: [String]? = nil
     ) async throws {
-        if let hassAuthenticator = hassAuthenticator {
-            let hassToken = try await hassAuthenticator.validTokenAsync()
-            try await self.callAPIEmptyResponse(
-                endPoint,
-                method: method,
-                object: object,
-                id: id,
-                fileName: fileName,
-                groupName: groupName,
-                content: content,
-                queries: queries,
-                hassIngressToken: hassToken
-            )
-        } else {
-            try await self.callAPIEmptyResponse(
-                endPoint,
-                method: method,
-                object: object,
-                id: id,
-                fileName: fileName,
-                groupName: groupName,
-                content: content,
-                queries: queries
-            )
-        }
+        let hassIngressToken = try await currentHassIngressToken()
+        try await self.callAPIEmptyResponse(
+            endPoint,
+            method: method,
+            object: object,
+            id: id,
+            fileName: fileName,
+            groupName: groupName,
+            content: content,
+            queries: queries,
+            hassIngressToken: hassIngressToken
+        )
     }
 
     private func callAPIEmptyResponse(
@@ -374,12 +360,15 @@ public class GrocyApi: GrocyAPI {
         content: Data? = nil,
         queries: [String]? = nil
     ) async throws -> T {
-        if let hassAuthenticator = hassAuthenticator {
-            let hassToken = try await hassAuthenticator.validTokenAsync()
-            return try await self.callAPI(endPoint, method: method, object: object, id: id, content: content, queries: queries, hassIngressToken: hassToken)
-        } else {
-            return try await self.callAPI(endPoint, method: method, object: object, id: id, content: content, queries: queries)
-        }
+        let hassIngressToken = try await currentHassIngressToken()
+        return try await self.callAPI(endPoint, method: method, object: object, id: id, content: content, queries: queries, hassIngressToken: hassIngressToken)
+    }
+
+    /// The Home Assistant Ingress session, which every request through Ingress needs (also pictures and other files),
+    /// or `nil` for a server reached directly.
+    private func currentHassIngressToken() async throws -> String? {
+        guard let hassAuthenticator else { return nil }
+        return try await hassAuthenticator.validTokenAsync()
     }
 
     private func callAPI<T: Codable>(
@@ -559,18 +548,10 @@ extension GrocyApi {
         case stockShoppingListClear = "/stock/shoppinglist/clear"
         case stockShoppingListAddProduct = "/stock/shoppinglist/add-product"
         case stockShoppingListRemoveProduct = "/stock/shoppinglist/remove-product"
-        case stockBookingWithId = "/stock/bookings/{bookingId}"
         case stockBookingWithIdUndo = "/stock/bookings/{bookingId}/undo"
         case stockTransactionWithID = "/stock/transactions/{transactionId}"
         case stockTransactionWithIDUndo = "/stock/transactions/{transactionId}/undo"
         case stockBarcodeExternalLookup = "/stock/barcodes/external-lookup/{barcode}"
-        //        Stock by-barcode
-        case stockByBarcode = "​/stock​/products​/by-barcode​/{barcode}"
-        case stockByBarcodeAdd = "​/stock/products/by-barcode/{barcode}/add"
-        case stockByBarcodeConsume = "​/stock/products/by-barcode/{barcode}/consume"
-        case stockByBarcodeTransfer = "​/stock​/products​/by-barcode​/{barcode}/transfer"
-        case stockByBarcodeInventory = "​/stock​/products​/by-barcode​/{barcode}/inventory"
-        case stockByBarcodeOpen = "​/stock​/products​/by-barcode​/{barcode}/open"
         //        Recipes
         case recipeWithIDAddNotFulfilledShoppingList = "/recipes/{recipeId}/add-not-fulfilled-products-to-shoppinglist"
         case recipeWithIDFulfillment = "/recipes/{recipeId}/fulfillment"
@@ -776,22 +757,8 @@ extension GrocyApi {
         return try await callEmptyResponse(.stockProductMergeWithIDs, method: .POST, id: "\(keepID),\(removeID)")
     }
 
-    func getBookingWithID(id: Int) async throws -> StockJournalEntry {
-        return try await call(.stockBookingWithId, method: .GET)
-    }
-
     func undoBookingWithID(id: Int) async throws {
         return try await callEmptyResponse(.stockBookingWithIdUndo, method: .POST, id: String(id))
-    }
-
-    func getPictureURL(groupName: String, fileName: String) -> String? {
-        let filepath = request(for: .filesGroupFilename, method: .GET, fileName: fileName, groupName: groupName, queries: ["force_serve_as=picture"]).url?
-            .absoluteString
-        if groupName == "userfiles" || groupName == "userpictures" {
-            return filepath?.replacingOccurrences(of: "/api", with: "")
-        } else {
-            return filepath
-        }
     }
 
     func externalBarcodeLookup(barcode: String) async throws -> ExternalBarcodeLookup? {
