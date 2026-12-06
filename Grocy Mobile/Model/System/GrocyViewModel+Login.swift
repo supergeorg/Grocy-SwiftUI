@@ -66,7 +66,7 @@ extension GrocyViewModel {
         {
             // Only for the profile list: a picture that can't be loaded mustn't stop the login.
             do {
-                if let pictureData = try await getUserPicture(fileName: base64Encoded) {
+                if let pictureData = try await getPicture(.userPictures, fileName: base64Encoded) {
                     selectedServerProfile?.profilePicture = pictureData
                 }
             } catch {

@@ -123,9 +123,8 @@ class GrocyViewModel {
     var loadingObjectEntities: Set<ObjectEntities> = Set()
     var loadingAdditionalEntities: Set<AdditionalEntities> = Set()
 
-    var productPictures: [String: Data] = [:]
-    var userPictures: [String: Data] = [:]
-    var recipePictures: [String: Data] = [:]
+    /// Product, user and recipe pictures, keyed by `pictureCacheKey`.
+    var pictures: [String: Data] = [:]
 
     var jsonEncoder: JSONEncoder
 
@@ -789,9 +788,7 @@ class GrocyViewModel {
         self.failedToLoadAdditionalObjects.removeAll()
         self.failedToLoadErrors.removeAll()
 
-        self.productPictures.removeAll()
-        self.userPictures.removeAll()
-        self.recipePictures.removeAll()
+        self.pictures.removeAll()
 
         do {
             for modelType in Grocy_MobileApp.mainModelTypes {
@@ -1047,7 +1044,7 @@ class GrocyViewModel {
     /// Deletes a user picture by its file name (not yet encoded).
     func deleteUserPicture(fileName: String) async throws {
         try await grocyApi.deleteFile(fileName: Data(fileName.utf8).base64EncodedString(), groupName: PictureType.userPictures.rawValue)
-        userPictures[Data(fileName.utf8).base64EncodedString()] = nil
+        pictures[Self.pictureCacheKey(.userPictures, fileName: Data(fileName.utf8).base64EncodedString())] = nil
     }
 
     func getNewUserID() -> Int {
@@ -1174,46 +1171,20 @@ class GrocyViewModel {
         return try await grocyApi.undoBookingWithID(id: id)
     }
 
-    func getProductPicture(fileName: String, bestFitHeight: Int? = nil, bestFitWidth: Int? = nil) async throws -> Data? {
-        if self.productPictures.keys.contains(fileName) {
-            return self.productPictures[fileName]
+    /// A product, user or recipe picture by its encoded file name, cached until the cached data is deleted. All sizes share
+    /// one entry per picture, so the first size loaded is the one every caller gets.
+    func getPicture(_ type: PictureType, fileName: String, bestFitHeight: Int? = nil, bestFitWidth: Int? = nil) async throws -> Data? {
+        let key = Self.pictureCacheKey(type, fileName: fileName)
+        if let cached = pictures[key] {
+            return cached
         }
-        let productPictureData = try await grocyApi.getFile(
-            fileName: fileName,
-            groupName: "productpictures",
-            bestFitHeight: bestFitHeight,
-            bestFitWidth: bestFitWidth
-        )
-        self.productPictures[fileName] = productPictureData
-        return productPictureData
+        let pictureData = try await grocyApi.getFile(fileName: fileName, groupName: type.rawValue, bestFitHeight: bestFitHeight, bestFitWidth: bestFitWidth)
+        pictures[key] = pictureData
+        return pictureData
     }
 
-    func getUserPicture(fileName: String, bestFitHeight: Int? = nil, bestFitWidth: Int? = nil) async throws -> Data? {
-        if self.userPictures.keys.contains(fileName) {
-            return self.userPictures[fileName]
-        }
-        let userPictureData = try await grocyApi.getFile(
-            fileName: fileName,
-            groupName: "userpictures",
-            bestFitHeight: bestFitHeight,
-            bestFitWidth: bestFitWidth
-        )
-        self.userPictures[fileName] = userPictureData
-        return userPictureData
-    }
-
-    func getRecipePicture(fileName: String, bestFitHeight: Int? = nil, bestFitWidth: Int? = nil) async throws -> Data? {
-        if self.recipePictures.keys.contains(fileName) {
-            return self.recipePictures[fileName]
-        }
-        let recipePictureData = try await grocyApi.getFile(
-            fileName: fileName,
-            groupName: "recipepictures",
-            bestFitHeight: bestFitHeight,
-            bestFitWidth: bestFitWidth
-        )
-        self.recipePictures[fileName] = recipePictureData
-        return recipePictureData
+    private static func pictureCacheKey(_ type: PictureType, fileName: String) -> String {
+        "\(type.rawValue)/\(fileName)"
     }
 
     func uploadFileData(fileData: Data, groupName: String, fileName: String) async throws {
