@@ -48,6 +48,19 @@ struct SwiftDataSyncTests {
         #expect(original.name == "Freezer")
     }
 
+    @Test("Syncing one product's stock entries keeps the other products' entries")
+    func scopedSyncKeepsOtherObjects() throws {
+        try sync.syncPersistentCollection([
+            StockEntry(id: 1, productID: 1), StockEntry(id: 2, productID: 1), StockEntry(id: 3, productID: 2),
+        ])
+
+        let productIDs = [1]
+        try sync.syncPersistentCollection([StockEntry(id: 2, productID: 1)], scope: #Predicate<StockEntry> { productIDs.contains($0.productID) })
+
+        let stored = try context.fetch(FetchDescriptor<StockEntry>(sortBy: [SortDescriptor(\.id)]))
+        #expect(stored.map(\.id) == [2, 3])
+    }
+
     @Test("Objects missing from the server are deleted")
     func removedObjectIsDeleted() throws {
         try sync.syncPersistentCollection([MDLocation(id: 1, name: "Fridge"), MDLocation(id: 2, name: "Pantry")])

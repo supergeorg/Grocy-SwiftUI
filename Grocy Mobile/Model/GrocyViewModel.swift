@@ -1117,12 +1117,20 @@ class GrocyViewModel {
             case .locations:
                 let stockLocations: StockLocations = try await grocyApi.getStockProductInfo(stockModeGet: .locations, productID: productID, queries: queries)
                 self.stockProductLocations[productID] = stockLocations
-                try swiftDataSync.syncPersistentCollection(stockLocations)
+                // Only this product's locations: the others aren't in the answer, and syncing all would delete them.
+                try swiftDataSync.syncPersistentCollection(stockLocations, scope: #Predicate<StockLocation> { $0.productID == productID })
 
             case .entries:
                 let stockEntries: StockEntries = try await grocyApi.getStockProductInfo(stockModeGet: .entries, productID: productID, queries: queries)
                 self.stockProductEntries[productID] = stockEntries
-                try swiftDataSync.syncPersistentCollection(stockEntries)
+                // Only the entries of this product (and its sub-products, when asked for): syncing all stock entries would
+                // delete every other product's entries until the stock changes on the server.
+                let productIDs = try stockEntriesScope(
+                    productID: productID,
+                    includingSubProducts: queries?.contains("include_sub_products=true") ?? false,
+                    entries: stockEntries
+                )
+                try swiftDataSync.syncPersistentCollection(stockEntries, scope: #Predicate<StockEntry> { productIDs.contains($0.productID) })
 
             case .priceHistory:
                 _ = try await getProductPriceHistory(productID: productID)
@@ -1131,6 +1139,18 @@ class GrocyViewModel {
             GrocyLogger.error("Data request failed for \(stockModeGet). Message: \("\(error)")")
             self.failedToLoadErrors.append(error)
         }
+    }
+
+    /// The products whose stock entries an answer of `/stock/products/{productId}/entries` holds completely.
+    private func stockEntriesScope(productID: Int, includingSubProducts: Bool, entries: StockEntries) throws -> [Int] {
+        var productIDs: Set<Int> = [productID]
+        productIDs.formUnion(entries.map(\.productID))
+        if includingSubProducts {
+            let parentID: Int? = productID
+            let subProducts = try modelContext.fetch(FetchDescriptor<MDProduct>(predicate: #Predicate { $0.parentProductID == parentID }))
+            productIDs.formUnion(subProducts.map(\.id))
+        }
+        return Array(productIDs)
     }
 
     /// The product's purchase prices, newest first. Kept in memory only (`stockProductPriceHistories`), not in SwiftData.
