@@ -158,16 +158,10 @@ class GrocyViewModel {
         self.aiCategoryMatcher = nil
         self.jsonEncoder = JSONEncoder()
         self.jsonEncoder.dateEncodingStrategy = .custom({ (date, encoder) in
-            let dateFormatter = DateFormatter()
-            dateFormatter.locale = Locale(identifier: "en_US_POSIX")
-            if date.hasTimeComponent {
-                dateFormatter.dateFormat = "yyyy-MM-dd HH:mm:ss"
-            } else {
-                dateFormatter.dateFormat = "yyyy-MM-dd"
-            }
-            let dateString = dateFormatter.string(from: date)
+            // Grocy's local formats, with the cached POSIX formatters instead of a new formatter for every date.
+            let format = date.hasTimeComponent ? "yyyy-MM-dd HH:mm:ss" : "yyyy-MM-dd"
             var container = encoder.singleValueContainer()
-            try container.encode(dateString)
+            try container.encode(CachedFormatter.fixedFormatDateFormatter(format).string(from: date))
         })
         self.jsonEncoder.outputFormatting = .prettyPrinted
         startNetworkMonitor()
@@ -971,12 +965,12 @@ class GrocyViewModel {
 
     // MARK: - USER MANAGEMENT
     func postUser(user: GrocyUserPOST) async throws {
-        let jsonUser = try! jsonEncoder.encode(user)
+        let jsonUser = try jsonEncoder.encode(user)
         try await grocyApi.postUser(user: jsonUser)
     }
 
     func putUser(id: Int, user: GrocyUserPOST) async throws {
-        let jsonUser = try! jsonEncoder.encode(user)
+        let jsonUser = try jsonEncoder.encode(user)
         try await grocyApi.putUserWithID(id: id, user: jsonUser)
     }
 
@@ -1079,7 +1073,7 @@ class GrocyViewModel {
     }
 
     func putUserSettingsEntry<T: Codable>(settingKey: String, content: T) async throws {
-        let jsonContent = try! jsonEncoder.encode(content)
+        let jsonContent = try jsonEncoder.encode(content)
         try await grocyApi.putUserSettingKey(settingKey: settingKey, content: jsonContent)
     }
 
@@ -1162,7 +1156,7 @@ class GrocyViewModel {
     }
 
     func putStockProductEntry(id: Int, content: StockEntry) async throws -> StockJournal {
-        let jsonContent = try! jsonEncoder.encode(content)
+        let jsonContent = try jsonEncoder.encode(content)
         return try await grocyApi.putStockEntry(entryID: id, content: jsonContent)
     }
 
@@ -1171,7 +1165,7 @@ class GrocyViewModel {
     }
 
     func postStockObject<T: Codable>(id: Int, stockModePost: StockProductPost, content: T) async throws {
-        let jsonContent = try! jsonEncoder.encode(content)
+        let jsonContent = try jsonEncoder.encode(content)
         let stockJournalReturn: StockJournal = try await grocyApi.postStock(id: id, content: jsonContent, stockModePost: stockModePost)
         self.lastStockActions.append(contentsOf: stockJournalReturn)
     }
@@ -1240,7 +1234,7 @@ class GrocyViewModel {
 
     // MARK: - Shopping Lists
     func shoppingListAction(content: ShoppingListAction, actionType: ShoppingListActionType) async throws {
-        let jsonContent = try! jsonEncoder.encode(content)
+        let jsonContent = try jsonEncoder.encode(content)
         try await grocyApi.shoppingListAction(content: jsonContent, actionType: actionType)
     }
 
@@ -1263,7 +1257,7 @@ class GrocyViewModel {
 
     // MARK: - Master Data
     func postMDObject<T: Codable>(object: ObjectEntities, content: T) async throws -> SuccessfulCreationMessage {
-        let jsonContent = try! jsonEncoder.encode(content)
+        let jsonContent = try jsonEncoder.encode(content)
         return try await grocyApi.postObject(object: object, content: jsonContent)
     }
 
@@ -1272,7 +1266,7 @@ class GrocyViewModel {
     }
 
     func putMDObjectWithID<T: Codable>(object: ObjectEntities, id: Int, content: T) async throws {
-        let jsonContent = try! jsonEncoder.encode(content)
+        let jsonContent = try jsonEncoder.encode(content)
         try await grocyApi.putObjectWithID(object: object, id: id, content: jsonContent)
     }
 
@@ -1357,7 +1351,7 @@ class GrocyViewModel {
     }
 
     func executeChore(id: Int, content: ChoreExecuteModel) async throws -> ChoreLogEntry {
-        let jsonContent = try! jsonEncoder.encode(content)
+        let jsonContent = try jsonEncoder.encode(content)
         return try await grocyApi.choreExecute(id: id, content: jsonContent)
     }
 
@@ -1398,7 +1392,7 @@ class GrocyViewModel {
 
     // MARK: - Tasks
     func executeTask(taskID: Int, content: TaskExecuteModel) async throws {
-        let jsonContent = try! jsonEncoder.encode(content)
+        let jsonContent = try jsonEncoder.encode(content)
         try await grocyApi.taskComplete(taskID: taskID, content: jsonContent)
     }
 
@@ -1408,7 +1402,7 @@ class GrocyViewModel {
 
     // MARK: - Recipes
     func addNotFulfilledProductsToShoppinglist(recipeID: Int, content: RecipeAddToShLModel) async throws {
-        let jsonContent = try! jsonEncoder.encode(content)
+        let jsonContent = try jsonEncoder.encode(content)
         try await grocyApi.addNotFulfilledProductsToShoppinglist(id: recipeID, content: jsonContent)
     }
 

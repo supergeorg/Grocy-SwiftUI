@@ -116,7 +116,7 @@ class HomeAssistantWebSocket {
 
         // 2. Build auth request
         let authMessage = HomeAssistantSocketAuthRequest(type: "auth", accessToken: hassToken)
-        let jsonAuthMessage = try! JSONEncoder().encode(authMessage)
+        let jsonAuthMessage = try JSONEncoder().encode(authMessage)
         try await self.sendDataAsString(data: jsonAuthMessage)
 
         // 3. Get authentication return
