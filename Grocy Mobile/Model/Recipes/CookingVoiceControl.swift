@@ -66,6 +66,8 @@ final class CookingVoiceControl {
     @ObservationIgnored private var hasEchoCancellation = false
     @ObservationIgnored private var audioObservers: [any NSObjectProtocol] = []
     @ObservationIgnored private var isResumingAudio = false
+    /// Voice processing kept the engine from starting once; it isn't tried again on this device while the app runs.
+    @ObservationIgnored private var voiceProcessingFailed = false
     /// The last activation or deactivation of the audio session, which run off the main thread.
     @ObservationIgnored private var audioSessionChange: Task<Void, Never>?
 
@@ -171,13 +173,31 @@ final class CookingVoiceControl {
         let inputNode = audioEngine.inputNode
         // Echo cancellation, so the app doesn't hear its own speech and the cook can interrupt it. Only while the engine
         // is stopped, and before reading the formats (voice processing changes them).
-        if !inputNode.isVoiceProcessingEnabled {
+        if !inputNode.isVoiceProcessingEnabled, !voiceProcessingFailed {
             do {
                 try inputNode.setVoiceProcessingEnabled(true)
             } catch {
                 GrocyLogger.warning("Voice processing for the cooking voice control isn't available. \(error)")
             }
         }
+        do {
+            try connectAndStartEngine()
+        } catch where inputNode.isVoiceProcessingEnabled {
+            // Voice processing can keep the engine from starting, on the Mac for example with some audio devices
+            // (kAudioUnitErr_FailedInitialization, -10875). Then without echo cancellation: the voice control doesn't
+            // listen while it speaks.
+            GrocyLogger.warning("Starting the audio engine with voice processing failed, starting it without. \(error)")
+            voiceProcessingFailed = true
+            audioEngine.stop()
+            audioEngine.reset()
+            try inputNode.setVoiceProcessingEnabled(false)
+            try connectAndStartEngine()
+        }
+    }
+
+    /// Checks the microphone, connects the speech player and starts the engine.
+    private func connectAndStartEngine() throws {
+        let inputNode = audioEngine.inputNode
         hasEchoCancellation = inputNode.isVoiceProcessingEnabled
 
         let format = inputNode.outputFormat(forBus: 0)
