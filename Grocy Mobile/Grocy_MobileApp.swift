@@ -425,10 +425,13 @@ struct Grocy_MobileApp: App {
 
             // Mac apps show their log and their information in windows of their own, not in the settings.
             // The log is in the Window menu, the information replaces the app menu's standard "About" panel (AboutCommands).
+            // None of these windows come back after a restart: if macOS restores one of them, it opens only that window
+            // and the main window stays hidden until it's closed.
             Window("App log", id: AppWindow.appLog) {
                 withAppEnvironment(NavigationStack { LogView() })
             }
             .defaultSize(width: Sizes.macOSAuxiliaryWindowWidth, height: Sizes.macOSAuxiliaryWindowHeight)
+            .restorationBehavior(.disabled)
 
             Window("About this app", id: AppWindow.about) {
                 withAppEnvironment(NavigationStack { AboutView() })
@@ -436,6 +439,7 @@ struct Grocy_MobileApp: App {
             .defaultSize(width: Sizes.macOSAuxiliaryWindowWidth, height: Sizes.macOSAuxiliaryWindowHeight)
             .windowResizability(.contentMinSize)
             .commandsRemoved()
+            .restorationBehavior(.disabled)
 
             // Cooking runs next to the recipe and the stock, so it's a window of its own, one per recipe.
             // Only opened from a recipe, so not in the File menu.
@@ -445,6 +449,7 @@ struct Grocy_MobileApp: App {
             .defaultSize(width: Constants.macOSCookingWidth, height: Constants.macOSCookingHeight)
             .windowResizability(.contentMinSize)
             .commandsRemoved()
+            .restorationBehavior(.disabled)
 
             // The journals are looked up next to the overviews, so they're windows of their own too.
             // Only opened from an overview, product, chore or battery, so not in the File menu.
@@ -454,6 +459,7 @@ struct Grocy_MobileApp: App {
             .defaultSize(width: Sizes.macOSJournalWindowWidth, height: Sizes.macOSJournalWindowHeight)
             .windowResizability(.contentMinSize)
             .commandsRemoved()
+            .restorationBehavior(.disabled)
         #endif
     }
 
