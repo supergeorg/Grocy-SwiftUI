@@ -37,7 +37,8 @@ import SwiftUI
     }
 
     /// Reloads the data. Its arrows turn while it reloads (the symbol effect for an ongoing process, which the system
-    /// stops with Reduce Motion), and pressing it again meanwhile does nothing. It isn't disabled while it reloads, as the
+    /// stops with Reduce Motion), at double speed, as a turn at the default speed takes long for a short reload. When
+    /// the reload ends, the arrows finish the turn they're in and stop. Pressing it again meanwhile does nothing. It isn't disabled while it reloads, as the
     /// dimmed symbol would hide the animation.
     private struct MacReloadButton: View {
         let action: @Sendable () async -> Void
@@ -54,7 +55,7 @@ import SwiftUI
                 }
             } label: {
                 Label("Reload", systemImage: MySymbols.reload)
-                    .symbolEffect(.rotate.clockwise, isActive: isReloading)
+                    .symbolEffect(.rotate.clockwise, options: .speed(2), isActive: isReloading)
                     .macHelp("Reload")
             }
             .keyboardShortcut("r", modifiers: .command)
