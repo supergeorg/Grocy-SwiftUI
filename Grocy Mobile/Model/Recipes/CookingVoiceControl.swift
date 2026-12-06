@@ -141,6 +141,13 @@ final class CookingVoiceControl {
             try audioSession.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .duckOthers])
             try audioSession.setActive(true, options: .notifyOthersOnDeactivation)
         #endif
+        // The engine only has the microphone in its graph if `inputNode` is used before it starts; otherwise it has no
+        // input or output node and `prepare()` raises an Objective-C exception ("inputNode != nullptr || outputNode != nullptr").
+        let format = audioEngine.inputNode.outputFormat(forBus: 0)
+        guard format.sampleRate > 0, format.channelCount > 0 else {
+            // No microphone (a Mac without one, for example): installing a tap would raise an exception too.
+            throw CookingVoiceControlError.noMicrophone
+        }
         audioEngine.prepare()
         try audioEngine.start()
     }
@@ -356,6 +363,10 @@ final class CookingVoiceControl {
 }
 
 // MARK: - Supporting types
+
+private nonisolated enum CookingVoiceControlError: Error {
+    case noMicrophone
+}
 
 /// A recognition result, reduced to what the voice control needs, so it can be sent to the main actor.
 private nonisolated struct SpeechUpdate: Sendable {
