@@ -45,14 +45,20 @@ struct MDLocationIntegrationTests {
 
     @Test("Initial sync stores exactly the server's locations in SwiftData")
     func initialSyncMirrorsServer() async throws {
+        // Other suites run in parallel against the same server and can add or delete locations
+        // around the sync, so only locations that exist both before and after it must be stored.
+        let serverBefore: MDLocations = try await grocyVM.grocyApi.getObject(object: .locations)
         try await syncLocations()
-
-        let serverLocations: MDLocations = try await grocyVM.grocyApi.getObject(object: .locations)
+        let serverAfter: MDLocations = try await grocyVM.grocyApi.getObject(object: .locations)
         let stored = try storedLocations()
 
-        #expect(stored.map(\.id) == serverLocations.map(\.id).sorted())
+        let storedIDs = Set(stored.map(\.id))
+        let stableIDs = Set(serverBefore.map(\.id)).intersection(serverAfter.map(\.id))
+        let knownIDs = Set(serverBefore.map(\.id)).union(serverAfter.map(\.id))
+        #expect(stableIDs.isSubset(of: storedIDs), "Missing after sync: \(stableIDs.subtracting(storedIDs).sorted())")
+        #expect(storedIDs.isSubset(of: knownIDs), "Not on the server: \(storedIDs.subtracting(knownIDs).sorted())")
         #expect(grocyVM.mdLocations.map(\.id).sorted() == stored.map(\.id))
-        for serverLocation in serverLocations {
+        for serverLocation in serverBefore where stableIDs.contains(serverLocation.id) {
             let storedLocation = try #require(stored.first { $0.id == serverLocation.id })
             #expect(storedLocation == serverLocation, "Location \(serverLocation.id) differs after sync")
         }
@@ -91,7 +97,6 @@ struct MDLocationIntegrationTests {
     func updateLocation() async throws {
         try await withCleanup { cleanup in
             let original = try await createLocationOnServer(cleanup: cleanup)
-            let countBefore = try storedLocations().count
 
             let edited = MDLocation(
                 id: original.id,
@@ -109,7 +114,10 @@ struct MDLocationIntegrationTests {
             try await syncLocations()
             let stored = try #require(try storedLocation(id: edited.id))
             expectSameContent(stored, edited)
-            #expect(try storedLocations().count == countBefore, "Editing must not insert a second row")
+            // Compared by name, as other suites may add locations at the same time.
+            let names = try storedLocations().map(\.name)
+            #expect(names.filter { $0 == edited.name }.count == 1, "Editing must not insert a second row")
+            #expect(!names.contains(original.name), "The old version of the location is still stored")
         }
     }
 

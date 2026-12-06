@@ -35,28 +35,23 @@ struct RecipeImportConnectUnitsView: View {
         isSuccessful = nil
         errorMessage = nil
         var failedNames: [String] = []
-        do {
-            for connection in includedConnections {
-                guard let product = mdProducts.first(where: { $0.id == connection.productID }) else { continue }
-                let conversion = MDQuantityUnitConversion(
-                    fromQuID: connection.quID,
-                    toQuID: product.quIDStock,
-                    factor: connection.factor,
-                    productID: product.id
-                )
-                do {
-                    _ = try await grocyVM.postMDObject(object: .quantity_unit_conversions, content: conversion)
-                    GrocyLogger.info("Adding conversion for product \(product.name) was successful.")
-                    connections.removeAll { $0.id == connection.id }
-                } catch {
-                    GrocyLogger.error("Adding conversion for product \(product.name) failed. \(error)")
-                    failedNames.append(product.name)
-                    errorMessage = (error as? APIError)?.displayMessage ?? error.localizedDescription
-                }
+        for connection in includedConnections {
+            guard let product = mdProducts.first(where: { $0.id == connection.productID }) else { continue }
+            let conversion = MDQuantityUnitConversion(
+                fromQuID: connection.quID,
+                toQuID: product.quIDStock,
+                factor: connection.factor,
+                productID: product.id
+            )
+            do {
+                _ = try await grocyVM.postMDObject(object: .quantity_unit_conversions, content: conversion)
+                GrocyLogger.info("Adding conversion for product \(product.name) was successful.")
+                connections.removeAll { $0.id == connection.id }
+            } catch {
+                GrocyLogger.error("Adding conversion for product \(product.name) failed. \(error)")
+                failedNames.append(product.name)
+                errorMessage = (error as? APIError)?.displayMessage ?? error.localizedDescription
             }
-        } catch {
-            errorMessage = error.localizedDescription
-            failedNames.append(contentsOf: includedConnections.compactMap { connection in mdProducts.first(where: { $0.id == connection.productID })?.name })
         }
         await grocyVM.requestData(objects: [.quantity_unit_conversions])
         isSuccessful = failedNames.isEmpty
