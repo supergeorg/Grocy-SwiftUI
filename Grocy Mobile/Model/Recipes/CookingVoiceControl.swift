@@ -53,26 +53,31 @@ final class CookingVoiceControl {
     @ObservationIgnored private var session: CookingSession?
     @ObservationIgnored private var locale = Locale.current
     @ObservationIgnored private var recognizer: SFSpeechRecognizer?
-    @ObservationIgnored private let audioEngine = AVAudioEngine()
+    /// The audio engine and the speech player. Started off the main thread (`startEngine`).
+    @ObservationIgnored private let graph: AudioGraph
+    private var audioEngine: AVAudioEngine { graph.engine }
+    private var playback: SpeechPlayback { graph.playback }
     @ObservationIgnored private var recognitionTask: SFSpeechRecognitionTask?
     @ObservationIgnored private var bufferSink: SpeechBufferSink?
     @ObservationIgnored private var pendingCommand: Task<Void, Never>?
     @ObservationIgnored private var recognitionGeneration = 0
     @ObservationIgnored private var recentFailures: [Date] = []
     @ObservationIgnored private let synthesizer = AVSpeechSynthesizer()
-    @ObservationIgnored private var playback: SpeechPlayback?
     @ObservationIgnored private var speakingGeneration = 0
     /// Whether the microphone cancels the app's own speech, so it can listen while it speaks.
     @ObservationIgnored private var hasEchoCancellation = false
     @ObservationIgnored private var audioObservers: [any NSObjectProtocol] = []
     @ObservationIgnored private var isResumingAudio = false
+    /// The engine is starting in the background; it isn't used meanwhile.
+    @ObservationIgnored private var isStartingEngine = false
     /// Voice processing kept the engine from starting once; it isn't tried again on this device while the app runs.
     @ObservationIgnored private var voiceProcessingFailed = false
     /// The last activation or deactivation of the audio session, which run off the main thread.
     @ObservationIgnored private var audioSessionChange: Task<Void, Never>?
 
     init() {
-        playback = SpeechPlayback { [weak self] generation in
+        graph = AudioGraph(playback: SpeechPlayback())
+        playback.setOnFinish { [weak self] generation in
             Task { @MainActor in self?.didFinishSpeaking(generation: generation) }
         }
     }
@@ -134,10 +139,13 @@ final class CookingVoiceControl {
     func stop() {
         guard state != .off else { return }
         pendingCommand?.cancel()
-        stopRecognition()
-        stopSpeaking()
-        audioEngine.stop()
-        audioEngine.inputNode.removeTap(onBus: 0)
+        // While the engine starts in the background, it's left alone; `startAudio` stops it when it's done.
+        if !isStartingEngine {
+            stopRecognition()
+            stopSpeaking()
+            audioEngine.stop()
+            audioEngine.inputNode.removeTap(onBus: 0)
+        }
         for observer in audioObservers {
             NotificationCenter.default.removeObserver(observer)
         }
@@ -168,59 +176,26 @@ final class CookingVoiceControl {
             // Turned off meanwhile.
             guard isOn else { throw CancellationError() }
         #endif
-        // The engine only has the microphone in its graph if `inputNode` is used before it starts; otherwise it has no
-        // input or output node and `prepare()` raises an Objective-C exception ("inputNode != nullptr || outputNode != nullptr").
-        let inputNode = audioEngine.inputNode
-        // Echo cancellation, so the app doesn't hear its own speech and the cook can interrupt it. Only while the engine
-        // is stopped, and before reading the formats (voice processing changes them).
-        if !inputNode.isVoiceProcessingEnabled, !voiceProcessingFailed {
-            do {
-                try inputNode.setVoiceProcessingEnabled(true)
-            } catch {
-                GrocyLogger.warning("Voice processing for the cooking voice control isn't available. \(error)")
-            }
-        }
-        do {
-            try connectAndStartEngine()
-        } catch {
-            guard inputNode.isVoiceProcessingEnabled else { throw error }
-            // Voice processing can keep the engine from starting, on the Mac for example with some audio devices
-            // (kAudioUnitErr_FailedInitialization, -10875). Then without echo cancellation: the voice control doesn't
-            // listen while it speaks.
-            GrocyLogger.warning("Starting the audio engine with voice processing failed, starting it without. \(error)")
-            voiceProcessingFailed = true
+        // Starting the engine and switching voice processing wait for Core Audio, so off the main thread.
+        isStartingEngine = true
+        defer { isStartingEngine = false }
+        let result = try await Self.startEngine(graph, tryVoiceProcessing: !voiceProcessingFailed)
+        guard isOn else {
+            // Turned off while the engine started.
             audioEngine.stop()
-            audioEngine.reset()
-            try inputNode.setVoiceProcessingEnabled(false)
-            try connectAndStartEngine()
+            throw CancellationError()
+        }
+        for warning in result.warnings {
+            GrocyLogger.warning(warning)
+        }
+        hasEchoCancellation = result.hasEchoCancellation
+        if result.voiceProcessingFailed {
+            voiceProcessingFailed = true
         }
     }
 
-    /// Checks the microphone, connects the speech player and starts the engine.
-    private func connectAndStartEngine() throws {
-        let inputNode = audioEngine.inputNode
-        hasEchoCancellation = inputNode.isVoiceProcessingEnabled
-
-        let format = inputNode.outputFormat(forBus: 0)
-        guard format.sampleRate > 0, format.channelCount > 0 else {
-            // No microphone (a Mac without one, for example): installing a tap would raise an exception too.
-            throw CookingVoiceControlError.noMicrophone
-        }
-
-        // The speech is played through the engine, so the voice processing knows it and cancels its echo.
-        if let playback {
-            if playback.player.engine == nil {
-                audioEngine.attach(playback.player)
-            }
-            let outputRate = audioEngine.outputNode.outputFormat(forBus: 0).sampleRate
-            if let playbackFormat = AVAudioFormat(standardFormatWithSampleRate: outputRate > 0 ? outputRate : 48_000, channels: 1) {
-                playback.format = playbackFormat
-                audioEngine.connect(playback.player, to: audioEngine.mainMixerNode, format: playbackFormat)
-            }
-        }
-
-        audioEngine.prepare()
-        try audioEngine.start()
+    @concurrent private nonisolated static func startEngine(_ graph: AudioGraph, tryVoiceProcessing: Bool) async throws -> AudioGraph.StartResult {
+        try graph.start(tryVoiceProcessing: tryVoiceProcessing)
     }
 
     /// Siri, a call or other headphones stop the audio engine; it starts again once they're done.
@@ -371,7 +346,7 @@ final class CookingVoiceControl {
     // MARK: Speaking
 
     private func speak(_ resource: LocalizedStringResource) {
-        guard isOn, let playback else { return }
+        guard isOn else { return }
         stopSpeaking()
         var resource = resource
         resource.locale = locale
@@ -388,7 +363,7 @@ final class CookingVoiceControl {
     /// Stops the reading, if the app reads.
     private func stopSpeaking() {
         synthesizer.stopSpeaking(at: .immediate)
-        playback?.cancel()
+        playback.cancel()
         if state == .speaking {
             state = .listening
         }
@@ -510,6 +485,78 @@ private nonisolated final class SpeechBufferSink: @unchecked Sendable {
     }
 }
 
+/// The voice control's audio engine with the speech player. It's started in a background task, because starting the
+/// engine and switching voice processing wait for Core Audio and would block the main thread (a priority inversion).
+/// The voice control waits for the start and never uses the engine from two places at once.
+private nonisolated final class AudioGraph: @unchecked Sendable {
+    struct StartResult: Sendable {
+        var hasEchoCancellation: Bool
+        var voiceProcessingFailed = false
+        var warnings: [String] = []
+    }
+
+    let engine = AVAudioEngine()
+    let playback: SpeechPlayback
+
+    init(playback: SpeechPlayback) {
+        self.playback = playback
+    }
+
+    /// Starts the engine, with voice processing (echo cancellation) if it works.
+    func start(tryVoiceProcessing: Bool) throws -> StartResult {
+        var warnings: [String] = []
+        // The engine only has the microphone in its graph if `inputNode` is used before it starts; otherwise it has no
+        // input or output node and `prepare()` raises an Objective-C exception ("inputNode != nullptr || outputNode != nullptr").
+        let inputNode = engine.inputNode
+        // Echo cancellation, so the app doesn't hear its own speech and the cook can interrupt it. Only while the engine
+        // is stopped, and before reading the formats (voice processing changes them).
+        if tryVoiceProcessing, !inputNode.isVoiceProcessingEnabled {
+            do {
+                try inputNode.setVoiceProcessingEnabled(true)
+            } catch {
+                warnings.append("Voice processing for the cooking voice control isn't available. \(error)")
+            }
+        }
+        do {
+            try connectAndStart()
+            return StartResult(hasEchoCancellation: inputNode.isVoiceProcessingEnabled, warnings: warnings)
+        } catch {
+            guard inputNode.isVoiceProcessingEnabled else { throw error }
+            // Voice processing can keep the engine from starting, on the Mac for example with some audio devices
+            // (kAudioUnitErr_FailedInitialization, -10875). Then without echo cancellation: the voice control doesn't
+            // listen while it speaks.
+            warnings.append("Starting the audio engine with voice processing failed, starting it without. \(error)")
+            engine.stop()
+            engine.reset()
+            try inputNode.setVoiceProcessingEnabled(false)
+            try connectAndStart()
+            return StartResult(hasEchoCancellation: false, voiceProcessingFailed: true, warnings: warnings)
+        }
+    }
+
+    /// Checks the microphone, connects the speech player and starts the engine.
+    private func connectAndStart() throws {
+        let format = engine.inputNode.outputFormat(forBus: 0)
+        guard format.sampleRate > 0, format.channelCount > 0 else {
+            // No microphone (a Mac without one, for example): installing a tap would raise an exception too.
+            throw CookingVoiceControlError.noMicrophone
+        }
+
+        // The speech is played through the engine, so the voice processing knows it and cancels its echo.
+        if playback.player.engine == nil {
+            engine.attach(playback.player)
+        }
+        let outputRate = engine.outputNode.outputFormat(forBus: 0).sampleRate
+        if let playbackFormat = AVAudioFormat(standardFormatWithSampleRate: outputRate > 0 ? outputRate : 48_000, channels: 1) {
+            playback.format = playbackFormat
+            engine.connect(playback.player, to: engine.mainMixerNode, format: playbackFormat)
+        }
+
+        engine.prepare()
+        try engine.start()
+    }
+}
+
 /// Plays the synthesizer's speech through the voice control's audio engine (instead of the synthesizer's own output),
 /// so the microphone's voice processing knows the speech and cancels its echo.
 ///
@@ -520,7 +567,7 @@ private nonisolated final class SpeechPlayback: @unchecked Sendable {
     let player = AVAudioPlayerNode()
 
     private let lock = NSLock()
-    private let onFinish: @Sendable (Int) -> Void
+    private var onFinish: (@Sendable (Int) -> Void)?
     private var playbackFormat: AVAudioFormat?
     private var generation = 0
     private var pendingBuffers = 0
@@ -528,8 +575,9 @@ private nonisolated final class SpeechPlayback: @unchecked Sendable {
     /// Only used on the synthesizer's thread.
     private var converter: AVAudioConverter?
 
-    init(onFinish: @escaping @Sendable (Int) -> Void) {
-        self.onFinish = onFinish
+    /// Called (on any thread) with the generation of an utterance once all of it was played.
+    func setOnFinish(_ onFinish: @escaping @Sendable (Int) -> Void) {
+        lock.withLock { self.onFinish = onFinish }
     }
 
     /// The player's format. Set while the engine is stopped.
@@ -563,9 +611,9 @@ private nonisolated final class SpeechPlayback: @unchecked Sendable {
         }
         if buffer.frameLength == 0 {
             hasAllBuffers = true
-            let isFinished = pendingBuffers == 0
+            let finish = pendingBuffers == 0 ? onFinish : nil
             lock.unlock()
-            if isFinished { onFinish(bufferGeneration) }
+            finish?(bufferGeneration)
             return
         }
         pendingBuffers += 1
@@ -590,9 +638,9 @@ private nonisolated final class SpeechPlayback: @unchecked Sendable {
             return
         }
         pendingBuffers -= 1
-        let isFinished = pendingBuffers == 0 && hasAllBuffers
+        let finish = pendingBuffers == 0 && hasAllBuffers ? onFinish : nil
         lock.unlock()
-        if isFinished { onFinish(bufferGeneration) }
+        finish?(bufferGeneration)
     }
 
     /// Converts (and resamples) a buffer of the voice's format to the player's format.
