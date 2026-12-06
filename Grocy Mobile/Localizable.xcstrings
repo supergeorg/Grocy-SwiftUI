@@ -1,6 +1,16 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Create the unit first, so a new product can use it. Or select an existing product and choose another unit." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lege zuerst die Einheit an, damit ein neues Produkt sie verwenden kann. Oder wähle ein vorhandenes Produkt und eine andere Einheit."
+          }
+        }
+      }
+    },
     "List row fields" : {
       "localizations" : {
         "de" : {

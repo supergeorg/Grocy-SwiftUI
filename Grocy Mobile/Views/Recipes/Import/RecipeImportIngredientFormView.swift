@@ -72,6 +72,17 @@ struct RecipeImportIngredientFormView: View {
         !productCandidates.contains { $0.quality == .exact }
     }
 
+    /// The unit created for this ingredient before its product, which the new product starts with.
+    private var unitForNewProduct: Int? {
+        guard let createdQuantityUnitID, createdQuantityUnitID == ingredient.quID else { return nil }
+        return createdQuantityUnitID
+    }
+
+    /// The website's unit is missing and there's no product yet: the unit is created first, so the product can use it.
+    private var needsUnitBeforeProduct: Bool {
+        product == nil && websiteUnit != nil && ingredient.hasUnmatchedUnit
+    }
+
     /// Starts Apple Intelligence on the properties of the product to create, unless they're ready or being prepared.
     private func prepareProductSuggestions() {
         guard ProductPropertySuggester.isEnabled, showsCreateProduct, ingredient.productID == nil || ingredient.productMatch.needsCheck,
@@ -83,6 +94,7 @@ struct RecipeImportIngredientFormView: View {
         if let locationID = userSettings?.productPresetsLocationID, locationID != -1 { skipping.insert(.location) }
         if let productGroupID = userSettings?.productPresetsProductGroupID, productGroupID != -1 { skipping.insert(.productGroup) }
         if let quantityUnitID = userSettings?.productPresetsQuID, quantityUnitID != -1 { skipping.insert(.quantityUnit) }
+        if unitForNewProduct != nil { skipping.insert(.quantityUnit) }
         productSuggester.start(
             productName: ingredient.productName,
             locations: mdLocations,
@@ -176,14 +188,17 @@ struct RecipeImportIngredientFormView: View {
                     }
                 }
 
+                // A missing unit is created before the product, so the product form can start with it
+                if product == nil, websiteUnit != nil {
+                    detectedUnitSection
+                }
+
                 if showsSuggestions {
                     suggestionsSection
                 }
 
                 if product != nil {
                     amountSection
-                } else if websiteUnit != nil {
-                    detectedUnitSection
                 }
 
                 if product != nil {
@@ -231,6 +246,7 @@ struct RecipeImportIngredientFormView: View {
                 MDProductFormView(
                     userSettings: userSettingsList.first,
                     productName: ingredient.productName,
+                    quantityUnitID: unitForNewProduct,
                     createdProductID: $createdProductID,
                     suggester: productSuggester
                 )
@@ -363,12 +379,29 @@ struct RecipeImportIngredientFormView: View {
                     Image(systemName: MySymbols.warning)
                         .foregroundStyle(Color(.GrocyColors.grocyYellow))
                 }
+                createQuantityUnitButton(websiteUnit: websiteUnit)
             }
         } header: {
             Text("Amount")
         } footer: {
-            Text("Found on the website. It can be changed once a product is selected.")
+            if needsUnitBeforeProduct {
+                Text("Create the unit first, so a new product can use it. Or select an existing product and choose another unit.")
+            } else {
+                Text("Found on the website. It can be changed once a product is selected.")
+            }
         }
+    }
+
+    private func createQuantityUnitButton(websiteUnit: String) -> some View {
+        Button(
+            action: {
+                createdQuantityUnitID = nil
+                showCreateQuantityUnit = true
+            },
+            label: {
+                Label("Create quantity unit “\(ingredient.newUnitName.isEmpty ? websiteUnit : ingredient.newUnitName)”", systemImage: MySymbols.new)
+            }
+        )
     }
 
     private var amountSection: some View {
@@ -399,15 +432,7 @@ struct RecipeImportIngredientFormView: View {
             )
 
             if let websiteUnit, ingredient.hasUnmatchedUnit {
-                Button(
-                    action: {
-                        createdQuantityUnitID = nil
-                        showCreateQuantityUnit = true
-                    },
-                    label: {
-                        Label("Create quantity unit “\(ingredient.newUnitName.isEmpty ? websiteUnit : ingredient.newUnitName)”", systemImage: MySymbols.new)
-                    }
-                )
+                createQuantityUnitButton(websiteUnit: websiteUnit)
             } else if let unitToConnect, let product {
                 Button(
                     action: {
