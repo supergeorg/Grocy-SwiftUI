@@ -197,7 +197,8 @@ public class GrocyApi: GrocyAPI {
     }
 
     func setHassData(hassURL: String, hassToken: String) {
-        self.hassAuthenticator = HomeAssistantAuthenticator(hassURL: hassURL, hassToken: hassToken)
+        // The same trust as the API: Ingress runs on the server's host.
+        self.hassAuthenticator = HomeAssistantAuthenticator(hassURL: hassURL, hassToken: hassToken, trustDelegate: trustDelegate ?? ServerTrustDelegate())
     }
 
     func clearHassData() {
