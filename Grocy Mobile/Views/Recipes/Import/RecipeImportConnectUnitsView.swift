@@ -36,12 +36,9 @@ struct RecipeImportConnectUnitsView: View {
         errorMessage = nil
         var failedNames: [String] = []
         do {
-            // The IDs are counted up here, as the conversions are only loaded again after all are saved
-            var nextID = try grocyVM.findNextID(.quantity_unit_conversions)
             for connection in includedConnections {
                 guard let product = mdProducts.first(where: { $0.id == connection.productID }) else { continue }
                 let conversion = MDQuantityUnitConversion(
-                    id: nextID,
                     fromQuID: connection.quID,
                     toQuID: product.quIDStock,
                     factor: connection.factor,
@@ -51,7 +48,6 @@ struct RecipeImportConnectUnitsView: View {
                     _ = try await grocyVM.postMDObject(object: .quantity_unit_conversions, content: conversion)
                     GrocyLogger.info("Adding conversion for product \(product.name) was successful.")
                     connections.removeAll { $0.id == connection.id }
-                    nextID += 1
                 } catch {
                     GrocyLogger.error("Adding conversion for product \(product.name) failed. \(error)")
                     failedNames.append(product.name)

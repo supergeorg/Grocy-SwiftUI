@@ -37,7 +37,7 @@ extension UserManagementIntegrationTests {
 
     private func createField(entity: String, type: UserFieldType, cleanup: Cleanup) async throws -> MDUserField {
         let field = MDUserField(
-            id: try grocyVM.findNextID(.userfields),
+            id: -1,
             name: uniqueValueName("field"),
             entity: entity,
             caption: "Field",
@@ -67,8 +67,8 @@ extension UserManagementIntegrationTests {
             #expect(checklist.options == ["Red", "Green", "Blue"])
             #expect(grocyVM.userfields(for: "locations").contains(where: { $0.id == text.id }))
 
-            let location = MDLocation(id: try grocyVM.findNextID(.locations), name: uniqueValueName("Location "))
-            _ = try await grocyVM.postMDObject(object: .locations, content: location)
+            let location = MDLocation(name: uniqueValueName("Location "))
+            location.id = try await grocyVM.postMDObject(object: .locations, content: location).createdObjectID
             cleanup.objects.insert((.locations, location.id), at: 0)
 
             try await grocyVM.putUserfieldValues(entity: "locations", objectID: location.id, values: [text.name: "Hello", checklist.name: "Red,Blue"])
@@ -83,7 +83,7 @@ extension UserManagementIntegrationTests {
     @Test("A record of a user entity is created with its values and deleted")
     func userObject() async throws {
         try await withCleanup { cleanup in
-            let entity = MDUserEntity(id: try grocyVM.findNextID(.userentities), name: uniqueValueName("entity"), caption: "Entity")
+            let entity = MDUserEntity(name: uniqueValueName("entity"), caption: "Entity")
             let entityID = try await grocyVM.postMDObject(object: .userentities, content: entity).createdObjectID
             cleanup.objects.append((.userentities, entityID))
             let field = try await createField(entity: entity.userfieldEntity, type: .textSingleLine, cleanup: cleanup)

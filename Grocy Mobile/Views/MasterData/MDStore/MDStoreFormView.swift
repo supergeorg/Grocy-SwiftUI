@@ -44,20 +44,12 @@ struct MDStoreFormView: View {
     }
 
     private func saveStore() async {
-        if store.id == -1 {
-            do {
-                store.id = try grocyVM.findNextID(.shopping_locations)
-            } catch {
-                GrocyLogger.error("Failed to get next ID: \(error)")
-                return
-            }
-        }
         isProcessing = true
         isSuccessful = nil
         do {
             try store.modelContext?.save()
             if existingStore == nil {
-                _ = try await grocyVM.postMDObject(object: .shopping_locations, content: store)
+                store.id = try await grocyVM.postMDObject(object: .shopping_locations, content: store).createdObjectID
             } else {
                 try await grocyVM.putMDObjectWithID(object: .shopping_locations, id: store.id, content: store)
             }

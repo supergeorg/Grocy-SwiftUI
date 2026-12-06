@@ -77,7 +77,7 @@ Grocy REST API ──► GrocyApi (URLSession, async/await)
    and calls it from `.task {}` and `.refreshable {}`.
    - `ObjectEntities` are the generic `/objects/{entity}` endpoints.
    - `AdditionalEntities` are the special endpoints: stock, volatile stock, system info and config, users, user settings, recipe fulfillments, chores.
-4. **Writes go through the view model.** Use `postMDObject`, `putMDObjectWithID`, `deleteMDObject`, `postStockObject`, `shoppingListAction`, `executeChore`, and similar methods, then call `requestData` to resync. New object IDs come from `grocyVM.findNextID(_:)`.
+4. **Writes go through the view model.** Use `postMDObject`, `putMDObjectWithID`, `deleteMDObject`, `postStockObject`, `shoppingListAction`, `executeChore`, and similar methods, then call `requestData` to resync. The server picks a new object's ID: `postMDObject` leaves out the `id` and returns it as `createdObjectID`, which the form sets on its object when it needs it afterwards (userfields, barcodes, pictures).
 5. **Errors:** failed loads are tracked in `grocyVM.failedToLoadObjects` and `failedToLoadAdditionalObjects`. Views show `ServerProblemView()` when one of their `dataToUpdate` entities failed.
 6. **Server reachability:** `grocyVM.connectionProblem` (`ConnectionProblem`, `Model/System/`) says why the server can't be used: offline, not reachable (also a proxy's 502–504) or an error answer. `requestData` reports each `db-changed-time` result (no checks in advance), and an `NWPathMonitor` reports the device's network. While there's a problem, `checkServerConnection()` runs every 30 seconds, when the network comes back and when the app becomes active, and then reloads what failed and what the views asked for meanwhile. `ServerStatusView` shows it unobtrusively, never as an alert: in the tab view's bottom accessory (`serverStatusAccessory`) or at the bottom of the sidebar (`serverStatusBar`, on iPhone with the sidebar navigation also on the pushed screens). Tapping it tries again.
 
@@ -129,7 +129,7 @@ Grocy REST API ──► GrocyApi (URLSession, async/await)
 - Name master-data types `MD<Thing>` (`MDLocation`, `MDProduct`, …) and declare a plural typealias: `typealias MDLocations = [MDLocation]`.
 - Write explicit `CodingKeys` that map snake_case API keys. A property that collides with Swift or `CustomStringConvertible` gets a prefix, for example `mdLocationDescription = "description"`.
 - Write a custom `init(from:)` wrapped in `do { … } catch { throw APIError.decodingError(error: error) }`. Grocy returns numbers and bools inconsistently (`1`, `"1"`, `true`), so **always** use the flexible helpers in `Helper/Decoder.swift`: `decodeFlexibleInt`, `decodeFlexibleBool`, `decodeFlexibleDouble`, and their `IfPresent` variants. Dates are parsed with `getDateFromString`.
-- Provide `encode(to:)` and a memberwise `init` with defaults. New objects use `id: Int = -1`, which the form replaces with `findNextID`.
+- Provide `encode(to:)` and a memberwise `init` with defaults. New objects use `id: Int = -1` until the server answers with their ID.
 - Implement `static func ==` comparing all relevant fields. `SwiftDataSynchronizer` relies on it to detect changes.
 - Request bodies that differ from the entity get their own small `Codable` structs, for example `ProductBuyModel`, `ChoreExecuteModel`, and `GrocyUserPOST`.
 
@@ -234,7 +234,7 @@ Adding a suite for another entity (use `MDLocationIntegrationTests.swift` as the
 1. Create `Grocy MobileTests/Integration/<Thing>IntegrationTests.swift`, a `@MainActor struct` with
    `@Suite("…", .tags(.integration), .serialized, .enabled(if: GrocyTestServer.isConfigured, GrocyTestServer.notConfiguredComment))`
    and an `init() async throws` that calls `GrocyTestServer.makeLoggedInViewModel()`.
-2. Test the way the views do it: write through `grocyVM` (`findNextID`, `postMDObject`, `putMDObjectWithID`, `deleteMDObject`, …), resync with `requestData(objects:)`, then assert on the server (`grocyVM.grocyApi.getObject…`) **and** on SwiftData (`container.mainContext.fetch`).
+2. Test the way the views do it: write through `grocyVM` (`postMDObject` and its `createdObjectID`, `putMDObjectWithID`, `deleteMDObject`, …), resync with `requestData(objects:)`, then assert on the server (`grocyVM.grocyApi.getObject…`) **and** on SwiftData (`container.mainContext.fetch`).
 3. Before syncing after a write, clear the entity's cached timestamp (`grocyVM.timeStampsObjects[.<entity>] = nil`; see `syncLocations(forceReload:)`). Grocy's `db-changed-time` has one-second resolution, so writes in the same second as the last sync are otherwise skipped. This is a known app bug, pinned by `writeInSameSecondAsLastSyncIsPickedUp` with `withKnownIssue`. When it's fixed, that test fails; remove the `withKnownIssue` and the forced reset then.
 4. Make tests independent of each other and of the server's contents: use unique names (`UUID`), create your own fixtures, and delete them with the `withCleanup` pattern (it also runs when a test fails). Create the entities a test depends on (e.g. a location and quantity unit before a product) inside that test.
 5. Check the server's supported version still matches `GrocyAPP.supportedVersions` when updating the Grocy clone.
@@ -249,7 +249,7 @@ UI tests against the same server live in `Grocy MobileUITests/` (XCTest + XCUIAu
 
 1. Create the `@Model` in `Model/<Area>/`, following the model conventions above (flexible decoding, `CodingKeys`, `==`, typealias).
 2. Add a case to `ObjectEntities` (or `AdditionalEntities`) in `GrocyAPI.swift`.
-3. Add a property to `GrocyViewModel` and a `case` in `requestDataWithTimeStamp` that fetches and calls `swiftDataSync.syncPersistentCollection(...)`. Add it to `findNextID` and `deleteAllCachedData` if applicable.
+3. Add a property to `GrocyViewModel` and a `case` in `requestDataWithTimeStamp` that fetches and calls `swiftDataSync.syncPersistentCollection(...)`. Add it to `deleteAllCachedData` if applicable.
 4. Register the type in the main `Schema` in `Grocy_MobileApp.init` and in `PreviewContainer.modelTypes`, then add a fixture.
 5. Add the views (`…sView`, `…RowView`, `…FormView`), a `NavigationItem` case if it's a top-level destination, and routes in `Navigation`, the sidebar, and the tab navigation.
 6. Add symbols to `MySymbols`, and check that new strings appear in `Localizable.xcstrings`.

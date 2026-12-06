@@ -71,19 +71,11 @@ struct MealPlanSectionFormView: View {
     }
 
     private func saveSection() async {
-        if section.id == -1 {
-            do {
-                section.id = try grocyVM.findNextID(.meal_plan_sections)
-            } catch {
-                GrocyLogger.error("Failed to get next ID: \(error)")
-                return
-            }
-        }
         isProcessing = true
         isSuccessful = nil
         do {
             if existingMealPlanSection == nil {
-                _ = try await grocyVM.postMDObject(object: .meal_plan_sections, content: section)
+                section.id = try await grocyVM.postMDObject(object: .meal_plan_sections, content: section).createdObjectID
             } else {
                 try await grocyVM.putMDObjectWithID(object: .meal_plan_sections, id: section.id, content: section)
             }

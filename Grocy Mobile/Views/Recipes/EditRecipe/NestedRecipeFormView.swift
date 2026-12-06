@@ -47,19 +47,11 @@ struct NestedRecipeFormView: View {
     }
 
     private func saveRecipeNesting() async {
-        if recipeNesting.id == -1 {
-            do {
-                recipeNesting.id = try grocyVM.findNextID(.recipes_nestings)
-            } catch {
-                GrocyLogger.error("Failed to get next ID: \(error)")
-                return
-            }
-        }
         isProcessing = true
         isSuccessful = nil
         do {
             if existingRecipeNesting == nil {
-                _ = try await grocyVM.postMDObject(object: .recipes_nestings, content: recipeNesting)
+                recipeNesting.id = try await grocyVM.postMDObject(object: .recipes_nestings, content: recipeNesting).createdObjectID
             } else {
                 try await grocyVM.putMDObjectWithID(object: .recipes_nestings, id: recipeNesting.id, content: recipeNesting)
             }

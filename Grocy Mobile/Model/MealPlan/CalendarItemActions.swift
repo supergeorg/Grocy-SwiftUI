@@ -157,17 +157,10 @@ final class CalendarItemActions {
     func copyDay(_ sourceDay: Date, to targetDay: Date, entries: MealPlanEntries, grocyVM: GrocyViewModel) async -> Bool {
         let dayName = MealPlanNames.dayName(for: sourceDay)
         let sourceEntries = entries.filter { MealPlanNames.dayName(for: $0.day) == dayName }
-        var usedIDs = Set(entries.map(\.id))
         do {
-            // Reloaded first, so new IDs don't collide with entries added elsewhere.
-            await grocyVM.requestData(objects: [.meal_plan])
-            usedIDs.formUnion(grocyVM.mealPlan.map(\.id))
             for sourceEntry in sourceEntries {
-                var nextID = 1
-                while usedIDs.contains(nextID) { nextID += 1 }
-                usedIDs.insert(nextID)
+                // A copy gets its own ID from the server.
                 let copy = MealPlanEntry(copying: sourceEntry)
-                copy.id = nextID
                 copy.day = targetDay
                 copy.done = false
                 _ = try await grocyVM.postMDObject(object: .meal_plan, content: copy)

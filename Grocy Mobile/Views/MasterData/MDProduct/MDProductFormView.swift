@@ -137,30 +137,18 @@ struct MDProductFormView: View {
 
     private func saveProduct() async {
         useFirstLocationWithoutLocationTracking()
-        if product.id == -1 {
-            do {
-                product.id = try grocyVM.findNextID(.products)
-            } catch {
-                GrocyLogger.error("Failed to get next ID: \(error)")
-                return
-            }
-        }
         isProcessing = true
         isSuccessful = nil
         do {
             try product.modelContext?.save()
             if existingProduct == nil {
-                _ = try await grocyVM.postMDObject(object: .products, content: product)
+                product.id = try await grocyVM.postMDObject(object: .products, content: product).createdObjectID
                 try await grocyVM.saveUserfields(entity: ObjectEntities.products.rawValue, objectID: product.id, changes: userfieldChanges)
                 await grocyVM.requestData(objects: [.products])
                 createdProductID = product.id
                 if createBarcode == true && !queuedBarcode.isEmpty {
                     do {
-                        let newBarcode = MDProductBarcode(
-                            id: try grocyVM.findNextID(.product_barcodes),
-                            productID: product.id,
-                            barcode: queuedBarcode
-                        )
+                        let newBarcode = MDProductBarcode(productID: product.id, barcode: queuedBarcode)
                         let _ = try await grocyVM.postMDObject(object: .product_barcodes, content: newBarcode)
                         GrocyLogger.info("Barcode add successful.")
                         await grocyVM.requestData(objects: [.product_barcodes])

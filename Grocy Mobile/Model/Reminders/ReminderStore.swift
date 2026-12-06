@@ -469,7 +469,6 @@ final class ReminderStore {
             }
             for reminder in changes.newItems {
                 let task = GrocyTask(
-                    id: try grocyVM.findNextID(.tasks),
                     name: reminder.title,
                     taskDescription: reminder.notes ?? "",
                     dueDate: reminder.dueDate.flatMap { DateComponents(year: $0.year, month: $0.month, day: $0.day) }.flatMap {

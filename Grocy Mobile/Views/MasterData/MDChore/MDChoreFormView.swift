@@ -103,20 +103,12 @@ struct MDChoreFormView: View {
     }
 
     private func saveChore() async {
-        if chore.id == -1 {
-            do {
-                chore.id = try grocyVM.findNextID(.chores)
-            } catch {
-                GrocyLogger.error("Failed to get next ID: \(error)")
-                return
-            }
-        }
         isProcessing = true
         isSuccessful = nil
         do {
             try chore.modelContext?.save()
             if existingChore == nil {
-                _ = try await grocyVM.postMDObject(object: .chores, content: chore)
+                chore.id = try await grocyVM.postMDObject(object: .chores, content: chore).createdObjectID
             } else {
                 try await grocyVM.putMDObjectWithID(object: .chores, id: chore.id, content: chore)
             }

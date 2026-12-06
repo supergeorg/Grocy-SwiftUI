@@ -70,12 +70,11 @@ struct ProductPictureIntegrationTests {
     func uploadReplaceDelete() async throws {
         let suffix = UUID().uuidString.prefix(8)
         await grocyVM.requestData(objects: [.locations, .quantity_units, .products])
-        let location = MDLocation(id: try grocyVM.findNextID(.locations), name: "Picture location \(suffix)")
-        _ = try await grocyVM.postMDObject(object: .locations, content: location)
-        let unit = MDQuantityUnit(id: try grocyVM.findNextID(.quantity_units), name: "Picture unit \(suffix)")
-        _ = try await grocyVM.postMDObject(object: .quantity_units, content: unit)
+        let location = MDLocation(name: "Picture location \(suffix)")
+        location.id = try await grocyVM.postMDObject(object: .locations, content: location).createdObjectID
+        let unit = MDQuantityUnit(name: "Picture unit \(suffix)")
+        unit.id = try await grocyVM.postMDObject(object: .quantity_units, content: unit).createdObjectID
         let product = MDProduct(
-            id: try grocyVM.findNextID(.products),
             name: "Picture product \(suffix)",
             locationID: location.id,
             quIDPurchase: unit.id,
@@ -83,7 +82,7 @@ struct ProductPictureIntegrationTests {
             quIDConsume: unit.id,
             quIDPrice: unit.id
         )
-        _ = try await grocyVM.postMDObject(object: .products, content: product)
+        product.id = try await grocyVM.postMDObject(object: .products, content: product).createdObjectID
         do {
             try await checkPicture(of: product)
         } catch {

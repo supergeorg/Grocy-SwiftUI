@@ -65,16 +65,17 @@ struct MDLocationIntegrationTests {
         try await withCleanup { cleanup in
             try await syncLocations()
             let location = MDLocation(
-                id: try grocyVM.findNextID(.locations),
                 name: uniqueName(),
                 active: true,
                 mdLocationDescription: "Created by MDLocationIntegrationTests",
                 isFreezer: true
             )
 
+            // The server gives the location its ID: the app doesn't send one.
             let response = try await grocyVM.postMDObject(object: .locations, content: location)
             cleanup.locationIDs.append(response.createdObjectID)
-            #expect(response.createdObjectID == location.id)
+            #expect(response.createdObjectID > 0)
+            location.id = response.createdObjectID
 
             let serverLocation: MDLocation = try await grocyVM.grocyApi.getObjectWithID(object: .locations, id: location.id)
             expectSameContent(serverLocation, location)
@@ -131,7 +132,7 @@ struct MDLocationIntegrationTests {
     func duplicateNameIsRejected() async throws {
         try await withCleanup { cleanup in
             let existing = try await createLocationOnServer(cleanup: cleanup)
-            let duplicate = MDLocation(id: try grocyVM.findNextID(.locations), name: existing.name)
+            let duplicate = MDLocation(name: existing.name)
 
             await #expect(throws: APIError.self) {
                 let response = try await grocyVM.postMDObject(object: .locations, content: duplicate)
@@ -210,7 +211,6 @@ struct MDLocationIntegrationTests {
     private func createLocationOnServer(cleanup: Cleanup) async throws -> MDLocation {
         try await syncLocations()
         let location = MDLocation(
-            id: try grocyVM.findNextID(.locations),
             name: uniqueName(),
             mdLocationDescription: "Fixture",
             isFreezer: false

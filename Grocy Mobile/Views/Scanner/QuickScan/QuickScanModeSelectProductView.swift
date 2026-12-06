@@ -49,12 +49,8 @@ struct QuickScanModeSelectProductView: View {
             errorMessage = nil
             defer { isProcessing = false }
             do {
-                let newBarcode = MDProductBarcode(
-                    id: try grocyVM.findNextID(.product_barcodes),
-                    productID: productID,
-                    barcode: barcode
-                )
-                _ = try await grocyVM.postMDObject(object: .product_barcodes, content: newBarcode)
+                let newBarcode = MDProductBarcode(productID: productID, barcode: barcode)
+                newBarcode.id = try await grocyVM.postMDObject(object: .product_barcodes, content: newBarcode).createdObjectID
                 GrocyLogger.info("Add barcode successful.")
                 await grocyVM.requestData(objects: [.product_barcodes])
                 newRecognizedBarcode = newBarcode
