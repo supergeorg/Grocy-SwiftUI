@@ -208,6 +208,7 @@ struct StockJournalSummaryView: View {
                 ToolbarItem(placement: .listOptions) {
                     TableLayoutPicker(layout: $layout)
                 }
+                MacReloadToolbarItems(isShown: layout == .table, separated: false) { await updateData() }
             #endif
         }
         .searchable(text: $searchString, prompt: "Search")

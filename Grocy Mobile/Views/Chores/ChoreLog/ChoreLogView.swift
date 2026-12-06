@@ -341,6 +341,9 @@ struct ChoreLogView: View {
                 ToolbarSpacer(.flexible, placement: .bottomBar)
                 DefaultToolbarItem(kind: .search, placement: .bottomBar)
             #endif
+            #if os(macOS)
+                MacReloadToolbarItems(isShown: layout == .table, separated: false) { await updateData() }
+            #endif
         }
         .searchable(
             text: $searchString,

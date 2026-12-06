@@ -806,6 +806,9 @@ struct StockView: View {
                 #if os(iOS)
                     .matchedTransitionSource(id: StockInteractionZoom.journalSourceID, in: stockInteractionTransition)
                 #endif
+                #if os(macOS)
+                    MacReloadToolbarItems(isShown: stockLayout == .table) { await updateData() }
+                #endif
                 #if os(iOS)
                     // In the journal's place, so it keeps the journal and the actions apart.
                     ToolbarSpacer(.fixed, placement: .primaryAction)
@@ -832,7 +835,7 @@ struct StockView: View {
                         }
                     }
                 #else
-                    ToolbarItemGroup {
+                    ToolbarItemGroup(placement: .primaryAction) {
                         ForEach(stockActions, id: \.self) { interaction in
                             stockActionButton(interaction)
                         }

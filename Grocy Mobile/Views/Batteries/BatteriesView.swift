@@ -373,6 +373,9 @@ struct BatteriesView: View {
                         .macHelp("Batteries journal")
                 }
             }
+            #if os(macOS)
+                MacReloadToolbarItems(isShown: layout == .table, separated: false) { await updateData() }
+            #endif
         }
         .sheet(isPresented: $showAddBattery, onDismiss: { Task { await updateData() } }) {
             NavigationStack {

@@ -482,6 +482,9 @@ struct TasksView: View {
             }
         )
         .toolbar {
+            #if os(macOS)
+                MacReloadToolbarItems(isShown: layout == .table) { await updateData() }
+            #endif
             ToolbarItem(
                 placement: .primaryAction,
                 content: {

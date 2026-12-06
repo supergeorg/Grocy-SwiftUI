@@ -201,6 +201,9 @@ struct UserObjectsView: View {
                     TableLayoutPicker(layout: $layout)
                 }
             #endif
+            #if os(macOS)
+                MacReloadToolbarItems(isShown: layout == .table) { await updateData() }
+            #endif
             ToolbarItem(placement: .primaryAction) {
                 NavigationLink {
                     MDUserEntityFormView(isNewUserEntity: false, userEntity: userEntity)

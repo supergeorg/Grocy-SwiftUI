@@ -445,6 +445,9 @@ struct ChoresView: View {
                     }
                 )
             }
+            #if os(macOS)
+                MacReloadToolbarItems(isShown: layout == .table, separated: false) { await updateData() }
+            #endif
         }
         .sheet(isPresented: $showAddChore, onDismiss: { Task { await updateData() } }) {
             NavigationStack {

@@ -74,7 +74,7 @@ Grocy REST API ──► GrocyApi (URLSession, async/await)
    private let dataToUpdate: [ObjectEntities] = [.locations]
    private func updateData() async { await grocyVM.requestData(objects: dataToUpdate) }
    ```
-   and calls it from `.task {}` and `.refreshable {}`.
+   and calls it from `.task {}` and `.refreshable {}`, and on the Mac, in the table layout, from `MacReloadToolbarItems` (Mac tables can't be pulled).
    - `ObjectEntities` are the generic `/objects/{entity}` endpoints.
    - `AdditionalEntities` are the special endpoints: stock, volatile stock, system info and config, users, user settings, recipe fulfillments, chores.
 4. **Writes go through the view model.** Use `postMDObject`, `putMDObjectWithID`, `deleteMDObject`, `postStockObject`, `shoppingListAction`, `executeChore`, and similar methods, then call `requestData` to resync. The server picks a new object's ID: `postMDObject` leaves out the `id` and returns it as `createdObjectID`, which the form sets on its object when it needs it afterwards (userfields, barcodes, pictures).
@@ -147,7 +147,7 @@ Grocy REST API ──► GrocyApi (URLSession, async/await)
   - a computed fetch filtered by `searchString`, and a separate `fetchCount` for the empty state
   - `ContentUnavailableView` for "nothing defined" and `ContentUnavailableView.search` for "no results"
   - swipe-to-delete with a confirmation `.alert`
-  - `.task` + `.refreshable` calling `updateData()`
+  - `.task` + `.refreshable` calling `updateData()`, and on the Mac, while the table layout is selected (`isShown: layout == .table`), a Reload button with ⌘R whose arrows turn while it reloads: `MacReloadToolbarItems` (`Views/Additional/MacReload.swift`) in the view's own toolbar, declared right before the primary actions, so it's the first trailing item with a spacer after it (`separated: false` when no actions follow)
   - `.searchable`, and a `ToolbarItemGroup(placement: .primaryAction)` "Create" button
 - **Toolbar layout** (every overview and journal, `Helper/ToolbarPlacements.swift`): what changes which items a list shows (filter first, then sort, show done, the Mac's layout or period picker) goes in `.navigation`, at the leading edge; what does something (create, stock actions, share, …) in `.primaryAction`, at the trailing edge. A journal button goes in `.journal`: the center of a Mac window (the HIG's place for "common, useful controls"), the first trailing item, in a group of its own, on iPhone and iPad, whose bar has the title in the center. In a sheet, a `ToolbarSpacer` keeps Close apart from the filter and sort buttons. Forms keep `.cancellationAction` / `.confirmationAction`.
 - A standard form screen (see `MDLocationFormView`) has:

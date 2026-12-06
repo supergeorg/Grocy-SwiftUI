@@ -330,6 +330,9 @@ struct RecipesView: View {
                     sortMenu
                     layoutPicker
                 }
+                #if os(macOS)
+                    MacReloadToolbarItems(isShown: layout == .table) { await updateData() }
+                #endif
                 ToolbarItem(
                     placement: .primaryAction,
                     content: {

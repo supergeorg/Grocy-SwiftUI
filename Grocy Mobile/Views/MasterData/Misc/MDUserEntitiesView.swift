@@ -89,6 +89,9 @@ struct MDUserEntitiesView: View {
                         TableLayoutPicker(layout: $layout)
                     }
                 #endif
+                #if os(macOS)
+                    MacReloadToolbarItems(isShown: layout == .table) { await updateData() }
+                #endif
                 ToolbarItem(placement: .primaryAction) {
                     Button(
                         action: {

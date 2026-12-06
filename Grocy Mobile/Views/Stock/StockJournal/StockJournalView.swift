@@ -357,6 +357,9 @@ struct StockJournalView: View {
                     TableLayoutPicker(layout: $layout)
                 }
             #endif
+            #if os(macOS)
+                MacReloadToolbarItems(isShown: layout == .table) { await updateData() }
+            #endif
             ToolbarItem(placement: .primaryAction) {
                 // Destination-based: the journal is a sheet, a window on the Mac or pushed from the product overview.
                 NavigationLink {

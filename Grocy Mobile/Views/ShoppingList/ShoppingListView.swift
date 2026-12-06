@@ -649,6 +649,9 @@ struct ShoppingListView: View {
                 Divider()
                 shoppingListReminderSyncContent
             }
+            #if os(macOS)
+                MacReloadToolbarItems(isShown: layout == .table) { await updateData() }
+            #endif
             ToolbarItem(
                 placement: .primaryAction,
                 content: {
