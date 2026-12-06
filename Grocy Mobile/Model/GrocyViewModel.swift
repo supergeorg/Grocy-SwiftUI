@@ -240,11 +240,7 @@ class GrocyViewModel {
         grocyApi.setLoginData(
             baseURL: selectedServerProfile.grocyServerURL,
             apiKey: selectedServerProfile.grocyAPIKey,
-            customHeaders: Dictionary(
-                uniqueKeysWithValues: (selectedServerProfile.customHeaders ?? []).map { (header: LoginCustomHeader) in
-                    ((header.headerName) as String, (header.headerValue) as String)
-                }
-            )
+            customHeaders: LoginCustomHeader.httpHeaderFields(selectedServerProfile.customHeaders ?? [])
         )
         grocyApi.setTrustedCertificate(fingerprint: selectedServerProfile.trustedCertificateFingerprint)
         grocyApi.setTimeoutInterval(timeoutInterval: timeoutInterval)
@@ -312,7 +308,7 @@ class GrocyViewModel {
         api.setLoginData(
             baseURL: baseURL,
             apiKey: apiKey ?? "",
-            customHeaders: Dictionary(uniqueKeysWithValues: customHeaders.map({ ($0.headerName, $0.headerValue) }))
+            customHeaders: LoginCustomHeader.httpHeaderFields(customHeaders)
         )
         api.setTrustedCertificate(fingerprint: isDemoMode ? nil : trustedCertificateFingerprint)
         api.setTimeoutInterval(timeoutInterval: timeoutInterval)
