@@ -97,6 +97,8 @@ struct MDLocationIntegrationTests {
     func updateLocation() async throws {
         try await withCleanup { cleanup in
             let original = try await createLocationOnServer(cleanup: cleanup)
+            // `original` is the stored SwiftData object, so the sync below renames it too.
+            let originalName = original.name
 
             let edited = MDLocation(
                 id: original.id,
@@ -117,7 +119,7 @@ struct MDLocationIntegrationTests {
             // Compared by name, as other suites may add locations at the same time.
             let names = try storedLocations().map(\.name)
             #expect(names.filter { $0 == edited.name }.count == 1, "Editing must not insert a second row")
-            #expect(!names.contains(original.name), "The old version of the location is still stored")
+            #expect(!names.contains(originalName), "The old version of the location is still stored")
         }
     }
 
@@ -184,7 +186,8 @@ struct MDLocationIntegrationTests {
             try await syncLocations(forceReload: false)  // exactly what the views do
 
             let stored = try storedLocation(id: edited.id)
-            withKnownIssue("db-changed-time has one-second resolution, so same-second writes are not detected") {
+            // Intermittent: a write from another suite running in parallel can trigger the reload anyway.
+            withKnownIssue("db-changed-time has one-second resolution, so same-second writes are not detected", isIntermittent: true) {
                 #expect(stored?.name == edited.name)
             }
         }
