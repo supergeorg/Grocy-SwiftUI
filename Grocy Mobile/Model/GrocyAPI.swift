@@ -221,14 +221,14 @@ public class GrocyApi: GrocyAPI {
         groupName: String? = nil,
         bestFitHeight: Int? = nil,
         bestFitWidth: Int? = nil,
-        servedAsPicture: Bool = true,
-        hassIngressToken: String? = nil
+        servedAsPicture: Bool = true
     ) async throws -> Data {
         // Grocy only serves images with this; other files (e.g. PDF manuals) must be fetched without it.
         var queries = servedAsPicture ? ["force_serve_as=picture"] : []
         if let bestFitHeight = bestFitHeight { queries.append("best_fit_height=\(bestFitHeight)") }
         if let bestFitWidth = bestFitWidth { queries.append("best_fit_width=\(bestFitWidth)") }
 
+        let hassIngressToken = try await currentHassIngressToken()
         let urlRequest = request(
             for: endPoint,
             method: .GET,
@@ -245,9 +245,8 @@ public class GrocyApi: GrocyAPI {
             } else if httpResponse.statusCode == 204 {
                 throw APIError.serverError(errorMessage: "No content found. Wrong image?")
             } else {
+                try Self.throwIfGatewayError(httpResponse)
                 do {
-                    print(httpResponse.statusCode)
-                    print(resultData)
                     let responseErrorDecoded = try JSONDecoder().decode(ErrorMessage.self, from: resultData)
                     throw APIError.errorString(description: responseErrorDecoded.errorMessage)
                 } catch let error as DecodingError {
@@ -264,9 +263,9 @@ public class GrocyApi: GrocyAPI {
         fileData: Data,
         id: String? = nil,
         fileName: String? = nil,
-        groupName: String? = nil,
-        hassIngressToken: String? = nil
+        groupName: String? = nil
     ) async throws {
+        let hassIngressToken = try await currentHassIngressToken()
         let urlRequest = request(
             for: endPoint,
             method: .PUT,
@@ -279,6 +278,7 @@ public class GrocyApi: GrocyAPI {
         let (resultData, resultCode) = try await session.upload(for: urlRequest, from: fileData)
         if let httpResponse = resultCode as? HTTPURLResponse {
             if httpResponse.statusCode != 204 {
+                try Self.throwIfGatewayError(httpResponse)
                 do {
                     let responseErrorDecoded = try JSONDecoder().decode(ErrorMessage.self, from: resultData)
                     throw APIError.errorString(description: responseErrorDecoded.errorMessage)
@@ -301,31 +301,18 @@ public class GrocyApi: GrocyAPI {
         content: Data? = nil,
         queries: [String]? = nil
     ) async throws {
-        if let hassAuthenticator = hassAuthenticator {
-            let hassToken = try await hassAuthenticator.validTokenAsync()
-            try await self.callAPIEmptyResponse(
-                endPoint,
-                method: method,
-                object: object,
-                id: id,
-                fileName: fileName,
-                groupName: groupName,
-                content: content,
-                queries: queries,
-                hassIngressToken: hassToken
-            )
-        } else {
-            try await self.callAPIEmptyResponse(
-                endPoint,
-                method: method,
-                object: object,
-                id: id,
-                fileName: fileName,
-                groupName: groupName,
-                content: content,
-                queries: queries
-            )
-        }
+        let hassIngressToken = try await currentHassIngressToken()
+        try await self.callAPIEmptyResponse(
+            endPoint,
+            method: method,
+            object: object,
+            id: id,
+            fileName: fileName,
+            groupName: groupName,
+            content: content,
+            queries: queries,
+            hassIngressToken: hassIngressToken
+        )
     }
 
     private func callAPIEmptyResponse(
@@ -374,12 +361,15 @@ public class GrocyApi: GrocyAPI {
         content: Data? = nil,
         queries: [String]? = nil
     ) async throws -> T {
-        if let hassAuthenticator = hassAuthenticator {
-            let hassToken = try await hassAuthenticator.validTokenAsync()
-            return try await self.callAPI(endPoint, method: method, object: object, id: id, content: content, queries: queries, hassIngressToken: hassToken)
-        } else {
-            return try await self.callAPI(endPoint, method: method, object: object, id: id, content: content, queries: queries)
-        }
+        let hassIngressToken = try await currentHassIngressToken()
+        return try await self.callAPI(endPoint, method: method, object: object, id: id, content: content, queries: queries, hassIngressToken: hassIngressToken)
+    }
+
+    /// The Home Assistant Ingress session, which every request through Ingress needs (also pictures and other files),
+    /// or `nil` for a server reached directly.
+    private func currentHassIngressToken() async throws -> String? {
+        guard let hassAuthenticator else { return nil }
+        return try await hassAuthenticator.validTokenAsync()
     }
 
     private func callAPI<T: Codable>(

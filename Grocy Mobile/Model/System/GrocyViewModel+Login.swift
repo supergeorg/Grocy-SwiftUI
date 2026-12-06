@@ -62,10 +62,16 @@ extension GrocyViewModel {
         selectedServerProfile?.userName = currentUser?.username ?? ""
         selectedServerProfile?.displayName = currentUser?.displayName ?? ""
         if let pictureFileName = currentUser?.pictureFileName,
-            let base64Encoded = pictureFileName.data(using: .utf8)?.base64EncodedString(options: Data.Base64EncodingOptions(rawValue: 0)),
-            let pictureData = try await getUserPicture(fileName: base64Encoded)
+            let base64Encoded = pictureFileName.data(using: .utf8)?.base64EncodedString(options: Data.Base64EncodingOptions(rawValue: 0))
         {
-            selectedServerProfile?.profilePicture = pictureData
+            // Only for the profile list: a picture that can't be loaded mustn't stop the login.
+            do {
+                if let pictureData = try await getUserPicture(fileName: base64Encoded) {
+                    selectedServerProfile?.profilePicture = pictureData
+                }
+            } catch {
+                GrocyLogger.warning("Loading the user's picture for the profile failed. \(error)")
+            }
         }
         try selectedServerProfile?.modelContext?.save()
     }
