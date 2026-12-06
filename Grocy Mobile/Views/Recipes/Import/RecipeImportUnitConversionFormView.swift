@@ -35,7 +35,6 @@ struct RecipeImportUnitConversionFormView: View {
         isSuccessful = nil
         do {
             let conversion = MDQuantityUnitConversion(
-                id: try grocyVM.findNextID(.quantity_unit_conversions),
                 fromQuID: quantityUnit.id,
                 toQuID: product.quIDStock,
                 factor: factor,

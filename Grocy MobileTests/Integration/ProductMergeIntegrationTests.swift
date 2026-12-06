@@ -32,19 +32,19 @@ struct ProductMergeIntegrationTests {
     func mergeMovesBarcodes() async throws {
         let suffix = UUID().uuidString.prefix(8)
         await grocyVM.requestData(objects: [.locations, .quantity_units, .products, .product_barcodes])
-        let location = MDLocation(id: try grocyVM.findNextID(.locations), name: "Merge location \(suffix)")
-        _ = try await grocyVM.postMDObject(object: .locations, content: location)
-        let unit = MDQuantityUnit(id: try grocyVM.findNextID(.quantity_units), name: "Merge unit \(suffix)")
-        _ = try await grocyVM.postMDObject(object: .quantity_units, content: unit)
+        let location = MDLocation(name: "Merge location \(suffix)")
+        location.id = try await grocyVM.postMDObject(object: .locations, content: location).createdObjectID
+        let unit = MDQuantityUnit(name: "Merge unit \(suffix)")
+        unit.id = try await grocyVM.postMDObject(object: .quantity_units, content: unit).createdObjectID
         func product(_ id: Int, _ name: String) -> MDProduct {
             MDProduct(id: id, name: name, locationID: location.id, quIDPurchase: unit.id, quIDStock: unit.id, quIDConsume: unit.id, quIDPrice: unit.id)
         }
-        let keep = product(try grocyVM.findNextID(.products), "Merge keep \(suffix)")
-        _ = try await grocyVM.postMDObject(object: .products, content: keep)
-        let remove = product(keep.id + 1, "Merge remove \(suffix)")
-        _ = try await grocyVM.postMDObject(object: .products, content: remove)
-        let barcode = MDProductBarcode(id: try grocyVM.findNextID(.product_barcodes), productID: remove.id, barcode: "merge-\(suffix)")
-        _ = try await grocyVM.postMDObject(object: .product_barcodes, content: barcode)
+        let keep = product(-1, "Merge keep \(suffix)")
+        keep.id = try await grocyVM.postMDObject(object: .products, content: keep).createdObjectID
+        let remove = product(-1, "Merge remove \(suffix)")
+        remove.id = try await grocyVM.postMDObject(object: .products, content: remove).createdObjectID
+        let barcode = MDProductBarcode(productID: remove.id, barcode: "merge-\(suffix)")
+        barcode.id = try await grocyVM.postMDObject(object: .product_barcodes, content: barcode).createdObjectID
 
         do {
             try await grocyVM.mergeProducts(keepID: keep.id, removeID: remove.id)

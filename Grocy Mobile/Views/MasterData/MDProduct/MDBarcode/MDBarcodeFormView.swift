@@ -56,20 +56,12 @@ struct MDBarcodeFormView: View {
     }
 
     private func saveBarcode() async {
-        if barcode.id == -1 {
-            do {
-                barcode.id = try grocyVM.findNextID(.product_barcodes)
-            } catch {
-                GrocyLogger.error("Failed to get next ID: \(error)")
-                return
-            }
-        }
         isProcessing = true
         isSuccessful = nil
         do {
             try barcode.modelContext?.save()
             if existingBarcode == nil {
-                _ = try await grocyVM.postMDObject(object: .product_barcodes, content: barcode)
+                barcode.id = try await grocyVM.postMDObject(object: .product_barcodes, content: barcode).createdObjectID
             } else {
                 try await grocyVM.putMDObjectWithID(object: .product_barcodes, id: barcode.id, content: barcode)
             }

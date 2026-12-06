@@ -280,7 +280,6 @@ final class RecipeImportSession {
                     pictureFileName = await uploadPicture(from: imageURL, recipeName: draft.name, grocyVM: grocyVM)
                 }
                 let recipe = Recipe(
-                    id: try grocyVM.findNextID(.recipes),
                     name: draft.name,
                     recipeDescription: draft.preparationHTML,
                     pictureFileName: pictureFileName,
@@ -294,9 +293,9 @@ final class RecipeImportSession {
             }
 
             var failedIngredients: [ImportedIngredient] = []
-            var usedIDs = Set(grocyVM.recipesPos.map(\.id))
             for ingredient in draft.ingredientsToSave {
-                guard let recipePos = Self.recipePos(for: ingredient, recipeID: recipeID, usedIDs: &usedIDs, mapper: mapper) else { continue }
+                // The server gives each ingredient its ID.
+                guard let recipePos = mapper.recipePos(for: ingredient, id: -1, recipeID: recipeID) else { continue }
                 do {
                     _ = try await grocyVM.postMDObject(object: .recipes_pos, content: recipePos)
                     GrocyLogger.info("Adding ingredient \(ingredient.line.originalText) was successful.")
@@ -329,15 +328,6 @@ final class RecipeImportSession {
             }
         }
         isProcessing = false
-    }
-
-    /// The Grocy ingredient for an imported one, with the next free ID.
-    private static func recipePos(for ingredient: ImportedIngredient, recipeID: Int, usedIDs: inout Set<Int>, mapper: RecipeImportMapper) -> RecipePos? {
-        var id = 1
-        while usedIDs.contains(id) { id += 1 }
-        guard let recipePos = mapper.recipePos(for: ingredient, id: id, recipeID: recipeID) else { return nil }
-        usedIDs.insert(id)
-        return recipePos
     }
 
     /// Downloads the recipe's picture and uploads it to Grocy. Returns the file name, or `nil` when it failed.

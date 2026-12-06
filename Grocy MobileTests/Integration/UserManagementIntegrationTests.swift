@@ -215,7 +215,7 @@ struct UserManagementIntegrationTests {
             fieldID = try await grocyVM.postMDObject(
                 object: .userfields,
                 content: MDUserField(
-                    id: try grocyVM.findNextID(.userfields),
+                    id: -1,
                     name: fieldName,
                     entity: "products",
                     caption: "Field",
@@ -225,7 +225,7 @@ struct UserManagementIntegrationTests {
             ).createdObjectID
             entityID = try await grocyVM.postMDObject(
                 object: .userentities,
-                content: MDUserEntity(id: try grocyVM.findNextID(.userentities), name: entityName, caption: "Entity", showInSidebarMenu: 0)
+                content: MDUserEntity(name: entityName, caption: "Entity", showInSidebarMenu: 0)
             ).createdObjectID
 
             grocyVM.timeStampsObjects[.userfields] = nil
@@ -258,7 +258,7 @@ struct UserManagementIntegrationTests {
             }
             await grocyVM.requestData(objects: [.recipes_nestings])
 
-            let nesting = RecipeNesting(id: try grocyVM.findNextID(.recipes_nestings), recipeID: recipeIDs[0], includesRecipeID: recipeIDs[1], servings: 2)
+            let nesting = RecipeNesting(recipeID: recipeIDs[0], includesRecipeID: recipeIDs[1], servings: 2)
             nestingID = try await grocyVM.postMDObject(object: .recipes_nestings, content: nesting).createdObjectID
 
             grocyVM.timeStampsObjects[.recipes_nestings] = nil

@@ -45,20 +45,12 @@ struct MDLocationFormView: View {
     }
 
     private func saveLocation() async {
-        if location.id == -1 {
-            do {
-                location.id = try grocyVM.findNextID(.locations)
-            } catch {
-                GrocyLogger.error("Failed to get next ID: \(error)")
-                return
-            }
-        }
         isProcessing = true
         isSuccessful = nil
         do {
             try location.modelContext?.save()
             if existingLocation == nil {
-                _ = try await grocyVM.postMDObject(object: .locations, content: location)
+                location.id = try await grocyVM.postMDObject(object: .locations, content: location).createdObjectID
             } else {
                 try await grocyVM.putMDObjectWithID(object: .locations, id: location.id, content: location)
             }

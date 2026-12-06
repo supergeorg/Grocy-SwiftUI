@@ -44,20 +44,12 @@ struct MDTaskCategoryFormView: View {
     }
 
     private func saveTaskCategory() async {
-        if taskCategory.id == -1 {
-            do {
-                taskCategory.id = try grocyVM.findNextID(.task_categories)
-            } catch {
-                GrocyLogger.error("Failed to get next ID: \(error)")
-                return
-            }
-        }
         isProcessing = true
         isSuccessful = nil
         do {
             try taskCategory.modelContext?.save()
             if existingTaskCategory == nil {
-                _ = try await grocyVM.postMDObject(object: .task_categories, content: taskCategory)
+                taskCategory.id = try await grocyVM.postMDObject(object: .task_categories, content: taskCategory).createdObjectID
             } else {
                 try await grocyVM.putMDObjectWithID(object: .task_categories, id: taskCategory.id, content: taskCategory)
             }

@@ -74,14 +74,6 @@ struct RecipeIngredientFormView: View {
     }
 
     private func saveIngredient() async {
-        if ingredient.id == -1 {
-            do {
-                ingredient.id = try grocyVM.findNextID(.recipes_pos)
-            } catch {
-                GrocyLogger.error("Failed to get next ID: \(error)")
-                return
-            }
-        }
         isProcessing = true
         isSuccessful = nil
         ingredient.amount = RecipeAmountConversion.storedAmount(
@@ -94,7 +86,7 @@ struct RecipeIngredientFormView: View {
         do {
             try ingredient.modelContext?.save()
             if existingIngredient == nil {
-                _ = try await grocyVM.postMDObject(object: .recipes_pos, content: ingredient)
+                ingredient.id = try await grocyVM.postMDObject(object: .recipes_pos, content: ingredient).createdObjectID
             } else {
                 try await grocyVM.putMDObjectWithID(object: .recipes_pos, id: ingredient.id, content: ingredient)
             }

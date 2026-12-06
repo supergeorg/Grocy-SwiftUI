@@ -92,7 +92,6 @@ struct RecipeImportExploration {
 
                 // Save the recipe like RecipeImportView.saveRecipe (without the picture)
                 let recipe = Recipe(
-                    id: try grocyVM.findNextID(.recipes),
                     name: draft.name,
                     recipeDescription: draft.preparationHTML,
                     pictureFileName: nil,

@@ -45,20 +45,12 @@ struct ShoppingListFormView: View {
     }
 
     func saveShoppingList() async {
-        if shoppingListDescription.id == -1 {
-            do {
-                shoppingListDescription.id = try grocyVM.findNextID(.shopping_lists)
-            } catch {
-                GrocyLogger.error("Failed to get next ID: \(error)")
-                return
-            }
-        }
         isProcessing = true
         isSuccessful = nil
         do {
             try shoppingListDescription.modelContext?.save()
             if existingShoppingListDescription == nil {
-                _ = try await grocyVM.postMDObject(object: .shopping_lists, content: shoppingListDescription)
+                shoppingListDescription.id = try await grocyVM.postMDObject(object: .shopping_lists, content: shoppingListDescription).createdObjectID
             } else {
                 try await grocyVM.putMDObjectWithID(object: .shopping_lists, id: shoppingListDescription.id, content: shoppingListDescription)
             }

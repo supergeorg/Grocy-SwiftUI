@@ -85,24 +85,15 @@ struct MDQuantityUnitConversionFormView: View {
     }
 
     private func saveQuantityUnitConversion() async {
-        if quantityUnitConversion.id == -1 {
-            do {
-                quantityUnitConversion.id = try grocyVM.findNextID(.quantity_unit_conversions)
-            } catch {
-                GrocyLogger.error("Failed to get next ID: \(error)")
-                return
-            }
-        }
         isProcessing = true
         isSuccessful = nil
         do {
             try quantityUnitConversion.modelContext?.save()
             if existingQuantityUnitConversion == nil {
-                _ = try await grocyVM.postMDObject(object: .quantity_unit_conversions, content: quantityUnitConversion)
+                quantityUnitConversion.id = try await grocyVM.postMDObject(object: .quantity_unit_conversions, content: quantityUnitConversion).createdObjectID
                 if createInverseConversion {
                     do {
                         let inverseQuantityUnitConversion = MDQuantityUnitConversion(
-                            id: try grocyVM.findNextID(.quantity_unit_conversions) + 1,
                             fromQuID: quantityUnitConversion.toQuID,
                             toQuID: quantityUnitConversion.fromQuID,
                             factor: (1 / quantityUnitConversion.factor),

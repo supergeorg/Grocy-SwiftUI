@@ -104,14 +104,6 @@ struct EquipmentFormView: View {
     }
 
     private func saveEquipment() async {
-        if equipment.id == -1 {
-            do {
-                equipment.id = try grocyVM.findNextID(.equipment)
-            } catch {
-                GrocyLogger.error("Failed to get next ID: \(error)")
-                return
-            }
-        }
         let previousManual = existingEquipment?.instructionManualFileName
         if let pickedManual {
             equipment.instructionManualFileName = pickedManual.fileName
@@ -123,7 +115,7 @@ struct EquipmentFormView: View {
         isSuccessful = nil
         do {
             if existingEquipment == nil {
-                _ = try await grocyVM.postMDObject(object: .equipment, content: equipment)
+                equipment.id = try await grocyVM.postMDObject(object: .equipment, content: equipment).createdObjectID
             } else {
                 try await grocyVM.putMDObjectWithID(object: .equipment, id: equipment.id, content: equipment)
             }

@@ -79,20 +79,13 @@ struct MDQuantityUnitFormView: View {
     }
 
     private func saveQuantityUnit() async {
-        if quantityUnit.id == -1 {
-            do {
-                quantityUnit.id = try grocyVM.findNextID(.quantity_units)
-            } catch {
-                GrocyLogger.error("Failed to get next ID: \(error)")
-                return
-            }
-        }
         isProcessing = true
         isSuccessful = nil
         do {
             try quantityUnit.modelContext?.save()
             if existingQuantityUnit == nil {
                 let creation = try await grocyVM.postMDObject(object: .quantity_units, content: quantityUnit)
+                quantityUnit.id = creation.createdObjectID
                 await updateData()
                 createdQuantityUnitID = creation.createdObjectID
             } else {

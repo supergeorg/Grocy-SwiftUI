@@ -93,8 +93,7 @@ struct MealPlanEntryFormView: View {
                 entry.productQuID = selectedProduct?.quIDStock
             }
             if existingEntry == nil {
-                entry.id = try grocyVM.findNextID(.meal_plan)
-                _ = try await grocyVM.postMDObject(object: .meal_plan, content: entry)
+                entry.id = try await grocyVM.postMDObject(object: .meal_plan, content: entry).createdObjectID
             } else {
                 try await grocyVM.putMDObjectWithID(object: .meal_plan, id: entry.id, content: entry)
             }

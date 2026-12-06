@@ -44,20 +44,12 @@ struct MDProductGroupFormView: View {
     }
 
     private func saveProductGroup() async {
-        if productGroup.id == -1 {
-            do {
-                productGroup.id = try grocyVM.findNextID(.product_groups)
-            } catch {
-                GrocyLogger.error("Failed to get next ID: \(error)")
-                return
-            }
-        }
         isProcessing = true
         isSuccessful = nil
         do {
             try productGroup.modelContext?.save()
             if existingProductGroup == nil {
-                _ = try await grocyVM.postMDObject(object: .product_groups, content: productGroup)
+                productGroup.id = try await grocyVM.postMDObject(object: .product_groups, content: productGroup).createdObjectID
             } else {
                 try await grocyVM.putMDObjectWithID(object: .product_groups, id: productGroup.id, content: productGroup)
             }

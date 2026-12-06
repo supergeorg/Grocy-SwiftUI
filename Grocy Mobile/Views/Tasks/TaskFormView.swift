@@ -56,20 +56,12 @@ struct TaskFormView: View {
     }
 
     private func saveTask() async {
-        if grocyTask.id == -1 {
-            do {
-                grocyTask.id = try grocyVM.findNextID(.tasks)
-            } catch {
-                GrocyLogger.error("Failed to get next ID: \(error)")
-                return
-            }
-        }
         isProcessing = true
         isSuccessful = nil
         do {
             try grocyTask.modelContext?.save()
             if existingTask == nil {
-                _ = try await grocyVM.postMDObject(object: .tasks, content: grocyTask)
+                grocyTask.id = try await grocyVM.postMDObject(object: .tasks, content: grocyTask).createdObjectID
             } else {
                 try await grocyVM.putMDObjectWithID(object: .tasks, id: grocyTask.id, content: grocyTask)
             }

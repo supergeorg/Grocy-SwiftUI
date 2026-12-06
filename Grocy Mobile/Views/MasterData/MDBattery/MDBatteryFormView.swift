@@ -57,19 +57,11 @@ struct MDBatteryFormView: View {
     }
 
     private func saveBattery() async {
-        if battery.id == -1 {
-            do {
-                battery.id = try grocyVM.findNextID(.batteries)
-            } catch {
-                GrocyLogger.error("Failed to get next ID: \(error)")
-                return
-            }
-        }
         isProcessing = true
         isSuccessful = nil
         do {
             if existingBattery == nil {
-                _ = try await grocyVM.postMDObject(object: .batteries, content: battery)
+                battery.id = try await grocyVM.postMDObject(object: .batteries, content: battery).createdObjectID
             } else {
                 try await grocyVM.putMDObjectWithID(object: .batteries, id: battery.id, content: battery)
             }

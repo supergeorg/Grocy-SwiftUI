@@ -99,17 +99,8 @@ struct MDUserFieldFormView: View {
 
     private func saveUserField() async {
         if !entity.isEmpty {
-            let id: Int
-            if isNewUserField {
-                do {
-                    id = try grocyVM.findNextID(.userfields)
-                } catch {
-                    GrocyLogger.error("Failed to get next ID: \(error)")
-                    return
-                }
-            } else {
-                id = userField!.id
-            }
+            // A new userfield gets its ID from the server.
+            let id = isNewUserField ? -1 : userField!.id
             let timeStamp = isNewUserField ? Date() : userField!.rowCreatedTimestamp
             let userFieldPOST = MDUserField(
                 id: id,

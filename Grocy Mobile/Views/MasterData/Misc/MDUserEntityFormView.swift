@@ -71,17 +71,8 @@ struct MDUserEntityFormView: View {
     }
 
     private func saveUserEntity() async {
-        let id: Int
-        if isNewUserEntity {
-            do {
-                id = try grocyVM.findNextID(.userentities)
-            } catch {
-                GrocyLogger.error("Failed to get next ID: \(error)")
-                return
-            }
-        } else {
-            id = userEntity!.id
-        }
+        // A new user entity gets its ID from the server.
+        let id = isNewUserEntity ? -1 : userEntity!.id
         let timeStamp = isNewUserEntity ? Date() : userEntity!.rowCreatedTimestamp
         let userEntityPOST = MDUserEntity(
             id: id,

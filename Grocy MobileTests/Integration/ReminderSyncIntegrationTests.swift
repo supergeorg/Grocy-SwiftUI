@@ -54,8 +54,9 @@ struct ReminderSyncIntegrationTests {
             // A shopping list with two free-text items.
             await grocyVM.requestData(objects: [.shopping_lists, .shopping_list])
             let name = "Reminders test \(UUID().uuidString.prefix(8))"
-            let list = ShoppingListDescription(id: try grocyVM.findNextID(.shopping_lists), name: name)
+            let list = ShoppingListDescription(name: name)
             listID = try await grocyVM.postMDObject(object: .shopping_lists, content: list).createdObjectID
+            list.id = try #require(listID)
             let milkID = try await postItem("Milk", listID: list.id)
             let breadID = try await postItem("Bread", listID: list.id)
             await grocyVM.requestData(objects: [.shopping_lists])
@@ -127,7 +128,7 @@ struct ReminderSyncIntegrationTests {
             await grocyVM.requestData(objects: [.tasks])
             let name = "Reminders task \(UUID().uuidString.prefix(8))"
             let due = try #require(Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 24)))
-            let task = GrocyTask(id: try grocyVM.findNextID(.tasks), name: name, dueDate: due)
+            let task = GrocyTask(name: name, dueDate: due)
             let taskID = try await grocyVM.postMDObject(object: .tasks, content: task).createdObjectID
             taskIDs.append(taskID)
             // Grocy's db-changed-time has one-second resolution, so the reload after a write in the same second is forced.
@@ -185,7 +186,7 @@ struct ReminderSyncIntegrationTests {
         do {
             await grocyVM.requestData(objects: [.chores])
             let name = "Reminders chore \(UUID().uuidString.prefix(8))"
-            let chore = MDChore(id: try grocyVM.findNextID(.chores), name: name, periodType: .daily, trackDateOnly: true)
+            let chore = MDChore(name: name, periodType: .daily, trackDateOnly: true)
             choreID = try await grocyVM.postMDObject(object: .chores, content: chore).createdObjectID
             grocyVM.timeStampsAdditionalObjects[.chores] = nil
             let id = try #require(choreID)

@@ -327,59 +327,6 @@ class GrocyViewModel {
         }
     }
 
-    func findNextID(_ object: ObjectEntities) throws -> Int {
-        var ints: [Int] = []
-        switch object {
-        case .chores:
-            ints = self.mdChores.map { $0.id }
-        case .batteries:
-            ints = self.mdBatteries.map { $0.id }
-        case .equipment:
-            ints = self.mdEquipment.map { $0.id }
-        case .products:
-            ints = self.mdProducts.map { $0.id }
-        case .locations:
-            ints = self.mdLocations.map { $0.id }
-        case .shopping_locations:
-            ints = self.mdStores.map { $0.id }
-        case .quantity_units:
-            ints = self.mdQuantityUnits.map { $0.id }
-        case .quantity_unit_conversions:
-            ints = self.mdQuantityUnitConversions.map { $0.id }
-        case .product_groups:
-            ints = self.mdProductGroups.map { $0.id }
-        case .shopping_lists:
-            ints = self.shoppingListDescriptions.map { $0.id }
-        case .shopping_list:
-            ints = self.shoppingList.map { $0.id }
-        case .product_barcodes:
-            ints = self.mdProductBarcodes.map { $0.id }
-        case .recipes:
-            ints = self.recipes.map { $0.id }
-        case .recipes_pos:
-            ints = self.recipesPos.map { $0.id }
-        case .recipes_nestings:
-            ints = self.recipesNestings.map { $0.id }
-        case .tasks:
-            ints = self.grocyTasks.map { $0.id }
-        case .task_categories:
-            ints = self.mdTaskCategories.map { $0.id }
-        case .userfields:
-            ints = self.mdUserFields.map { $0.id }
-        case .userentities:
-            ints = self.mdUserEntities.map { $0.id }
-        case .meal_plan:
-            ints = self.mealPlan.map { $0.id }
-        case .meal_plan_sections:
-            ints = self.mdMealPlanSections.map { $0.id }
-        default:
-            throw APIError.invalidResponse
-        }
-        // After the highest known ID, never in a gap: a gap is usually a deleted object, and reusing its ID would tie the
-        // new object to what still refers to the old one (a linked reminder, userfield values, the journal).
-        return (ints.max() ?? 0) + 1
-    }
-
     func requestData(objects: [ObjectEntities]? = nil, additionalObjects: [AdditionalEntities]? = nil) async {
         // Wait for the automatic login started at launch, then guard against calling the API before it's configured.
         if !grocyApi.isLoggedIn, let loginTask {
@@ -1223,9 +1170,18 @@ class GrocyViewModel {
     }
 
     // MARK: - Master Data
+    /// Creates an object. The server picks its ID (`createdObjectID`): an `id` in `content` isn't sent, so a new object never
+    /// collides with one created elsewhere since the last sync, nor takes over the ID of a deleted one.
     func postMDObject<T: Codable>(object: ObjectEntities, content: T) async throws -> SuccessfulCreationMessage {
-        let jsonContent = try jsonEncoder.encode(content)
+        let jsonContent = try Self.removingID(from: jsonEncoder.encode(content))
         return try await grocyApi.postObject(object: object, content: jsonContent)
+    }
+
+    /// The JSON object without its top-level `id`. Other JSON is returned unchanged.
+    nonisolated static func removingID(from json: Data) throws -> Data {
+        guard var object = try JSONSerialization.jsonObject(with: json) as? [String: Any], object["id"] != nil else { return json }
+        object.removeValue(forKey: "id")
+        return try JSONSerialization.data(withJSONObject: object)
     }
 
     func deleteMDObject(object: ObjectEntities, id: Int) async throws {
