@@ -246,7 +246,7 @@ struct BatteriesJournalView: View {
                 DefaultToolbarItem(kind: .search, placement: .bottomBar)
             #endif
             #if os(macOS)
-                MacReloadToolbarItems(separated: false) { await updateData() }
+                MacReloadToolbarItems(isShown: layout == .table, separated: false) { await updateData() }
             #endif
         }
         .searchable(text: $searchString, placement: .toolbar)

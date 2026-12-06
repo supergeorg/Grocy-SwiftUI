@@ -94,7 +94,7 @@ struct MDUserFieldsView: View {
                     }
                 #endif
                 #if os(macOS)
-                    MacReloadToolbarItems { await updateData() }
+                    MacReloadToolbarItems(isShown: layout == .table) { await updateData() }
                 #endif
                 ToolbarItem(placement: .primaryAction) {
                     Button(

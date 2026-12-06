@@ -807,7 +807,7 @@ struct StockView: View {
                     .matchedTransitionSource(id: StockInteractionZoom.journalSourceID, in: stockInteractionTransition)
                 #endif
                 #if os(macOS)
-                    MacReloadToolbarItems { await updateData() }
+                    MacReloadToolbarItems(isShown: stockLayout == .table) { await updateData() }
                 #endif
                 #if os(iOS)
                     // In the journal's place, so it keeps the journal and the actions apart.
