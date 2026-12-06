@@ -255,13 +255,6 @@ nonisolated func getDateFromTimestamp(_ dateString: String) -> Date? {
     getDateFromString(dateString)
 }
 
-func getTimeDistanceFromNow(date: Date) -> Int? {
-    let startDate = Date()
-    let endDate = date
-    let components = Calendar.current.dateComponents([.day], from: startDate, to: endDate)
-    return components.day
-}
-
 func formatDays(daysToFormat: Int?) -> String? {
     let datecomponents = DateComponents(day: daysToFormat)
     let dcf = DateComponentsFormatter()
