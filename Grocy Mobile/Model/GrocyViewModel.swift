@@ -1174,10 +1174,6 @@ class GrocyViewModel {
         return try await grocyApi.undoBookingWithID(id: id)
     }
 
-    func getPictureURL(groupName: String, fileName: String) async throws -> String? {
-        try await grocyApi.getPictureURL(groupName: groupName, fileName: fileName)
-    }
-
     func getProductPicture(fileName: String, bestFitHeight: Int? = nil, bestFitWidth: Int? = nil) async throws -> Data? {
         if self.productPictures.keys.contains(fileName) {
             return self.productPictures[fileName]

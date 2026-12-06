@@ -114,9 +114,7 @@ protocol GrocyAPI {
     func postStock<T: Codable>(id: Int, content: Data, stockModePost: StockProductPost) async throws -> T
     func copyProduct(id: Int) async throws -> SuccessfulCreationMessage
     func mergeProducts(keepID: Int, removeID: Int) async throws
-    func getBookingWithID(id: Int) async throws -> StockJournalEntry
     func undoBookingWithID(id: Int) async throws
-    func getPictureURL(groupName: String, fileName: String) async throws -> String?
     func externalBarcodeLookup(barcode: String) async throws -> ExternalBarcodeLookup?
     // MARK: - Shopping List
     func shoppingListAddItem(content: Data) async throws
@@ -550,18 +548,10 @@ extension GrocyApi {
         case stockShoppingListClear = "/stock/shoppinglist/clear"
         case stockShoppingListAddProduct = "/stock/shoppinglist/add-product"
         case stockShoppingListRemoveProduct = "/stock/shoppinglist/remove-product"
-        case stockBookingWithId = "/stock/bookings/{bookingId}"
         case stockBookingWithIdUndo = "/stock/bookings/{bookingId}/undo"
         case stockTransactionWithID = "/stock/transactions/{transactionId}"
         case stockTransactionWithIDUndo = "/stock/transactions/{transactionId}/undo"
         case stockBarcodeExternalLookup = "/stock/barcodes/external-lookup/{barcode}"
-        //        Stock by-barcode
-        case stockByBarcode = "​/stock​/products​/by-barcode​/{barcode}"
-        case stockByBarcodeAdd = "​/stock/products/by-barcode/{barcode}/add"
-        case stockByBarcodeConsume = "​/stock/products/by-barcode/{barcode}/consume"
-        case stockByBarcodeTransfer = "​/stock​/products​/by-barcode​/{barcode}/transfer"
-        case stockByBarcodeInventory = "​/stock​/products​/by-barcode​/{barcode}/inventory"
-        case stockByBarcodeOpen = "​/stock​/products​/by-barcode​/{barcode}/open"
         //        Recipes
         case recipeWithIDAddNotFulfilledShoppingList = "/recipes/{recipeId}/add-not-fulfilled-products-to-shoppinglist"
         case recipeWithIDFulfillment = "/recipes/{recipeId}/fulfillment"
@@ -767,22 +757,8 @@ extension GrocyApi {
         return try await callEmptyResponse(.stockProductMergeWithIDs, method: .POST, id: "\(keepID),\(removeID)")
     }
 
-    func getBookingWithID(id: Int) async throws -> StockJournalEntry {
-        return try await call(.stockBookingWithId, method: .GET)
-    }
-
     func undoBookingWithID(id: Int) async throws {
         return try await callEmptyResponse(.stockBookingWithIdUndo, method: .POST, id: String(id))
-    }
-
-    func getPictureURL(groupName: String, fileName: String) -> String? {
-        let filepath = request(for: .filesGroupFilename, method: .GET, fileName: fileName, groupName: groupName, queries: ["force_serve_as=picture"]).url?
-            .absoluteString
-        if groupName == "userfiles" || groupName == "userpictures" {
-            return filepath?.replacingOccurrences(of: "/api", with: "")
-        } else {
-            return filepath
-        }
     }
 
     func externalBarcodeLookup(barcode: String) async throws -> ExternalBarcodeLookup? {

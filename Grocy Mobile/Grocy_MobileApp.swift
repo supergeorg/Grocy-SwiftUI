@@ -159,7 +159,6 @@ struct Grocy_MobileApp: App {
         StockEntry.self,
         GrocyUserSettings.self,
         StockProductDetails.self,
-        StockProduct.self,
         VolatileStock.self,
         Recipe.self,
         StockLocation.self,
