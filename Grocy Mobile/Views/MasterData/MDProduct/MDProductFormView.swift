@@ -76,10 +76,12 @@ struct MDProductFormView: View {
         return (queuedBarcode.isEmpty || (foundBarcode == nil))
     }
 
+    /// - Parameter quantityUnitID: The unit a new product starts with, instead of the preset, e.g. a unit just created for it.
     init(
         existingProduct: MDProduct? = nil,
         userSettings: GrocyUserSettings? = nil,
         productName: String? = nil,
+        quantityUnitID: Int? = nil,
         queuedBarcode: String? = nil,
         createBarcode: Bool = false,
         createdProductID: Binding<Int?> = .constant(nil),
@@ -96,10 +98,10 @@ struct MDProductFormView: View {
                 name: productName ?? "",
                 productGroupID: userSettings?.productPresetsProductGroupID != -1 ? userSettings?.productPresetsProductGroupID : nil,
                 locationID: userSettings?.productPresetsLocationID ?? -1,
-                quIDPurchase: userSettings?.productPresetsQuID ?? -1,
-                quIDStock: userSettings?.productPresetsQuID ?? -1,
-                quIDConsume: userSettings?.productPresetsQuID ?? -1,
-                quIDPrice: userSettings?.productPresetsQuID ?? -1,
+                quIDPurchase: quantityUnitID ?? userSettings?.productPresetsQuID ?? -1,
+                quIDStock: quantityUnitID ?? userSettings?.productPresetsQuID ?? -1,
+                quIDConsume: quantityUnitID ?? userSettings?.productPresetsQuID ?? -1,
+                quIDPrice: quantityUnitID ?? userSettings?.productPresetsQuID ?? -1,
                 defaultDueDays: userSettings?.productPresetsDefaultDueDays ?? 0,
                 // Like Grocy's web form: new products take the label preset, which the server doesn't apply itself (#194).
                 defaultStockLabelType: userSettings?.productPresetsDefaultStockLabelType ?? 0,
