@@ -179,7 +179,7 @@ final class CookingVoiceControl {
         // Starting the engine and switching voice processing wait for Core Audio, so off the main thread.
         isStartingEngine = true
         defer { isStartingEngine = false }
-        let result = try await Self.startEngine(graph, tryVoiceProcessing: !voiceProcessingFailed)
+        let result = try await Self.startEngine(graph, tryVoiceProcessing: Self.usesVoiceProcessing && !voiceProcessingFailed)
         guard isOn else {
             // Turned off while the engine started.
             audioEngine.stop()
@@ -194,8 +194,23 @@ final class CookingVoiceControl {
         }
     }
 
-    @concurrent private nonisolated static func startEngine(_ graph: AudioGraph, tryVoiceProcessing: Bool) async throws -> AudioGraph.StartResult {
-        try graph.start(tryVoiceProcessing: tryVoiceProcessing)
+    /// Voice processing (echo cancellation) on iOS only. On the Mac it keeps the engine from starting with many audio
+    /// devices (-10875), and an engine whose voice processing was turned off again doesn't get the microphone's audio.
+    /// There the voice control doesn't listen while it speaks.
+    private static var usesVoiceProcessing: Bool {
+        #if os(iOS)
+            true
+        #else
+            false
+        #endif
+    }
+
+    /// In a detached task of default priority: Core Audio waits for its own threads of that priority while the engine
+    /// starts, so a higher priority would only wait on them (a priority inversion).
+    private nonisolated static func startEngine(_ graph: AudioGraph, tryVoiceProcessing: Bool) async throws -> AudioGraph.StartResult {
+        try await Task.detached(priority: .medium) {
+            try graph.start(tryVoiceProcessing: tryVoiceProcessing)
+        }.value
     }
 
     /// Siri, a call or other headphones stop the audio engine; it starts again once they're done.
