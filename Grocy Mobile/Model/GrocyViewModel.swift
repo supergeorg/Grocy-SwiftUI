@@ -376,9 +376,9 @@ class GrocyViewModel {
         default:
             throw APIError.invalidResponse
         }
-        var startvar = 1
-        while ints.contains(startvar) { startvar += 1 }
-        return startvar
+        // After the highest known ID, never in a gap: a gap is usually a deleted object, and reusing its ID would tie the
+        // new object to what still refers to the old one (a linked reminder, userfield values, the journal).
+        return (ints.max() ?? 0) + 1
     }
 
     func requestData(objects: [ObjectEntities]? = nil, additionalObjects: [AdditionalEntities]? = nil) async {
