@@ -182,7 +182,8 @@ final class CookingVoiceControl {
         }
         do {
             try connectAndStartEngine()
-        } catch where inputNode.isVoiceProcessingEnabled {
+        } catch {
+            guard inputNode.isVoiceProcessingEnabled else { throw error }
             // Voice processing can keep the engine from starting, on the Mac for example with some audio devices
             // (kAudioUnitErr_FailedInitialization, -10875). Then without echo cancellation: the voice control doesn't
             // listen while it speaks.
