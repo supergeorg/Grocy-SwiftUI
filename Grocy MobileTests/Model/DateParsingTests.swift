@@ -95,4 +95,11 @@ struct DateParsingTests {
         #expect(getDateFromString("2026-11-25T10:11:12.123Z") != nil)
         #expect(getDateFromString("2026-02-30") == nil)
     }
+
+    @Test("\"Never overdue\" is the date Grocy sends, 2999-12-31, and goes back as the same day")
+    @MainActor func neverOverdueRoundTrip() {
+        #expect(getDateFromString("2999-12-31") == Date.neverOverdue)
+        #expect(Date.neverOverdue.asJSONDateString == "2999-12-31")
+        #expect(components(Date.neverOverdue) == DateComponents(year: 2999, month: 12, day: 31, hour: 0, minute: 0, second: 0))
+    }
 }
