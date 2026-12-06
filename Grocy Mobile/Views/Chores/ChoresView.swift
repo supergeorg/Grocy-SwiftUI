@@ -381,7 +381,7 @@ struct ChoresView: View {
                 }
             }
         }
-        .refreshable {
+        .refreshableWithMacReload {
             await updateData()
         }
         .floatingTopBar {

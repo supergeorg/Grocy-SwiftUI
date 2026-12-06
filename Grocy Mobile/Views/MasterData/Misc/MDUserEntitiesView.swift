@@ -208,7 +208,7 @@ struct MDUserEntitiesView: View {
             await updateData()
         }
         .searchable(text: $searchString, prompt: "Search")
-        .refreshable {
+        .refreshableWithMacReload {
             await updateData()
         }
         .animation(.default, value: filteredUserEntities.count)

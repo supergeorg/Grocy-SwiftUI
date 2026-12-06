@@ -305,7 +305,7 @@ struct BatteriesView: View {
                 }
             }
         }
-        .refreshable {
+        .refreshableWithMacReload {
             await updateData()
         }
         .floatingTopBar {

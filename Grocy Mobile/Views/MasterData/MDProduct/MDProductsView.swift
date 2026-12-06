@@ -300,7 +300,7 @@ struct MDProductsView: View {
             await updateData()
         }
         .searchable(text: $searchString, prompt: "Search")
-        .refreshable {
+        .refreshableWithMacReload {
             await updateData()
         }
         .animation(

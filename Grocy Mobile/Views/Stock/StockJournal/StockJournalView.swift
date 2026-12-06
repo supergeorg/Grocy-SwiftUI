@@ -390,7 +390,7 @@ struct StockJournalView: View {
             filteredUserID = nil
             filteredDateRangeMonths = 12
         }
-        .refreshable {
+        .refreshableWithMacReload {
             await updateData()
         }
         .task {

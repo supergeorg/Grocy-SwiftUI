@@ -211,7 +211,7 @@ struct StockJournalSummaryView: View {
             #endif
         }
         .searchable(text: $searchString, prompt: "Search")
-        .refreshable {
+        .refreshableWithMacReload {
             await updateData()
         }
         .task {

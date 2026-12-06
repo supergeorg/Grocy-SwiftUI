@@ -190,7 +190,7 @@ struct MDLocationsView: View {
         .task {
             await updateData()
         }
-        .refreshable {
+        .refreshableWithMacReload {
             await updateData()
         }
         .searchable(

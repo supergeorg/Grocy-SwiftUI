@@ -687,7 +687,7 @@ struct StockView: View {
                 }
             }
         }
-        .refreshable {
+        .refreshableWithMacReload {
             await updateData()
         }
         .floatingTopBar {

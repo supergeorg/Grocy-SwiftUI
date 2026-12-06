@@ -222,7 +222,7 @@ struct UserObjectsView: View {
         .task {
             await updateData()
         }
-        .refreshable {
+        .refreshableWithMacReload {
             await updateData()
         }
         .searchable(text: $searchString, prompt: "Search")

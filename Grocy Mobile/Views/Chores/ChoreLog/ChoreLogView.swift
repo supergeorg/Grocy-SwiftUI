@@ -356,7 +356,7 @@ struct ChoreLogView: View {
             filteredChoreID = nil
             filteredUserID = nil
         }
-        .refreshable {
+        .refreshableWithMacReload {
             await updateData()
         }
         .task {

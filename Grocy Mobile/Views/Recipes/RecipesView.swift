@@ -276,7 +276,7 @@ struct RecipesView: View {
                     }
                 }
             }
-            .refreshable(action: {
+            .refreshableWithMacReload(action: {
                 await updateData()
             })
             // The capsules float in a bar above the recipes (the navigation layer), as in the other overviews

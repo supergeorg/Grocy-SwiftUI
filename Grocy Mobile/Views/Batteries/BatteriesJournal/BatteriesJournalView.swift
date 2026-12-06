@@ -266,7 +266,7 @@ struct BatteriesJournalView: View {
                 Text(errorMessage ?? "")
             }
         )
-        .refreshable {
+        .refreshableWithMacReload {
             await updateData()
         }
         .task {

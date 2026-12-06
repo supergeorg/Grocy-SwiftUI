@@ -617,7 +617,7 @@ struct ShoppingListView: View {
             let text = notes.contains("<") ? String(await notes.htmlToAttributedStringAsync().characters) : notes
             notesText = text.trimmingCharacters(in: .whitespacesAndNewlines)
         }
-        .refreshable {
+        .refreshableWithMacReload {
             await updateData()
         }
         .floatingTopBar {

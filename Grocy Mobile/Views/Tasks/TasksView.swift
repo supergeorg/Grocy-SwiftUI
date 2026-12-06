@@ -411,7 +411,7 @@ struct TasksView: View {
                 }
             }
         }
-        .refreshable {
+        .refreshableWithMacReload {
             await updateData()
         }
         .floatingTopBar {
