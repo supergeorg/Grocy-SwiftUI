@@ -18,8 +18,8 @@ import Speech
 ///
 /// The cook can interrupt the reading ("barge-in"): the microphone runs with the system's voice processing (echo
 /// cancellation), and the speech is played through the same audio engine (`SpeechPlayback`), so the app doesn't hear
-/// itself and keeps listening while it reads. A command stops the reading. Where voice processing isn't available, it
-/// doesn't listen while it speaks.
+/// itself and keeps listening while it reads. A command stops the reading. Where voice processing isn't available
+/// (the Mac), it listens too, but ignores commands made only of words it's reading (its own echo).
 @Observable
 final class CookingVoiceControl {
     enum Phase: Equatable {
@@ -82,10 +82,17 @@ final class CookingVoiceControl {
         }
     }
 
-    /// Whether a transcript is listened to now: always while listening, and while speaking if the echo is cancelled.
+    /// Whether a transcript is listened to now: while listening and while speaking (the cook can interrupt).
     private var acceptsSpeech: Bool {
-        state == .listening || (state == .speaking && hasEchoCancellation)
+        state == .listening || state == .speaking
     }
+
+    /// The words the app says (or just said), to tell its own voice from the cook's where the echo isn't cancelled.
+    @ObservationIgnored private var spokenWords: Set<String> = []
+    /// Until when the microphone may still hear the app's own voice.
+    @ObservationIgnored private var echoPossibleUntil: Date = .distantPast
+    /// How long the app's voice may still be heard (and recognized) after it stopped.
+    private static let echoTail: TimeInterval = 1.5
 
     // MARK: Starting and stopping
 
@@ -328,11 +335,16 @@ final class CookingVoiceControl {
     private func evaluate(_ transcript: String) -> Bool {
         guard acceptsSpeech, let session else { return false }
         // At the end of the transcript: what the cook said last, also after other talk or a remaining echo.
-        guard let command = CookingVoiceCommandParser.command(atEndOf: transcript) else {
+        guard let found = CookingVoiceCommandParser.commandAndWords(atEndOf: transcript) else {
             if CookingVoiceCommandParser.normalizedWords(transcript).count > Self.maximumWordsWithoutCommand {
                 startRecognition()
                 return true
             }
+            return false
+        }
+        let command = found.command
+        // Without echo cancellation the microphone also hears the app's own voice: words it's reading aren't a command.
+        if !hasEchoCancellation, Date.now < echoPossibleUntil, found.words.allSatisfy(spokenWords.contains) {
             return false
         }
         GrocyLogger.debug("Cooking voice command: \(command)")
@@ -340,14 +352,10 @@ final class CookingVoiceControl {
             stop()
             return true
         }
-        // A command while the app reads interrupts it.
+        // A command while the app reads interrupts it. Listen on (a fresh transcript), so the next command can
+        // interrupt the answer too.
         stopSpeaking()
-        if hasEchoCancellation {
-            // Listen on (a fresh transcript), so the next command can interrupt the answer too.
-            startRecognition()
-        } else {
-            stopRecognition()
-        }
+        startRecognition()
         Task {
             if let answer = await session.perform(command) {
                 speak(answer)
@@ -370,6 +378,8 @@ final class CookingVoiceControl {
             AVSpeechSynthesisVoice(language: locale.identifier(.bcp47))
             ?? locale.language.languageCode.flatMap { AVSpeechSynthesisVoice(language: $0.identifier) }
         state = .speaking
+        spokenWords = Set(CookingVoiceCommandParser.normalizedWords(utterance.speechString))
+        echoPossibleUntil = .distantFuture
         let generation = playback.begin()
         speakingGeneration = generation
         Self.write(utterance, with: synthesizer, to: playback, generation: generation)
@@ -381,15 +391,18 @@ final class CookingVoiceControl {
         playback.cancel()
         if state == .speaking {
             state = .listening
+            echoPossibleUntil = .now.addingTimeInterval(Self.echoTail)
         }
     }
 
     private func didFinishSpeaking(generation: Int) {
         guard state == .speaking, generation == speakingGeneration else { return }
         state = .listening
+        echoPossibleUntil = .now.addingTimeInterval(Self.echoTail)
         if !audioEngine.isRunning {
             Task { await resumeAfterInterruption() }
         } else if !hasEchoCancellation {
+            // A fresh transcript without the app's voice in it.
             startRecognition()
         }
     }
@@ -474,6 +487,11 @@ final class CookingVoiceControl {
 }
 
 // MARK: - Supporting types
+
+/// A converted buffer on its way to the playback queue. Nothing else uses it once it's handed over.
+private nonisolated struct ScheduledBuffer: @unchecked Sendable {
+    let buffer: AVAudioPCMBuffer
+}
 
 private nonisolated enum CookingVoiceControlError: Error {
     case noMicrophone
@@ -581,6 +599,9 @@ private nonisolated final class AudioGraph: @unchecked Sendable {
 private nonisolated final class SpeechPlayback: @unchecked Sendable {
     let player = AVAudioPlayerNode()
 
+    /// Stopping and starting the player waits for Core Audio's default-priority threads, so it happens on a queue of
+    /// that priority, not on the main thread (a priority inversion). Serial, so a stop never hits the next utterance.
+    private let queue = DispatchQueue(label: "georgappdev.Grocy.speechPlayback", qos: .default)
     private let lock = NSLock()
     private var onFinish: (@Sendable (Int) -> Void)?
     private var playbackFormat: AVAudioFormat?
@@ -614,7 +635,9 @@ private nonisolated final class SpeechPlayback: @unchecked Sendable {
     /// Drops what's scheduled and what's still coming of the current utterance.
     func cancel() {
         lock.withLock { generation += 1 }
-        player.stop()
+        queue.async { [self] in
+            player.stop()
+        }
     }
 
     func receive(_ buffer: AVAudioBuffer, generation bufferGeneration: Int) {
@@ -638,11 +661,16 @@ private nonisolated final class SpeechPlayback: @unchecked Sendable {
             didPlay(generation: bufferGeneration)
             return
         }
-        player.scheduleBuffer(converted, completionCallbackType: .dataPlayedBack) { [weak self] _ in
-            self?.didPlay(generation: bufferGeneration)
-        }
-        if player.engine?.isRunning == true, !player.isPlaying {
-            player.play()
+        let scheduled = ScheduledBuffer(buffer: converted)
+        queue.async { [self] in
+            // Cancelled meanwhile.
+            guard lock.withLock({ bufferGeneration == generation }) else { return }
+            player.scheduleBuffer(scheduled.buffer, completionCallbackType: .dataPlayedBack) { [weak self] _ in
+                self?.didPlay(generation: bufferGeneration)
+            }
+            if player.engine?.isRunning == true, !player.isPlaying {
+                player.play()
+            }
         }
     }
 

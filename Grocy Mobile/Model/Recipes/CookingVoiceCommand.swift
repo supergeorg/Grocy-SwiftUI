@@ -103,11 +103,17 @@ nonisolated enum CookingVoiceCommandParser {
     /// command. So "… und dann weiter" turns the page after other talk, or after a rest of the app's own voice
     /// (echo) in the transcript, and "stop the timer" isn't mistaken for "timer".
     static func command(atEndOf transcript: String) -> CookingVoiceCommand? {
+        commandAndWords(atEndOf: transcript)?.command
+    }
+
+    /// The command at the end of the transcript and the (normalized) words it was found in.
+    static func commandAndWords(atEndOf transcript: String) -> (command: CookingVoiceCommand, words: [String])? {
         let tokens = transcript.split(whereSeparator: \.isWhitespace)
         guard !tokens.isEmpty else { return nil }
         for length in stride(from: min(tokens.count, maximumTailWords), through: 1, by: -1) {
-            if let command = command(in: tokens.suffix(length).joined(separator: " ")) {
-                return command
+            let tail = tokens.suffix(length).joined(separator: " ")
+            if let command = command(in: tail) {
+                return (command, normalizedWords(tail))
             }
         }
         return nil

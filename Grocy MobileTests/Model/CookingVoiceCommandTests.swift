@@ -87,6 +87,8 @@ struct CookingVoiceCommandTests {
         #expect(CookingVoiceCommandParser.command(atEndOf: "add the eggs one by one how much flour do I need") == .amount(of: "flour"))
         #expect(CookingVoiceCommandParser.command(atEndOf: "Nächster Schritt") == .next)
         #expect(CookingVoiceCommandParser.command(atEndOf: "Fry the onions until golden") == nil)
+        // The words the command was found in, to tell the app's own voice (echo) from the cook's.
+        #expect(CookingVoiceCommandParser.commandAndWords(atEndOf: "dann weiter rühren")?.words == ["dann", "weiter", "ruhren"])
     }
 
     @Test("Finding the ingredient that was asked for")
