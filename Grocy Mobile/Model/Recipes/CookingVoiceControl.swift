@@ -65,6 +65,9 @@ final class CookingVoiceControl {
     /// Whether the microphone cancels the app's own speech, so it can listen while it speaks.
     @ObservationIgnored private var hasEchoCancellation = false
     @ObservationIgnored private var audioObservers: [any NSObjectProtocol] = []
+    @ObservationIgnored private var isResumingAudio = false
+    /// The last activation or deactivation of the audio session, which run off the main thread.
+    @ObservationIgnored private var audioSessionChange: Task<Void, Never>?
 
     init() {
         playback = SpeechPlayback { [weak self] generation in
@@ -105,7 +108,9 @@ final class CookingVoiceControl {
         locale = recognizer.locale
 
         do {
-            try startAudio()
+            try await startAudio()
+        } catch is CancellationError {
+            return
         } catch {
             GrocyLogger.error("Starting the audio for the cooking voice control failed. \(error)")
             fail("The microphone couldn't be started.")
@@ -136,7 +141,14 @@ final class CookingVoiceControl {
         }
         audioObservers = []
         #if os(iOS)
-            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+            audioSessionChange = Task { [previous = audioSessionChange] in
+                await previous?.value
+                do {
+                    try await Self.deactivateAudioSession()
+                } catch {
+                    GrocyLogger.warning("Deactivating the audio session of the cooking voice control failed. \(error)")
+                }
+            }
         #endif
         session = nil
         heard = ""
@@ -146,13 +158,13 @@ final class CookingVoiceControl {
 
     // MARK: Audio
 
-    private func startAudio() throws {
+    private func startAudio() async throws {
         #if os(iOS)
-            let audioSession = AVAudioSession.sharedInstance()
-            // Recording and speaking, out of the loudspeaker (not the earpiece), and other audio gets quieter meanwhile.
-            try audioSession.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .duckOthers])
-            // `.notifyOthersOnDeactivation` only applies when deactivating.
-            try audioSession.setActive(true)
+            // After a deactivation that may still be running (the voice control was just turned off).
+            await audioSessionChange?.value
+            try await Self.activateAudioSession()
+            // Turned off meanwhile.
+            guard isOn else { throw CancellationError() }
         #endif
         // The engine only has the microphone in its graph if `inputNode` is used before it starts; otherwise it has no
         // input or output node and `prepare()` raises an Objective-C exception ("inputNode != nullptr || outputNode != nullptr").
@@ -200,17 +212,20 @@ final class CookingVoiceControl {
             NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
                 Task { @MainActor in
                     try? await Task.sleep(for: .milliseconds(500))
-                    self?.resumeAfterInterruption()
+                    await self?.resumeAfterInterruption()
                 }
             }
         }
     }
 
-    private func resumeAfterInterruption() {
-        guard isOn, !audioEngine.isRunning else { return }
+    private func resumeAfterInterruption() async {
+        guard isOn, !audioEngine.isRunning, !isResumingAudio else { return }
+        isResumingAudio = true
+        defer { isResumingAudio = false }
         stopSpeaking()
         do {
-            try startAudio()
+            try await startAudio()
+            guard isOn else { return }
             startRecognition()
             GrocyLogger.info("Cooking voice control resumed after an audio interruption.")
         } catch {
@@ -362,7 +377,7 @@ final class CookingVoiceControl {
         guard state == .speaking, generation == speakingGeneration else { return }
         state = .listening
         if !audioEngine.isRunning {
-            resumeAfterInterruption()
+            Task { await resumeAfterInterruption() }
         } else if !hasEchoCancellation {
             startRecognition()
         }
@@ -380,6 +395,22 @@ final class CookingVoiceControl {
             }
         }
     }
+
+    #if os(iOS)
+        /// Recording and speaking, out of the loudspeaker (not the earpiece), and other audio gets quieter meanwhile.
+        /// Off the main thread: configuring and activating the session can block.
+        @concurrent private nonisolated static func activateAudioSession() async throws {
+            let audioSession = AVAudioSession.sharedInstance()
+            try audioSession.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .duckOthers])
+            // `.notifyOthersOnDeactivation` only applies when deactivating.
+            try audioSession.setActive(true)
+        }
+
+        /// Lets other apps' audio play again. Off the main thread, like the activation.
+        @concurrent private nonisolated static func deactivateAudioSession() async throws {
+            try AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        }
+    #endif
 
     private nonisolated static func requestMicrophonePermission() async -> Bool {
         await AVAudioApplication.requestRecordPermission()
@@ -556,7 +587,8 @@ private nonisolated final class SpeechPlayback: @unchecked Sendable {
         guard let output = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: capacity) else { return nil }
         var handedOver = false
         var error: NSError?
-        let status = converter.convert(to: output, error: &error) { _, inputStatus in
+        // `&error` is an `NSErrorPointer`.
+        let status = unsafe converter.convert(to: output, error: &error) { _, inputStatus in
             if handedOver {
                 unsafe inputStatus.pointee = .noDataNow
                 return nil
