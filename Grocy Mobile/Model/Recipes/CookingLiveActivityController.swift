@@ -30,12 +30,9 @@
                 guard let session = CookingSession.active else { return }
                 _ = forward ? session.next() : session.previous()
             }
-            let leftovers = Activity<CookingActivityAttributes>.activities
-            guard !leftovers.isEmpty else { return }
+            guard !Activity<CookingActivityAttributes>.activities.isEmpty else { return }
             Task {
-                for leftover in leftovers {
-                    await leftover.end(nil, dismissalPolicy: .immediate)
-                }
+                await endActivities(withID: nil)
             }
         }
 
@@ -70,10 +67,10 @@
             activityStateTask = nil
             session = nil
             lastState = nil
-            guard let activity else { return }
-            self.activity = nil
+            guard let activityID = activity?.id else { return }
+            activity = nil
             Task {
-                await activity.end(nil, dismissalPolicy: .immediate)
+                await Self.endActivities(withID: activityID)
             }
         }
 
@@ -96,9 +93,29 @@
         }
 
         private func update(_ state: CookingActivityAttributes.ContentState) {
-            guard let activity, state != lastState else { return }
+            guard let activityID = activity?.id, state != lastState else { return }
             lastState = state
             Task {
+                await Self.updateActivity(withID: activityID, to: state)
+            }
+        }
+
+        // MARK: ActivityKit
+
+        // `Activity` isn't `Sendable`, so the main actor can't hand one to ActivityKit's async methods. These look the
+        // activity up by its ID off the main actor instead and call them there.
+
+        /// Ends the cooking Live Activity with the ID, or all of them.
+        @concurrent
+        nonisolated private static func endActivities(withID activityID: String?) async {
+            for activity in Activity<CookingActivityAttributes>.activities where activityID == nil || activity.id == activityID {
+                await activity.end(nil, dismissalPolicy: .immediate)
+            }
+        }
+
+        @concurrent
+        nonisolated private static func updateActivity(withID activityID: String, to state: CookingActivityAttributes.ContentState) async {
+            for activity in Activity<CookingActivityAttributes>.activities where activity.id == activityID {
                 await activity.update(ActivityContent(state: state, staleDate: nil))
             }
         }
