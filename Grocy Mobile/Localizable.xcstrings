@@ -40305,7 +40305,14 @@
       }
     },
     "Enjoy your meal!" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guten Appetit!"
+          }
+        }
+      }
     },
     "Enough in stock" : {
       "localizations" : {
@@ -41735,7 +41742,14 @@
 
     },
     "Finished" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fertig"
+          }
+        }
+      }
     },
     "First day of the week" : {
 
@@ -42842,7 +42856,14 @@
 
     },
     "Get all ingredients ready before you start cooking." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leg alle Zutaten bereit, bevor du mit dem Kochen anfängst."
+          }
+        }
+      }
     },
     "Get Stock Amount" : {
 
@@ -50898,7 +50919,14 @@
 
     },
     "Mise en place" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mise en place"
+          }
+        }
+      }
     },
     "Missing: %@" : {
 
@@ -52585,7 +52613,14 @@
 
     },
     "Next" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter"
+          }
+        }
+      }
     },
     "Next day" : {
       "localizations" : {
@@ -73382,6 +73417,12 @@
     },
     "Step %lld of %lld" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritt %1$lld von %2$lld"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -96824,6 +96865,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sag „Weiter“, „Zurück“, „Nochmal“, „Wie viel …?“ oder „Timer“."
+          }
+        }
+      }
+    },
+    "Forward" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorwärts"
+          }
+        }
+      }
+    },
+    "Turn Cooking Page" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kochmodus umblättern"
           }
         }
       }
