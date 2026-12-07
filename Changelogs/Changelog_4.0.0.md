@@ -1,35 +1,43 @@
-<!-- Draft for 4.0.0: fill in the highlights as the v4 milestones land, then add them to `WhatsNew.releases["4.0"]`. -->
+Grocy Mobile 4.0 is the biggest update yet: a calendar, the meal plan, a cooking mode you can control with your voice, recipe import, widgets, an Apple Watch app and tables on the Mac. It requires Grocy 4.7.1.
 
-A big update for Grocy 4.7.1.
+- Calendar: Next up shows everything that's due, with swipe actions. Month, week and day show products, chores, tasks, batteries and the meal plan in your Grocy colors. Subscribe to it in the Calendar app.
+- Meal plan: plan recipes, products and notes by day or week, see costs and calories, and put what's missing on the shopping list.
+- Recipes: all ingredients with their stock status, a list or gallery layout, and import from websites with suggested products and units.
+- Cooking mode: check off the ingredients, follow one step per page, start timers from the text and consume everything at the end. Say "Next" or "How much flour?", or ask Siri.
+- Apple Intelligence suggests details for new products and writes or rewrites a recipe's preparation steps.
+- New navigation on iPhone: the smart navigation, your own tabs or the sidebar. Search finds stock, products, recipes and master data on every device.
+- Widgets for the shopping list, chores and tasks, also on the Lock Screen
+- Apple Watch app: check off the shopping list, tasks and chores
+- Siri and Shortcuts: ask how much of a product you have, open or consume it, or add it to the shopping list
+- Two-way sync with Reminders for shopping lists, tasks and chores
+- Batteries and equipment with manuals, users and permissions, userfields, product merging and a stock journal summary
+- Product overview like Grocy's product card, with a price history
+- Mac: tables like in Grocy's web app, journals and the cooking mode in their own windows, settings with panes, and ⌘R to reload
+- Settings structured like the system settings
+- Trust a self-signed server certificate. When the server can't be reached, the app shows it, keeps your data and reconnects by itself.
+- Unit conversions work like in Grocy in all stock actions
+- The app says why an action failed instead of doing nothing
+- Better with VoiceOver, larger text and Reduce Motion, and faster with many products
+- Many bug fixes, and a complete Spanish translation
 
-- Grocy Mobile now supports Grocy 4.7.1, the newest Grocy version and the one in the Home Assistant add-on. Older servers get a clear message to update, at login and once after this update.
-- Clearer permission prompts for the local network, camera and Reminders, now also in German
-- Siri phrases also work in German
-- User management for everyone, like in Grocy's web app: create, edit and delete users with their picture and userfields, and configure permissions as an admin. Edit your own name, password and picture in the settings.
-- When the server can't be reached, a small status above the tab bar or at the bottom of the sidebar says so, together with when the data was last updated. The app keeps showing the saved data and connects again by itself.
-- Settings like the system settings: your account on top, then General and one page per area. On the Mac, the settings window has a pane for each page.
-- The due tab is now the calendar, like in Grocy's web app: next up shows everything due as before, and the month, week and day views show product due dates, tasks, chores, batteries and the meal plan in your Grocy colors. Subscribe to the calendar in the Calendar app with one tap, or copy it into a calendar on your device. Long-press or right-click an event for the same actions as in its own list.
-- When an action fails, like consuming, tracking a chore or deleting, the app now says so and why, instead of doing nothing. A shopping list item that couldn't be checked off is unchecked again.
-- Easier to read and to use with VoiceOver, larger text and Reduce Motion: status colors on the symbols with readable text, filters and pickers that say their name and state, a calendar that grows with the text size, chore and battery details below their labels at the largest text sizes, and no moving animations with Reduce Motion
-- The app opens where you left it, also after the system ended it, and links from widgets open their page from the top
-- Consuming everything of a product or a stock entry now needs a tap on the swipe button instead of a full swipe, so it doesn't happen by mistake
-- Faster lists and pictures, especially with many products
-- Cook without touching the screen: turn on the voice control in the cooking mode and say “Next”, “Repeat”, “How much flour?” or “Timer for 5 minutes”, or ask Siri, like “Next step in Grocy Mobile”
-- TODO: more highlights
+Grocy Mobile 4.0 ist das bisher größte Update: ein Kalender, der Speiseplan, ein Kochmodus mit Sprachsteuerung, Rezeptimport, Widgets, eine Apple-Watch-App und Tabellen auf dem Mac. Grocy 4.7.1 wird vorausgesetzt.
 
-Ein großes Update für Grocy 4.7.1.
-
-- Grocy Mobile unterstützt jetzt Grocy 4.7.1, die neueste Grocy-Version und die Version im Home-Assistant-Add-on. Bei älteren Servern erscheint ein klarer Hinweis zum Aktualisieren, bei der Anmeldung und einmal nach diesem Update.
-- Verständlichere Berechtigungsabfragen für das lokale Netzwerk, die Kamera und Erinnerungen, jetzt auch auf Deutsch
-- Siri-Befehle funktionieren auch auf Deutsch
-- Benutzerverwaltung für alle, wie in der Weboberfläche von Grocy: Benutzer mit Bild und Benutzerfeldern anlegen, bearbeiten und löschen, und als Admin Berechtigungen konfigurieren. Den eigenen Namen, das Passwort und das Bild in den Einstellungen ändern.
-- Ist der Server nicht erreichbar, zeigt ein kleiner Hinweis über der Tableiste oder unten in der Seitenleiste das an, zusammen mit dem Zeitpunkt der letzten Aktualisierung. Die App zeigt weiter die gespeicherten Daten und verbindet sich von selbst wieder.
-- Einstellungen wie in den Systemeinstellungen: dein Account oben, dann Allgemein und eine Seite pro Bereich. Auf dem Mac hat das Einstellungsfenster einen Bereich für jede Seite.
-- Der Tab „Fällig“ ist jetzt der Kalender, wie in der Weboberfläche von Grocy: „Als Nächstes“ zeigt wie bisher alles Fällige, und die Monats-, Wochen- und Tagesansicht zeigen Mindesthaltbarkeiten, Aufgaben, Hausarbeiten, Batterien und den Speiseplan in deinen Grocy-Farben. Abonniere den Kalender mit einem Tippen in der Kalender-App oder kopiere ihn in einen Kalender auf deinem Gerät. Langes Drücken oder ein Rechtsklick auf ein Ereignis bietet dieselben Aktionen wie in seiner eigenen Liste.
-- Schlägt eine Aktion fehl, etwa Verbrauchen, eine Hausarbeit erledigen oder Löschen, sagt die App das jetzt mit dem Grund, statt nichts zu tun. Ein Eintrag auf dem Einkaufszettel, der nicht abgehakt werden konnte, wird wieder aktiv.
-- Leichter zu lesen und besser mit VoiceOver, großer Schrift und „Bewegung reduzieren“: Statusfarben an den Symbolen mit gut lesbarem Text, Filter und Auswahlen nennen ihren Namen und Zustand, der Kalender wächst mit der Schriftgröße, Details von Hausarbeiten und Batterien stehen bei den größten Schriftgrößen unter ihrer Beschriftung, und mit „Bewegung reduzieren“ bewegt sich nichts mehr
-- Die App öffnet sich dort, wo du aufgehört hast, auch nachdem das System sie beendet hat, und Links aus Widgets öffnen ihre Seite von oben
-- Alles von einem Produkt oder einem Bestandseintrag verbrauchen braucht jetzt ein Tippen auf die Wisch-Taste statt eines ganzen Wischens, damit es nicht aus Versehen passiert
-- Schnellere Listen und Bilder, besonders bei vielen Produkten
-- Kochen, ohne den Bildschirm zu berühren: Schalte im Kochmodus die Sprachsteuerung ein und sag „Weiter“, „Nochmal“, „Wie viel Mehl?“ oder „Timer für 5 Minuten“, oder frag Siri, etwa „Nächster Schritt in Grocy Mobile“
-- TODO: weitere Highlights
+- Kalender: „Als Nächstes“ zeigt alles Fällige, mit Wischaktionen. Monat, Woche und Tag zeigen Produkte, Hausarbeiten, Aufgaben, Batterien und den Speiseplan in deinen Grocy-Farben. Abonniere ihn in der Kalender-App.
+- Speiseplan: Plane Rezepte, Produkte und Notizen für den Tag oder die Woche, sieh Kosten und Kalorien und setze Fehlendes auf den Einkaufszettel.
+- Rezepte: Alle Zutaten mit ihrem Bestandsstatus, eine Listen- oder Galerieansicht und Import von Webseiten mit vorgeschlagenen Produkten und Einheiten.
+- Kochmodus: Zutaten abhaken, Schritt für Schritt kochen, Timer direkt aus dem Text starten und am Ende alles verbrauchen. Sag „Weiter“ oder „Wie viel Mehl?“, oder frag Siri.
+- Apple Intelligence schlägt Details für neue Produkte vor und schreibt oder überarbeitet die Zubereitungsschritte eines Rezepts.
+- Neue Navigation auf dem iPhone: die smarte Navigation, eigene Tabs oder die Seitenleiste. Die Suche findet Bestand, Produkte, Rezepte und Stammdaten auf jedem Gerät.
+- Widgets für den Einkaufszettel, Hausarbeiten und Aufgaben, auch auf dem Sperrbildschirm
+- Apple-Watch-App: Einkaufszettel, Aufgaben und Hausarbeiten abhaken
+- Siri und Kurzbefehle: Frag, wie viel du von einem Produkt hast, öffne oder verbrauche es, oder setze es auf den Einkaufszettel
+- Abgleich in beide Richtungen mit Erinnerungen für Einkaufszettel, Aufgaben und Hausarbeiten
+- Batterien und Ausstattung mit Bedienungsanleitungen, Benutzer und Berechtigungen, Benutzerfelder, Produkte zusammenführen und eine Zusammenfassung des Bestandsjournals
+- Produktübersicht wie die Produktkarte von Grocy, mit Preisverlauf
+- Mac: Tabellen wie in der Weboberfläche von Grocy, Journale und der Kochmodus in eigenen Fenstern, Einstellungen mit Bereichen und ⌘R zum Aktualisieren
+- Einstellungen aufgebaut wie die Systemeinstellungen
+- Einem selbst signierten Server-Zertifikat vertrauen. Ist der Server nicht erreichbar, zeigt die App das an, behält deine Daten und verbindet sich von selbst wieder.
+- Einheiten werden in allen Bestandsaktionen wie in Grocy umgerechnet
+- Die App sagt, warum eine Aktion fehlgeschlagen ist, statt nichts zu tun
+- Besser mit VoiceOver, großer Schrift und „Bewegung reduzieren“, und schneller bei vielen Produkten
+- Viele Fehlerbehebungen und eine vollständige spanische Übersetzung

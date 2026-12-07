@@ -8510,6 +8510,16 @@
         }
       }
     },
+    "A new navigation" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine neue Navigation"
+          }
+        }
+      }
+    },
     "A new navigation on iPhone" : {
       "localizations" : {
         "de" : {
@@ -17515,6 +17525,16 @@
         }
       }
     },
+    "Batteries, equipment with manuals, users and permissions, userfields, and a two-way sync with Reminders." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batterien, Ausstattung mit Bedienungsanleitungen, Benutzer und Berechtigungen, Benutzerfelder und ein Abgleich in beide Richtungen mit Erinnerungen."
+          }
+        }
+      }
+    },
     "Battery" : {
       "localizations" : {
         "ca" : {
@@ -24079,6 +24099,16 @@
     },
     "Cook from your recipes" : {
 
+    },
+    "Cook hands-free" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freihändig kochen"
+          }
+        }
+      }
     },
     "Cooking" : {
       "localizations" : {
@@ -41924,6 +41954,16 @@
         }
       }
     },
+    "For Grocy 4.7.1" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für Grocy 4.7.1"
+          }
+        }
+      }
+    },
     "For ingredients that are only partially in stock, the in stock amount will be consumed." : {
       "localizations" : {
         "cs" : {
@@ -43872,6 +43912,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rezept von Website importieren"
+          }
+        }
+      }
+    },
+    "Import recipes" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rezepte importieren"
+          }
+        }
+      }
+    },
+    "Import recipes from websites with matching products and units. Apple Intelligence writes or rewrites the preparation steps." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importiere Rezepte von Webseiten mit passenden Produkten und Einheiten. Apple Intelligence schreibt oder überarbeitet die Zubereitungsschritte."
           }
         }
       }
@@ -48648,6 +48708,16 @@
         }
       }
     },
+    "Made for the Mac" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemacht für den Mac"
+          }
+        }
+      }
+    },
     "Mandatory" : {
       "localizations" : {
         "ca" : {
@@ -51291,6 +51361,16 @@
         }
       }
     },
+    "More of Grocy" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr von Grocy"
+          }
+        }
+      }
+    },
     "Move on open" : {
       "localizations" : {
         "ca" : {
@@ -53147,6 +53227,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Als Nächstes"
+          }
+        }
+      }
+    },
+    "Next up shows what's due. Month, week and day show products, chores, tasks, batteries and the meal plan. Subscribe in the Calendar app." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Als Nächstes“ zeigt alles Fällige. Monat, Woche und Tag zeigen Produkte, Hausarbeiten, Aufgaben, Batterien und den Speiseplan. Abonniere ihn in der Kalender-App."
           }
         }
       }
@@ -57621,6 +57711,16 @@
         }
       }
     },
+    "On iPhone, choose the smart navigation, your own tabs or the sidebar. Search finds stock, products, recipes and master data." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle auf dem iPhone die smarte Navigation, eigene Tabs oder die Seitenleiste. Die Suche findet Bestand, Produkte, Rezepte und Stammdaten."
+          }
+        }
+      }
+    },
     "On moving this product from a freezer location (so when thawing it), the due date will be replaced by today + this amount of days" : {
       "localizations" : {
         "ca" : {
@@ -58952,6 +59052,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "逾期"
+          }
+        }
+      }
+    },
+    "Overviews, journals and master data as tables like in Grocy's web app, and journals and the cooking mode in windows of their own." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übersichten, Journale und Stammdaten als Tabellen wie in der Weboberfläche von Grocy, und Journale und der Kochmodus in eigenen Fenstern."
           }
         }
       }
@@ -60618,6 +60728,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "圖片"
+          }
+        }
+      }
+    },
+    "Plan recipes, products and notes by day or week, see what's missing and put it on the shopping list." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plane Rezepte, Produkte und Notizen für den Tag oder die Woche, sieh, was fehlt, und setze es auf den Einkaufszettel."
           }
         }
       }
@@ -76812,12 +76932,32 @@
         }
       }
     },
+    "The calendar" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Kalender"
+          }
+        }
+      }
+    },
     "The colors are saved on the server, so the Grocy web calendar uses them too." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die Farben werden auf dem Server gespeichert, damit auch der Kalender der Grocy-Weboberfläche sie verwendet."
+          }
+        }
+      }
+    },
+    "The cooking mode guides you step by step, with timers for the times in a step. Say “Next” or “How much flour?”, or ask Siri." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Kochmodus führt dich Schritt für Schritt, mit Timern für die Zeiten in einem Schritt. Sag „Weiter“ oder „Wie viel Mehl?“, oder frag Siri."
           }
         }
       }
@@ -84252,6 +84392,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此令牌必须从您的Home Assistant Web界面中生成。要做到这一点，请打开您的家庭助理配置文件页面，向下滚动到Long-Lived Access Token并创建一个。命名并在应用程序中复制生成的Token，或创建二维码并扫描（iOS）。"
+          }
+        }
+      }
+    },
+    "This version supports Grocy 4.7.1. It can trust a self-signed certificate you confirm, and shows when the server can't be reached." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Version unterstützt Grocy 4.7.1. Sie kann einem selbst signierten Zertifikat vertrauen, das du bestätigst, und zeigt an, wenn der Server nicht erreichbar ist."
           }
         }
       }
@@ -95136,6 +95286,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "閒置優先指派"
+          }
+        }
+      }
+    },
+    "Widgets and Apple Watch" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widgets und Apple Watch"
+          }
+        }
+      }
+    },
+    "Widgets for the shopping list, chores and tasks, also on the Lock Screen. Check off items, tasks and chores on Apple Watch." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widgets für den Einkaufszettel, Hausarbeiten und Aufgaben, auch auf dem Sperrbildschirm. Hake Einträge, Aufgaben und Hausarbeiten auf der Apple Watch ab."
           }
         }
       }

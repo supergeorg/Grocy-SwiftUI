@@ -85,6 +85,63 @@ enum WhatsNew {
                 text: "Suggestions for the location, product group and unit of new products, and for the products of imported ingredients."
             ),
         ],
+        // 3.5 was never released, so 4.0 shows everything new since 3.4.0.
+        "4.0": [
+            IntroductionFeature(
+                symbol: MySymbols.calendar,
+                tint: Color(.GrocyColors.grocyRed),
+                title: "The calendar",
+                text: "Next up shows what's due. Month, week and day show products, chores, tasks, batteries and the meal plan. Subscribe in the Calendar app."
+            ),
+            IntroductionFeature(
+                symbol: MySymbols.mealPlan,
+                tint: .orange,
+                title: "Meal plan",
+                text: "Plan recipes, products and notes by day or week, see what's missing and put it on the shopping list."
+            ),
+            IntroductionFeature(
+                symbol: MySymbols.importRecipe,
+                tint: Color(.GrocyColors.grocyGreen),
+                title: "Import recipes",
+                text: "Import recipes from websites with matching products and units. Apple Intelligence writes or rewrites the preparation steps."
+            ),
+            IntroductionFeature(
+                symbol: MySymbols.cooking,
+                tint: Color(.GrocyColors.grocyYellow),
+                title: "Cook hands-free",
+                text: "The cooking mode guides you step by step, with timers for the times in a step. Say “Next” or “How much flour?”, or ask Siri."
+            ),
+            IntroductionFeature(
+                symbol: MySymbols.smartNavigation,
+                tint: Color(.GrocyColors.grocyBlue),
+                title: "A new navigation",
+                text: "On iPhone, choose the smart navigation, your own tabs or the sidebar. Search finds stock, products, recipes and master data."
+            ),
+            IntroductionFeature(
+                symbol: MySymbols.widgets,
+                tint: Color(.GrocyColors.grocyTurquoise),
+                title: "Widgets and Apple Watch",
+                text: "Widgets for the shopping list, chores and tasks, also on the Lock Screen. Check off items, tasks and chores on Apple Watch."
+            ),
+            IntroductionFeature(
+                symbol: MySymbols.householdManagement,
+                tint: Color(.GrocyColors.grocyGreen),
+                title: "More of Grocy",
+                text: "Batteries, equipment with manuals, users and permissions, userfields, and a two-way sync with Reminders."
+            ),
+            IntroductionFeature(
+                symbol: MySymbols.tableColumn,
+                tint: Color(.GrocyColors.grocyBlue),
+                title: "Made for the Mac",
+                text: "Overviews, journals and master data as tables like in Grocy's web app, and journals and the cooking mode in windows of their own."
+            ),
+            IntroductionFeature(
+                symbol: MySymbols.serverOS,
+                tint: Color(.GrocyColors.grocyGray),
+                title: "For Grocy 4.7.1",
+                text: "This version supports Grocy 4.7.1. It can trust a self-signed certificate you confirm, and shows when the server can't be reached."
+            ),
+        ],
     ]
 
     /// "3.4.1" → "3.4"
