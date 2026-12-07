@@ -7828,6 +7828,16 @@
         }
       }
     },
+    "A calendar of products, chores, tasks, batteries and the meal plan, as a timeline or by month, week and day. Search finds everything." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Kalender mit Produkten, Hausarbeiten, Aufgaben, Batterien und dem Speiseplan, als Zeitleiste oder nach Monat, Woche und Tag. Die Suche findet alles."
+          }
+        }
+      }
+    },
     "A caption is required" : {
       "localizations" : {
         "ca" : {
@@ -8506,16 +8516,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "名稱為必填項目"
-          }
-        }
-      }
-    },
-    "A new navigation" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eine neue Navigation"
           }
         }
       }
@@ -12561,6 +12561,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple Intelligence: %1$@ %2$@"
+          }
+        }
+      }
+    },
+    "Apple Watch" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch"
           }
         }
       }
@@ -20140,6 +20150,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "充電次數"
+          }
+        }
+      }
+    },
+    "Check off items of the shopping list, tasks and chores on your Apple Watch." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hake Einträge vom Einkaufszettel, Aufgaben und Hausarbeiten auf deiner Apple Watch ab."
           }
         }
       }
@@ -52664,6 +52684,16 @@
     "New widgets" : {
 
     },
+    "New widgets for the shopping list, chores and tasks." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Widgets für den Einkaufszettel, Hausarbeiten und Aufgaben."
+          }
+        }
+      }
+    },
     "Next" : {
 
     },
@@ -53227,16 +53257,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Als Nächstes"
-          }
-        }
-      }
-    },
-    "Next up shows what's due. Month, week and day show products, chores, tasks, batteries and the meal plan. Subscribe in the Calendar app." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„Als Nächstes“ zeigt alles Fällige. Monat, Woche und Tag zeigen Produkte, Hausarbeiten, Aufgaben, Batterien und den Speiseplan. Abonniere ihn in der Kalender-App."
           }
         }
       }
@@ -57707,16 +57727,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Auf einem Einkaufszettel"
-          }
-        }
-      }
-    },
-    "On iPhone, choose the smart navigation, your own tabs or the sidebar. Search finds stock, products, recipes and master data." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wähle auf dem iPhone die smarte Navigation, eigene Tabs oder die Seitenleiste. Die Suche findet Bestand, Produkte, Rezepte und Stammdaten."
           }
         }
       }
@@ -76932,16 +76942,6 @@
         }
       }
     },
-    "The calendar" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der Kalender"
-          }
-        }
-      }
-    },
     "The colors are saved on the server, so the Grocy web calendar uses them too." : {
       "localizations" : {
         "de" : {
@@ -84396,12 +84396,12 @@
         }
       }
     },
-    "This version supports Grocy 4.7.1. It can trust a self-signed certificate you confirm, and shows when the server can't be reached." : {
+    "This version supports Grocy 4.7.1 and can trust a self-signed server certificate you confirm." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Version unterstützt Grocy 4.7.1. Sie kann einem selbst signierten Zertifikat vertrauen, das du bestätigst, und zeigt an, wenn der Server nicht erreichbar ist."
+            "value" : "Diese Version unterstützt Grocy 4.7.1 und kann einem selbst signierten Server-Zertifikat vertrauen, das du bestätigst."
           }
         }
       }
@@ -95290,22 +95290,12 @@
         }
       }
     },
-    "Widgets and Apple Watch" : {
+    "Widgets" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Widgets und Apple Watch"
-          }
-        }
-      }
-    },
-    "Widgets for the shopping list, chores and tasks, also on the Lock Screen. Check off items, tasks and chores on Apple Watch." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Widgets für den Einkaufszettel, Hausarbeiten und Aufgaben, auch auf dem Sperrbildschirm. Hake Einträge, Aufgaben und Hausarbeiten auf der Apple Watch ab."
+            "value" : "Widgets"
           }
         }
       }
