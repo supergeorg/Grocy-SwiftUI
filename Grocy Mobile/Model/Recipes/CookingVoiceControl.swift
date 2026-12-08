@@ -158,8 +158,11 @@ final class CookingVoiceControl {
         }
         audioObservers = []
         #if os(iOS)
-            audioSessionChange = Task { [previous = audioSessionChange] in
+            audioSessionChange = Task { [previous = audioSessionChange, graph] in
                 await previous?.value
+                // With voice processing on, iOS keeps the microphone in use (and its indicator on) as long as the
+                // engine exists, also after it stopped. Turned off here, so leaving the cooking mode releases it.
+                await Self.releaseEngine(graph)
                 do {
                     try await Self.deactivateAudioSession()
                 } catch {
@@ -189,7 +192,13 @@ final class CookingVoiceControl {
         let result = try await Self.startEngine(graph, tryVoiceProcessing: Self.usesVoiceProcessing && !voiceProcessingFailed)
         guard isOn else {
             // Turned off while the engine started.
-            audioEngine.stop()
+            #if os(iOS)
+                // After the release `stop()` started, which may have run before the engine was up.
+                await audioSessionChange?.value
+                await Self.releaseEngine(graph)
+            #else
+                audioEngine.stop()
+            #endif
             throw CancellationError()
         }
         for warning in result.warnings {
@@ -218,6 +227,17 @@ final class CookingVoiceControl {
         try await Task.detached(priority: .medium) {
             try graph.start(tryVoiceProcessing: tryVoiceProcessing)
         }.value
+    }
+
+    /// Stops the engine and turns its voice processing off, which releases the microphone. Off the main thread, like
+    /// the start. The next start turns voice processing on again.
+    private nonisolated static func releaseEngine(_ graph: AudioGraph) async {
+        let warning = await Task.detached(priority: .medium) {
+            graph.release()
+        }.value
+        if let warning {
+            await GrocyLogger.warning(warning)
+        }
     }
 
     /// Siri, a call or other headphones stop the audio engine; it starts again once they're done.
@@ -565,6 +585,24 @@ private nonisolated final class AudioGraph: @unchecked Sendable {
             try connectAndStart()
             return StartResult(hasEchoCancellation: false, voiceProcessingFailed: true, warnings: warnings)
         }
+    }
+
+    /// Stops the engine, removes the microphone's tap and turns voice processing off, so the microphone is free again.
+    /// Returns a warning to log if voice processing couldn't be turned off.
+    func release() -> String? {
+        engine.stop()
+        let inputNode = engine.inputNode
+        inputNode.removeTap(onBus: 0)
+        var warning: String?
+        if inputNode.isVoiceProcessingEnabled {
+            do {
+                try inputNode.setVoiceProcessingEnabled(false)
+            } catch {
+                warning = "Turning off voice processing of the cooking voice control failed. \(error)"
+            }
+        }
+        engine.reset()
+        return warning
     }
 
     /// Checks the microphone, connects the speech player and starts the engine.

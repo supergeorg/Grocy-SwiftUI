@@ -48,6 +48,9 @@ struct RecipeCookingView: View {
     #if os(macOS)
         /// Keeps the display awake while the cooking window is open.
         @State private var displaySleepActivity: (any NSObjectProtocol)?
+    #elseif os(iOS)
+        /// The cooking mode on the Lock Screen and in the Dynamic Island while it's open.
+        @State private var liveActivity = CookingLiveActivityController()
     #endif
 
     init(recipe: Recipe, readyIngredients: Binding<Set<String>>) {
@@ -229,6 +232,9 @@ struct RecipeCookingView: View {
         .onAppear {
             updateSession()
             session.activate()
+            #if os(iOS)
+                liveActivity.start(session: session)
+            #endif
             if voiceControlEnabled {
                 Task { await voiceControl.start(session: session, localizationKey: localizationKey) }
             }
@@ -236,6 +242,9 @@ struct RecipeCookingView: View {
         .onDisappear {
             voiceControl.stop()
             session.deactivate()
+            #if os(iOS)
+                liveActivity.end()
+            #endif
         }
         // On the Mac, Siri acts on the cooking window in front.
         .onChange(of: appearsActive) { _, isActive in

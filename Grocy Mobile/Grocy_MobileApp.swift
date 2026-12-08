@@ -186,6 +186,11 @@ struct Grocy_MobileApp: App {
     let profileModelContainer: ModelContainer
 
     init() {
+        #if os(iOS)
+            // The cooking mode's Live Activity: its buttons turn the page, and one left over from before ends.
+            CookingLiveActivityController.setUp()
+        #endif
+
         // Main container schema (all data except ServerProfile and LoginCustomHeader)
         let mainSchema = Schema(Grocy_MobileApp.mainModelTypes)
 

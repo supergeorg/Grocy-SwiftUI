@@ -120,6 +120,8 @@ enum Sizes {
     static let cookingTimerRingLineWidth: CGFloat = 4
     /// Widest the time of a cooking timer gets in the compact Dynamic Island.
     static let cookingTimerCompactWidth: CGFloat = 56
+    /// Widest the next timer's time gets in the cooking mode's Live Activity (Lock Screen and expanded Dynamic Island).
+    static let cookingModeTimerWidth: CGFloat = 96
     /// Widest line length of the onboarding, login start and What's New screens, so the feature list stays compact on iPad and Mac.
     static let introductionReadableWidth: CGFloat = 520
     /// Width of the symbol column in an introduction feature row (scaled with Dynamic Type).
