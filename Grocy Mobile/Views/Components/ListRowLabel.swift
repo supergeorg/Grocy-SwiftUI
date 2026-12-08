@@ -26,6 +26,10 @@ struct ListRowLabel: View {
     }
 
     /// Like `Label`, a title shown as it is, for names from the server, which aren't in the string catalog.
+    ///
+    /// Disfavored like `Text`'s own `StringProtocol` initializer: otherwise a string literal picks this one (`S` is
+    /// `String`, a literal's default type) and the title is never translated.
+    @_disfavoredOverload
     init<S: StringProtocol>(_ title: S, subtitle: LocalizedStringKey? = nil, systemImage: String, count: Int? = nil) {
         self.init(title: Text(title), subtitle: subtitle, systemImage: systemImage, count: count)
     }

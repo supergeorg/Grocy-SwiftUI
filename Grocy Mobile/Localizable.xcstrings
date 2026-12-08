@@ -17639,7 +17639,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Batterieübersicht"
+            "value" : "Batterienübersicht"
           }
         },
         "el" : {
@@ -20887,7 +20887,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hausarbeitenübersicht"
+            "value" : "Hausarbeitübersicht"
           }
         },
         "el" : {
@@ -46065,7 +46065,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vorrat"
+            "value" : "Inventur"
           }
         }
       }
@@ -46724,7 +46724,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Etikett pro Einheit"
+            "value" : "Ein Etikett pro Einheit"
           }
         },
         "en-GB" : {
@@ -55160,7 +55160,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kein Preisverlauf verfügbar"
+            "value" : "Keine Preisdaten verfügbar"
           }
         },
         "el" : {
@@ -61923,7 +61923,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vorbereitung"
+            "value" : "Zubereitung"
           }
         },
         "el" : {
@@ -73036,7 +73036,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Einzelnes Etikett"
+            "value" : "Ein Etikett pro Einkauf"
           }
         },
         "en-GB" : {
@@ -98311,7 +98311,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verschoben"
+            "value" : "Umgeplant"
           }
         }
       }
