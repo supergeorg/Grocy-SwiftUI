@@ -9,7 +9,7 @@
             "state" : "translated",
             "values" : [
               "Setze ${product} in ${applicationName} auf den Einkaufszettel",
-              "Setze ${product} auf meinen ${applicationName}-Einkaufszettel",
+              "Setze ${product} auf meinen Einkaufszettel in ${applicationName}",
               "Füge in ${applicationName} etwas zum Einkaufszettel hinzu"
             ]
           }
@@ -316,7 +316,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Setze ${product} auf meinen ${applicationName}-Einkaufszettel"
+            "value" : "Setze ${product} auf meinen Einkaufszettel in ${applicationName}"
           }
         }
       }

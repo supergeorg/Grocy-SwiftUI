@@ -5643,13 +5643,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Aufgabe ist mir zugeordnet"
+                  "value" : "%lld Aufgabe ist mir zugewiesen"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Aufgaben sind mir zugeordnet"
+                  "value" : "%lld Aufgaben sind mir zugewiesen"
                 }
               }
             }
@@ -10821,7 +10821,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bild von Kamera hinzufügen"
+            "value" : "Bild mit der Kamera aufnehmen"
           }
         },
         "es" : {
@@ -12059,7 +12059,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle Zutaten mit ihrem Bestandsstatus, eine Listen- oder Galerieansicht und Import von Webseiten."
+            "value" : "Alle Zutaten mit ihrem Bestandsstatus, eine Listen- oder Galerieansicht und Import von Websites."
           }
         }
       }
@@ -19533,7 +19533,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kamera-Zugriff benötigt"
+            "value" : "Kamerazugriff erforderlich"
           }
         },
         "es" : {
@@ -23780,7 +23780,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle Zutaten, die von diesem Rezept benötigt werden, aus dem Bestand entfernen"
+            "value" : "Alle von diesem Rezept benötigten Zutaten verbrauchen"
           }
         },
         "el" : {
@@ -26152,7 +26152,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inverse Mengeneinheits-Umrechnung erstellen"
+            "value" : "Inverse ME-Umrechnung erstellen"
           }
         },
         "es" : {
@@ -34577,7 +34577,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Möchtest du wirklich alle erledigten Einträge löschen?"
+            "value" : "Möchtest du alle erledigten Einträge wirklich löschen?"
           }
         },
         "es" : {
@@ -34605,7 +34605,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Möchtest du wirklich diesen Barcode löschen?"
+            "value" : "Möchtest du diesen Barcode wirklich löschen?"
           }
         },
         "es" : {
@@ -34681,7 +34681,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Möchtest du wirklich diesen Eintrag löschen?"
+            "value" : "Möchtest du diesen Eintrag wirklich löschen?"
           }
         },
         "es" : {
@@ -41543,7 +41543,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Existierendes Produktbild"
+            "value" : "Vorhandenes Produktbild"
           }
         },
         "es" : {
@@ -42034,7 +42034,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Extrahiere Rezept…"
+            "value" : "Rezept wird extrahiert …"
           }
         },
         "es" : {
@@ -42323,7 +42323,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Produkte mit Apple Intelligence finden"
+            "value" : "Produkte werden mit Apple Intelligence gesucht"
           }
         }
       }
@@ -44625,7 +44625,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Importiere Rezepte von Webseiten. Apple Intelligence ordnet die Zutaten deinen Produkten zu und überarbeitet die Schritte nach deinen Wünschen."
+            "value" : "Importiere Rezepte von Websites. Apple Intelligence ordnet die Zutaten deinen Produkten zu und überarbeitet die Schritte nach deinen Wünschen."
           }
         }
       }
@@ -54122,7 +54122,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine App kann den Kalender abonnieren. Kopiere den Link und füge ihn in deiner Kalender-App hinzu."
+            "value" : "Keine App kann den Kalender abonnieren. Kopiere den Link und füge ihn deiner Kalender-App hinzu."
           }
         }
       }
@@ -54776,7 +54776,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine Einträge zum Hinzufügen zum Bestand"
+            "value" : "Keine Einträge, die zum Bestand hinzugefügt werden können"
           }
         }
       }
@@ -61883,7 +61883,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bitte aktiviere den Kamera-Zugriff in den Einstellungen, um Barcodes zu scannen."
+            "value" : "Bitte aktiviere den Kamerazugriff in den Einstellungen, um Barcodes zu scannen."
           }
         },
         "es" : {
@@ -63285,7 +63285,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Produkt für Barcode"
+            "value" : "Produkt für diesen Barcode"
           }
         },
         "es" : {
@@ -73746,7 +73746,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sortier-Kategorie"
+            "value" : "Sortierkategorie"
           }
         },
         "es" : {
@@ -73964,7 +73964,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sortier-Reihenfolge"
+            "value" : "Sortierreihenfolge"
           }
         },
         "es" : {
@@ -75935,7 +75935,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bestands-Aktionen"
+            "value" : "Bestandsaktionen"
           }
         },
         "es" : {
@@ -98499,9 +98499,21 @@
     "This recipe has %lld steps." : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dieses Rezept hat %lld Schritte."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dieses Rezept hat %lld Schritt."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dieses Rezept hat %lld Schritte."
+                }
+              }
+            }
           }
         }
       }
