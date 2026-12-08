@@ -10,6 +10,7 @@ Grocy Mobile 4.0 is a big rework of the app. It brings many new features, so it 
 - Widgets for the shopping list, chores and tasks
 - Siri and Shortcuts: ask how much of a product you have, open or consume it, or add it to the shopping list
 - Sync shopping lists, tasks and chores with Reminders
+- Print the shopping list and recipes
 - Mac: tables like in Grocy's web app, and journals and the cooking mode in their own windows
 - Trust a self-signed server certificate
 - Many bug fixes
@@ -26,6 +27,7 @@ Grocy Mobile 4.0 ist eine große Überarbeitung der App. Sie bringt viele neue F
 - Widgets für den Einkaufszettel, Hausarbeiten und Aufgaben
 - Siri und Kurzbefehle: Frag, wie viel du von einem Produkt hast, öffne oder verbrauche es, oder setze es auf den Einkaufszettel
 - Einkaufszettel, Aufgaben und Hausarbeiten mit Erinnerungen abgleichen
+- Einkaufszettel und Rezepte drucken
 - Mac: Tabellen wie in der Weboberfläche von Grocy, und Journale und der Kochmodus in eigenen Fenstern
 - Einem selbst signierten Server-Zertifikat vertrauen
 - Viele Fehlerbehebungen

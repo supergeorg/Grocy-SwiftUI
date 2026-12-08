@@ -115,6 +115,7 @@ struct ShoppingListView: View {
     /// The userfields of the items and their products that are shown in tables, which the list's rows show too.
     @State private var rowUserfields = TableUserfieldColumns(.shoppingList)
     @State private var searchString: String = ""
+    @State private var showPrintOptions: Bool = false
 
     @AppStorage("ShoppingListView.filteredStatus") private var filteredStatus: ShoppingListStatus = .all
     @AppStorage("ShoppingListView.shoppingListGrouping") private var shoppingListGrouping: ShoppingListGrouping = .productGroup
@@ -681,6 +682,18 @@ struct ShoppingListView: View {
                 ShoppingListEntryFormView(existingShoppingListEntry: item)
             }
         )
+        .sheet(isPresented: $showPrintOptions) {
+            if let selectedShoppingList {
+                NavigationStack {
+                    ShoppingListPrintView(shoppingList: selectedShoppingList, items: selectedShoppingListItems)
+                }
+                #if os(macOS)
+                    .presentationSizing(.form)
+                #endif
+            }
+        }
+        // File > Print (⌘P) opens the print options.
+        .focusedSceneValue(\.printAction, selectedShoppingList == nil ? nil : PrintAction { showPrintOptions = true })
         #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
         #endif
@@ -847,6 +860,13 @@ struct ShoppingListView: View {
                 }
             )
             .macHelp("Edit shopping list")
+            Button {
+                showPrintOptions = true
+            } label: {
+                Label("Print", systemImage: MySymbols.print)
+            }
+            .macHelp("Print")
+            .disabled(selectedShoppingList == nil)
             if features.multipleShoppingLists {
                 Button(
                     role: .destructive,

@@ -174,6 +174,7 @@ Reworked like Grocy's product card:
 - The auto reload setting applies right away (#112).
 - A check-off that fails is unchecked again, with a message.
 - Two-way Reminders sync, see [Reminders sync](#reminders-sync).
+- **Print**, like Grocy's print view: with or without the header (list name and time of printing), grouped by product group or not, as a table or as a checklist, with the list's notes. The options are Grocy's user settings, shared with the web app. With Grocy's thermal printer, the list can also be printed there.
 
 ## Recipes
 
@@ -183,6 +184,7 @@ Reworked like Grocy's product card:
 - Optional ingredient checkboxes (Grocy user setting), shared with the cooking mode's mise en place.
 - Optional grouping of ingredients by product group (Grocy user setting).
 - Included recipes can be saved.
+- **Print** a recipe, like Grocy's print view: picture, servings, energy, costs, ingredients by group and the preparation, then each included recipe on a page of its own.
 - The **preparation editor** now works on the Mac, with its modes and formatting bar.
 - **Split into steps:** turns a preparation written as paragraphs (for example in Grocy's web app) into the step format the cooking mode uses. Headings become sections, leading numbers are dropped, plain text is split at line breaks. Can be undone until the recipe is saved.
 - Picture upload shares one path with products.
@@ -339,6 +341,7 @@ New companion app for watchOS 26:
 - The product form shows every part on one page, its sub-pages open from the products table, and the picture can be chosen from a file.
 - Open and Consume are separate in the consume form; forms with a back button have no Cancel button; the stock forms' Clear button sits apart from the actions.
 - Opening a recipe no longer crashes the app. Sorting the stock table no longer crashes the picture cells.
+- File > Print (⌘P) prints the open recipe or opens the shopping list's print options.
 - Help tags on icon-only buttons; the stock overview's filter button opens the filter; the stock overview is marked in the sidebar and shows full rows at launch.
 
 ## Server connection, login and Home Assistant

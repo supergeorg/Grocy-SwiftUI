@@ -58,6 +58,10 @@ enum Sizes {
     static let avatar: CGFloat = 40
     /// The user picture in the user form.
     static let userPicture: CGFloat = 120
+    /// The page the shopping list and recipe prints are laid out on before the print panel paginates them (A4, in points).
+    static let printPageSize = CGSize(width: 595, height: 842)
+    /// The margin around each printed page (half an inch).
+    static let printPageMargin: CGFloat = 36
     /// Width of a leading row symbol column, so names line up although symbols differ in width (scaled with Dynamic Type).
     static let rowIconWidth: CGFloat = 30
     static let navigationLogoHeight: CGFloat = 28
