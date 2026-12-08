@@ -191,10 +191,7 @@ struct MDQuantityUnitsView: View {
         .refreshable {
             await updateData()
         }
-        .searchable(
-            text: $searchString,
-            prompt: "Search"
-        )
+        .searchable(text: $searchString)
         .toolbar {
             #if os(macOS)
                 ToolbarItem(placement: .listOptions) {

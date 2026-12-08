@@ -191,7 +191,7 @@ struct EquipmentView: View {
             .refreshable {
                 await updateData()
             }
-            .searchable(text: $searchString, prompt: "Search")
+            .searchable(text: $searchString)
             .alert(
                 "Are you sure you want to delete equipment \"\(equipmentToDelete?.name ?? "")\"?",
                 isPresented: $showDeleteConfirmation,

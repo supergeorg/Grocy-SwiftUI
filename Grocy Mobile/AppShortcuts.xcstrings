@@ -5,9 +5,13 @@
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Setze ${product} in ${applicationName} auf den Einkaufszettel"
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Setze ${product} in ${applicationName} auf den Einkaufszettel",
+              "Setze ${product} auf meinen Einkaufszettel in ${applicationName}",
+              "Füge in ${applicationName} etwas zum Einkaufszettel hinzu"
+            ]
           }
         },
         "en" : {
@@ -56,9 +60,13 @@
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Verbrauche ${product} in ${applicationName}"
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Verbrauche ${product} in ${applicationName}",
+              "Ich habe ${product} in ${applicationName} aufgebraucht",
+              "Verbrauche ein Produkt in ${applicationName}"
+            ]
           }
         },
         "en" : {
@@ -131,9 +139,23 @@
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
-          "stringUnit" : {
+          "stringSet" : {
             "state" : "translated",
-            "value" : "Wie viel ${ingredient} brauche ich in ${applicationName}"
+            "values" : [
+              "Wie viel ${ingredient} brauche ich in ${applicationName}",
+              "Wie viel ${ingredient} kommt in ${applicationName} ins Rezept",
+              "Frage in ${applicationName} eine Zutatenmenge ab"
+            ]
+          }
+        },
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "How much ${ingredient} do I need in ${applicationName}",
+              "How much ${ingredient} goes into the recipe in ${applicationName}",
+              "Get an ingredient amount in ${applicationName}"
+            ]
           }
         }
       }
@@ -153,9 +175,14 @@
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Wie viel ${product} habe ich in ${applicationName}"
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Wie viel ${product} habe ich in ${applicationName}",
+              "Wie viel ${product} ist in ${applicationName} übrig",
+              "Prüfe den Bestand von ${product} in ${applicationName}",
+              "Prüfe den Bestand in ${applicationName}"
+            ]
           }
         },
         "en" : {
@@ -205,9 +232,23 @@
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
-          "stringUnit" : {
+          "stringSet" : {
             "state" : "translated",
-            "value" : "Nächster Schritt in ${applicationName}"
+            "values" : [
+              "Nächster Schritt in ${applicationName}",
+              "Geh zum nächsten Schritt in ${applicationName}",
+              "Weiterkochen in ${applicationName}"
+            ]
+          }
+        },
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Next step in ${applicationName}",
+              "Go to the next step in ${applicationName}",
+              "Continue cooking in ${applicationName}"
+            ]
           }
         }
       }
@@ -216,9 +257,13 @@
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Öffne ${product} in ${applicationName}"
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Öffne ${product} in ${applicationName}",
+              "Ich habe ${product} in ${applicationName} geöffnet",
+              "Öffne ein Produkt in ${applicationName}"
+            ]
           }
         },
         "en" : {
@@ -247,9 +292,21 @@
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
-          "stringUnit" : {
+          "stringSet" : {
             "state" : "translated",
-            "value" : "Vorheriger Schritt in ${applicationName}"
+            "values" : [
+              "Vorheriger Schritt in ${applicationName}",
+              "Geh einen Schritt zurück in ${applicationName}"
+            ]
+          }
+        },
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Previous step in ${applicationName}",
+              "Go back a step in ${applicationName}"
+            ]
           }
         }
       }
@@ -259,7 +316,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Setze ${product} auf meinen ${applicationName}-Einkaufszettel"
+            "value" : "Setze ${product} auf meinen Einkaufszettel in ${applicationName}"
           }
         }
       }
@@ -268,9 +325,21 @@
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
-          "stringUnit" : {
+          "stringSet" : {
             "state" : "translated",
-            "value" : "Lies den Schritt in ${applicationName} vor"
+            "values" : [
+              "Lies den Schritt in ${applicationName} vor",
+              "Wiederhole den Schritt in ${applicationName}"
+            ]
+          }
+        },
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Read the step in ${applicationName}",
+              "Repeat the step in ${applicationName}"
+            ]
           }
         }
       }
@@ -301,9 +370,21 @@
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
-          "stringUnit" : {
+          "stringSet" : {
             "state" : "translated",
-            "value" : "Starte den Timer in ${applicationName}"
+            "values" : [
+              "Starte den Timer in ${applicationName}",
+              "Starte einen Koch-Timer in ${applicationName}"
+            ]
+          }
+        },
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Start the timer in ${applicationName}",
+              "Start a cooking timer in ${applicationName}"
+            ]
           }
         }
       }

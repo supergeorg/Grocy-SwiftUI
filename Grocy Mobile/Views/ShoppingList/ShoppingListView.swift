@@ -698,10 +698,7 @@ struct ShoppingListView: View {
         .onChange(of: deepLinkManager?.pendingShoppingListID) { _, _ in
             applyPendingShoppingList()
         }
-        .searchable(
-            text: $searchString,
-            prompt: "Search"
-        )
+        .searchable(text: $searchString)
         .animation(.default, value: filteredShoppingListItems.count)
         .animation(.default, value: filteredStatus)
         .filterSheet(isPresented: $showingFilterSheet) {

@@ -178,7 +178,7 @@ struct MDBatteriesView: View {
         .refreshable {
             await updateData()
         }
-        .searchable(text: $searchString, prompt: "Search")
+        .searchable(text: $searchString)
         .alert(
             "Are you sure you want to delete battery \"\(batteryToDelete?.name ?? "")\"?",
             isPresented: $showDeleteConfirmation,

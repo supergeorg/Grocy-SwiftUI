@@ -211,7 +211,7 @@ struct StockJournalSummaryView: View {
                 MacReloadToolbarItems(isShown: layout == .table, separated: false) { await updateData() }
             #endif
         }
-        .searchable(text: $searchString, prompt: "Search")
+        .searchable(text: $searchString)
         .refreshable {
             await updateData()
         }

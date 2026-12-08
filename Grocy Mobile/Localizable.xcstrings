@@ -41,6 +41,16 @@
         }
       }
     },
+    "timer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timer"
+          }
+        }
+      }
+    },
     "Journal summary" : {
       "localizations" : {
         "de" : {
@@ -251,7 +261,7 @@
       "shouldTranslate" : false
     },
     "%.1f" : {
-
+      "shouldTranslate" : false
     },
     "%@" : {
       "shouldTranslate" : false
@@ -269,6 +279,12 @@
     },
     "%@ · %@" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -348,6 +364,12 @@
     },
     "%@ %@ per serving" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@ pro Portion"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -360,7 +382,14 @@
       "shouldTranslate" : false
     },
     "%@ isn't in stock." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ist nicht vorrätig."
+          }
+        }
+      }
     },
     "%@ kcal" : {
       "shouldTranslate" : false
@@ -929,13 +958,70 @@
       "shouldTranslate" : false
     },
     "%lld batteries are due to be charged" : {
-
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Batterie muss geladen werden"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Batterien müssen geladen werden"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "%lld batteries are due to be charged today" : {
-
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Batterie muss heute geladen werden"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Batterien müssen heute geladen werden"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "%lld batteries are overdue to be charged" : {
-
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Batterie ist überfällig"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Batterien sind überfällig"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "%lld chores are assigned to me" : {
       "localizations" : {
@@ -999,7 +1085,7 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld ist mir zugewiesen"
+                  "value" : "%lld Hausarbeit ist mir zugewiesen"
                 }
               },
               "other" : {
@@ -3060,7 +3146,26 @@
       }
     },
     "%lld days" : {
-
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tag"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tage"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "%lld ingredients have a suggested product or unit. Check them before saving." : {
       "localizations" : {
@@ -3073,7 +3178,26 @@
       }
     },
     "%lld ingredients have no product and won't be imported. Select an ingredient to choose or create its product." : {
-
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Zutat hat kein Produkt und wird nicht importiert. Wähle die Zutat aus, um ihr Produkt auszuwählen oder zu erstellen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Zutaten haben kein Produkt und werden nicht importiert. Wähle eine Zutat aus, um ihr Produkt auszuwählen oder zu erstellen."
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "%lld items are done" : {
       "localizations" : {
@@ -3279,6 +3403,12 @@
     },
     "%lld of %lld ready" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %2$lld bereit"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -3961,7 +4091,7 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Produkte ist fällig"
+                  "value" : "%lld Produkt ist fällig"
                 }
               },
               "other" : {
@@ -5513,13 +5643,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Aufgabe ist mir zugeordnet"
+                  "value" : "%lld Aufgabe ist mir zugewiesen"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Aufgaben sind mir zugeordnet"
+                  "value" : "%lld Aufgaben sind mir zugewiesen"
                 }
               }
             }
@@ -7213,11 +7343,15 @@
         }
       }
     },
-    "•" : {
-      "shouldTranslate" : false
-    },
     "^[%@ serving](inflect: true)" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%@ Portion](inflect: true)"
+          }
+        }
+      }
     },
     "+ %lld more" : {
       "localizations" : {
@@ -7403,7 +7537,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "0 bedeutet dass Vorschläge für den nächsten Ladezyklus deaktiviert sind"
+            "value" : "0 bedeutet, dass Vorschläge für den nächsten Ladezyklus deaktiviert sind"
           }
         },
         "el" : {
@@ -7591,7 +7725,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1 %@ entspricht..."
+            "value" : "1 %@ entspricht …"
           }
         },
         "el" : {
@@ -7756,7 +7890,14 @@
       "shouldTranslate" : false
     },
     "A badge shows how many filters are applied." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Kennzeichen zeigt, wie viele Filter aktiv sind."
+          }
+        }
+      }
     },
     "A barcode is required" : {
       "localizations" : {
@@ -8909,7 +9050,14 @@
       }
     },
     "A value is required" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Wert ist erforderlich"
+          }
+        }
+      }
     },
     "About" : {
       "extractionState" : "stale",
@@ -9725,7 +9873,14 @@
       }
     },
     "Add ${amount} of ${product} to ${shoppingList}" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${amount} ${product} zu ${shoppingList} hinzufügen"
+          }
+        }
+      }
     },
     "Add all list items to stock" : {
       "localizations" : {
@@ -10496,7 +10651,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eintrag hinzufügen"
+            "value" : "Einträge hinzufügen"
           }
         }
       }
@@ -10666,7 +10821,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bild von Kamera hinzufügen"
+            "value" : "Bild mit der Kamera aufnehmen"
           }
         },
         "es" : {
@@ -10748,7 +10903,14 @@
       }
     },
     "Add Product to Shopping List" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Produkt zum Einkaufszettel hinzufügen"
+          }
+        }
+      }
     },
     "Add products that are below defined min. stock amount" : {
       "localizations" : {
@@ -11624,6 +11786,12 @@
     },
     "Added %@ %@ to the shopping list." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@ zum Einkaufszettel hinzugefügt."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -11633,7 +11801,14 @@
       }
     },
     "Adds this place as a tab" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fügt diesen Bereich als Tab hinzu"
+          }
+        }
+      }
     },
     "After merging, all occurences of this product will be replaced by the kept product (means this product will not exist anymore)" : {
       "localizations" : {
@@ -11651,6 +11826,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nach der Zusammenführung wird dieses Produkt erhalten bleiben"
+          }
+        }
+      }
+    },
+    "alarm" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wecker"
           }
         }
       }
@@ -11874,7 +12059,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle Zutaten mit ihrem Bestandsstatus, eine Listen- oder Galerieansicht und Import von Webseiten."
+            "value" : "Alle Zutaten mit ihrem Bestandsstatus, eine Listen- oder Galerieansicht und Import von Websites."
           }
         }
       }
@@ -11890,7 +12075,14 @@
       }
     },
     "All places in one list, as in the iPad sidebar." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Bereiche in einer Liste, wie in der Seitenleiste auf dem iPad."
+          }
+        }
+      }
     },
     "All-day" : {
       "localizations" : {
@@ -11903,7 +12095,14 @@
       }
     },
     "amount" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menge"
+          }
+        }
+      }
     },
     "Amount" : {
       "localizations" : {
@@ -12242,7 +12441,14 @@
       }
     },
     "An overview with due filters, charge cycle tracking and a journal with undo." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Übersicht mit Fälligkeitsfiltern, Erfassung der Ladezyklen und einem Journal mit Rückgängig-Funktion."
+          }
+        }
+      }
     },
     "API error detected." : {
       "localizations" : {
@@ -12325,7 +12531,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "API-Schlüssel für den gewünschten Nutzer aus dem API-Menü in der Weboberfläche. Falls noch keine existiert, erstelle einen neuen Schlüssel"
+            "value" : "API-Schlüssel des gewünschten Benutzers aus dem API-Menü der Weboberfläche. Falls noch keiner existiert, erstelle einen neuen Schlüssel."
           }
         },
         "es" : {
@@ -12471,7 +12677,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App-Log"
+            "value" : "App-Protokoll"
           }
         },
         "es" : {
@@ -12732,7 +12938,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sicher, dass alle Zutaten, die vom Rezept \"%@\" benötigt werden, aus dem Bestand entfernt werden sollen (Zutaten markiert mit \"Nur prüfen, ob eine beliebige Menge im Bestand verfügbar ist\" werden ignoriert)?"
+            "value" : "Sicher, dass alle Zutaten, die vom Rezept „%@“ benötigt werden, aus dem Bestand entfernt werden sollen (Zutaten markiert mit „Nur prüfen, ob eine beliebige Menge im Bestand verfügbar ist“ werden ignoriert)?"
           }
         },
         "en-GB" : {
@@ -12822,13 +13028,34 @@
       }
     },
     "Are you sure you want to consume all ingredients needed by recipe \"%@\"?" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Zutaten, die das Rezept „%@“ benötigt, wirklich verbrauchen?"
+          }
+        }
+      }
     },
     "Are you sure you want to delete \"%@\" from the meal plan?" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ wirklich aus dem Speiseplan löschen?"
+          }
+        }
+      }
     },
     "Are you sure you want to delete battery \"%@\"?" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batterie „%@“ wirklich löschen?"
+          }
+        }
+      }
     },
     "Are you sure you want to delete chore \"%@\"?" : {
       "localizations" : {
@@ -12841,7 +13068,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hausarbeit \"%@\" wirklich löschen?"
+            "value" : "Hausarbeit „%@“ wirklich löschen?"
           }
         },
         "en-GB" : {
@@ -12931,7 +13158,14 @@
       }
     },
     "Are you sure you want to delete equipment \"%@\"?" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausstattung „%@“ wirklich löschen?"
+          }
+        }
+      }
     },
     "Are you sure you want to delete location \"%@\"?" : {
       "localizations" : {
@@ -12950,7 +13184,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Standort \"%@\" wirklich löschen?"
+            "value" : "Standort „%@“ wirklich löschen?"
           }
         },
         "en-GB" : {
@@ -13046,7 +13280,14 @@
       }
     },
     "Are you sure you want to delete meal plan section \"%@\"?" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speiseplanabschnitt „%@“ wirklich löschen?"
+          }
+        }
+      }
     },
     "Are you sure you want to delete product \"%@\"?" : {
       "localizations" : {
@@ -13065,7 +13306,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Produkt \"%@\" wirklich löschen?"
+            "value" : "Produkt „%@“ wirklich löschen?"
           }
         },
         "en-GB" : {
@@ -13171,7 +13412,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Produktgruppe \"%@\" wirklich löschen?"
+            "value" : "Produktgruppe „%@“ wirklich löschen?"
           }
         },
         "en-GB" : {
@@ -13271,7 +13512,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mengeneinheit \"%@\" wirklich löschen?"
+            "value" : "Mengeneinheit „%@“ wirklich löschen?"
           }
         },
         "en-GB" : {
@@ -13383,7 +13624,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rezept \"%@\" wirklich löschen?"
+            "value" : "Rezept „%@“ wirklich löschen?"
           }
         },
         "en-GB" : {
@@ -13483,7 +13724,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Einkaufszettel \"%@\" wirklich löschen? "
+            "value" : "Einkaufszettel „%@“ wirklich löschen?"
           }
         },
         "en-GB" : {
@@ -13589,7 +13830,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geschäft \"%@\" wirklich löschen?"
+            "value" : "Geschäft „%@“ wirklich löschen?"
           }
         },
         "en-GB" : {
@@ -13689,7 +13930,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aufgabe \"%@\" wirklich löschen?"
+            "value" : "Aufgabe „%@“ wirklich löschen?"
           }
         },
         "en-GB" : {
@@ -13783,7 +14024,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aufgabenkategorie \"%@\" wirklich löschen?"
+            "value" : "Aufgabenkategorie „%@“ wirklich löschen?"
           }
         }
       }
@@ -13805,7 +14046,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Benutzer \"%@\" wirklich löschen?"
+            "value" : "Benutzer „%@“ wirklich löschen?"
           }
         },
         "en-GB" : {
@@ -13905,7 +14146,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Benutzerfeld \"%@\" wirklich löschen?"
+            "value" : "Benutzerfeld „%@“ wirklich löschen?"
           }
         },
         "en-GB" : {
@@ -13993,7 +14234,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Benutzerentität \"%@\" wirklich löschen?"
+            "value" : "Benutzerentität „%@“ wirklich löschen?"
           }
         },
         "en-GB" : {
@@ -14087,7 +14328,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Einkaufszettel \"%@\" wirklich leeren? "
+            "value" : "Einkaufszettel „%@“ wirklich leeren?"
           }
         },
         "en-GB" : {
@@ -14193,7 +14434,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle fehlenden Zutaten für Rezept \"%@\" wirklich auf den Einkaufszettel setzen?"
+            "value" : "Alle fehlenden Zutaten für Rezept „%@“ wirklich auf den Einkaufszettel setzen?"
           }
         },
         "en-GB" : {
@@ -14283,10 +14524,24 @@
       }
     },
     "Are you sure you want to put all missing products of this day on the shopping list?" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle fehlenden Produkte dieses Tages wirklich auf den Einkaufszettel setzen?"
+          }
+        }
+      }
     },
     "Are you sure you want to put all missing products of this week on the shopping list?" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle fehlenden Produkte dieser Woche wirklich auf den Einkaufszettel setzen?"
+          }
+        }
+      }
     },
     "Are you sure you want to remove this conversion?" : {
       "localizations" : {
@@ -15395,7 +15650,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Autom. akt. bei externen Änderungen"
+            "value" : "Bei externen Änderungen automatisch neu laden"
           }
         },
         "el" : {
@@ -16482,6 +16737,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "平均庫存期"
+          }
+        }
+      }
+    },
+    "back" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zurück"
           }
         }
       }
@@ -18245,9 +18510,6 @@
         }
       }
     },
-    "Below min. stock" : {
-
-    },
     "Below min. stock amount" : {
       "localizations" : {
         "ca" : {
@@ -18647,7 +18909,14 @@
       }
     },
     "buy" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kaufen"
+          }
+        }
+      }
     },
     "By default the amount to be added to the shopping list is \"needed amount - stock amount - shopping list amount\" - when this is enabled, it is only checked against the stock amount, not against what is already on the shopping list" : {
       "localizations" : {
@@ -18666,7 +18935,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Standardmäßig ist die Menge, die dem Einkaufszettel hinzugefügt werden soll, \"benötigte Menge - Lagerbestand - Menge bereits auf dem Einkaufszettel\" - wenn dies aktiviert ist, wird nur gegen den Lagerbestand geprüft, nicht gegen das, was bereits auf dem Einkaufszettel steht"
+            "value" : "Standardmäßig ist die Menge, die dem Einkaufszettel hinzugefügt werden soll, „benötigte Menge - Lagerbestand - Menge bereits auf dem Einkaufszettel“ - wenn dies aktiviert ist, wird nur gegen den Lagerbestand geprüft, nicht gegen das, was bereits auf dem Einkaufszettel steht"
           }
         },
         "el" : {
@@ -19264,7 +19533,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kamera-Zugriff benötigt"
+            "value" : "Kamerazugriff erforderlich"
           }
         },
         "es" : {
@@ -19370,7 +19639,14 @@
       }
     },
     "Can't show this file" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Datei kann nicht angezeigt werden"
+          }
+        }
+      }
     },
     "Cancel" : {
       "localizations" : {
@@ -19955,10 +20231,24 @@
       }
     },
     "Charge" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufladen"
+          }
+        }
+      }
     },
     "Charge cycle interval" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ladezyklusintervall"
+          }
+        }
+      }
     },
     "Charge cycle interval (days)" : {
       "localizations" : {
@@ -20175,7 +20465,14 @@
       }
     },
     "Check what you can cook with your stock, and import recipes from websites." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sieh, was du mit deinem Bestand kochen kannst, und importiere Rezepte von Websites."
+          }
+        }
+      }
     },
     "Choose the smart navigation, your own tabs or the sidebar. Search finds stock, products, recipes and master data." : {
       "localizations" : {
@@ -20198,7 +20495,14 @@
       }
     },
     "Choose up to four tabs. Everything else opens from the settings button." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle bis zu vier Tabs. Alles andere öffnest du über die Einstellungstaste."
+          }
+        }
+      }
     },
     "Choose which entries the widget shows." : {
       "localizations" : {
@@ -21481,7 +21785,14 @@
       }
     },
     "Chores, tasks, batteries and equipment in one place, with widgets for your Home Screen." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hausarbeiten, Aufgaben, Batterien und Ausstattung an einem Ort, mit Widgets für deinen Home-Bildschirm."
+          }
+        }
+      }
     },
     "Clean the kitchen" : {
       "localizations" : {
@@ -22193,10 +22504,24 @@
       "shouldTranslate" : false
     },
     "Collapsed" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eingeklappt"
+          }
+        }
+      }
     },
     "Collapses the section" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klappt den Abschnitt ein"
+          }
+        }
+      }
     },
     "Common" : {
       "localizations" : {
@@ -22733,10 +23058,24 @@
       }
     },
     "Connect to Grocy" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit Grocy verbinden"
+          }
+        }
+      }
     },
     "Connect to your Grocy server with its address and an API key, also through Home Assistant." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbinde dich mit deinem Grocy-Server über seine Adresse und einen API-Schlüssel, auch über Home Assistant."
+          }
+        }
+      }
     },
     "Connect unit" : {
       "localizations" : {
@@ -22759,7 +23098,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verbidung mit Server fehlgeschlagen."
+            "value" : "Verbindung mit dem Server fehlgeschlagen."
           }
         },
         "es" : {
@@ -23225,7 +23564,14 @@
       }
     },
     "Consume ${amount} of ${product}" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${amount} ${product} verbrauchen"
+          }
+        }
+      }
     },
     "Consume all %@ which are currently in stock" : {
       "localizations" : {
@@ -23434,7 +23780,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle Zutaten, die von diesem Rezept benötigt werden, aus dem Bestand entfernen"
+            "value" : "Alle von diesem Rezept benötigten Zutaten verbrauchen"
           }
         },
         "el" : {
@@ -23860,7 +24206,14 @@
       }
     },
     "Consume the ingredients to take them out of your stock." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbrauche die Zutaten, um sie aus deinem Bestand zu entfernen."
+          }
+        }
+      }
     },
     "Consume this stock entry" : {
       "localizations" : {
@@ -24036,6 +24389,12 @@
     },
     "Consumed %@ of %@. %@ left." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@ verbraucht. Noch %3$@ übrig."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -24045,7 +24404,14 @@
       }
     },
     "Continue" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter"
+          }
+        }
+      }
     },
     "Continue anyway" : {
       "localizations" : {
@@ -24118,7 +24484,24 @@
       }
     },
     "Cook from your recipes" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach deinen Rezepten kochen"
+          }
+        }
+      }
+    },
+    "cooking" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kochen"
+          }
+        }
+      }
     },
     "Cook hands-free" : {
       "localizations" : {
@@ -24807,7 +25190,14 @@
       }
     },
     "Copy to" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopieren nach"
+          }
+        }
+      }
     },
     "Costs" : {
       "localizations" : {
@@ -25014,20 +25404,34 @@
       }
     },
     "Couldn't copy the product" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Produkt konnte nicht kopiert werden"
+          }
+        }
+      }
     },
     "Couldn't delete \"%@\"" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Löschen von \"%@\" fehlgeschlagen"
+            "value" : "„%@“ konnte nicht gelöscht werden"
           }
         }
       }
     },
     "Couldn't load the instruction manual" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Bedienungsanleitung konnte nicht geladen werden"
+          }
+        }
+      }
     },
     "Couldn't save the change" : {
       "localizations" : {
@@ -25044,29 +25448,57 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Produktbild konnte nicht gesichert werden"
+            "value" : "Das Produktbild konnte nicht gespeichert werden"
           }
         }
       }
     },
     "Couldn't sync \"%@\" with Reminders" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ konnte nicht mit Erinnerungen synchronisiert werden"
+          }
+        }
+      }
     },
     "Couldn't sync with Reminders" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisierung mit Erinnerungen fehlgeschlagen"
+          }
+        }
+      }
     },
     "Couldn't track the charge cycle" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Ladezyklus konnte nicht erfasst werden"
+          }
+        }
+      }
     },
     "Couldn't undo the charge cycle" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Ladezyklus konnte nicht rückgängig gemacht werden"
+          }
+        }
+      }
     },
     "Couldn't update shopping list \"%@\"" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Einkaufsliste \"%@\" konnte nicht aktualisiert werden"
+            "value" : "Einkaufszettel „%@“ konnte nicht aktualisiert werden"
           }
         }
       }
@@ -25720,7 +26152,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inverse Mengeneinheits-Umrechnung erstellen"
+            "value" : "Inverse ME-Umrechnung erstellen"
           }
         },
         "es" : {
@@ -28726,7 +29158,14 @@
       }
     },
     "Date" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datum"
+          }
+        }
+      }
     },
     "Date range" : {
       "localizations" : {
@@ -29061,7 +29500,14 @@
       }
     },
     "Day actions" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktionen für den Tag"
+          }
+        }
+      }
     },
     "Day of month" : {
       "localizations" : {
@@ -29248,7 +29694,14 @@
       }
     },
     "days" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tage"
+          }
+        }
+      }
     },
     "Days" : {
       "localizations" : {
@@ -32367,7 +32820,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Produktbild entfernen"
+            "value" : "Produktbild löschen"
           }
         },
         "es" : {
@@ -33391,7 +33844,8 @@
           }
         }
       },
-      "shouldTranslate" : false
+      "shouldTranslate" : false,
+      "extractionState" : "stale"
     },
     "Developer" : {
       "shouldTranslate" : false
@@ -34123,7 +34577,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Möchtest du wirklich alle erledigten Einträge löschen?"
+            "value" : "Möchtest du alle erledigten Einträge wirklich löschen?"
           }
         },
         "es" : {
@@ -34151,7 +34605,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Möchtest du wirklich diesen Barcode löschen?"
+            "value" : "Möchtest du diesen Barcode wirklich löschen?"
           }
         },
         "es" : {
@@ -34227,7 +34681,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Möchtest du wirklich diesen Eintrag löschen?"
+            "value" : "Möchtest du diesen Eintrag wirklich löschen?"
           }
         },
         "es" : {
@@ -34293,7 +34747,14 @@
       }
     },
     "Do you really want to delete this record?" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Möchtest du diesen Datensatz wirklich löschen?"
+          }
+        }
+      }
     },
     "Don't import" : {
       "localizations" : {
@@ -34522,7 +34983,14 @@
       }
     },
     "drink" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "trinken"
+          }
+        }
+      }
     },
     "Due" : {
       "localizations" : {
@@ -35565,7 +36033,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "\"Bald fällig\" Tage"
+            "value" : "„Bald fällig“ Tage"
           }
         },
         "en-GB" : {
@@ -35843,7 +36311,14 @@
       }
     },
     "eat" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "essen"
+          }
+        }
+      }
     },
     "Edit" : {
       "localizations" : {
@@ -38358,7 +38833,14 @@
       }
     },
     "Edit sections…" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abschnitte bearbeiten …"
+          }
+        }
+      }
     },
     "Edit shopping list" : {
       "localizations" : {
@@ -40549,7 +41031,14 @@
       }
     },
     "Enter a website address that starts with http:// or https://." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib eine Webadresse ein, die mit http:// oder https:// beginnt."
+          }
+        }
+      }
     },
     "Entity" : {
       "localizations" : {
@@ -40920,7 +41409,14 @@
       }
     },
     "Error" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fehler"
+          }
+        }
+      }
     },
     "Error while executing the barcode lookup plugin" : {
       "localizations" : {
@@ -41023,7 +41519,14 @@
       }
     },
     "Everything planned on this day is copied to the chosen day, as not done." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles, was an diesem Tag geplant ist, wird als nicht erledigt auf den gewählten Tag kopiert."
+          }
+        }
+      }
     },
     "Everything that's due" : {
       "localizations" : {
@@ -41040,7 +41543,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Existierendes Produktbild"
+            "value" : "Vorhandenes Produktbild"
           }
         },
         "es" : {
@@ -41058,10 +41561,24 @@
       }
     },
     "Expanded" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgeklappt"
+          }
+        }
+      }
     },
     "Expands the section" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klappt den Abschnitt aus"
+          }
+        }
+      }
     },
     "Expiration date" : {
       "localizations" : {
@@ -41509,14 +42026,15 @@
             "value" : "Extraer receta"
           }
         }
-      }
+      },
+      "extractionState" : "stale"
     },
     "Extracting recipe..." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Extrahiere Rezept…"
+            "value" : "Rezept wird extrahiert …"
           }
         },
         "es" : {
@@ -41525,7 +42043,8 @@
             "value" : "Extrayendo receta..."
           }
         }
-      }
+      },
+      "extractionState" : "stale"
     },
     "Factor" : {
       "localizations" : {
@@ -41722,7 +42241,14 @@
       }
     },
     "Failed to read the reminders." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Erinnerungen konnten nicht gelesen werden."
+          }
+        }
+      }
     },
     "Fill in with Apple Intelligence" : {
       "localizations" : {
@@ -41773,23 +42299,44 @@
       }
     },
     "Filters at a glance" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter auf einen Blick"
+          }
+        }
+      }
     },
     "Find stock, products, recipes, equipment and master data by name or barcode." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finde Bestand, Produkte, Rezepte, Ausstattung und Stammdaten nach Name oder Barcode."
+          }
+        }
+      }
     },
     "Finding products with Apple Intelligence" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Produkte mit Apple Intelligence finden"
+            "value" : "Produkte werden mit Apple Intelligence gesucht"
           }
         }
       }
     },
     "Finish" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abschließen"
+          }
+        }
+      }
     },
     "Finished" : {
       "localizations" : {
@@ -41802,7 +42349,14 @@
       }
     },
     "First day of the week" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erster Tag der Woche"
+          }
+        }
+      }
     },
     "First name" : {
       "localizations" : {
@@ -42913,7 +43467,7 @@
       }
     },
     "Georg Meißner" : {
-
+      "shouldTranslate" : false
     },
     "Get all ingredients ready before you start cooking." : {
       "localizations" : {
@@ -42926,10 +43480,24 @@
       }
     },
     "Get Stock Amount" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bestand abfragen"
+          }
+        }
+      }
     },
     "Get stock amount of ${product}" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bestand von ${product} abfragen"
+          }
+        }
+      }
     },
     "Github" : {
       "shouldTranslate" : false
@@ -42945,7 +43513,14 @@
       }
     },
     "groceries" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lebensmittel"
+          }
+        }
+      }
     },
     "Grocy" : {
       "localizations" : {
@@ -42959,28 +43534,77 @@
       "shouldTranslate" : false
     },
     "Grocy 4.7.1 and iOS 27" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grocy 4.7.1 und iOS 27"
+          }
+        }
+      }
     },
     "Grocy couldn't do that: %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grocy konnte das nicht ausführen: %@"
+          }
+        }
+      }
     },
     "Grocy Mobile" : {
       "shouldTranslate" : false
     },
     "Grocy Mobile connects to your self-hosted Grocy server. You can try a demo server first." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grocy Mobile verbindet sich mit deinem selbst gehosteten Grocy-Server. Du kannst zuerst einen Demo-Server ausprobieren."
+          }
+        }
+      }
     },
     "Grocy Mobile doesn't have access to Reminders." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grocy Mobile hat keinen Zugriff auf Erinnerungen."
+          }
+        }
+      }
     },
     "Grocy Mobile is a companion app and needs a running Grocy server." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grocy Mobile ist eine Begleit-App und benötigt einen laufenden Grocy-Server."
+          }
+        }
+      }
     },
     "Grocy Mobile isn't connected to a Grocy server. Open the app and log in first." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grocy Mobile ist mit keinem Grocy-Server verbunden. Öffne zuerst die App und melde dich an."
+          }
+        }
+      }
     },
     "Grocy needs a product for every ingredient. Ingredients without a product aren't imported." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grocy benötigt für jede Zutat ein Produkt. Zutaten ohne Produkt werden nicht importiert."
+          }
+        }
+      }
     },
     "Grocy Server Demo URL" : {
       "localizations" : {
@@ -43005,7 +43629,14 @@
       "shouldTranslate" : false
     },
     "Grocy sums up the meal plan per week from Monday to Sunday." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grocy fasst den Speiseplan wochenweise von Montag bis Sonntag zusammen."
+          }
+        }
+      }
     },
     "Grocycode" : {
       "localizations" : {
@@ -43748,7 +44379,14 @@
       }
     },
     "how much" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wie viel"
+          }
+        }
+      }
     },
     "HTML" : {
       "shouldTranslate" : false
@@ -43764,7 +44402,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ich möchte mich bei Bernd Bestel für die Entwicklung von Grocy bedanken. Ohne ihm wäre diese App nicht möglich."
+            "value" : "Ich möchte mich bei Bernd Bestel für die Entwicklung von Grocy bedanken. Ohne ihn wäre diese App nicht möglich."
           }
         },
         "es" : {
@@ -43834,7 +44472,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wenn aktiviert, werden die Mindestbestände von untergeordneten Produkten aufsummiert, heißt das untergeordnete Produkt wird nie \"fehlen\", nur dieses"
+            "value" : "Wenn aktiviert, werden die Mindestbestände von untergeordneten Produkten aufsummiert, heißt das untergeordnete Produkt wird nie „fehlen“, nur dieses"
           }
         },
         "es" : {
@@ -43926,10 +44564,24 @@
       }
     },
     "Import picture" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bild importieren"
+          }
+        }
+      }
     },
     "Import recipe" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rezept importieren"
+          }
+        }
+      }
     },
     "Import Recipe" : {
       "localizations" : {
@@ -43945,7 +44597,8 @@
             "value" : "Importar receta"
           }
         }
-      }
+      },
+      "extractionState" : "stale"
     },
     "Import recipe from website" : {
       "localizations" : {
@@ -43972,13 +44625,20 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Importiere Rezepte von Webseiten. Apple Intelligence ordnet die Zutaten deinen Produkten zu und überarbeitet die Schritte nach deinen Wünschen."
+            "value" : "Importiere Rezepte von Websites. Apple Intelligence ordnet die Zutaten deinen Produkten zu und überarbeitet die Schritte nach deinen Wünschen."
           }
         }
       }
     },
     "Import this ingredient" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Zutat importieren"
+          }
+        }
+      }
     },
     "In alphabetical order" : {
       "localizations" : {
@@ -44769,7 +45429,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Information zum Grocy-Server"
+            "value" : "Informationen zum Grocy-Server"
           }
         },
         "es" : {
@@ -44782,6 +45442,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Informations sur le serveur Grocy"
+          }
+        }
+      }
+    },
+    "ingredient" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zutat"
           }
         }
       }
@@ -45391,7 +46061,14 @@
       }
     },
     "inventory" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inventur"
+          }
+        }
+      }
     },
     "Inventory" : {
       "localizations" : {
@@ -45784,7 +46461,14 @@
       }
     },
     "iPhone navigation" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone-Navigation"
+          }
+        }
+      }
     },
     "Is freezer" : {
       "localizations" : {
@@ -46008,7 +46692,14 @@
       "shouldTranslate" : false
     },
     "Know what's at home" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wissen, was zu Hause ist"
+          }
+        }
+      }
     },
     "Label per unit" : {
       "localizations" : {
@@ -46033,7 +46724,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Etikett pro Einheit"
+            "value" : "Ein Etikett pro Einheit"
           }
         },
         "en-GB" : {
@@ -47109,10 +47800,24 @@
       }
     },
     "Last synced" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuletzt synchronisiert"
+          }
+        }
+      }
     },
     "Last synced %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuletzt synchronisiert %@"
+          }
+        }
+      }
     },
     "Last tracked" : {
       "localizations" : {
@@ -47513,7 +48218,14 @@
       }
     },
     "left" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "übrig"
+          }
+        }
+      }
     },
     "Link" : {
       "localizations" : {
@@ -47686,7 +48398,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Link Details"
+            "value" : "Link-Details"
           }
         },
         "es" : {
@@ -47714,7 +48426,14 @@
       }
     },
     "list" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liste"
+          }
+        }
+      }
     },
     "List" : {
       "localizations" : {
@@ -47902,6 +48621,12 @@
     },
     "Load recipe" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rezept laden"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -47912,6 +48637,12 @@
     },
     "Loading recipe…" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rezept wird geladen …"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -48391,7 +49122,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Einloggen"
+            "value" : "Anmelden"
           }
         },
         "el" : {
@@ -48737,7 +49468,14 @@
       }
     },
     "Long-lived access token" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langzeit-Zugriffstoken"
+          }
+        }
+      }
     },
     "Looking for a product…" : {
       "localizations" : {
@@ -49154,7 +49892,14 @@
       }
     },
     "Mark as not done" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als nicht erledigt markieren"
+          }
+        }
+      }
     },
     "Mark as opened" : {
       "localizations" : {
@@ -49997,13 +50742,34 @@
       }
     },
     "Marks an amount of a product in stock as opened. Without an amount, the product's quick open amount is used." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markiert eine Menge eines Produkts im Bestand als geöffnet. Ohne Menge wird die Schnell-Öffnen-Menge des Produkts verwendet."
+          }
+        }
+      }
     },
     "Marks this item as done" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markiert diesen Eintrag als erledigt"
+          }
+        }
+      }
     },
     "Marks this task as done" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markiert diese Aufgabe als erledigt"
+          }
+        }
+      }
     },
     "Master data" : {
       "localizations" : {
@@ -50999,14 +51765,45 @@
         }
       }
     },
+    "minutes" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minuten"
+          }
+        }
+      }
+    },
     "Mirrors a shopping list to a list in Reminders. Items you check off or add there are brought into Grocy. It syncs when the list or its reminders change, every few minutes while the app is open, and from time to time in the background. Any shopping list can also be synced from its title menu." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spiegelt einen Einkaufszettel in eine Liste in Erinnerungen. Einträge, die du dort abhakst oder hinzufügst, werden in Grocy übernommen. Die Synchronisierung läuft, wenn sich die Liste oder ihre Erinnerungen ändern, alle paar Minuten, solange die App geöffnet ist, und von Zeit zu Zeit im Hintergrund. Jeder Einkaufszettel kann auch über sein Titelmenü synchronisiert werden."
+          }
+        }
+      }
     },
     "Mirrors the chores to a list in Reminders, with their next due dates. Checking off a chore there tracks it in Grocy, and the reminder comes back with the next due date. It syncs when the chores or their reminders change, every few minutes while the app is open, and from time to time in the background." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spiegelt die Hausarbeiten mit ihren nächsten Fälligkeitsdaten in eine Liste in Erinnerungen. Wenn du dort eine Hausarbeit abhakst, wird sie in Grocy als ausgeführt erfasst, und die Erinnerung kommt mit dem nächsten Fälligkeitsdatum zurück. Die Synchronisierung läuft, wenn sich die Hausarbeiten oder ihre Erinnerungen ändern, alle paar Minuten, solange die App geöffnet ist, und von Zeit zu Zeit im Hintergrund."
+          }
+        }
+      }
     },
     "Mirrors the tasks to a list in Reminders, with their due dates. Tasks you check off or add there are brought into Grocy. It syncs when the tasks or their reminders change, every few minutes while the app is open, and from time to time in the background." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spiegelt die Aufgaben mit ihren Fälligkeitsdaten in eine Liste in Erinnerungen. Aufgaben, die du dort abhakst oder hinzufügst, werden in Grocy übernommen. Die Synchronisierung läuft, wenn sich die Aufgaben oder ihre Erinnerungen ändern, alle paar Minuten, solange die App geöffnet ist, und von Zeit zu Zeit im Hintergrund."
+          }
+        }
+      }
     },
     "Mise en place" : {
       "localizations" : {
@@ -51017,9 +51814,6 @@
           }
         }
       }
-    },
-    "Missing: %@" : {
-
     },
     "Monday" : {
       "localizations" : {
@@ -51898,7 +52692,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein nicht verwendeter Name ist erforderlich"
+            "value" : "Der Name existiert bereits"
           }
         },
         "es" : {
@@ -52710,7 +53504,24 @@
       }
     },
     "New widgets" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Widgets"
+          }
+        }
+      }
+    },
+    "next" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nächster"
+          }
+        }
+      }
     },
     "New widgets for the shopping list, chores and tasks." : {
       "localizations" : {
@@ -53311,7 +54122,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine App kann den Kalender abonnieren. Kopiere den Link und füge ihn in deiner Kalender-App hinzu."
+            "value" : "Keine App kann den Kalender abonnieren. Kopiere den Link und füge ihn deiner Kalender-App hinzu."
           }
         }
       }
@@ -53537,7 +54348,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine Batterie angelegt. Bitte erstelle eine."
+            "value" : "Keine Batterie definiert. Bitte erstelle eine."
           }
         }
       }
@@ -53553,14 +54364,21 @@
       }
     },
     "No charge cycles" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Ladezyklen"
+          }
+        }
+      }
     },
     "No chore defined. Please create one." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine Hausarbeit angelegt. Bitte erstelle eine."
+            "value" : "Keine Hausarbeit definiert. Bitte erstelle eine."
           }
         },
         "es" : {
@@ -53710,10 +54528,24 @@
       }
     },
     "No equipment" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Ausstattung"
+          }
+        }
+      }
     },
     "No equipment defined. Please create one." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Ausstattung definiert. Bitte erstelle eine."
+          }
+        }
+      }
     },
     "No events" : {
       "localizations" : {
@@ -53910,10 +54742,24 @@
       }
     },
     "No ingredients" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Zutaten"
+          }
+        }
+      }
     },
     "No instruction manual" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Bedienungsanleitung"
+          }
+        }
+      }
     },
     "No internet connection" : {
       "localizations" : {
@@ -53930,7 +54776,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine Einträge zum Hinzufügen zum Bestand"
+            "value" : "Keine Einträge, die zum Bestand hinzugefügt werden können"
           }
         }
       }
@@ -54132,7 +54978,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kein Logeintrag gefunden."
+            "value" : "Kein Protokolleintrag gefunden."
           }
         },
         "es" : {
@@ -54202,7 +55048,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine Einträge vorhanden"
+            "value" : "Keine passenden Einträge gefunden"
           }
         },
         "es" : {
@@ -54262,10 +55108,24 @@
       }
     },
     "No meal plan sections" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Speiseplanabschnitte"
+          }
+        }
+      }
     },
     "No notes" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Notizen"
+          }
+        }
+      }
     },
     "No open tasks" : {
       "localizations" : {
@@ -54300,7 +55160,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kein Preisverlauf verfügbar"
+            "value" : "Keine Preisdaten verfügbar"
           }
         },
         "el" : {
@@ -54588,7 +55448,14 @@
       }
     },
     "No product matches the filters." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Produkt passt zu den Filtern."
+          }
+        }
+      }
     },
     "No product picture" : {
       "localizations" : {
@@ -54661,7 +55528,14 @@
       }
     },
     "No product selected" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Produkt ausgewählt"
+          }
+        }
+      }
     },
     "No products" : {
       "localizations" : {
@@ -54714,7 +55588,14 @@
       }
     },
     "No recipe was found on this website. Only websites that provide schema.org recipe data are supported." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf dieser Website wurde kein Rezept gefunden. Unterstützt werden nur Websites, die Rezeptdaten nach schema.org bereitstellen."
+          }
+        }
+      }
     },
     "No recipes found" : {
       "localizations" : {
@@ -54727,19 +55608,54 @@
       }
     },
     "No records found." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Datensätze gefunden."
+          }
+        }
+      }
     },
     "No section" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Abschnitt"
+          }
+        }
+      }
     },
     "No server added yet. Please add one." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch kein Server hinzugefügt. Bitte füge einen hinzu."
+          }
+        }
+      }
     },
     "No servers" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Server"
+          }
+        }
+      }
     },
     "No store" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Geschäft"
+          }
+        }
+      }
     },
     "No store defined. Please create one." : {
       "localizations" : {
@@ -54804,7 +55720,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine Aufgabe erstellt. Bitte erstelle eine."
+            "value" : "Keine Aufgabe definiert. Bitte erstelle eine."
           }
         },
         "es" : {
@@ -57066,7 +57982,14 @@
       }
     },
     "Not signed in" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht angemeldet"
+          }
+        }
+      }
     },
     "Note" : {
       "localizations" : {
@@ -57457,10 +58380,24 @@
       }
     },
     "Nothing planned" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts geplant"
+          }
+        }
+      }
     },
     "Nothing to buy" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts zu kaufen"
+          }
+        }
+      }
     },
     "Nothing was found for the given barcode" : {
       "localizations" : {
@@ -58063,10 +59000,24 @@
       }
     },
     "On the website" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf der Website"
+          }
+        }
+      }
     },
     "One option per line" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Option pro Zeile"
+          }
+        }
+      }
     },
     "Only assigned to me" : {
       "localizations" : {
@@ -58547,7 +59498,14 @@
       }
     },
     "open" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "öffnen"
+          }
+        }
+      }
     },
     "Open" : {
       "localizations" : {
@@ -58620,10 +59578,24 @@
       }
     },
     "Open ${amount} of ${product}" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${amount} ${product} öffnen"
+          }
+        }
+      }
     },
     "Open file" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datei öffnen"
+          }
+        }
+      }
     },
     "Open Grocy Mobile to load your data." : {
       "localizations" : {
@@ -58636,10 +59608,24 @@
       }
     },
     "Open Grocy on your iPhone to load the shopping list, tasks and chores." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne Grocy auf deinem iPhone, um den Einkaufszettel, die Aufgaben und die Hausarbeiten zu laden."
+          }
+        }
+      }
     },
     "Open link" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link öffnen"
+          }
+        }
+      }
     },
     "Open Product" : {
       "localizations" : {
@@ -58666,7 +59652,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öffne Einstellungen"
+            "value" : "Einstellungen öffnen"
           }
         },
         "es" : {
@@ -58684,7 +59670,14 @@
       }
     },
     "opened" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "geöffnet"
+          }
+        }
+      }
     },
     "Opened" : {
       "localizations" : {
@@ -58782,6 +59775,12 @@
     },
     "Opened %@ of %@. %@ of %@ are opened now." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@ geöffnet. Jetzt sind %3$@ von %4$@ geöffnet."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -58791,7 +59790,14 @@
       }
     },
     "Opening products is turned off on your Grocy server." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Öffnen von Produkten ist auf deinem Grocy-Server ausgeschaltet."
+          }
+        }
+      }
     },
     "Opens filter" : {
       "localizations" : {
@@ -58904,7 +59910,14 @@
       }
     },
     "Options" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optionen"
+          }
+        }
+      }
     },
     "OS" : {
       "localizations" : {
@@ -59188,7 +60201,14 @@
       }
     },
     "Own tabs" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigene Tabs"
+          }
+        }
+      }
     },
     "Parent product" : {
       "localizations" : {
@@ -59756,7 +60776,8 @@
             "value" : "Pega la URL de la receta"
           }
         }
-      }
+      },
+      "extractionState" : "stale"
     },
     "Pause" : {
       "localizations" : {
@@ -60798,7 +61819,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bitte schaue im Log nach, um das Problem genauer zu bestimmen."
+            "value" : "Bitte sieh im Protokoll nach, um das Problem genauer zu bestimmen."
           }
         },
         "es" : {
@@ -60862,7 +61883,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bitte aktiviere den Kamera-Zugriff in den Einstellungen, um Barcodes zu scannen."
+            "value" : "Bitte aktiviere den Kamerazugriff in den Einstellungen, um Barcodes zu scannen."
           }
         },
         "es" : {
@@ -60902,7 +61923,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vorbereitung"
+            "value" : "Zubereitung"
           }
         },
         "el" : {
@@ -61265,6 +62286,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aperçu"
+          }
+        }
+      }
+    },
+    "previous" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vorheriger"
           }
         }
       }
@@ -61852,7 +62883,14 @@
       }
     },
     "Prices per %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preise pro %@"
+          }
+        }
+      }
     },
     "Produces product" : {
       "localizations" : {
@@ -62247,7 +63285,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Produkt für Barcode"
+            "value" : "Produkt für diesen Barcode"
           }
         },
         "es" : {
@@ -63532,9 +64570,6 @@
         }
       }
     },
-    "Products, chores, tasks and batteries that are overdue or due soon, and products below their minimum stock amount, show up here." : {
-
-    },
     "Products, recipes and more" : {
       "localizations" : {
         "de" : {
@@ -64178,10 +65213,24 @@
       }
     },
     "Put missing products on the shopping list" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fehlende Produkte auf den Einkaufszettel setzen"
+          }
+        }
+      }
     },
     "Puts a product on a Grocy shopping list. If it's already on the list, its amount is raised." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setzt ein Produkt auf einen Grocy-Einkaufszettel. Steht es schon darauf, wird seine Menge erhöht."
+          }
+        }
+      }
     },
     "QR-Scan" : {
       "localizations" : {
@@ -65663,7 +66712,14 @@
       "shouldTranslate" : false
     },
     "Quick Scan mode" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick-Scan-Modus"
+          }
+        }
+      }
     },
     "Random" : {
       "localizations" : {
@@ -65849,8 +66905,25 @@
         }
       }
     },
+    "read" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vorlesen"
+          }
+        }
+      }
+    },
     "Read instruction manuals (PDF) and keep notes for your equipment." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lies Bedienungsanleitungen (PDF) und halte Notizen zu deiner Ausstattung fest."
+          }
+        }
+      }
     },
     "Recipe" : {
       "localizations" : {
@@ -66238,7 +67311,8 @@
             "value" : "Análisis de recetas"
           }
         }
-      }
+      },
+      "extractionState" : "stale"
     },
     "Recipes" : {
       "localizations" : {
@@ -66551,23 +67625,51 @@
       }
     },
     "Reminders access is off" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zugriff auf Erinnerungen ist aus"
+          }
+        }
+      }
     },
     "remove" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "entfernen"
+          }
+        }
+      }
     },
     "Remove" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entfernen"
+          }
+        }
+      }
     },
     "Remove file" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datei entfernen"
+          }
+        }
+      }
     },
     "Remove items" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eintrag entfernen"
+            "value" : "Einträge entfernen"
           }
         }
       }
@@ -66583,10 +67685,34 @@
       }
     },
     "Removes an amount of a product from stock. Without an amount, the product's quick consume amount is used." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entfernt eine Menge eines Produkts aus dem Bestand. Ohne Menge wird die Schnell-Verbrauch-Menge des Produkts verwendet."
+          }
+        }
+      }
+    },
+    "repeat" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wiederholen"
+          }
+        }
+      }
     },
     "Replace file" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datei ersetzen"
+          }
+        }
+      }
     },
     "Replay app onboarding" : {
       "localizations" : {
@@ -66659,7 +67785,14 @@
       }
     },
     "Required" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erforderlich"
+          }
+        }
+      }
     },
     "Requirements fulfilled" : {
       "localizations" : {
@@ -66924,7 +68057,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Details abfragen fehlgeschlagen."
+            "value" : "Abfragen der Details fehlgeschlagen."
           }
         },
         "es" : {
@@ -67036,7 +68169,14 @@
       }
     },
     "Run the household" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den Haushalt organisieren"
+          }
+        }
+      }
     },
     "Saturday" : {
       "localizations" : {
@@ -67613,7 +68753,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Speichern & zurück zu Rezepte"
+            "value" : "Speichern & zurück zu den Rezepten"
           }
         },
         "el" : {
@@ -67785,7 +68925,14 @@
       }
     },
     "Saved in iCloud" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In iCloud gesichert"
+          }
+        }
+      }
     },
     "Scan barcode" : {
       "localizations" : {
@@ -67808,7 +68955,14 @@
       }
     },
     "Scan token QR code" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR-Code des Tokens scannen"
+          }
+        }
+      }
     },
     "Scheduled tracking time" : {
       "localizations" : {
@@ -68241,13 +69395,34 @@
       }
     },
     "Sections are shown in this order" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Abschnitte werden in dieser Reihenfolge angezeigt"
+          }
+        }
+      }
     },
     "Sections group the meal plan's days, like breakfast, lunch and dinner." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abschnitte gliedern die Tage des Speiseplans, etwa in Frühstück, Mittagessen und Abendessen."
+          }
+        }
+      }
     },
     "See your stock, what's due soon and what's running low, and scan barcodes to purchase or consume." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sieh deinen Bestand, was bald fällig ist und was zur Neige geht, und scanne Barcodes zum Einkaufen oder Verbrauchen."
+          }
+        }
+      }
     },
     "Select file" : {
       "localizations" : {
@@ -68741,7 +69916,14 @@
       "shouldTranslate" : false
     },
     "Server default (%@)" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server-Standard (%@)"
+          }
+        }
+      }
     },
     "Server error" : {
       "localizations" : {
@@ -69158,7 +70340,14 @@
       }
     },
     "Servings: %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Portionen: %@"
+          }
+        }
+      }
     },
     "Set to 0 to hide due soon filters/highlighting" : {
       "localizations" : {
@@ -69177,7 +70366,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Auf 0 setzen, um \"Bald fällig\" Filter/Hervorhebungen zu deaktivieren"
+            "value" : "Auf 0 setzen, um „Bald fällig“ Filter/Hervorhebungen zu deaktivieren"
           }
         },
         "en-GB" : {
@@ -69501,10 +70690,24 @@
       }
     },
     "Shop with your lists" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit deinen Listen einkaufen"
+          }
+        }
+      }
     },
     "shopping" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "einkaufen"
+          }
+        }
+      }
     },
     "Shopping list" : {
       "localizations" : {
@@ -69695,7 +70898,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Einkaufsliste ist leer."
+            "value" : "Der Einkaufszettel ist leer."
           }
         },
         "es" : {
@@ -69891,7 +71094,14 @@
       }
     },
     "Shopping lists stay in sync with your household, and can be mirrored to Reminders." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einkaufszettel bleiben mit deinem Haushalt synchron und lassen sich in Erinnerungen spiegeln."
+          }
+        }
+      }
     },
     "Should not be frozen" : {
       "localizations" : {
@@ -71532,7 +72742,14 @@
       }
     },
     "Show picture" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bild anzeigen"
+          }
+        }
+      }
     },
     "Show purchased date on purchase and inventory page (otherwise the purchased date defaults to today)" : {
       "localizations" : {
@@ -71707,10 +72924,24 @@
       }
     },
     "Shows the battery overview" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt die Batterieübersicht"
+          }
+        }
+      }
     },
     "Shows the day's actions" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt die Aktionen für den Tag"
+          }
+        }
+      }
     },
     "Shows the items still to buy on a shopping list." : {
       "localizations" : {
@@ -71753,10 +72984,24 @@
       }
     },
     "Sidebar" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seitenleiste"
+          }
+        }
+      }
     },
     "Sign in to your Grocy server in the app on your iPhone." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Melde dich in der App auf deinem iPhone bei deinem Grocy-Server an."
+          }
+        }
+      }
     },
     "Similar products" : {
       "localizations" : {
@@ -71791,7 +73036,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Einzelnes Etikett"
+            "value" : "Ein Etikett pro Einkauf"
           }
         },
         "en-GB" : {
@@ -72417,7 +73662,14 @@
       }
     },
     "Smart" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smart"
+          }
+        }
+      }
     },
     "Sort" : {
       "localizations" : {
@@ -72494,7 +73746,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sortier-Kategorie"
+            "value" : "Sortierkategorie"
           }
         },
         "es" : {
@@ -72712,7 +73964,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sortier-Reihenfolge"
+            "value" : "Sortierreihenfolge"
           }
         },
         "es" : {
@@ -73155,7 +74407,14 @@
       "shouldTranslate" : false
     },
     "start" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "anbrechen"
+          }
+        }
+      }
     },
     "Start a timer" : {
       "localizations" : {
@@ -73535,6 +74794,16 @@
         }
       }
     },
+    "step" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritt"
+          }
+        }
+      }
+    },
     "Step %lld" : {
       "localizations" : {
         "de" : {
@@ -73562,7 +74831,14 @@
       }
     },
     "stock" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bestand"
+          }
+        }
+      }
     },
     "Stock" : {
       "localizations" : {
@@ -74659,7 +75935,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bestands-Aktionen"
+            "value" : "Bestandsaktionen"
           }
         },
         "es" : {
@@ -75244,15 +76520,12 @@
         }
       }
     },
-    "Stock, shopping list, recipes and everything that is due: products, chores, tasks and batteries. The complete lists are linked in the due tab." : {
-
-    },
     "Stock, shopping list, recipes and the calendar, with everything that is due next up: products, tasks, chores, batteries and the planned meals. The complete lists are linked in the calendar tab." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bestand, Einkaufsliste, Rezepte und der Kalender, mit allem Fälligen als Nächstes: Produkte, Aufgaben, Hausarbeiten, Batterien und die geplanten Mahlzeiten. Die vollständigen Listen sind im Tab „Kalender“ verlinkt."
+            "value" : "Bestand, Einkaufszettel, Rezepte und der Kalender, mit allem Fälligen als Nächstes: Produkte, Aufgaben, Hausarbeiten, Batterien und die geplanten Mahlzeiten. Die vollständigen Listen sind im Tab „Kalender“ verlinkt."
           }
         }
       }
@@ -75698,7 +76971,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Es gibt schon eine solche Umwandlung"
+            "value" : "Es gibt bereits eine solche Umrechnung"
           }
         },
         "es" : {
@@ -76002,7 +77275,14 @@
       }
     },
     "Support for the newest Grocy versions, built for iOS 27, and fixes for data parsing problems." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unterstützung für die neuesten Grocy-Versionen, gebaut für iOS 27, und Korrekturen bei Problemen mit dem Einlesen von Daten."
+          }
+        }
+      }
     },
     "Supported server version" : {
       "localizations" : {
@@ -76037,7 +77317,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Buttons \"Nächste geplante Ausführung erfassen\" / \"Ausführung jetzt erfassen\" tauschen"
+            "value" : "Die Buttons „Nächste geplante Ausführung erfassen“ / „Ausführung jetzt erfassen“ tauschen"
           }
         },
         "en-GB" : {
@@ -76103,25 +77383,74 @@
       }
     },
     "Sync" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisieren"
+          }
+        }
+      }
     },
     "Sync \"%@\" with Reminders?" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ mit Erinnerungen synchronisieren?"
+          }
+        }
+      }
     },
     "Sync automatically" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatisch synchronisieren"
+          }
+        }
+      }
     },
     "Sync Now" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt synchronisieren"
+          }
+        }
+      }
     },
     "Sync with Reminders" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit Erinnerungen synchronisieren"
+          }
+        }
+      }
     },
     "Syncing stops. The list and its reminders stay in Reminders." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Synchronisierung wird beendet. Die Liste und ihre Erinnerungen bleiben in Erinnerungen erhalten."
+          }
+        }
+      }
     },
     "Syncing stops. The lists and their reminders stay in Reminders." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Synchronisierung wird beendet. Die Listen und ihre Erinnerungen bleiben in Erinnerungen erhalten."
+          }
+        }
+      }
     },
     "Table (experimental)" : {
       "localizations" : {
@@ -76134,7 +77463,14 @@
       }
     },
     "Tabs" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tabs"
+          }
+        }
+      }
     },
     "Take out the trash" : {
       "localizations" : {
@@ -76147,7 +77483,14 @@
       }
     },
     "Take picture" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto aufnehmen"
+          }
+        }
+      }
     },
     "Tare weight" : {
       "localizations" : {
@@ -76896,22 +78239,64 @@
       }
     },
     "Tasks overview" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgabenübersicht"
+          }
+        }
+      }
     },
     "Tells how much of a product is in stock, and how much of it is opened." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sagt, wie viel von einem Produkt im Bestand ist und wie viel davon geöffnet ist."
+          }
+        }
+      }
     },
     "The amount must be greater than zero." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Menge muss größer als null sein."
+          }
+        }
+      }
     },
     "The amount to add, in the product's purchase quantity unit." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Menge, die hinzugefügt wird, in der Einkaufsmengeneinheit des Produkts."
+          }
+        }
+      }
     },
     "The amount to consume, in the product's stock quantity unit. Leave it empty for the quick consume amount." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Menge, die verbraucht wird, in der Bestandsmengeneinheit des Produkts. Leer lassen für die Schnell-Verbrauch-Menge."
+          }
+        }
+      }
     },
     "The amount to open, in the product's stock quantity unit. Leave it empty for the quick open amount." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Menge, die geöffnet wird, in der Bestandsmengeneinheit des Produkts. Leer lassen für die Schnell-Öffnen-Menge."
+          }
+        }
+      }
     },
     "The barcode is invalid or already in use." : {
       "localizations" : {
@@ -77026,7 +78411,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die aktuelle Datei wird beim Speichern gelöscht "
+            "value" : "Die aktuelle Datei wird beim Speichern gelöscht"
           }
         },
         "en-GB" : {
@@ -77164,7 +78549,14 @@
       }
     },
     "The current file will be replaced on save" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die aktuelle Datei wird beim Speichern ersetzt"
+          }
+        }
+      }
     },
     "The current picture will be deleted on save" : {
       "localizations" : {
@@ -77347,7 +78739,14 @@
       }
     },
     "The file isn't a PDF document." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei ist kein PDF-Dokument."
+          }
+        }
+      }
     },
     "The first item in this list would be picked by the default rule which is \"Opened first, then first due first, then first in first out\"" : {
       "localizations" : {
@@ -77360,7 +78759,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der erste Eintrag in dieser Liste würde von der Standardregel \"Geöffnete zuerst, dann zuerst fällige, dann First In - First Out\" ausgewählt werden"
+            "value" : "Der erste Eintrag in dieser Liste würde von der Standardregel „Geöffnete zuerst, dann zuerst fällige, dann First In - First Out“ ausgewählt werden"
           }
         },
         "es" : {
@@ -77740,31 +79139,94 @@
       }
     },
     "The ingredients were consumed from your stock." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Zutaten wurden aus deinem Bestand verbraucht."
+          }
+        }
+      }
     },
     "The list in Reminders can't be changed." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Liste in Erinnerungen kann nicht geändert werden."
+          }
+        }
+      }
     },
     "The list to add the product to. Leave it empty for the default shopping list." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Liste, zu der das Produkt hinzugefügt wird. Leer lassen für den Standard-Einkaufszettel."
+          }
+        }
+      }
     },
     "The native app for Grocy, the self-hosted groceries and household management solution." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die native App für Grocy, die selbst gehostete Lösung zur Verwaltung von Lebensmitteln und Haushalt."
+          }
+        }
+      }
     },
     "The preparation is saved as numbered steps." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Zubereitung wird als nummerierte Schritte gespeichert."
+          }
+        }
+      }
     },
     "The product wasn't found on your Grocy server." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Produkt wurde auf deinem Grocy-Server nicht gefunden."
+          }
+        }
+      }
     },
     "The recipe is read from the website's schema.org data, which most recipe websites provide." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Rezept wird aus den schema.org-Daten der Website gelesen, die die meisten Rezept-Websites bereitstellen."
+          }
+        }
+      }
     },
     "The recipe was saved, but these ingredients couldn't be added: %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Rezept wurde gespeichert, aber diese Zutaten konnten nicht hinzugefügt werden: %@"
+          }
+        }
+      }
     },
     "The records of a user entity consist of its userfields. Add them in the userfields." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datensätze einer Benutzerentität bestehen aus ihren Benutzerfeldern. Lege diese in den Benutzerfeldern an."
+          }
+        }
+      }
     },
     "The resulting price of this ingredient will be multiplied by this factor" : {
       "localizations" : {
@@ -78003,10 +79465,24 @@
       }
     },
     "The selected equipment has no instruction manual." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die ausgewählte Ausstattung hat keine Bedienungsanleitung."
+          }
+        }
+      }
     },
     "The server default is the first day set on your Grocy server for the meal plan or the calendar, or else the app's language." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Server-Standard ist der erste Tag, der auf deinem Grocy-Server für den Speiseplan oder den Kalender eingestellt ist, sonst gilt die Sprache der App."
+          }
+        }
+      }
     },
     "The server version %@ is currently unsupported by the app. You can use it anyways, but there can be problems." : {
       "localizations" : {
@@ -78319,10 +79795,24 @@
       }
     },
     "There's no account in Reminders that can hold a new list." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Erinnerungen gibt es keinen Account, der eine neue Liste aufnehmen kann."
+          }
+        }
+      }
     },
     "There's no unit conversion to the product's stock unit \"%@\". Only whether any amount is in stock can be checked." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt keine Umrechnung in die Bestandseinheit „%@“ des Produkts. Es kann nur geprüft werden, ob überhaupt etwas vorrätig ist."
+          }
+        }
+      }
     },
     "This amount is used for the \"quick consume button\" on the stock overview page (related to quantity unit stock)" : {
       "localizations" : {
@@ -78347,7 +79837,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Menge wird für den \"Schnell-Verbrauch Button\" auf der Bestandsübersicht benutzt (bezieht sich auf die Bestandsmengeneinheit)"
+            "value" : "Diese Menge wird für den „Schnell-Verbrauch Button“ auf der Bestandsübersicht benutzt (bezieht sich auf die Bestandsmengeneinheit)"
           }
         },
         "en-GB" : {
@@ -78477,7 +79967,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Menge wird für den \"Schnell-Öffnen Button\" auf der Bestandsübersicht benutzt (bezieht sich auf die Bestandsmengeneinheit)"
+            "value" : "Diese Menge wird für den „Schnell-Öffnen Button“ auf der Bestandsübersicht benutzt (bezieht sich auf die Bestandsmengeneinheit)"
           }
         },
         "en-GB" : {
@@ -79037,7 +80527,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dies kann nicht derselbe Standort wie \"Von Standort\" sein"
+            "value" : "Dies kann nicht derselbe Standort wie „Von Standort“ sein"
           }
         },
         "el" : {
@@ -79197,10 +80687,24 @@
       }
     },
     "This creates the list \"%@ (Grocy Mobile)\" in Reminders. Items you check off or add there are brought into Grocy when you sync again." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dadurch wird die Liste „%@ (Grocy Mobile)“ in Erinnerungen erstellt. Einträge, die du dort abhakst oder hinzufügst, werden beim nächsten Synchronisieren in Grocy übernommen."
+          }
+        }
+      }
     },
     "This device doesn't allow access to Reminders." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Gerät erlaubt keinen Zugriff auf Erinnerungen."
+          }
+        }
+      }
     },
     "This device doesn't trust the certificate of %@, for example because it's self-signed. Only trust it if this is your own server and the fingerprint matches its certificate." : {
       "localizations" : {
@@ -79545,7 +81049,14 @@
       }
     },
     "This equipment has no notes." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Ausstattung hat keine Notizen."
+          }
+        }
+      }
     },
     "This is for statistical purposes only" : {
       "localizations" : {
@@ -80274,7 +81785,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dies wird verwendet wenn das Feld auf der Oberfläche angezeigt wird"
+            "value" : "Dies wird verwendet, wenn das Feld auf der Oberfläche angezeigt wird"
           }
         },
         "en-GB" : {
@@ -80564,7 +82075,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das bedeutet %@ entspricht %@"
+            "value" : "Das bedeutet, %1$@ entspricht %2$@"
           }
         },
         "en" : {
@@ -80652,7 +82163,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das bedeutet %@ wird dem Bestand hinzugefügt"
+            "value" : "Das bedeutet, %@ wird dem Bestand hinzugefügt"
           }
         },
         "el" : {
@@ -80836,7 +82347,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das bedeutet %@ wird aus dem Bestand entfernt"
+            "value" : "Das bedeutet, %@ wird aus dem Bestand entfernt"
           }
         },
         "el" : {
@@ -83442,7 +84953,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das bedeutet, dass die nächste Ausführung der Hausarbeit zufällig jemanden zugewiesen wird"
+            "value" : "Das bedeutet, dass die nächste Ausführung der Hausarbeit zufällig jemandem zugewiesen wird"
           }
         },
         "el" : {
@@ -84826,7 +86337,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dies wird als Standardeinstellung verwendet wenn dieses Produkt als Rezeptzutat hinzugefügt wird"
+            "value" : "Dies wird als Standardeinstellung verwendet, wenn dieses Produkt als Rezeptzutat hinzugefügt wird"
           }
         },
         "el" : {
@@ -85320,7 +86831,14 @@
       }
     },
     "Time of day" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uhrzeit"
+          }
+        }
+      }
     },
     "Timer" : {
       "localizations" : {
@@ -85699,7 +87217,14 @@
       }
     },
     "To sync shopping lists with Reminders, allow Grocy Mobile full access to Reminders in Settings." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um Einkaufszettel mit Erinnerungen zu synchronisieren, erlaube Grocy Mobile in den Einstellungen den vollen Zugriff auf Erinnerungen."
+          }
+        }
+      }
     },
     "Today" : {
       "localizations" : {
@@ -85896,7 +87421,14 @@
       }
     },
     "Torch" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taschenlampe"
+          }
+        }
+      }
     },
     "Total price" : {
       "localizations" : {
@@ -86231,7 +87763,14 @@
       }
     },
     "Track charge cycle at…" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ladezyklus erfassen am …"
+          }
+        }
+      }
     },
     "Track chore execution now" : {
       "localizations" : {
@@ -86676,7 +88215,14 @@
       }
     },
     "Tracked charge cycles are listed here." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erfasste Ladezyklen werden hier aufgelistet."
+          }
+        }
+      }
     },
     "Tracked count" : {
       "localizations" : {
@@ -87047,7 +88593,14 @@
       }
     },
     "Tracks this chore as done now" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erfasst diese Hausarbeit jetzt als ausgeführt"
+          }
+        }
+      }
     },
     "Transaction time" : {
       "localizations" : {
@@ -88276,7 +89829,14 @@
       }
     },
     "Try the app with sample data. Demo servers are reset regularly, so don't use them for your personal data." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probiere die App mit Beispieldaten aus. Demo-Server werden regelmäßig zurückgesetzt, verwende sie also nicht für deine persönlichen Daten."
+          }
+        }
+      }
     },
     "Tuesday" : {
       "localizations" : {
@@ -90763,25 +92323,74 @@
       }
     },
     "Unknown product" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unbekanntes Produkt"
+          }
+        }
+      }
     },
     "Unknown recipe" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unbekanntes Rezept"
+          }
+        }
+      }
     },
     "Unlink" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verknüpfung aufheben"
+          }
+        }
+      }
     },
     "Unlink list in Reminders" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verknüpfung mit Erinnerungen aufheben"
+          }
+        }
+      }
     },
     "Unlink lists in Reminders" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verknüpfungen mit Erinnerungen aufheben"
+          }
+        }
+      }
     },
     "Unlink the list in Reminders?" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verknüpfung mit der Liste in Erinnerungen aufheben?"
+          }
+        }
+      }
     },
     "Unlink the shopping lists in Reminders?" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verknüpfung der Einkaufszettel mit Erinnerungen aufheben?"
+          }
+        }
+      }
     },
     "Unspecified" : {
       "localizations" : {
@@ -90898,7 +92507,14 @@
       }
     },
     "Up to %lld tabs, plus search. Everything else opens from the settings button." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bis zu %lld Tabs, dazu die Suche. Alles andere öffnest du über die Einstellungstaste."
+          }
+        }
+      }
     },
     "Updated %@" : {
       "localizations" : {
@@ -91012,7 +92628,14 @@
       "shouldTranslate" : false
     },
     "use" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "verwenden"
+          }
+        }
+      }
     },
     "Use a specific stock item" : {
       "localizations" : {
@@ -91285,7 +92908,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Benutze Home Assistant Ingress"
+            "value" : "Home Assistant Ingress verwenden"
           }
         },
         "es" : {
@@ -91699,7 +93322,14 @@
       }
     },
     "used up" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aufgebraucht"
+          }
+        }
+      }
     },
     "User" : {
       "localizations" : {
@@ -92534,7 +94164,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein nicht verwendeter Benutzername ist erforderlich"
+            "value" : "Der Benutzername existiert bereits"
           }
         },
         "es" : {
@@ -93041,7 +94671,14 @@
       "shouldTranslate" : false
     },
     "Version %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %@"
+          }
+        }
+      }
     },
     "View" : {
       "localizations" : {
@@ -93054,7 +94691,14 @@
       }
     },
     "Waiting for iPhone" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warten auf iPhone"
+          }
+        }
+      }
     },
     "Water the plants" : {
       "localizations" : {
@@ -93067,7 +94711,14 @@
       }
     },
     "Website" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Website"
+          }
+        }
+      }
     },
     "Wednesday" : {
       "localizations" : {
@@ -93458,7 +95109,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Willkommen bei Grocy Mobile!"
+            "value" : "Willkommen bei Grocy Mobile"
           }
         },
         "es" : {
@@ -93505,7 +95156,8 @@
             "value" : "Was die Liste „Fällig“ anzeigt."
           }
         }
-      }
+      },
+      "extractionState" : "stale"
     },
     "What the due tab shows." : {
       "localizations" : {
@@ -93515,10 +95167,18 @@
             "value" : "Was der Tab „Fällig“ anzeigt."
           }
         }
-      }
+      },
+      "extractionState" : "stale"
     },
     "What's New in Grocy Mobile" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu in Grocy Mobile"
+          }
+        }
+      }
     },
     "When a product is selected, one unit (per serving in stock quantity unit) will be added to stock on consuming this recipe" : {
       "localizations" : {
@@ -94565,7 +96225,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wenn aktiviert, kann dieses Produkt keinen eigenen Bestand haben, bedeutet es ist unter \"Einkauf\" nicht auswählbar (nützlich für übergeordnete Produkte, die nur als Zusammenfassung/Gesamtansicht der untergeordneten Produkte verwendet werden)"
+            "value" : "Wenn aktiviert, kann dieses Produkt keinen eigenen Bestand haben, bedeutet es ist unter „Einkauf“ nicht auswählbar (nützlich für übergeordnete Produkte, die nur als Zusammenfassung/Gesamtansicht der untergeordneten Produkte verwendet werden)"
           }
         },
         "en-GB" : {
@@ -94831,7 +96491,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beim Umlagen von Produkten von/zu einem Gefrier-Standort wird das Mindesthaltbarkeitsdatum der Produkte automatisch entsprechend den Produkteinstellungen angepasst"
+            "value" : "Beim Umlagern von Produkten von/zu einem Gefrier-Standort wird das Fälligkeitsdatum der Produkte automatisch entsprechend den Produkteinstellungen angepasst"
           }
         },
         "es" : {
@@ -95145,7 +96805,14 @@
       }
     },
     "Whether the product was thrown away instead of used." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ob das Produkt weggeworfen statt verwendet wurde."
+          }
+        }
+      }
     },
     "Who least did first" : {
       "localizations" : {
@@ -95342,7 +97009,14 @@
       }
     },
     "Widgets for the shopping list, chores and tasks, also on the Lock Screen. The stock widget works better with VoiceOver and larger text." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widgets für den Einkaufszettel, Hausarbeiten und Aufgaben, auch auf dem Sperrbildschirm. Das Bestands-Widget funktioniert besser mit VoiceOver und größerer Schrift."
+          }
+        }
+      }
     },
     "With suggestions from Apple Intelligence" : {
       "localizations" : {
@@ -96115,6 +97789,12 @@
     },
     "You have %@ of %@ in stock, %@ of them opened." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast %1$@ %2$@ im Bestand, davon %3$@ geöffnet."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -96125,6 +97805,12 @@
     },
     "You have %@ of %@ in stock." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast %1$@ %2$@ im Bestand."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -96134,10 +97820,24 @@
       }
     },
     "Your data on your server" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Daten auf deinem Server"
+          }
+        }
+      }
     },
     "Your own server" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein eigener Server"
+          }
+        }
+      }
     },
     "Your server runs Grocy %@, which hasn't been tested with Grocy Mobile yet. The app supports Grocy %@. Some features might not work." : {
       "localizations" : {
@@ -96160,7 +97860,14 @@
       }
     },
     "Your servers are saved as profiles and synced to your other devices." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Server werden als Profile gesichert und mit deinen anderen Geräten synchronisiert."
+          }
+        }
+      }
     },
     "Σ %@ %@" : {
       "localizations" : {
@@ -96604,7 +98311,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verschoben"
+            "value" : "Umgeplant"
           }
         }
       }
@@ -96759,6 +98466,16 @@
         }
       }
     },
+    "continue" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "weiter"
+          }
+        }
+      }
+    },
     "This is the last page." : {
       "localizations" : {
         "de" : {
@@ -96782,9 +98499,21 @@
     "This recipe has %lld steps." : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dieses Rezept hat %lld Schritte."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dieses Rezept hat %lld Schritt."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dieses Rezept hat %lld Schritte."
+                }
+              }
+            }
           }
         }
       }
@@ -97125,6 +98854,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Liest den aktuellen Schritt des Rezepts im Kochmodus vor. Mit einer Schrittnummer geht es zuerst zu diesem Schritt."
+          }
+        }
+      }
+    },
+    "recipe" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rezept"
           }
         }
       }

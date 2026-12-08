@@ -427,10 +427,7 @@ struct TasksView: View {
         .onChange(of: deepLinkManager?.pendingTaskFilter) { _, _ in
             applyPendingFilter()
         }
-        .searchable(
-            text: $searchString,
-            prompt: "Search"
-        )
+        .searchable(text: $searchString)
         .animation(
             .default,
             value: grocyTasks.count
