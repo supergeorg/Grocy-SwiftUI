@@ -315,7 +315,7 @@ struct BatteriesView: View {
         .task {
             await updateData()
         }
-        .searchable(text: $searchString, prompt: "Search")
+        .searchable(text: $searchString)
         .animation(.default, value: filteredStatus)
         .navigationTitle("Batteries overview")
         .journalWindows(for: batteryInteractionRouter)

@@ -320,7 +320,7 @@ struct RecipesView: View {
                 guard !initialLoadDone else { return }
                 Task { await updateData() }
             }
-            .searchable(text: $searchString, prompt: "Search")
+            .searchable(text: $searchString)
             .animation(.default, value: filteredStatus)
             .animation(.default, value: sortOption)
             .animation(.default, value: sortOrderKey)

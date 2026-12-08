@@ -697,7 +697,7 @@ struct StockView: View {
         .navigationTitle("Stock overview")
         .actionFailureAlert()
         .navigationSubtitle(stockSummary)
-        .searchable(text: $searchString, prompt: "Search")
+        .searchable(text: $searchString)
         .animation(.default, value: filteredStatus)
         .onAppear {
             // The saved stock right away, so the rows are there in the first layout: on macOS, rows a list gets later

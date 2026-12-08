@@ -196,10 +196,7 @@ struct MDChoresView: View {
         .refreshable {
             await updateData()
         }
-        .searchable(
-            text: $searchString,
-            prompt: "Search"
-        )
+        .searchable(text: $searchString)
         .alert(
             "Are you sure you want to delete chore \"\(choreToDelete?.name ?? "")\"?",
             isPresented: $showDeleteConfirmation,

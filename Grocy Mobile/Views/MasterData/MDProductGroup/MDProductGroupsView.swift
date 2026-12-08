@@ -216,10 +216,7 @@ struct MDProductGroupsView: View {
         .refreshable {
             await updateData()
         }
-        .searchable(
-            text: $searchString,
-            prompt: "Search"
-        )
+        .searchable(text: $searchString)
         .animation(
             .default,
             value: mdProductGroups.count

@@ -395,10 +395,7 @@ struct ChoresView: View {
         .onChange(of: deepLinkManager?.pendingChoreFilter) { _, _ in
             applyPendingFilter()
         }
-        .searchable(
-            text: $searchString,
-            prompt: "Search"
-        )
+        .searchable(text: $searchString)
         .animation(.default, value: filteredStatus)
         .navigationTitle("Chores overview")
         .actionFailureAlert()

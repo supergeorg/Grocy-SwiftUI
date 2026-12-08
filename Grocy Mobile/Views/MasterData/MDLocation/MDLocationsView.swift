@@ -193,10 +193,7 @@ struct MDLocationsView: View {
         .refreshable {
             await updateData()
         }
-        .searchable(
-            text: $searchString,
-            prompt: "Search"
-        )
+        .searchable(text: $searchString)
         .animation(
             .default,
             value: mdLocations.count

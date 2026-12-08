@@ -210,7 +210,7 @@ struct MDUserEntitiesView: View {
         .task {
             await updateData()
         }
-        .searchable(text: $searchString, prompt: "Search")
+        .searchable(text: $searchString)
         .refreshable {
             await updateData()
         }

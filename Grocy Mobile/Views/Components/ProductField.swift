@@ -19,7 +19,7 @@ struct ProductField: View {
                 let searchBar = UISearchBar(frame: .zero)
                 searchBar.delegate = context.coordinator
 
-                searchBar.placeholder = "Search"
+                searchBar.placeholder = String(localized: "Search")
                 searchBar.autocapitalizationType = .none
                 searchBar.searchBarStyle = .minimal
                 return searchBar

@@ -228,7 +228,7 @@ struct UserObjectsView: View {
         .refreshable {
             await updateData()
         }
-        .searchable(text: $searchString, prompt: "Search")
+        .searchable(text: $searchString)
         .animation(.default, value: filteredUserObjects.count)
         .sheet(isPresented: $showAddUserObject, onDismiss: { Task { await updateData() } }) {
             NavigationStack {
