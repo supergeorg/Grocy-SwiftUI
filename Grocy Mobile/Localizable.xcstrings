@@ -1,6 +1,16 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Brand" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marke"
+          }
+        }
+      }
+    },
     "Create the unit first, so a new product can use it. Or select an existing product and choose another unit." : {
       "localizations" : {
         "de" : {
@@ -11,12 +21,82 @@
         }
       }
     },
+    "Dairy" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Milchprodukte"
+          }
+        }
+      }
+    },
+    "Fridge" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kühlschrank"
+          }
+        }
+      }
+    },
     "List row fields" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Felder der Listenzeilen"
+          }
+        }
+      }
+    },
+    "Loading log…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protokoll wird geladen …"
+          }
+        }
+      }
+    },
+    "Pack" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Packung"
+          }
+        }
+      }
+    },
+    "Packs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Packungen"
+          }
+        }
+      }
+    },
+    "Refrigerated products" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kühlwaren"
+          }
+        }
+      }
+    },
+    "Supermarket" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supermarkt"
           }
         }
       }
@@ -187,6 +267,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aktualisiert, solange die App geöffnet ist"
+          }
+        }
+      }
+    },
+    "Whole milk, 3.5 % fat" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vollmilch, 3,5 % Fett"
           }
         }
       }

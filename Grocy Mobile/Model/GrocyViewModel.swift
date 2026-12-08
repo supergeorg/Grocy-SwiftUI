@@ -119,6 +119,8 @@ class GrocyViewModel {
     var timeStampsAdditionalObjects: [AdditionalEntities: SystemDBChangedTime] = [:]
 
     var logEntries: [OSLogEntryLog] = []
+    /// How far reading the log has come, from 0 to 1, while `getLogEntries()` runs; nil otherwise.
+    var logLoadingProgress: Double?
 
     var loadingObjectEntities: Set<ObjectEntities> = Set()
     var loadingAdditionalEntities: Set<AdditionalEntities> = Set()
@@ -873,19 +875,34 @@ class GrocyViewModel {
         }
     }
 
+    /// Reads the app's log entries of the last hour. The store can't count its entries in advance, so the progress
+    /// (`logLoadingProgress`) is how far the entries read so far reach into that hour.
     func getLogEntries() async {
+        logLoadingProgress = 0
         await Task.detached {
             do {
                 let logStore = try OSLogStore(scope: .currentProcessIdentifier)
-                let oneHourAgo = logStore.position(date: Date().addingTimeInterval(-3600))
-                let allEntries = try logStore.getEntries(at: oneHourAgo)
-                let filtered =
-                    allEntries
-                    .compactMap { $0 as? OSLogEntryLog }
-                    .filter { $0.subsystem == "georgappdev.Grocy" }
-
+                let start = Date().addingTimeInterval(-3600)
+                let duration = Date().timeIntervalSince(start)
+                let allEntries = try logStore.getEntries(at: logStore.position(date: start))
+                var filtered: [OSLogEntryLog] = []
+                var reportedProgress = 0.0
+                for entry in allEntries {
+                    if let logEntry = entry as? OSLogEntryLog, logEntry.subsystem == "georgappdev.Grocy" {
+                        filtered.append(logEntry)
+                    }
+                    // Reported in steps of a percent, so the main actor isn't asked for every entry.
+                    let progress = min(max(entry.date.timeIntervalSince(start) / duration, 0), 1)
+                    if progress - reportedProgress >= 0.01 {
+                        reportedProgress = progress
+                        await MainActor.run {
+                            self.logLoadingProgress = progress
+                        }
+                    }
+                }
+                let entries = filtered
                 await MainActor.run {
-                    self.logEntries = filtered
+                    self.logEntries = entries
                 }
             } catch {
                 await MainActor.run {
@@ -893,6 +910,7 @@ class GrocyViewModel {
                 }
             }
         }.value
+        logLoadingProgress = nil
     }
 
     //MARK: - SYSTEM

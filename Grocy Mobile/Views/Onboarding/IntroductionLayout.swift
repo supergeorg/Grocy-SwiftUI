@@ -102,13 +102,20 @@ struct IntroductionLayout<Header: View, Actions: View>: View {
             .frame(maxWidth: .infinity)
         }
         .scrollBounceBehavior(.basedOnSize)
+        // The features blur under the actions, like under a toolbar: a hard scroll edge effect, the style for a bar of
+        // pinned controls. The soft one only faded the last line and didn't set the button apart. The bar has no
+        // background of its own, which would paint a flat band over the effect.
+        .scrollEdgeEffectStyle(.hard, for: .bottom)
         .safeAreaBar(edge: .bottom) {
             VStack(spacing: Spacing.medium) {
                 actions
             }
             .frame(maxWidth: Sizes.introductionReadableWidth)
             .padding(.horizontal, Spacing.xLarge)
-            .padding(.vertical, Spacing.medium)
+            // More room above the actions than below: the edge effect covers the bar, so the blur starts above the
+            // button and not at its edge.
+            .padding(.top, Spacing.xLarge)
+            .padding(.bottom, Spacing.medium)
             .frame(maxWidth: .infinity)
         }
         .background {

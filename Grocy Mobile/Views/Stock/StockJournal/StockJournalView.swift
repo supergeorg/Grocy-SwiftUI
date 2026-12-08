@@ -327,22 +327,7 @@ struct StockJournalView: View {
         .actionFailureAlert()
         .toolbar {
             if isPopup {
-                ToolbarItem(
-                    placement: .cancellationAction,
-                    content: {
-                        Button(
-                            role: .cancel,
-                            action: {
-                                dismiss()
-                            }
-                        )
-                        .keyboardShortcut(.cancelAction)
-                    }
-                )
-                #if os(iOS)
-                    // The Close button in a group of its own, apart from the filter and sort buttons next to it.
-                    ToolbarSpacer(.fixed, placement: .topBarLeading)
-                #endif
+                JournalCloseToolbarItems(dismiss: dismiss)
             }
             ToolbarItemGroup(placement: .listOptions) {
                 Button(action: { showingFilterSheet = true }) {
@@ -378,7 +363,7 @@ struct StockJournalView: View {
             text: $searchString,
             placement: .toolbar,
         )
-        .filterSheet(isPresented: $showingFilterSheet) {
+        .filterSheet(isPresented: $showingFilterSheet, activeFilters: numFilters) {
             StockJournalFilterView(
                 filteredProductID: $filteredProductID,
                 filteredTransactionType: $filteredTransactionType,
