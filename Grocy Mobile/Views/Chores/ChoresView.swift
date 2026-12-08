@@ -454,7 +454,7 @@ struct ChoresView: View {
                 .presentationSizing(.form)
             #endif
         }
-        .filterSheet(isPresented: $showingFilterSheet) {
+        .filterSheet(isPresented: $showingFilterSheet, activeFilters: numFilters) {
             ChoresFilterView(filteredStatus: $filteredStatus, filteredUserID: $filteredUserID)
         } onClear: {
             filteredStatus = .all

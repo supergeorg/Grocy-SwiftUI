@@ -524,10 +524,11 @@ struct TasksView: View {
                 }
             #endif
         }
-        .filterSheet(isPresented: $showingFilterSheet) {
+        .filterSheet(isPresented: $showingFilterSheet, activeFilters: numFilters) {
             TasksFilterView(filteredStatus: $filteredStatus, filteredTaskCategoryID: $filteredTaskCategoryID, filteredUserID: $filteredUserID)
         } onClear: {
             filteredStatus = .all
+            filteredTaskCategoryID = -1
             filteredUserID = nil
         }
     }

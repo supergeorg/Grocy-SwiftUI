@@ -192,6 +192,17 @@ struct StockTableRow: View {
                     .frame(width: thumbnailSize, height: thumbnailSize)
                     .clipShape(.rect(cornerRadius: Spacing.xxSmall))
                     .accessibilityHidden(true)
+            } else if shows(.picture), isPreview {
+                // The settings' example product has no picture on the server: a placeholder where the picture goes.
+                Rectangle()
+                    .fill(.quaternary)
+                    .overlay {
+                        Image(systemName: MySymbols.picturePlaceholder)
+                            .foregroundStyle(.secondary)
+                    }
+                    .frame(width: thumbnailSize, height: thumbnailSize)
+                    .clipShape(.rect(cornerRadius: Spacing.xxSmall))
+                    .accessibilityHidden(true)
             }
             mainContent
         }

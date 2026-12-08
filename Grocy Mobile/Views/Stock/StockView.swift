@@ -851,7 +851,7 @@ struct StockView: View {
                 .stockInteractionSheet(router: stockInteractionRouter)
             #endif
             .stockEntriesDestination()
-            .filterSheet(isPresented: $showingFilterSheet) {
+            .filterSheet(isPresented: $showingFilterSheet, activeFilters: numFilters) {
                 StockFilterView(
                     filteredLocationID: $filteredLocationID,
                     filteredProductGroupID: $filteredProductGroupID,

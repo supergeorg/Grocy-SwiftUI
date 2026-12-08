@@ -9,32 +9,20 @@ import SwiftData
 import SwiftUI
 
 /// Turns the facts of the stock overview's list rows on and off (`StockRowField`), with a preview of a row above the
-/// switches that changes with them. The preview shows a product of the stock: the one with the most facts to show.
+/// switches that changes with them. The preview shows an example product with every fact and a placeholder picture,
+/// so each switch changes something, whatever the household's stock holds.
 struct StockRowFieldsSettingsView: View {
-    @Environment(GrocyViewModel.self) private var grocyVM
     @Environment(\.grocyFeatures) private var features
+    @Environment(\.locale) private var locale
 
     @AppStorage(StockRowField.hiddenFieldsStorageKey) private var hiddenFieldsValue: String = ""
 
-    @Query(filter: #Predicate<StockElement> { $0.amountAggregated > 0 }) private var stock: [StockElement]
-    @Query private var mdProducts: MDProducts
-    @Query private var mdProductGroups: MDProductGroups
-    @Query private var mdLocations: MDLocations
-    @Query private var mdStores: MDStores
-    @Query private var mdQuantityUnits: MDQuantityUnits
-    @Query private var mdQuantityUnitConversions: MDQuantityUnitConversions
-    @Query private var shoppingList: [ShoppingListItem]
-    @Query private var volatileStockList: [VolatileStock]
     @Query private var systemConfigList: [SystemConfig]
     @Query private var userSettingsList: GrocyUserSettingsList
 
-    @State private var userfields = TableUserfieldColumns(.stockOverview)
+    @Environment(GrocyViewModel.self) private var grocyVM
 
-    private let dataToUpdate: [ObjectEntities] = [
-        .products, .product_groups, .locations, .shopping_locations, .quantity_units, .quantity_unit_conversions, .shopping_list,
-        .products_last_purchased, .products_average_price,
-    ]
-    private let additionalDataToUpdate: [AdditionalEntities] = [.stock, .volatileStock, .system_config, .user_settings]
+    private let additionalDataToUpdate: [AdditionalEntities] = [.system_config, .user_settings]
 
     private var fields: [StockRowField] {
         StockRowField.allCases.filter { $0.isAvailable(with: features) }
@@ -51,73 +39,18 @@ struct StockRowFieldsSettingsView: View {
         )
     }
 
-    /// The same lookups as the stock overview's rows.
-    private var lookups: StockRowLookups {
-        var lookups = StockRowLookups(
-            quantityUnits: mdQuantityUnits,
-            productGroups: mdProductGroups,
-            products: mdProducts,
-            shoppingList: shoppingList,
-            volatileStock: volatileStockList.first,
-            dueDateTracking: features.dueDateTracking,
-            locations: mdLocations,
-            stores: mdStores
-        )
-        lookups.lastPurchasedByProductID = Dictionary(
-            grocyVM.productsLastPurchased.map { ($0.productID, $0) },
-            uniquingKeysWith: { first, _ in first }
-        )
-        lookups.averagePriceByProductID = Dictionary(
-            grocyVM.productsAveragePrice.compactMap { average in average.price.map { (average.productID, $0) } },
-            uniquingKeysWith: { first, _ in first }
-        )
-        lookups.quantityUnitConversions = mdQuantityUnitConversions
-        return lookups
-    }
-
-    /// The product of the stock with the most facts, so each switch changes something in the preview.
-    private func previewElement(lookups: StockRowLookups) -> StockElement? {
-        stock.max { a, b in
-            factCount(StockTableItem(stockElement: a, lookups: lookups)) < factCount(StockTableItem(stockElement: b, lookups: lookups))
-        }
-    }
-
-    private func factCount(_ item: StockTableItem) -> Int {
-        let facts: [Bool] = [
-            item.pictureFileName != nil,
-            item.dueDate != nil,
-            !item.productGroup.isEmpty,
-            !item.parentProduct.isEmpty,
-            !item.defaultLocation.isEmpty,
-            !item.defaultStore.isEmpty,
-            item.minStockAmount > 0,
-            item.lastPurchased != nil,
-            item.value > 0,
-            item.lastPrice != nil,
-            item.averagePrice != nil,
-            item.caloriesPerStockQU > 0,
-            !item.productDescription.isEmpty,
-        ]
-        return facts.filter { $0 }.count
-    }
-
     var body: some View {
-        let lookups = self.lookups
         Form {
             Section("Preview") {
-                if let stockElement = previewElement(lookups: lookups) {
-                    StockTableRow(
-                        stockElement: stockElement,
-                        lookups: lookups,
-                        userSettings: userSettingsList.first,
-                        userfields: userfields.rowValues(fields: userfields.fields(grocyVM: grocyVM), objectID: stockElement.productID),
-                        energyUnit: systemConfigList.first?.energyUnit ?? "kcal",
-                        isPreview: true
-                    )
-                } else {
-                    Text("Stock is empty.")
-                        .foregroundStyle(.secondary)
-                }
+                let example = StockRowExample(locale: locale)
+                StockTableRow(
+                    stockElement: example.stockElement,
+                    lookups: example.lookups,
+                    userSettings: userSettingsList.first,
+                    userfields: example.userfields,
+                    energyUnit: systemConfigList.first?.energyUnit ?? "kcal",
+                    isPreview: true
+                )
             }
             Section {
                 ForEach(fields) { field in
@@ -130,10 +63,70 @@ struct StockRowFieldsSettingsView: View {
         }
         .formStyle(.grouped)
         .navigationTitle("List row fields")
-        .tableUserfieldValues($userfields, objectIDs: stock.map(\.productID))
         .task {
-            await grocyVM.requestData(objects: dataToUpdate, additionalObjects: additionalDataToUpdate)
+            await grocyVM.requestData(additionalObjects: additionalDataToUpdate)
         }
+    }
+}
+
+/// The example product of the preview: milk in the fridge, due soon, with every fact of a row set. Its objects are never
+/// stored. The texts follow the app's language (`locale`), which can differ from the system's.
+private struct StockRowExample {
+    let stockElement: StockElement
+    let lookups: StockRowLookups
+    let userfields: [RowUserfieldValue]
+
+    init(locale: Locale) {
+        func text(_ resource: LocalizedStringResource) -> String {
+            var resource = resource
+            resource.locale = locale
+            return String(localized: resource)
+        }
+
+        let productID = -1
+        let parentProductID = -2
+        let quantityUnit = MDQuantityUnit(id: -1, name: text("Pack"), namePlural: text("Packs"))
+        let productGroup = MDProductGroup(id: -1, name: text("Refrigerated products"))
+        let parentProduct = MDProduct(id: parentProductID, name: text("Dairy"))
+        let product = MDProduct(
+            id: productID,
+            name: text("Milk"),
+            mdProductDescription: text("Whole milk, 3.5 % fat"),
+            productGroupID: productGroup.id,
+            locationID: -1,
+            storeID: -1,
+            quIDPurchase: quantityUnit.id,
+            quIDStock: quantityUnit.id,
+            quIDConsume: quantityUnit.id,
+            quIDPrice: quantityUnit.id,
+            minStockAmount: 2,
+            parentProductID: parentProductID,
+            calories: 640
+        )
+
+        let stockElement = StockElement(notInStock: product)
+        stockElement.amount = 3
+        stockElement.amountAggregated = 3
+        stockElement.amountOpened = 1
+        stockElement.value = 3.57
+        stockElement.bestBeforeDate = Calendar.current.date(byAdding: .day, value: 3, to: .now)
+        self.stockElement = stockElement
+
+        var lookups = StockRowLookups()
+        lookups.quantityUnitsByID = [quantityUnit.id: quantityUnit]
+        lookups.productGroupsByID = [productGroup.id: productGroup]
+        lookups.productsByID = [productID: product, parentProductID: parentProduct]
+        lookups.productIDsOnShoppingList = [productID]
+        lookups.locationNamesByID = [-1: text("Fridge")]
+        lookups.storeNamesByID = [-1: text("Supermarket")]
+        lookups.lastPurchasedByProductID = [
+            productID: ProductLastPurchased(productID: productID, purchasedDate: Calendar.current.date(byAdding: .day, value: -4, to: .now), price: 1.19)
+        ]
+        lookups.averagePriceByProductID = [productID: 1.15]
+        lookups.statusByProductID = [productID: .expiringSoon]
+        self.lookups = lookups
+
+        userfields = [RowUserfieldValue(id: "brand", caption: text("Brand"), value: "Grocy Farm")]
     }
 }
 

@@ -16,7 +16,6 @@ struct LogView: View {
 
     @State private var exportLog: ExportLog = ExportLog(content: Data())
     @State private var isExporting: Bool = false
-    @State private var isLoadingLog: Bool = false
 
     struct ExportLog: FileDocument {
         static var readableContentTypes: [UTType] { [.plainText] }
@@ -50,9 +49,11 @@ struct LogView: View {
 
     var body: some View {
         List {
-            if isLoadingLog {
-                ProgressView()
-                    .progressViewStyle(.circular)
+            // How far the log is read: it can take a while with many entries.
+            if let progress = grocyVM.logLoadingProgress {
+                ProgressView(value: progress) {
+                    Text("Loading log…")
+                }
             }
             ForEach(grocyVM.logEntries.reversed(), id: \.logRowID) { logEntry in
                 VStack(alignment: .leading) {
@@ -63,7 +64,7 @@ struct LogView: View {
             }
         }
         .overlay {
-            if !isLoadingLog && grocyVM.logEntries.isEmpty {
+            if grocyVM.logLoadingProgress == nil && grocyVM.logEntries.isEmpty {
                 ContentUnavailableView("No log entry found.", systemImage: MySymbols.logFile)
             }
         }
@@ -80,18 +81,19 @@ struct LogView: View {
                     }
                     .keyboardShortcut("r")
                 #endif
-                Button {
-                    shareFile()
-                } label: {
-                    Label("Share", systemImage: MySymbols.share)
-                        .macHelp("Share")
+                // Only the log that's read completely can be shared.
+                if grocyVM.logLoadingProgress == nil, !grocyVM.logEntries.isEmpty {
+                    Button {
+                        shareFile()
+                    } label: {
+                        Label("Share", systemImage: MySymbols.share)
+                            .macHelp("Share")
+                    }
                 }
             }
         }
         .task {
-            isLoadingLog = true
             await grocyVM.getLogEntries()
-            isLoadingLog = false
         }
         .refreshable {
             await grocyVM.getLogEntries()

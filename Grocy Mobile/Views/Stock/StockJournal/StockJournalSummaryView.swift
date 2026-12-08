@@ -190,16 +190,7 @@ struct StockJournalSummaryView: View {
         .navigationTitle("Stock journal summary")
         .toolbar {
             if isPopup {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .close) {
-                        dismiss()
-                    }
-                    .keyboardShortcut(.cancelAction)
-                }
-                #if os(iOS)
-                    // The Close button in a group of its own, apart from the filter button next to it.
-                    ToolbarSpacer(.fixed, placement: .topBarLeading)
-                #endif
+                JournalCloseToolbarItems(dismiss: dismiss)
             }
             ToolbarItem(placement: .listOptions) {
                 filterMenu

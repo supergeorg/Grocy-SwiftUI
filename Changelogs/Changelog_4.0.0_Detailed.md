@@ -112,7 +112,7 @@ The "Due" place is now a calendar like Grocy's web calendar. Stored tab choices 
 - New filter for products that are on a shopping list.
 - A message says when the filters hide every product (#253).
 - "Show all out of stock products" (Grocy user setting) shows empty rows for every active product.
-- **List row fields** (stock settings): choose which facts the rows show (picture, due date, product group, parent product, location, store, min. stock amount, last purchased, value, last and average price, energy, description, userfields), with a live preview. Facts the server turns off have no switch.
+- **List row fields** (stock settings): choose which facts the rows show (picture, due date, product group, parent product, location, store, min. stock amount, last purchased, value, last and average price, energy, description, userfields), with a live preview of an example product that has every fact. Facts the server turns off have no switch.
 - The rows show what the Mac table shows as columns, in one compact details line.
 - A subtitle shows the number of products and the total value.
 - On iPhone, Purchase, Consume, Transfer and Inventory are in one "Stock actions" menu. Their sheets zoom out of the toolbar button. iPad and Mac keep the row of buttons.
@@ -285,7 +285,7 @@ New in the app:
 
 ## Settings
 
-- Structured like the system settings: your account on top (picture, name and server; user details, server information, reset cache, logout with confirmation), then General, then one page per area named like the area, then App log and About.
+- Structured like the system settings: your account on top (picture, name and server; user details, server information, reset cache, logout with confirmation), then General, then one page per area named like the area, then App log (with a progress bar while it loads, shared once it's complete) and About.
 - Only areas the server turns on get a page. Price decimal places only show with price tracking.
 - New Grocy user settings: tasks due soon days, round up shopping list amounts, recipe ingredient grouping and checkboxes, show all out of stock products, meal plan first day of the week, calendar colors.
 - The server's configuration and every Grocy user setting are read completely.
@@ -360,8 +360,8 @@ New companion app for watchOS 26:
 
 ## Design and consistency
 
-- Filter capsules float in a bar above the lists on all platforms, with the glass button style, a badge with the number of filters, and one filter sheet per overview and journal. The title above them no longer flickers.
-- Toolbars are consistent: list options at the leading edge, actions at the trailing edge, journals in their own group; add buttons zoom their sheet out of the plus button on iOS.
+- Filter capsules float in a bar above the lists on all platforms, with the glass button style, a badge with the number of filters, and one filter sheet per overview and journal, whose Clear filter button only shows while a filter is set. The title above them no longer flickers.
+- Toolbars are consistent: list options at the leading edge, actions at the trailing edge, journals in their own group, and a journal's Close button first at the leading edge, apart from its filter and sort; add buttons zoom their sheet out of the plus button on iOS.
 - Forms behave and look the same everywhere, built from shared components.
 - Consistent symbols across the app, the widgets and the watch.
 - Row icons in content rows use the text color.
