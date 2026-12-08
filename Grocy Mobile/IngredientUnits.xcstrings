@@ -407,6 +407,12 @@
       "comment" : "Spellings of the unit “fluidOunce” in recipes that the system's unit names don't cover, mostly abbreviations, separated by |. Leave it empty when there are none.",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fl oz|fl. oz|floz|Flüssigunze|Flüssigunzen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -635,6 +641,12 @@
       "comment" : "The words between a unit and the ingredient, like “of” in “a pinch of salt”, separated by |. Leave it empty when the language has none.",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "von|vom"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
