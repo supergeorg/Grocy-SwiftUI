@@ -102,21 +102,46 @@ struct IntroductionLayout<Header: View, Actions: View>: View {
             .frame(maxWidth: .infinity)
         }
         .scrollBounceBehavior(.basedOnSize)
-        // The features blur under the actions, like under a toolbar: a hard scroll edge effect, the style for a bar of
-        // pinned controls. The soft one only faded the last line and didn't set the button apart. The bar has no
-        // background of its own, which would paint a flat band over the effect.
-        .scrollEdgeEffectStyle(.hard, for: .bottom)
+        // A gradual blur under the actions. The system's scroll edge effect (even `.soft`) only covers a thin strip at
+        // the buttons, however tall the bar is, so the features were cut off there. Instead, the bar's background is a
+        // material that fades in from its top, with the system background fading in below it: the features blur and
+        // fade out gradually before they reach the buttons. The system effect is hidden, so they don't stack.
+        // Material, not glass: the buttons are the glass.
+        .scrollEdgeEffectHidden(true, for: .bottom)
         .safeAreaBar(edge: .bottom) {
             VStack(spacing: Spacing.medium) {
                 actions
             }
             .frame(maxWidth: Sizes.introductionReadableWidth)
             .padding(.horizontal, Spacing.xLarge)
-            // More room above the actions than below: the edge effect covers the bar, so the blur starts above the
-            // button and not at its edge.
-            .padding(.top, Spacing.xLarge)
+            // Room above the actions for the gradient.
+            .padding(.top, Spacing.xLarge * 3)
             .padding(.bottom, Spacing.medium)
             .frame(maxWidth: .infinity)
+            .background {
+                ZStack {
+                    Rectangle()
+                        .fill(.thinMaterial)
+                        .mask {
+                            LinearGradient(
+                                stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.5)],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                        }
+                    Rectangle()
+                        .fill(.background)
+                        .mask {
+                            LinearGradient(
+                                stops: [.init(color: .clear, location: 0.3), .init(color: .black, location: 1)],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                        }
+                }
+                .ignoresSafeArea(edges: .bottom)
+                .accessibilityHidden(true)
+            }
         }
         .background {
             // A light brand tint behind the header that fades into the system background,
