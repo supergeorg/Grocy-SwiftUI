@@ -3,7 +3,7 @@ Grocy Mobile 4.0 is a big rework of the app. It brings many new features, so it 
 - New navigation on iPhone, with a calendar of everything that's due: products, chores, tasks, batteries and the meal plan, as a timeline or by month, week and day. Search finds everything.
 - Recipes: all ingredients with their stock status, and import from websites
 - Cooking mode: follow one step per page, start timers from the text and consume everything at the end. Say "Next" or "How much flour?" without touching the screen.
-- Apple Intelligence writes a recipe's preparation steps and suggests details for new products
+- Apple Intelligence matches imported ingredients to your products and rewrites a recipe's preparation steps as you ask
 - Apple Watch app: check off items of the shopping list, tasks and chores
 - Meal plan: plan recipes, products and notes by day or week, and put what's missing on the shopping list
 - Batteries, equipment, and users with permissions
@@ -19,7 +19,7 @@ Grocy Mobile 4.0 ist eine große Überarbeitung der App. Sie bringt viele neue F
 - Neue Navigation auf dem iPhone, mit einem Kalender für alles Fällige: Produkte, Hausarbeiten, Aufgaben, Batterien und der Speiseplan, als Zeitleiste oder nach Monat, Woche und Tag. Die Suche findet alles.
 - Rezepte: Alle Zutaten mit ihrem Bestandsstatus und Import von Webseiten
 - Kochmodus: Schritt für Schritt kochen, Timer direkt aus dem Text starten und am Ende alles verbrauchen. Sag „Weiter“ oder „Wie viel Mehl?“, ohne den Bildschirm zu berühren.
-- Apple Intelligence schreibt die Zubereitungsschritte eines Rezepts und schlägt Details für neue Produkte vor
+- Apple Intelligence ordnet importierte Zutaten deinen Produkten zu und überarbeitet die Zubereitungsschritte eines Rezepts nach deinen Wünschen
 - Apple-Watch-App: Einträge vom Einkaufszettel, Aufgaben und Hausarbeiten abhaken
 - Speiseplan: Plane Rezepte, Produkte und Notizen für den Tag oder die Woche und setze Fehlendes auf den Einkaufszettel
 - Batterien, Ausstattung und Benutzer mit Berechtigungen

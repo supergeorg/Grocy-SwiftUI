@@ -102,7 +102,7 @@ enum WhatsNew {
                 symbol: MySymbols.importRecipe,
                 tint: Color(.GrocyColors.grocyGreen),
                 title: "Import recipes",
-                text: "Import recipes from websites with matching products and units. Apple Intelligence writes or rewrites the preparation steps."
+                text: "Import recipes from websites. Apple Intelligence matches the ingredients to your products and rewrites the steps as you ask."
             ),
             IntroductionFeature(
                 symbol: MySymbols.cooking,

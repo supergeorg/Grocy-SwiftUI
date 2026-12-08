@@ -43946,12 +43946,12 @@
         }
       }
     },
-    "Import recipes from websites with matching products and units. Apple Intelligence writes or rewrites the preparation steps." : {
+    "Import recipes from websites. Apple Intelligence matches the ingredients to your products and rewrites the steps as you ask." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Importiere Rezepte von Webseiten mit passenden Produkten und Einheiten. Apple Intelligence schreibt oder überarbeitet die Zubereitungsschritte."
+            "value" : "Importiere Rezepte von Webseiten. Apple Intelligence ordnet die Zutaten deinen Produkten zu und überarbeitet die Schritte nach deinen Wünschen."
           }
         }
       }
