@@ -85,7 +85,82 @@ enum WhatsNew {
                 text: "Suggestions for the location, product group and unit of new products, and for the products of imported ingredients."
             ),
         ],
+        // 3.5 was never released, so 4.0 shows everything new since 3.4.0.
+        "4.0": version4Highlights,
     ]
+
+    /// The highlights of 4.0, in the order of the App Store notes. The Apple Watch shows only on iOS, the Mac only on macOS.
+    private static var version4Highlights: [IntroductionFeature] {
+        var features = [
+            IntroductionFeature(
+                symbol: MySymbols.calendar,
+                tint: Color(.GrocyColors.grocyRed),
+                title: "Everything that's due",
+                text: "A calendar of products, chores, tasks, batteries and the meal plan, as a timeline or by month, week and day. Search finds everything."
+            ),
+            IntroductionFeature(
+                symbol: MySymbols.importRecipe,
+                tint: Color(.GrocyColors.grocyGreen),
+                title: "Import recipes",
+                text: "Import recipes from websites. Apple Intelligence matches the ingredients to your products and rewrites the steps as you ask."
+            ),
+            IntroductionFeature(
+                symbol: MySymbols.cooking,
+                tint: Color(.GrocyColors.grocyYellow),
+                title: "Cook hands-free",
+                text: "The cooking mode guides you step by step, with timers for the times in a step. Say “Next” or “How much flour?”, or ask Siri."
+            ),
+        ]
+        #if os(iOS)
+            features.append(
+                IntroductionFeature(
+                    symbol: MySymbols.appleWatch,
+                    tint: Color(.GrocyColors.grocyBlue),
+                    title: "Apple Watch",
+                    text: "Check off items of the shopping list, tasks and chores on your Apple Watch."
+                )
+            )
+        #endif
+        features += [
+            IntroductionFeature(
+                symbol: MySymbols.mealPlan,
+                tint: .orange,
+                title: "Meal plan",
+                text: "Plan recipes, products and notes by day or week, see what's missing and put it on the shopping list."
+            ),
+            IntroductionFeature(
+                symbol: MySymbols.householdManagement,
+                tint: Color(.GrocyColors.grocyGreen),
+                title: "More of Grocy",
+                text: "Batteries, equipment with manuals, users and permissions, userfields, and a two-way sync with Reminders."
+            ),
+            IntroductionFeature(
+                symbol: MySymbols.widgets,
+                tint: Color(.GrocyColors.grocyTurquoise),
+                title: "Widgets",
+                text: "New widgets for the shopping list, chores and tasks."
+            ),
+        ]
+        #if os(macOS)
+            features.append(
+                IntroductionFeature(
+                    symbol: MySymbols.tableColumn,
+                    tint: Color(.GrocyColors.grocyBlue),
+                    title: "Made for the Mac",
+                    text: "Overviews, journals and master data as tables like in Grocy's web app, and journals and the cooking mode in windows of their own."
+                )
+            )
+        #endif
+        features.append(
+            IntroductionFeature(
+                symbol: MySymbols.serverOS,
+                tint: Color(.GrocyColors.grocyGray),
+                title: "For Grocy 4.7.1",
+                text: "This version supports Grocy 4.7.1 and can trust a self-signed server certificate you confirm."
+            )
+        )
+        return features
+    }
 
     /// "3.4.1" → "3.4"
     nonisolated static func releaseKey(of version: String) -> String {

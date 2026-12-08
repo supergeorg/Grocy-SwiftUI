@@ -316,6 +316,8 @@ nonisolated struct MySymbols {
     static let whatsNew = "sparkles"
     static let thanks = "heart.fill"
     static let widgets = "widget.small"
+    /// The Apple Watch app, as a feature of the iPhone app.
+    static let appleWatch = "applewatch"
 
     // MARK: - Watch
 

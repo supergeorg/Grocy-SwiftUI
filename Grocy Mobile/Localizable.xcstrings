@@ -7828,6 +7828,16 @@
         }
       }
     },
+    "A calendar of products, chores, tasks, batteries and the meal plan, as a timeline or by month, week and day. Search finds everything." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Kalender mit Produkten, Hausarbeiten, Aufgaben, Batterien und dem Speiseplan, als Zeitleiste oder nach Monat, Woche und Tag. Die Suche findet alles."
+          }
+        }
+      }
+    },
     "A caption is required" : {
       "localizations" : {
         "ca" : {
@@ -12551,6 +12561,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple Intelligence: %1$@ %2$@"
+          }
+        }
+      }
+    },
+    "Apple Watch" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch"
           }
         }
       }
@@ -17515,6 +17535,16 @@
         }
       }
     },
+    "Batteries, equipment with manuals, users and permissions, userfields, and a two-way sync with Reminders." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batterien, Ausstattung mit Bedienungsanleitungen, Benutzer und Berechtigungen, Benutzerfelder und ein Abgleich in beide Richtungen mit Erinnerungen."
+          }
+        }
+      }
+    },
     "Battery" : {
       "localizations" : {
         "ca" : {
@@ -20120,6 +20150,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "充電次數"
+          }
+        }
+      }
+    },
+    "Check off items of the shopping list, tasks and chores on your Apple Watch." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hake Einträge vom Einkaufszettel, Aufgaben und Hausarbeiten auf deiner Apple Watch ab."
           }
         }
       }
@@ -24079,6 +24119,16 @@
     },
     "Cook from your recipes" : {
 
+    },
+    "Cook hands-free" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freihändig kochen"
+          }
+        }
+      }
     },
     "Cooking" : {
       "localizations" : {
@@ -41924,6 +41974,16 @@
         }
       }
     },
+    "For Grocy 4.7.1" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für Grocy 4.7.1"
+          }
+        }
+      }
+    },
     "For ingredients that are only partially in stock, the in stock amount will be consumed." : {
       "localizations" : {
         "cs" : {
@@ -43872,6 +43932,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rezept von Website importieren"
+          }
+        }
+      }
+    },
+    "Import recipes" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rezepte importieren"
+          }
+        }
+      }
+    },
+    "Import recipes from websites. Apple Intelligence matches the ingredients to your products and rewrites the steps as you ask." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importiere Rezepte von Webseiten. Apple Intelligence ordnet die Zutaten deinen Produkten zu und überarbeitet die Schritte nach deinen Wünschen."
           }
         }
       }
@@ -48648,6 +48728,16 @@
         }
       }
     },
+    "Made for the Mac" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemacht für den Mac"
+          }
+        }
+      }
+    },
     "Mandatory" : {
       "localizations" : {
         "ca" : {
@@ -51291,6 +51381,16 @@
         }
       }
     },
+    "More of Grocy" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr von Grocy"
+          }
+        }
+      }
+    },
     "Move on open" : {
       "localizations" : {
         "ca" : {
@@ -52583,6 +52683,16 @@
     },
     "New widgets" : {
 
+    },
+    "New widgets for the shopping list, chores and tasks." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Widgets für den Einkaufszettel, Hausarbeiten und Aufgaben."
+          }
+        }
+      }
     },
     "Next" : {
 
@@ -58956,6 +59066,16 @@
         }
       }
     },
+    "Overviews, journals and master data as tables like in Grocy's web app, and journals and the cooking mode in windows of their own." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übersichten, Journale und Stammdaten als Tabellen wie in der Weboberfläche von Grocy, und Journale und der Kochmodus in eigenen Fenstern."
+          }
+        }
+      }
+    },
     "Own server" : {
       "localizations" : {
         "cs" : {
@@ -60618,6 +60738,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "圖片"
+          }
+        }
+      }
+    },
+    "Plan recipes, products and notes by day or week, see what's missing and put it on the shopping list." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plane Rezepte, Produkte und Notizen für den Tag oder die Woche, sieh, was fehlt, und setze es auf den Einkaufszettel."
           }
         }
       }
@@ -76822,6 +76952,16 @@
         }
       }
     },
+    "The cooking mode guides you step by step, with timers for the times in a step. Say “Next” or “How much flour?”, or ask Siri." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Kochmodus führt dich Schritt für Schritt, mit Timern für die Zeiten in einem Schritt. Sag „Weiter“ oder „Wie viel Mehl?“, oder frag Siri."
+          }
+        }
+      }
+    },
     "The current file will be deleted on save" : {
       "localizations" : {
         "ca" : {
@@ -84252,6 +84392,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此令牌必须从您的Home Assistant Web界面中生成。要做到这一点，请打开您的家庭助理配置文件页面，向下滚动到Long-Lived Access Token并创建一个。命名并在应用程序中复制生成的Token，或创建二维码并扫描（iOS）。"
+          }
+        }
+      }
+    },
+    "This version supports Grocy 4.7.1 and can trust a self-signed server certificate you confirm." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Version unterstützt Grocy 4.7.1 und kann einem selbst signierten Server-Zertifikat vertrauen, das du bestätigst."
           }
         }
       }
@@ -95136,6 +95286,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "閒置優先指派"
+          }
+        }
+      }
+    },
+    "Widgets" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widgets"
           }
         }
       }
