@@ -136,7 +136,12 @@ struct ShoppingListPrintView: View {
                     Text("Table").tag(ShoppingListPrintLayout.table)
                     Text("List").tag(ShoppingListPrintLayout.list)
                 } label: {
-                    Label("Layout", systemImage: MySymbols.printLayout)
+                    // The icon in the text color, like the toggles' icons (`MyToggle`), not in the accent color.
+                    Label {
+                        Text("Layout")
+                    } icon: {
+                        Image(systemName: MySymbols.printLayout).foregroundStyle(.primary)
+                    }
                 }
             } footer: {
                 Text("The print options are saved on the server, so they're also used when printing in the browser.")
