@@ -32,6 +32,8 @@ struct RecipeView: View {
     @State private var showCooking: Bool = false
     @State private var showEditRecipe: Bool = false
     @State private var isPrinting: Bool = false
+    /// While the print is prepared (pictures loaded, pages laid out), before the print panel appears.
+    @State private var isPreparingPrint: Bool = false
     #if os(macOS)
         @Environment(\.openWindow) private var openWindow
     #endif
@@ -245,10 +247,14 @@ struct RecipeView: View {
 
     private func printRecipe() async {
         isPrinting = true
-        defer { isPrinting = false }
+        isPreparingPrint = true
+        defer {
+            isPrinting = false
+            isPreparingPrint = false
+        }
         do {
             let document = await printDocument()
-            try await HTMLPrinter.print(html: document.html(), jobName: recipe.name)
+            try await HTMLPrinter.print(html: document.html(), jobName: recipe.name) { isPreparingPrint = false }
             errorMessage = nil
         } catch {
             GrocyLogger.error("Printing recipe \(recipe.name) failed. \(error)")
@@ -431,13 +437,20 @@ struct RecipeView: View {
                             .macHelp("Put missing products on shopping list")
                     }
                     .disabled(enoughInStock)
-                    Button {
-                        Task { await printRecipe() }
-                    } label: {
-                        Label("Print", systemImage: MySymbols.print)
-                            .macHelp("Print")
+                    if isPreparingPrint {
+                        // In place of the button, so the app doesn't seem frozen while the print is prepared.
+                        ProgressView()
+                            .accessibilityLabel("Preparing to print…")
+                            .macHelp("Preparing to print…")
+                    } else {
+                        Button {
+                            Task { await printRecipe() }
+                        } label: {
+                            Label("Print", systemImage: MySymbols.print)
+                                .macHelp("Print")
+                        }
+                        .disabled(isPrinting)
                     }
-                    .disabled(isPrinting)
                 }
             }
             .navigationDestination(isPresented: $showEditRecipe) {

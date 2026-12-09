@@ -51,12 +51,15 @@ final class HTMLPrinter: NSObject, WKNavigationDelegate {
     }
 
     /// Shows the print panel for the document. Returns whether it was printed (or saved as PDF), not cancelled.
+    /// `willShowPanel` is called once the document is laid out, right before the panel appears, so the caller
+    /// can end the progress it shows while the document is prepared.
     @discardableResult
-    static func print(html: String, jobName: String) async throws -> Bool {
+    static func print(html: String, jobName: String, willShowPanel: () -> Void = {}) async throws -> Bool {
         let printer = HTMLPrinter(pageSize: Sizes.printPageSize)
         current = printer
         defer { current = nil }
         try await printer.load(html: html)
+        willShowPanel()
         return try await printer.showPrintPanel(jobName: jobName)
     }
 

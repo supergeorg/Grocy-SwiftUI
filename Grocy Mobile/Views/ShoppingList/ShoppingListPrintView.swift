@@ -31,6 +31,8 @@ struct ShoppingListPrintView: View {
     @State private var hasLoadedSettings: Bool = false
 
     @State private var isPrinting: Bool = false
+    /// While the print is prepared (pages laid out) or sent to the thermal printer, before anything else appears.
+    @State private var isPreparingPrint: Bool = false
     @State private var isSuccessful: Bool?
     @State private var errorMessage: String?
 
@@ -95,9 +97,13 @@ struct ShoppingListPrintView: View {
 
     private func printList() async {
         isPrinting = true
-        defer { isPrinting = false }
+        isPreparingPrint = true
+        defer {
+            isPrinting = false
+            isPreparingPrint = false
+        }
         do {
-            if try await HTMLPrinter.print(html: document.html(), jobName: shoppingList.name) {
+            if try await HTMLPrinter.print(html: document.html(), jobName: shoppingList.name, willShowPanel: { isPreparingPrint = false }) {
                 GrocyLogger.info("Printing shopping list \(shoppingList.name) was successful.")
                 dismiss()
             }
@@ -110,7 +116,11 @@ struct ShoppingListPrintView: View {
 
     private func printOnThermalPrinter() async {
         isPrinting = true
-        defer { isPrinting = false }
+        isPreparingPrint = true
+        defer {
+            isPrinting = false
+            isPreparingPrint = false
+        }
         do {
             try await grocyVM.printShoppingListThermal(shoppingListID: shoppingList.id, printHeader: showsHeader)
             GrocyLogger.info("Printing shopping list \(shoppingList.name) on the thermal printer was successful.")
@@ -173,14 +183,20 @@ struct ShoppingListPrintView: View {
                 .keyboardShortcut(.cancelAction)
             }
             ToolbarItem(placement: .confirmationAction) {
-                Button {
-                    Task { await printList() }
-                } label: {
-                    Label("Print", systemImage: MySymbols.print)
+                if isPreparingPrint {
+                    // In place of the button, so the sheet doesn't seem frozen while the print is prepared.
+                    ProgressView()
+                        .accessibilityLabel("Preparing to print…")
+                } else {
+                    Button {
+                        Task { await printList() }
+                    } label: {
+                        Label("Print", systemImage: MySymbols.print)
+                    }
+                    .buttonStyle(.glassProminent)
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(isPrinting)
                 }
-                .buttonStyle(.glassProminent)
-                .keyboardShortcut(.defaultAction)
-                .disabled(isPrinting)
             }
         }
         .onAppear(perform: loadSettings)
