@@ -38,6 +38,12 @@ nonisolated struct MySymbols {
     static let store = "storefront"
     static let stockLabel = "tag"
     static let printLabel = "printer"
+    static let print = "printer"
+    /// A receipt printer on the Grocy server (`FEATURE_FLAG_THERMAL_PRINTER`).
+    static let thermalPrinter = "printer.dotmatrix"
+    /// The header of a print (title and time of printing).
+    static let printHeader = "rectangle.topthird.inset.filled"
+    static let printLayout = "doc.text"
     static let productGroup = "square.on.circle"
     static let recipe = "book"
     static let picture = "photo"

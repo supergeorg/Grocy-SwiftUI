@@ -1,6 +1,126 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Print" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drucken"
+          }
+        }
+      }
+    },
+    "Print…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drucken …"
+          }
+        }
+      }
+    },
+    "Print options" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Druckoptionen"
+          }
+        }
+      }
+    },
+    "Show header" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopfzeile anzeigen"
+          }
+        }
+      }
+    },
+    "Group by product group" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach Produktgruppe gruppieren"
+          }
+        }
+      }
+    },
+    "Table" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tabelle"
+          }
+        }
+      }
+    },
+    "Time of printing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Druckzeitpunkt"
+          }
+        }
+      }
+    },
+    "Print with the thermal printer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit dem Thermodrucker drucken"
+          }
+        }
+      }
+    },
+    "Prints on the receipt printer that is connected to the Grocy server." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Druckt auf dem Bondrucker, der mit dem Grocy-Server verbunden ist."
+          }
+        }
+      }
+    },
+    "The print options are saved on the server, so they're also used when printing in the browser." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Druckoptionen werden auf dem Server gespeichert und gelten daher auch beim Drucken im Browser."
+          }
+        }
+      }
+    },
+    "There's no window to show the print panel in." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt kein Fenster, in dem der Druckdialog angezeigt werden kann."
+          }
+        }
+      }
+    },
+    "Preparing to print…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Druck wird vorbereitet …"
+          }
+        }
+      }
+    },
     "" : {
       "shouldTranslate" : false
     },

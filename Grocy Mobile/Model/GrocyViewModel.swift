@@ -1170,6 +1170,10 @@ class GrocyViewModel {
         try await grocyApi.shoppingListAction(content: jsonContent, actionType: actionType)
     }
 
+    func printShoppingListThermal(shoppingListID: Int, printHeader: Bool) async throws {
+        try await grocyApi.printShoppingListThermal(shoppingListID: shoppingListID, printHeader: printHeader)
+    }
+
     /// Removes the done items of a shopping list.
     func clearDoneItems(listID: Int) async throws {
         let jsonContent = try jsonEncoder.encode(ShoppingListClearAction(listID: listID, doneOnly: true))

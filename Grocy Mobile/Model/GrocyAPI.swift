@@ -119,6 +119,7 @@ protocol GrocyAPI {
     // MARK: - Shopping List
     func shoppingListAddItem(content: Data) async throws
     func shoppingListAction(content: Data, actionType: ShoppingListActionType) async throws
+    func printShoppingListThermal(shoppingListID: Int, printHeader: Bool) async throws
     func shoppingListAddProduct(content: Data) async throws
     // MARK: - Master Data
     func getObject<T: Codable>(object: ObjectEntities) async throws -> T
@@ -548,6 +549,7 @@ extension GrocyApi {
         case stockShoppingListClear = "/stock/shoppinglist/clear"
         case stockShoppingListAddProduct = "/stock/shoppinglist/add-product"
         case stockShoppingListRemoveProduct = "/stock/shoppinglist/remove-product"
+        case printShoppingListThermal = "/print/shoppinglist/thermal"
         case stockBookingWithIdUndo = "/stock/bookings/{bookingId}/undo"
         case stockTransactionWithID = "/stock/transactions/{transactionId}"
         case stockTransactionWithIDUndo = "/stock/transactions/{transactionId}/undo"
@@ -788,6 +790,11 @@ extension GrocyApi {
         case .addOverdue:
             return try await callEmptyResponse(.stockShoppingListAddOverdue, method: .POST, content: content)
         }
+    }
+
+    /// Prints the shopping list on the server's thermal printer (feature flag `THERMAL_PRINTER`).
+    func printShoppingListThermal(shoppingListID: Int, printHeader: Bool) async throws {
+        try await callEmptyResponse(.printShoppingListThermal, method: .GET, queries: ["list=\(shoppingListID)", "printHeader=\(printHeader)"])
     }
 
     // MARK: - Master Data

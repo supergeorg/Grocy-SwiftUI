@@ -31,6 +31,8 @@ struct GrocyFeatures: Equatable {
     var recipes = true
     /// Label printing on the server: the label fields of products. Off by default, like in Grocy.
     var labelPrinter = false
+    /// Printing the shopping list on the server's thermal (receipt) printer. Off by default, like in Grocy.
+    var thermalPrinter = false
 
     init() {}
 
@@ -45,6 +47,7 @@ struct GrocyFeatures: Equatable {
         choreAssignments = config.featureFlagChoresAssignments
         recipes = config.featureFlagRecipes
         labelPrinter = config.featureFlagLabelPrinter
+        thermalPrinter = config.featureFlagThermalPrinter
     }
 }
 

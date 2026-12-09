@@ -31,6 +31,9 @@ struct RecipeView: View {
     @State private var showAddToShLSelection: Bool = false
     @State private var showCooking: Bool = false
     @State private var showEditRecipe: Bool = false
+    @State private var isPrinting: Bool = false
+    /// While the print is prepared (pictures loaded, pages laid out), before the print panel appears.
+    @State private var isPreparingPrint: Bool = false
     #if os(macOS)
         @Environment(\.openWindow) private var openWindow
     #endif
@@ -160,6 +163,103 @@ struct RecipeView: View {
             errorMessage = (error as? APIError)?.displayMessage ?? error.localizedDescription
         }
         isProcessing = false
+    }
+
+    // MARK: Print
+
+    private var printLocale: Locale { Locale(identifier: grocyVM.localizationKey) }
+
+    private func printIngredient(_ ingredient: RecipePosResolvedElement) -> RecipePrintDocument.Ingredient {
+        let amount: String
+        if !ingredient.recipeVariableAmount.isEmpty {
+            amount = ingredient.recipeVariableAmount
+        } else {
+            let display = displayAmount(for: ingredient)
+            let unitName = display.unit?.getName(amount: display.amount) ?? ""
+            amount = unitName.isEmpty ? display.amount.formattedAmount : "\(display.amount.formattedAmount) \(unitName)"
+        }
+        return RecipePrintDocument.Ingredient(amount: amount, name: ingredient.productName, note: ingredient.note)
+    }
+
+    private func printIngredientGroups(_ ingredients: [RecipePosResolvedElement]) -> [RecipePrintDocument.IngredientGroup] {
+        ingredients.groupedForDisplay(byProductGroup: userSettings?.recipeIngredientsGroupByProductGroup ?? false).map { group in
+            RecipePrintDocument.IngredientGroup(
+                name: group.name,
+                productGroups: group.productGroups.map { RecipePrintDocument.ProductGroup(name: $0.name, ingredients: $0.ingredients.map(printIngredient)) }
+            )
+        }
+    }
+
+    private func pictureData(of recipe: Recipe) async -> Data? {
+        guard let pictureFileName = recipe.pictureFileName, !pictureFileName.isEmpty else { return nil }
+        do {
+            return try await grocyVM.getPicture(.recipePictures, fileName: Data(pictureFileName.utf8).base64EncodedString())
+        } catch {
+            GrocyLogger.warning("Getting the picture of recipe \(recipe.name) for printing failed. \(error)")
+            return nil
+        }
+    }
+
+    /// The recipe as Grocy prints it: its own ingredients, then each included recipe on a page of its own, with the
+    /// ingredients in the amounts this recipe needs.
+    private func printDocument() async -> RecipePrintDocument {
+        let locale = printLocale
+        var facts = [
+            RecipePrintDocument.Fact(label: PrintHTML.string("Servings", locale: locale), value: recipe.desiredServings.formattedAmount),
+            RecipePrintDocument.Fact(
+                label: PrintHTML.string("Energy", locale: locale),
+                value: "\(summedCalories.formattedAmount) kcal \(PrintHTML.string("per serving", locale: locale))"
+            ),
+        ]
+        if grocyVM.systemConfig?.featureFlagStockPriceTracking != false {
+            facts.append(RecipePrintDocument.Fact(label: PrintHTML.string("Costs", locale: locale), value: grocyVM.getFormattedCurrency(amount: summedPrice)))
+        }
+        var parts = [
+            RecipePrintDocument.Part(
+                name: recipe.name,
+                pictureData: await pictureData(of: recipe),
+                facts: facts,
+                ingredientGroups: printIngredientGroups(ingredientsAll.filter { !$0.isNestedRecipePos }),
+                preparationHTML: recipe.recipeDescription
+            )
+        ]
+        let nestedIngredients = Dictionary(grouping: ingredientsAll.filter(\.isNestedRecipePos), by: \.childRecipeID)
+        let includedRecipes = nestedIngredients.keys
+            .compactMap { id in recipes.first { $0.id == id } }
+            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        for includedRecipe in includedRecipes {
+            var includedFacts: [RecipePrintDocument.Fact] = []
+            if let nesting = nestings.first(where: { $0.includesRecipeID == includedRecipe.id }) {
+                includedFacts.append(RecipePrintDocument.Fact(label: PrintHTML.string("Servings", locale: locale), value: nesting.servings.formattedAmount))
+            }
+            parts.append(
+                RecipePrintDocument.Part(
+                    name: includedRecipe.name,
+                    pictureData: await pictureData(of: includedRecipe),
+                    facts: includedFacts,
+                    ingredientGroups: printIngredientGroups(nestedIngredients[includedRecipe.id] ?? []),
+                    preparationHTML: includedRecipe.recipeDescription
+                )
+            )
+        }
+        return RecipePrintDocument(parts: parts, locale: locale)
+    }
+
+    private func printRecipe() async {
+        isPrinting = true
+        isPreparingPrint = true
+        defer {
+            isPrinting = false
+            isPreparingPrint = false
+        }
+        do {
+            let document = await printDocument()
+            try await HTMLPrinter.print(html: document.html(), jobName: recipe.name) { isPreparingPrint = false }
+            errorMessage = nil
+        } catch {
+            GrocyLogger.error("Printing recipe \(recipe.name) failed. \(error)")
+            errorMessage = error.localizedDescription
+        }
     }
 
     // MARK: Body
@@ -337,6 +437,20 @@ struct RecipeView: View {
                             .macHelp("Put missing products on shopping list")
                     }
                     .disabled(enoughInStock)
+                    if isPreparingPrint {
+                        // In place of the button, so the app doesn't seem frozen while the print is prepared.
+                        ProgressView()
+                            .accessibilityLabel("Preparing to print…")
+                            .macHelp("Preparing to print…")
+                    } else {
+                        Button {
+                            Task { await printRecipe() }
+                        } label: {
+                            Label("Print", systemImage: MySymbols.print)
+                                .macHelp("Print")
+                        }
+                        .disabled(isPrinting)
+                    }
                 }
             }
             .navigationDestination(isPresented: $showEditRecipe) {
@@ -425,6 +539,8 @@ struct RecipeView: View {
                     }
                 }
             }
+            // File > Print (⌘P) prints the recipe.
+            .focusedSceneValue(\.printAction, isPrinting ? nil : PrintAction { Task { await printRecipe() } })
             .sensoryFeedback(.selection, trigger: readyIngredients)
             .task {
                 await updateData()

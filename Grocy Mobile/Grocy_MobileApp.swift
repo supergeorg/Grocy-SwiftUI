@@ -417,6 +417,7 @@ struct Grocy_MobileApp: App {
         .commands {
             SidebarCommands()
             AppCommands()
+            PrintCommands()
             #if os(macOS)
                 AboutCommands()
             #endif
