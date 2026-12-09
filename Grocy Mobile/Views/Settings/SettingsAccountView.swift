@@ -53,17 +53,20 @@ struct SettingsAccountView: View {
                 } label: {
                     Label("Logout", systemImage: MySymbols.logout)
                 }
+                // On the button, not on the form: since iOS 26 the dialog grows out of the view it's attached to
+                // (a popover on the iPad), so on the form it floated over the middle of the page instead of the button.
+                // On the Mac it's a sheet on the settings window either way.
+                .confirmationDialog("Logout", isPresented: $showLogoutConfirmation, titleVisibility: .visible) {
+                    Button("Logout", role: .destructive) {
+                        grocyVM.logout()
+                    }
+                } message: {
+                    Text("The data saved on this device is deleted. You can log in again at any time.")
+                }
             }
         }
         .formStyle(.grouped)
         .navigationTitle("Account")
-        .confirmationDialog("Logout", isPresented: $showLogoutConfirmation) {
-            Button("Logout", role: .destructive) {
-                grocyVM.logout()
-            }
-        } message: {
-            Text("The data saved on this device is deleted. You can log in again at any time.")
-        }
         #if os(macOS)
             .sheet(item: $presentedDetail) { detail in
                 NavigationStack {
