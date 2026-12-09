@@ -255,6 +255,7 @@ class GrocyViewModel {
         // The links to Reminders belong to the shopping lists of this server.
         ReminderStore.shared.unlinkAll()
         isLoggedIn = false
+        resetLanguageWithoutServer()
         // The watch shows "not signed in" and drops the shopping lists and tasks.
         self.updateWatch()
     }
@@ -599,6 +600,15 @@ class GrocyViewModel {
         GrocyLogger.info("Switching the app language to the server's language \(serverLocale) (\(tag)).")
         localizationKey = tag
         WidgetSharedStore.saveLocalization(tag)
+    }
+
+    /// Without a server there is no server language, so after the logout the intro and the server selection are in English
+    /// until the next login sets the server's language again. A language the user chose is kept.
+    func resetLanguageWithoutServer() {
+        guard AppLanguage.followsServer(), localizationKey != "en" else { return }
+        GrocyLogger.info("Switching the app language back to English after the logout.")
+        localizationKey = "en"
+        WidgetSharedStore.saveLocalization("en")
     }
 
     /// Asks the server when its data last changed, the smallest request there is, to find out whether it can be used.

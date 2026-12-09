@@ -26,14 +26,6 @@ struct ServerSelectionView: View {
         serverProfiles = (try? modelContext.fetch(descriptor)) ?? []
     }
 
-    /// Without a server there is no server language, so the app is in English until the login sets it again.
-    /// A language the user chose is kept.
-    private func resetLanguageIfFollowingServer() {
-        guard AppLanguage.followsServer(), localizationKey != "en" else { return }
-        localizationKey = "en"
-        WidgetSharedStore.saveLocalization("en")
-    }
-
     var selectedServerProfile: ServerProfile? {
         guard let selectedServerProfileID = selectedServerProfileID else { return nil }
         return serverProfiles.first(where: { $0.id == selectedServerProfileID })
@@ -90,7 +82,6 @@ struct ServerSelectionView: View {
         .navigationTitle("Own server")
         .onAppear {
             fetchServerProfiles()
-            resetLanguageIfFollowingServer()
             if serverProfiles.isEmpty {
                 showAddServer.toggle()
             }
