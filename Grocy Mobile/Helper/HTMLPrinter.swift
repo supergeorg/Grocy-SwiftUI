@@ -33,6 +33,9 @@ final class HTMLPrinter: NSObject, WKNavigationDelegate {
         }
     }
 
+    /// How long the print panel takes to close after it reported its result.
+    private static let panelClosingDuration: Duration = .milliseconds(400)
+
     /// The printer of the print in progress, kept alive until the print panel closes.
     private static var current: HTMLPrinter?
 
@@ -60,7 +63,11 @@ final class HTMLPrinter: NSObject, WKNavigationDelegate {
         defer { current = nil }
         try await printer.load(html: html)
         willShowPanel()
-        return try await printer.showPrintPanel(jobName: jobName)
+        let printed = try await printer.showPrintPanel(jobName: jobName)
+        // The panel reports its result while it's still closing. Waiting until it's gone lets the caller dismiss the
+        // sheet it was shown from: a sheet with the panel still attached (Mac) or on top (iOS) doesn't close.
+        try? await Task.sleep(for: panelClosingDuration)
+        return printed
     }
 
     private func load(html: String) async throws {
