@@ -249,9 +249,10 @@ public enum RecipeParserError: LocalizedError, Sendable {
 
     public var errorDescription: String? {
         switch self {
-        case .noRecipeFound: return "No schema.org Recipe node found in the JSON-LD."
-        case .invalidJSON(let e): return "JSON parsing failed: \(e.localizedDescription)"
-        case .missingTitle: return "Recipe node is missing a 'name'."
+        case .noRecipeFound:
+            return String(localized: "No recipe was found on this website. Only websites that provide schema.org recipe data are supported.")
+        case .invalidJSON: return String(localized: "The recipe data on this website couldn't be read.")
+        case .missingTitle: return String(localized: "The recipe on this website has no name.")
         }
     }
 }

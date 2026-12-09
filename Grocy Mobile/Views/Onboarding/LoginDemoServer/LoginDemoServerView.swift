@@ -19,7 +19,7 @@ struct LoginDemoServerView: View {
                     ForEach(
                         GrocyAPP.DemoServers.allCases,
                         content: { demoServer in
-                            Text(demoServer.description).tag(demoServer.rawValue)
+                            Text(LocalizedStringKey(demoServer.description)).tag(demoServer.rawValue)
                         }
                     )
                 }

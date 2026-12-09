@@ -57224,7 +57224,7 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "Not enough in stock, %lld ingredient missing"
                 }
               },
@@ -57768,7 +57768,7 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "Not enough in stock, %lld ingredient missing but already on the shopping list"
                 }
               },
@@ -83895,7 +83895,7 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
+                  "state" : "translated",
                   "value" : "This means the next execution of this chore is scheduled %lld hour after the last execution"
                 }
               },
@@ -99284,6 +99284,521 @@
         }
       },
       "shouldTranslate" : false
+    },
+    "🇬🇧 English Grocy server" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🇬🇧 Grocy-Server auf Englisch"
+          }
+        }
+      }
+    },
+    "🇩🇪 German Grocy server" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🇩🇪 Grocy-Server auf Deutsch"
+          }
+        }
+      }
+    },
+    "🇫🇷 French Grocy server" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🇫🇷 Grocy-Server auf Französisch"
+          }
+        }
+      }
+    },
+    "🇳🇱 Dutch Grocy server" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🇳🇱 Grocy-Server auf Niederländisch"
+          }
+        }
+      }
+    },
+    "🇵🇱 Polish Grocy server" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🇵🇱 Grocy-Server auf Polnisch"
+          }
+        }
+      }
+    },
+    "🇨🇿 Czech Grocy server" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🇨🇿 Grocy-Server auf Tschechisch"
+          }
+        }
+      }
+    },
+    "🇮🇹 Italian Grocy server" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🇮🇹 Grocy-Server auf Italienisch"
+          }
+        }
+      }
+    },
+    "🇩🇰 Danish Grocy server" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🇩🇰 Grocy-Server auf Dänisch"
+          }
+        }
+      }
+    },
+    "🇳🇴 Norwegian Grocy server" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🇳🇴 Grocy-Server auf Norwegisch"
+          }
+        }
+      }
+    },
+    "🇭🇺 Hungarian Grocy server" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🇭🇺 Grocy-Server auf Ungarisch"
+          }
+        }
+      }
+    },
+    "🇨🇳 Chinese (Simplified) Grocy server" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🇨🇳 Grocy-Server auf Chinesisch (vereinfacht)"
+          }
+        }
+      }
+    },
+    "🇹🇼 Chinese (Traditional) Grocy server" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🇹🇼 Grocy-Server auf Chinesisch (traditionell)"
+          }
+        }
+      }
+    },
+    "🇫🇮 Finnish Grocy server" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🇫🇮 Grocy-Server auf Finnisch"
+          }
+        }
+      }
+    },
+    "🇯🇵 Japanese Grocy server" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🇯🇵 Grocy-Server auf Japanisch"
+          }
+        }
+      }
+    },
+    "🇺🇦 Ukrainian Grocy server" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🇺🇦 Grocy-Server auf Ukrainisch"
+          }
+        }
+      }
+    },
+    "🏴󠁥󠁳󠁣󠁴󠁿 Catalan Grocy server" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🏴󠁥󠁳󠁣󠁴󠁿 Grocy-Server auf Katalanisch"
+          }
+        }
+      }
+    },
+    "🇬🇷 Greek Grocy server" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🇬🇷 Grocy-Server auf Griechisch"
+          }
+        }
+      }
+    },
+    "🇪🇪 Estonian Grocy server" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🇪🇪 Grocy-Server auf Estnisch"
+          }
+        }
+      }
+    },
+    "🇰🇷 Korean Grocy server" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🇰🇷 Grocy-Server auf Koreanisch"
+          }
+        }
+      }
+    },
+    "🇷🇴 Romanian Grocy server" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🇷🇴 Grocy-Server auf Rumänisch"
+          }
+        }
+      }
+    },
+    "🇸🇰 Slovak Grocy server" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🇸🇰 Grocy-Server auf Slowakisch"
+          }
+        }
+      }
+    },
+    "🇸🇮 Slovenian Grocy server" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🇸🇮 Grocy-Server auf Slowenisch"
+          }
+        }
+      }
+    },
+    "🇹🇷 Turkish Grocy server" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🇹🇷 Grocy-Server auf Türkisch"
+          }
+        }
+      }
+    },
+    "🇱🇹 Lithuanian Grocy server" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🇱🇹 Grocy-Server auf Litauisch"
+          }
+        }
+      }
+    },
+    "🇮🇳 Tamil Grocy server" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🇮🇳 Grocy-Server auf Tamil"
+          }
+        }
+      }
+    },
+    "🏳️ Default Grocy server (english)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🏳️ Standard-Grocy-Server (Englisch)"
+          }
+        }
+      }
+    },
+    "🇵🇹 Português (Portuguese Portugal) Grocy Server" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🇵🇹 Grocy-Server auf Portugiesisch (Portugal)"
+          }
+        }
+      }
+    },
+    "🇧🇷 Português Brasileiro (Portuguese Brazil) Grocy Server" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🇧🇷 Grocy-Server auf Portugiesisch (Brasilien)"
+          }
+        }
+      }
+    },
+    "Private demo instance used for development" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private Demo-Instanz für die Entwicklung"
+          }
+        }
+      }
+    },
+    "Old private demo instance used for development" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alte private Demo-Instanz für die Entwicklung"
+          }
+        }
+      }
+    },
+    "Text (single line)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text (einzeilig)"
+          }
+        }
+      }
+    },
+    "Text (multi line)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text (mehrzeilig)"
+          }
+        }
+      }
+    },
+    "Number (integral)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zahl (Ganzzahl)"
+          }
+        }
+      }
+    },
+    "Number (decimal)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zahl (mit Dezimalstellen)"
+          }
+        }
+      }
+    },
+    "Number (currency)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zahl (Währung)"
+          }
+        }
+      }
+    },
+    "Date (without time)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datum (ohne Zeitanteil)"
+          }
+        }
+      }
+    },
+    "Date & time" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datum & Zeit"
+          }
+        }
+      }
+    },
+    "Checkbox" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontrollkästchen"
+          }
+        }
+      }
+    },
+    "Select list (a single item can be selected)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auswahlliste (feste Werte, einzelner Wert kann ausgewählt werden)"
+          }
+        }
+      }
+    },
+    "Select list (multiple items can be selected)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auswahlliste (feste Werte, mehrere Werte können ausgewählt werden)"
+          }
+        }
+      }
+    },
+    "Link (with title)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link (mit Titel)"
+          }
+        }
+      }
+    },
+    "File" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datei"
+          }
+        }
+      }
+    },
+    "Light" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hell"
+          }
+        }
+      }
+    },
+    "System" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System"
+          }
+        }
+      }
+    },
+    "Dark" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dunkel"
+          }
+        }
+      }
+    },
+    "The recipe data on this website couldn't be read." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Rezeptdaten dieser Website konnten nicht gelesen werden."
+          }
+        }
+      }
+    },
+    "The recipe on this website has no name." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Rezept auf dieser Website hat keinen Namen."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
