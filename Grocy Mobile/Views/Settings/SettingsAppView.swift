@@ -16,6 +16,7 @@ struct SettingsAppView: View {
     @AppStorage("autoReloadInterval") private var autoReloadInterval: Int = 0
     @AppStorage("isDemoModus") var isDemoModus: Bool = true
     @AppStorage("localizationKey") var localizationKey: String = "en"
+    @AppStorage(AppLanguage.followsServerStorageKey) private var followsServerLanguage: Bool = AppLanguage.followsServer()
     @AppStorage("timeoutInterval") var timeoutInterval: Double = 60.0
     @AppStorage("useAppleIntelligence") var useAppleIntelligence: Bool = true
 
@@ -27,50 +28,41 @@ struct SettingsAppView: View {
 
     let refreshIntervals: [Int] = [3, 5, 10, 30, 60, 300]
 
+    /// The language picker's selection: "Server language" while the language follows the server, else the chosen one.
+    private var languageSelection: Binding<String> {
+        Binding(
+            get: { followsServerLanguage ? AppLanguage.serverTag : localizationKey },
+            set: { selection in
+                if selection == AppLanguage.serverTag {
+                    followsServerLanguage = true
+                    grocyVM.applyServerLanguage()
+                } else {
+                    followsServerLanguage = false
+                    localizationKey = selection
+                }
+            }
+        )
+    }
+
+    /// "Server language", with the server's language once the config is loaded.
+    private var serverLanguageTitle: LocalizedStringKey {
+        if let serverLocale = grocyVM.systemConfig?.locale, !serverLocale.isEmpty {
+            let tag = AppLanguage.tag(forGrocyLocale: serverLocale)
+            let name = Locale(identifier: localizationKey).localizedString(forIdentifier: tag) ?? tag
+            return "Server language (\(name))"
+        }
+        return "Server language"
+    }
+
     var body: some View {
         Form {
             Picker(
-                selection: $localizationKey,
+                selection: languageSelection,
                 label: Label("App language", systemImage: MySymbols.language).foregroundStyle(.primary),
                 content: {
-                    Group {
-                        Text("🇺🇸 English").tag("en")
-                        Text("🇩🇪 Deutsch (German)").tag("de")
-                        Text("🇫🇷 Français (French)").tag("fr-FR")
-                        Text("🇳🇱 Nederlands (Dutch)").tag("nl")
-                        Text("🇵🇱 Polska (Polish)").tag("pl")
-                        Text("🇨🇿 Česky (Czech)").tag("cs")
-                        Text("🇮🇹 Italiano (Italian)").tag("it")
-                    }
-                    Group {
-                        Text("🇨🇳 汉文 (Chinese Simplified)").tag("zh-Hans")
-                        Text("🇵🇹 Português (Portuguese Portugal)").tag("pt-PT")
-                        Text("🇧🇷 Português Brasileiro (Portuguese Brazil)").tag("pt-BR")
-                        Text("🇳🇴 Norsk (Norwegian Bokmål)").tag("nb")
-                        Text("🇩🇰 Dansk (Danish)").tag("da")
-                        Text("🇭🇺 Magyar (Hungarian)").tag("hu")
-                        Text("🇹🇼 漢文 (Chinese Traditional)").tag("zh-Hant")
-                    }
-                    Group {
-                        Text("🇫🇮 Suomi (Finnish)").tag("fi")
-                        Text("🇯🇵 日本語 (Japanese)").tag("ja")
-                        Text("🇺🇦 Українська (Ukrainian)").tag("uk")
-                        Text("🏴󠁥󠁳󠁣󠁴󠁿 Català (Catalan)").tag("ca")
-                        Text("🇬🇷 Ellinika (Greek)").tag("el")
-                        Text("🇬🇧 British English").tag("en-GB")
-                        Text("🇪🇪 Eesti Keel (Estonian)").tag("et")
-                    }
-                    Group {
-                        Text("🇮🇱 עִבְרִית (Hebrew)").tag("he")
-                        Text("🇰🇷 한국어 (Korean)").tag("ko")
-                        Text("🇷🇴 Românește (Romanian)").tag("ro")
-                        Text("🇸🇰 Slovenčina (Slovak)").tag("sk")
-                        Text("🇸🇮 Slovenščina (Slovenian)").tag("sl")
-                        Text("🇹🇷 Türkçe (Turkish)").tag("tr")
-                        Text("🇱🇹 Lietuvių (Lithuanian)").tag("lt")
-                    }
-                    Group {
-                        Text("🇮🇳 தமிழ் (Tamil)").tag("ta")
+                    Text(serverLanguageTitle).tag(AppLanguage.serverTag)
+                    ForEach(AppLanguage.all, id: \.tag) { language in
+                        Text(verbatim: language.name).tag(language.tag)
                     }
                 }
             )

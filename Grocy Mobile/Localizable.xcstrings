@@ -99799,6 +99799,26 @@
           }
         }
       }
+    },
+    "Server language" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serversprache"
+          }
+        }
+      }
+    },
+    "Server language (%@)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serversprache (%@)"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
