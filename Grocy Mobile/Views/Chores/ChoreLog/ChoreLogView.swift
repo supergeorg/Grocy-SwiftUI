@@ -32,6 +32,16 @@ struct ChoreLogView: View {
     @State private var filteredDateRangeMonths: Int? = 12
     @State private var filteredUserID: Int?
     @State private var showingFilterSheet = false
+
+    /// The filters that are set, like the stock journal's: the badge of the filter button, and whether the filter sheet
+    /// offers to clear them.
+    private var numFilters: Int {
+        var filterCount = 0
+        if filteredChoreID != nil { filterCount += 1 }
+        if filteredUserID != nil { filterCount += 1 }
+        if filteredDateRangeMonths != 12 { filterCount += 1 }
+        return filterCount
+    }
     @State private var isFirstShown: Bool = true
     @State private var sortOption: ChoreLogSortOption = .byTrackedTime
     @State private var sortOrder: SortOrder = .reverse
@@ -308,28 +318,14 @@ struct ChoreLogView: View {
         .actionFailureAlert()
         .toolbar {
             if isPopup {
-                ToolbarItem(
-                    placement: .cancellationAction,
-                    content: {
-                        Button(
-                            role: .cancel,
-                            action: {
-                                dismiss()
-                            }
-                        )
-                        .keyboardShortcut(.cancelAction)
-                    }
-                )
-                #if os(iOS)
-                    // The Close button in a group of its own, apart from the filter and sort buttons next to it.
-                    ToolbarSpacer(.fixed, placement: .topBarLeading)
-                #endif
+                JournalCloseToolbarItems(dismiss: dismiss)
             }
             ToolbarItemGroup(placement: .listOptions) {
                 Button(action: { showingFilterSheet = true }) {
                     Label("Filter", systemImage: MySymbols.filter)
                         .macHelp("Filter")
                 }
+                .badge(numFilters)
                 sortGroupMenu
             }
             #if os(macOS)
@@ -349,7 +345,7 @@ struct ChoreLogView: View {
             text: $searchString,
             placement: .toolbar,
         )
-        .filterSheet(isPresented: $showingFilterSheet) {
+        .filterSheet(isPresented: $showingFilterSheet, activeFilters: numFilters) {
             ChoreLogFilterView(
                 filteredChoreID: $filteredChoreID,
                 filteredDateRangeMonths: $filteredDateRangeMonths,
@@ -358,6 +354,7 @@ struct ChoreLogView: View {
         } onClear: {
             filteredChoreID = nil
             filteredUserID = nil
+            filteredDateRangeMonths = 12
         }
         .refreshable {
             await updateData()

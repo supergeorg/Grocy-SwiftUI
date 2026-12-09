@@ -102,14 +102,46 @@ struct IntroductionLayout<Header: View, Actions: View>: View {
             .frame(maxWidth: .infinity)
         }
         .scrollBounceBehavior(.basedOnSize)
+        // A gradual blur under the actions. The system's scroll edge effect (even `.soft`) only covers a thin strip at
+        // the buttons, however tall the bar is, so the features were cut off there. Instead, the bar's background is a
+        // material that fades in from its top, with the system background fading in below it: the features blur and
+        // fade out gradually before they reach the buttons. The system effect is hidden, so they don't stack.
+        // Material, not glass: the buttons are the glass.
+        .scrollEdgeEffectHidden(true, for: .bottom)
         .safeAreaBar(edge: .bottom) {
             VStack(spacing: Spacing.medium) {
                 actions
             }
             .frame(maxWidth: Sizes.introductionReadableWidth)
             .padding(.horizontal, Spacing.xLarge)
-            .padding(.vertical, Spacing.medium)
+            // Room above the actions for the gradient.
+            .padding(.top, Spacing.xLarge * 3)
+            .padding(.bottom, Spacing.medium)
             .frame(maxWidth: .infinity)
+            .background {
+                ZStack {
+                    Rectangle()
+                        .fill(.thinMaterial)
+                        .mask {
+                            LinearGradient(
+                                stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.5)],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                        }
+                    Rectangle()
+                        .fill(.background)
+                        .mask {
+                            LinearGradient(
+                                stops: [.init(color: .clear, location: 0.3), .init(color: .black, location: 1)],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                        }
+                }
+                .ignoresSafeArea(edges: .bottom)
+                .accessibilityHidden(true)
+            }
         }
         .background {
             // A light brand tint behind the header that fades into the system background,

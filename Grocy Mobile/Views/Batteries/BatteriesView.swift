@@ -385,7 +385,7 @@ struct BatteriesView: View {
                 .presentationSizing(.form)
             #endif
         }
-        .filterSheet(isPresented: $showingFilterSheet) {
+        .filterSheet(isPresented: $showingFilterSheet, activeFilters: numFilters) {
             BatteriesFilterView(filteredStatus: $filteredStatus, dueSoonDays: dueSoonDays)
         } onClear: {
             filteredStatus = .all

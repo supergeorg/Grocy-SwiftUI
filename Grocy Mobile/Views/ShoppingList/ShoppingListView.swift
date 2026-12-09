@@ -49,7 +49,6 @@ enum AlertType: Hashable, Identifiable {
     case deleteShoppingList(alertSHL: ShoppingListDescription)
     case clearShoppingList(alertSHL: ShoppingListDescription)
     case clearAllDone(alertSHL: ShoppingListDescription)
-    case syncWithReminders(alertSHL: ShoppingListDescription)
 
     var id: Self { self }
 
@@ -63,8 +62,6 @@ enum AlertType: Hashable, Identifiable {
             return "Are you sure you want to empty shopping list \"\(alertSHL.name)\"?"
         case .clearAllDone:
             return "Do you really want to clear all done items?"
-        case .syncWithReminders(let alertSHL):
-            return "Sync \"\(alertSHL.name)\" with Reminders?"
         }
     }
 }
@@ -85,7 +82,6 @@ class ShoppingListInteractionNavigationRouter {
 struct ShoppingListView: View {
     @Environment(GrocyViewModel.self) private var grocyVM
     @Environment(DeepLinkManager.self) private var deepLinkManager: DeepLinkManager?
-    @Environment(\.openURL) private var openURL
     @Environment(\.grocyFeatures) private var features
 
     @Query(sort: \ShoppingListDescription.id, order: .forward) var shoppingListDescriptions: ShoppingListDescriptions
@@ -149,8 +145,6 @@ struct ShoppingListView: View {
     @State private var shoppingListInteractionRouter = ShoppingListInteractionNavigationRouter()
 
     @State private var activeAlert: AlertType?
-    @State private var showRemindersAccessAlert: Bool = false
-    @State private var reminderSyncSucceeded: Bool = false
     /// A failed delete or list action, shown to the person instead of only being logged.
     @State private var actionFailure: (title: LocalizedStringKey, message: String)?
     #if os(macOS)
@@ -360,29 +354,6 @@ struct ShoppingListView: View {
         } catch {
             GrocyLogger.error("SHLAction failed. \(error)")
             reportFailure("Couldn't update shopping list \"\(actionSHL.name)\"", error)
-        }
-    }
-
-    /// Syncs the list with Reminders. The first sync of a list asks first, because it creates a list in Reminders.
-    private func startReminderSync(shoppingList: ShoppingListDescription) {
-        if ReminderStore.shared.isLinked(shoppingListID: shoppingList.id) {
-            Task { await syncWithReminders(shoppingList: shoppingList) }
-        } else {
-            activeAlert = .syncWithReminders(alertSHL: shoppingList)
-        }
-    }
-
-    private func syncWithReminders(shoppingList: ShoppingListDescription) async {
-        do {
-            if try await ReminderStore.shared.sync(shoppingList: shoppingList, grocyVM: grocyVM, requestAccess: true) != nil {
-                reminderSyncSucceeded.toggle()
-            }
-        } catch ReminderSyncError.accessDenied {
-            GrocyLogger.error("Syncing the shopping list with Reminders failed, because the access was denied.")
-            showRemindersAccessAlert = true
-        } catch {
-            GrocyLogger.error("Syncing the shopping list with Reminders failed. \(error)")
-            reportFailure("Couldn't sync \"\(shoppingList.name)\" with Reminders", error)
         }
     }
 
@@ -647,8 +618,6 @@ struct ShoppingListView: View {
                 shoppingListActionContent
                 Divider()
                 shoppingListItemActionContent
-                Divider()
-                shoppingListReminderSyncContent
             }
             #if os(macOS)
                 MacReloadToolbarItems(isShown: layout == .table) { await updateData() }
@@ -714,7 +683,7 @@ struct ShoppingListView: View {
         .searchable(text: $searchString)
         .animation(.default, value: filteredShoppingListItems.count)
         .animation(.default, value: filteredStatus)
-        .filterSheet(isPresented: $showingFilterSheet) {
+        .filterSheet(isPresented: $showingFilterSheet, activeFilters: numFilters) {
             ShoppingListFilterView(filteredStatus: $filteredStatus)
         } onClear: {
             filteredStatus = .all
@@ -779,12 +748,6 @@ struct ShoppingListView: View {
                             await slAction(.clearDone, actionSHL: alertSHL)
                         }
                     }
-                case .syncWithReminders(let alertSHL):
-                    Button("Sync") {
-                        Task {
-                            await syncWithReminders(shoppingList: alertSHL)
-                        }
-                    }
                 default:
                     Button("OK", role: .cancel) {}
                 }
@@ -793,10 +756,6 @@ struct ShoppingListView: View {
                 switch activeAlert {
                 case .deleteItem(let shoppingListItem):
                     Text(mdProducts.first(where: { $0.id == shoppingListItem.productID })?.name ?? "Name not found")
-                case .syncWithReminders(let alertSHL):
-                    Text(
-                        "This creates the list \"\(alertSHL.name) (Grocy Mobile)\" in Reminders. Items you check off or add there are brought into Grocy when you sync again."
-                    )
                 case .deleteShoppingList, .clearShoppingList, .clearAllDone:
                     Text("This can't be undone.")
                 case _: Text("")
@@ -816,17 +775,6 @@ struct ShoppingListView: View {
                 Text(actionFailure?.message ?? "")
             }
         )
-        .alert("Reminders access is off", isPresented: $showRemindersAccessAlert) {
-            Button("Open Settings") {
-                if let url = ReminderStore.privacySettingsURL {
-                    openURL(url)
-                }
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("To sync shopping lists with Reminders, allow Grocy Mobile full access to Reminders in Settings.")
-        }
-        .sensoryFeedback(.success, trigger: reminderSyncSucceeded)
     }
 
     var shoppingListActionContent: some View {
@@ -950,24 +898,6 @@ struct ShoppingListView: View {
             )
             .macHelp("Add overdue/expired products")
         }
-    }
-
-    var shoppingListReminderSyncContent: some View {
-        Button(
-            action: {
-                if let selectedShoppingList {
-                    startReminderSync(shoppingList: selectedShoppingList)
-                }
-            },
-            label: {
-                Label("Sync with Reminders", systemImage: MySymbols.syncWithReminders)
-                // A second text is the menu item's subtitle.
-                if let lastSync = selectedShoppingList.flatMap({ ReminderStore.shared.lastSync(shoppingListID: $0.id) }) {
-                    Text("Last synced \(lastSync, format: .relative(presentation: .named))")
-                }
-            }
-        )
-        .disabled(selectedShoppingList.map { ReminderStore.shared.isSyncing(.shoppingList(id: $0.id)) } ?? true)
     }
 
     var sortGroupMenu: some View {
