@@ -23,16 +23,184 @@
       "comment" : "Privacy - AlarmKit Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Els temporitzadors de cuina t'avisen quan s'acaba el temps, també amb l'iPhone bloquejat o en mode silenci."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuchyňské časovače vás upozorní, když vyprší čas, i když je iPhone zamčený nebo v tichém režimu."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Køkkentimere giver dig besked, når tiden er gået, også når iPhone er låst eller i lydløs tilstand."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Koch-Timer melden sich, wenn die Zeit um ist, auch wenn das iPhone gesperrt oder stumm ist."
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Τα χρονόμετρα κουζίνας σας ειδοποιούν όταν τελειώσει ο χρόνος, ακόμα κι όταν το iPhone είναι κλειδωμένο ή σε Αθόρυβη λειτουργία."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Cooking timers alert you when the time is up, also when the iPhone is locked or in Silent Mode."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los temporizadores de cocina te avisan cuando se acaba el tiempo, también con el iPhone bloqueado o en modo Silencio."
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Köögitaimerid annavad märku, kui aeg on täis, ka siis, kui iPhone on lukus või vaikses režiimis."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keittiöajastimet ilmoittavat, kun aika on kulunut, myös kun iPhone on lukittu tai äänettömässä tilassa."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les minuteurs de cuisine vous préviennent quand le temps est écoulé, même si l’iPhone est verrouillé ou en mode Silence."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "טיימרים לבישול מתריעים כשהזמן נגמר, גם כשה־iPhone נעול או במצב שקט."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A konyhai időzítők szólnak, ha lejárt az idő, akkor is, ha az iPhone zárolva van vagy Néma módban."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I timer da cucina ti avvisano quando il tempo è scaduto, anche con iPhone bloccato o in modalità Silenzioso."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キッチンタイマーは、iPhoneがロック中や消音モードでも、時間になるとお知らせします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주방 타이머는 iPhone이 잠겨 있거나 무음 모드일 때도 시간이 다 되면 알려 줍니다."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Virtuvės laikmačiai praneša, kai baigiasi laikas, net kai „iPhone“ užrakintas ar įjungtas tylusis režimas."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kjøkkentidtakere varsler deg når tiden er ute, også når iPhone er låst eller i lydløs modus."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kookwekkers waarschuwen je als de tijd om is, ook als de iPhone vergrendeld is of in de stille modus staat."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutniki kuchenne powiadomią Cię, gdy czas minie, także gdy iPhone jest zablokowany lub w trybie cichym."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os timers de cozinha avisam quando o tempo acaba, mesmo com o iPhone bloqueado ou no modo Silencioso."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os temporizadores de cozinha avisam quando o tempo termina, mesmo com o iPhone bloqueado ou em modo silencioso."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cronometrele de bucătărie te anunță când timpul s-a terminat, chiar dacă iPhone-ul este blocat sau în modul Silențios."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuchynské časovače vás upozornia, keď vyprší čas, aj keď je iPhone zamknutý alebo v tichom režime."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuhinjski časovniki vas opozorijo, ko čas poteče, tudi ko je iPhone zaklenjen ali v tihem načinu."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Matlagningstimrar meddelar dig när tiden är ute, även när iPhone är låst eller i ljudlöst läge."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone பூட்டப்பட்டிருந்தாலும் அல்லது நிசப்த பயன்முறையில் இருந்தாலும், நேரம் முடிந்ததும் சமையலறை டைமர்கள் உங்களுக்குத் தெரிவிக்கும்."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mutfak zamanlayıcıları, iPhone kilitliyken veya Sessiz moddayken de süre dolduğunda sizi uyarır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кухонні таймери сповіщають, коли час вийшов, навіть якщо iPhone заблоковано або ввімкнено беззвучний режим."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "厨房计时器会在时间到时提醒你，即使 iPhone 已锁定或处于静音模式。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "廚房計時器會在時間到時提醒你，即使 iPhone 已鎖定或處於靜音模式。"
           }
         }
       }
@@ -41,16 +209,184 @@
       "comment" : "Privacy - Calendars Full Access Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar el calendari del Grocy al Calendari."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zkopírovat kalendář Grocy do Kalendáře."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopier Grocy-kalenderen til Kalender."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kopiere den Grocy-Kalender in Kalender."
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αντιγραφή του ημερολογίου Grocy στο Ημερολόγιο."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Copy the Grocy calendar into Calendar."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar el calendario de Grocy en Calendario."
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopeeri Grocy kalender rakendusse Kalender."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopioi Grocy-kalenteri Kalenteriin."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copier le calendrier Grocy dans Calendrier."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "העתקת לוח השנה של Grocy אל ״לוח שנה״."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Grocy-naptár másolása a Naptárba."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia il calendario di Grocy in Calendario."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grocyのカレンダーを「カレンダー」にコピーします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grocy 캘린더를 캘린더로 복사합니다."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopijuoti „Grocy“ kalendorių į „Kalendorių“."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopier Grocy-kalenderen til Kalender."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopieer de Grocy-agenda naar Agenda."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopiuj kalendarz Grocy do Kalendarza."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar o calendário do Grocy para o Calendário."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar o calendário do Grocy para o Calendário."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiază calendarul Grocy în Calendar."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skopírovať kalendár Grocy do Kalendára."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopiraj koledar Grocy v Koledar."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopiera Grocy-kalendern till Kalender."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grocy நாட்காட்டியை நாட்காட்டியில் நகலெடுக்கவும்."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grocy takvimini Takvim'e kopyalayın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Копіювати календар Grocy в Календар."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将 Grocy 日历拷贝到“日历”。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將 Grocy 行事曆拷貝到「行事曆」。"
           }
         }
       }
@@ -59,16 +395,184 @@
       "comment" : "Privacy - Camera Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'app fa servir la càmera per escanejar codis de barres."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikace používá fotoaparát ke skenování čárových kódů."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen bruger kameraet til at scanne stregkoder."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die App verwendet die Kamera, um Barcodes zu scannen."
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η εφαρμογή χρησιμοποιεί την κάμερα για σάρωση barcode."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "The app uses the camera to scan barcodes."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La app usa la cámara para escanear códigos de barras."
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rakendus kasutab vöötkoodide skannimiseks kaamerat."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appi käyttää kameraa viivakoodien skannaamiseen."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app utilise l’appareil photo pour scanner les codes-barres."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "היישום משתמש במצלמה לסריקת ברקודים."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az app a kamerát vonalkódok beolvasására használja."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app usa la fotocamera per scansionare i codici a barre."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このアプリはバーコードをスキャンするためにカメラを使用します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱이 바코드를 스캔하기 위해 카메라를 사용합니다."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programa naudoja kamerą brūkšniniams kodams nuskaityti."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen bruker kameraet til å skanne strekkoder."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De app gebruikt de camera om streepjescodes te scannen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikacja używa aparatu do skanowania kodów kreskowych."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O app usa a câmera para escanear códigos de barras."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A app usa a câmara para ler códigos de barras."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplicația folosește camera pentru a scana coduri de bare."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikácia používa fotoaparát na skenovanie čiarových kódov."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikacija uporablja kamero za skeniranje črtnih kod."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen använder kameran för att skanna streckkoder."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "பார்கோடுகளை ஸ்கேன் செய்ய ஆப் கேமராவைப் பயன்படுத்துகிறது."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uygulama, barkod taramak için kamerayı kullanır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Програма використовує камеру для сканування штрихкодів."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 App 使用相机扫描条形码。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 App 使用相機掃描條碼。"
           }
         }
       }
@@ -77,16 +581,184 @@
       "comment" : "Privacy - Local Network Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El Grocy Mobile es connecta al teu servidor Grocy o al Home Assistant de la teva xarxa local."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grocy Mobile se připojuje k vašemu serveru Grocy nebo k Home Assistantu v místní síti."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grocy Mobile opretter forbindelse til din Grocy-server eller Home Assistant på dit lokale netværk."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Grocy Mobile verbindet sich mit deinem Grocy-Server oder Home Assistant in deinem lokalen Netzwerk."
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το Grocy Mobile συνδέεται στον διακομιστή Grocy ή στο Home Assistant στο τοπικό σας δίκτυο."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Grocy Mobile connects to your Grocy server or Home Assistant in your local network."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grocy Mobile se conecta a tu servidor Grocy o a Home Assistant en tu red local."
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grocy Mobile ühendub sinu kohalikus võrgus oleva Grocy serveri või Home Assistantiga."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grocy Mobile muodostaa yhteyden Grocy-palvelimeesi tai Home Assistantiin paikallisverkossa."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grocy Mobile se connecte à votre serveur Grocy ou à Home Assistant sur votre réseau local."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grocy Mobile מתחבר לשרת Grocy או ל־Home Assistant ברשת המקומית שלך."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Grocy Mobile a helyi hálózaton lévő Grocy-szerveredhez vagy Home Assistanthez csatlakozik."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grocy Mobile si connette al tuo server Grocy o a Home Assistant nella tua rete locale."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grocy Mobileはローカルネットワーク内のGrocyサーバまたはHome Assistantに接続します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grocy Mobile은 로컬 네트워크에 있는 Grocy 서버 또는 Home Assistant에 연결합니다."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Grocy Mobile“ jungiasi prie jūsų „Grocy“ serverio arba „Home Assistant“ vietiniame tinkle."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grocy Mobile kobler til Grocy-serveren din eller Home Assistant i det lokale nettverket."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grocy Mobile maakt verbinding met je Grocy-server of Home Assistant in je lokale netwerk."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grocy Mobile łączy się z Twoim serwerem Grocy lub Home Assistantem w sieci lokalnej."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Grocy Mobile se conecta ao seu servidor Grocy ou ao Home Assistant na sua rede local."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Grocy Mobile liga-se ao seu servidor Grocy ou ao Home Assistant na sua rede local."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grocy Mobile se conectează la serverul tău Grocy sau la Home Assistant din rețeaua locală."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grocy Mobile sa pripája k vášmu serveru Grocy alebo k Home Assistantu v lokálnej sieti."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grocy Mobile se poveže z vašim strežnikom Grocy ali Home Assistantom v lokalnem omrežju."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grocy Mobile ansluter till din Grocy-server eller Home Assistant i ditt lokala nätverk."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grocy Mobile உங்கள் உள்ளூர் நெட்வொர்க்கில் உள்ள Grocy சேவையகம் அல்லது Home Assistant உடன் இணைகிறது."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grocy Mobile, yerel ağınızdaki Grocy sunucunuza veya Home Assistant'a bağlanır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grocy Mobile підключається до вашого сервера Grocy або Home Assistant у локальній мережі."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grocy Mobile 会连接到你本地网络中的 Grocy 服务器或 Home Assistant。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grocy Mobile 會連接到你區域網路中的 Grocy 伺服器或 Home Assistant。"
           }
         }
       }
@@ -95,16 +767,184 @@
       "comment" : "Privacy - Microphone Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El control per veu del mode de cuina escolta ordres com «Següent», perquè puguis cuinar sense tocar la pantalla."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hlasové ovládání režimu vaření poslouchá příkazy jako „Další“, takže můžete vařit bez dotyku displeje."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stemmestyringen i madlavningstilstand lytter efter kommandoer som “Næste”, så du kan lave mad uden at røre skærmen."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die Sprachsteuerung des Kochmodus hört auf Befehle wie „Weiter“, damit du kochen kannst, ohne den Bildschirm zu berühren."
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο φωνητικός έλεγχος της λειτουργίας μαγειρέματος ακούει εντολές όπως «Επόμενο», ώστε να μαγειρεύετε χωρίς να αγγίζετε την οθόνη."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "The cooking mode's voice control listens for commands like “Next”, so you can cook without touching the screen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El control por voz del modo de cocina escucha órdenes como «Siguiente», para que puedas cocinar sin tocar la pantalla."
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Küpsetusrežiimi hääljuhtimine kuulab käske nagu „Järgmine”, et saaksid küpsetada ekraani puudutamata."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruoanlaittotilan äänihallinta kuuntelee komentoja, kuten ”Seuraava”, joten voit laittaa ruokaa koskematta näyttöön."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le contrôle vocal du mode cuisine écoute des commandes comme « Suivant », pour cuisiner sans toucher l’écran."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "השליטה הקולית במצב בישול מאזינה לפקודות כמו ״הבא״, כדי שתוכל לבשל בלי לגעת במסך."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A főzési mód hangvezérlése olyan parancsokat figyel, mint a „Következő”, így a képernyő érintése nélkül főzhetsz."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il controllo vocale della modalità cucina ascolta comandi come “Avanti”, così puoi cucinare senza toccare lo schermo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "料理モードの音声操作は「次へ」などのコマンドを聞き取るので、画面に触れずに料理できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "요리 모드의 음성 제어는 ‘다음’과 같은 명령을 들으므로 화면을 만지지 않고 요리할 수 있습니다."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gaminimo režimo balso valdymas klausosi komandų, pvz., „Toliau“, kad galėtumėte gaminti neliesdami ekrano."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stemmestyringen i matlagingsmodus lytter etter kommandoer som «Neste», så du kan lage mat uten å røre skjermen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De spraakbediening van de kookmodus luistert naar opdrachten zoals ‘Volgende’, zodat je kunt koken zonder het scherm aan te raken."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sterowanie głosowe trybu gotowania nasłuchuje poleceń takich jak „Dalej”, więc możesz gotować bez dotykania ekranu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O controle por voz do modo de cozinha escuta comandos como “Próximo”, para você cozinhar sem tocar na tela."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O controlo por voz do modo de cozinha ouve comandos como “Seguinte”, para que possa cozinhar sem tocar no ecrã."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controlul vocal al modului de gătit ascultă comenzi precum „Următorul”, ca să poți găti fără să atingi ecranul."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hlasové ovládanie režimu varenia počúva príkazy ako „Ďalej“, takže môžete variť bez dotyku obrazovky."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glasovno upravljanje načina kuhanja posluša ukaze, kot je »Naprej«, da lahko kuhate brez dotikanja zaslona."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Röststyrningen i matlagningsläget lyssnar efter kommandon som ”Nästa”, så att du kan laga mat utan att röra skärmen."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "சமையல் பயன்முறையின் குரல் கட்டுப்பாடு “அடுத்து” போன்ற கட்டளைகளைக் கேட்கிறது, எனவே திரையைத் தொடாமல் சமைக்கலாம்."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pişirme modunun sesli kontrolü “Sonraki” gibi komutları dinler, böylece ekrana dokunmadan pişirebilirsiniz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Голосове керування режимом готування слухає команди на кшталт «Далі», тож можна готувати, не торкаючись екрана."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "烹饪模式的语音控制会聆听“下一步”等命令，让你无需触摸屏幕即可烹饪。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "烹飪模式的語音控制會聆聽「下一步」等指令，讓你不需觸碰螢幕即可烹飪。"
           }
         }
       }
@@ -113,16 +953,184 @@
       "comment" : "Privacy - Reminders Full Access Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronitzar llistes de la compra, tasques i tasques domèstiques entre el Grocy Mobile i Recordatoris."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronizovat nákupní seznamy, úkoly a domácí práce mezi Grocy Mobile a Připomínkami."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synkroniser indkøbslister, opgaver og pligter mellem Grocy Mobile og Påmindelser."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Synchronisiere Einkaufszettel, Aufgaben und Hausarbeiten zwischen Grocy Mobile und Erinnerungen."
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Συγχρονισμός λιστών αγορών, εργασιών και δουλειών σπιτιού μεταξύ του Grocy Mobile και των Υπομνήσεων."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Sync shopping lists, tasks and chores between Grocy Mobile and Reminders."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizar listas de la compra, tareas y tareas domésticas entre Grocy Mobile y Recordatorios."
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sünkrooni ostunimekirju, ülesandeid ja majapidamistöid Grocy Mobile'i ja Meeldetuletuste vahel."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synkronoi ostoslistat, tehtävät ja kotityöt Grocy Mobilen ja Muistutusten välillä."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchroniser les listes de courses, les tâches et les corvées entre Grocy Mobile et Rappels."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "סנכרון רשימות קניות, משימות ומטלות בין Grocy Mobile לבין ״תזכורות״."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bevásárlólisták, feladatok és házimunkák szinkronizálása a Grocy Mobile és az Emlékeztetők között."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizza liste della spesa, attività e faccende tra Grocy Mobile e Promemoria."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grocy Mobileと「リマインダー」の間で買い物リスト、タスク、家事を同期します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grocy Mobile과 미리 알림 간에 구매 목록, 작업 및 집안일을 동기화합니다."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sinchronizuoti pirkinių sąrašus, užduotis ir namų ruošos darbus tarp „Grocy Mobile“ ir „Priminimų“."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synkroniser handlelister, oppgaver og gjøremål mellom Grocy Mobile og Påminnelser."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchroniseer boodschappenlijsten, taken en klusjes tussen Grocy Mobile en Herinneringen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronizuj listy zakupów, zadania i obowiązki między Grocy Mobile a Przypomnieniami."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizar listas de compras, atividades e tarefas domésticas entre o Grocy Mobile e o Lembretes."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizar listas de compras, tarefas e tarefas domésticas entre o Grocy Mobile e os Lembretes."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizează listele de cumpărături, sarcinile și activitățile între Grocy Mobile și Mementouri."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronizovať nákupné zoznamy, úlohy a povinnosti medzi Grocy Mobile a Pripomienkami."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sinhroniziraj nakupovalne sezname, opravila in obveznosti med aplikacijo Grocy Mobile in Opomniki."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synka inköpslistor, uppgifter och sysslor mellan Grocy Mobile och Påminnelser."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grocy Mobile மற்றும் நினைவூட்டல்கள் இடையே வாங்க வேண்டியவை பட்டியல்கள், பணிகள் மற்றும் வேலைகளை ஒத்திசைக்கவும்."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alışveriş listelerini, görevleri ve ev işlerini Grocy Mobile ile Anımsatıcılar arasında eşitleyin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Синхронізувати списки покупок, завдання й хатні справи між Grocy Mobile і Нагадуваннями."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Grocy Mobile 与“提醒事项”之间同步购物清单、任务和家务。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Grocy Mobile 與「提醒事項」之間同步購物清單、任務和家務。"
           }
         }
       }
@@ -131,16 +1139,184 @@
       "comment" : "Privacy - Speech Recognition Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El control per veu del mode de cuina reconeix ordres com «Següent» o «Quanta farina?», perquè puguis cuinar sense tocar la pantalla."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hlasové ovládání režimu vaření rozpoznává příkazy jako „Další“ nebo „Kolik mouky?“, takže můžete vařit bez dotyku displeje."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stemmestyringen i madlavningstilstand genkender kommandoer som “Næste” eller “Hvor meget mel?”, så du kan lave mad uden at røre skærmen."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die Sprachsteuerung des Kochmodus erkennt Befehle wie „Weiter“ oder „Wie viel Mehl?“, damit du kochen kannst, ohne den Bildschirm zu berühren."
           }
         },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο φωνητικός έλεγχος της λειτουργίας μαγειρέματος αναγνωρίζει εντολές όπως «Επόμενο» ή «Πόσο αλεύρι;», ώστε να μαγειρεύετε χωρίς να αγγίζετε την οθόνη."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "The cooking mode's voice control recognizes commands like “Next” or “How much flour?”, so you can cook without touching the screen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El control por voz del modo de cocina reconoce órdenes como «Siguiente» o «¿Cuánta harina?», para que puedas cocinar sin tocar la pantalla."
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Küpsetusrežiimi hääljuhtimine tunneb ära käsud nagu „Järgmine” või „Kui palju jahu?”, et saaksid küpsetada ekraani puudutamata."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruoanlaittotilan äänihallinta tunnistaa komentoja, kuten ”Seuraava” tai ”Paljonko jauhoja?”, joten voit laittaa ruokaa koskematta näyttöön."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le contrôle vocal du mode cuisine reconnaît des commandes comme « Suivant » ou « Combien de farine ? », pour cuisiner sans toucher l’écran."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "השליטה הקולית במצב בישול מזהה פקודות כמו ״הבא״ או ״כמה קמח?״, כדי שתוכל לבשל בלי לגעת במסך."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A főzési mód hangvezérlése olyan parancsokat ismer fel, mint a „Következő” vagy a „Mennyi liszt?”, így a képernyő érintése nélkül főzhetsz."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il controllo vocale della modalità cucina riconosce comandi come “Avanti” o “Quanta farina?”, così puoi cucinare senza toccare lo schermo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "料理モードの音声操作は「次へ」や「小麦粉はどれくらい？」などのコマンドを認識するので、画面に触れずに料理できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "요리 모드의 음성 제어는 ‘다음’이나 ‘밀가루 얼마나?’와 같은 명령을 인식하므로 화면을 만지지 않고 요리할 수 있습니다."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gaminimo režimo balso valdymas atpažįsta komandas, pvz., „Toliau“ ar „Kiek miltų?“, kad galėtumėte gaminti neliesdami ekrano."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stemmestyringen i matlagingsmodus gjenkjenner kommandoer som «Neste» eller «Hvor mye mel?», så du kan lage mat uten å røre skjermen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De spraakbediening van de kookmodus herkent opdrachten zoals ‘Volgende’ of ‘Hoeveel bloem?’, zodat je kunt koken zonder het scherm aan te raken."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sterowanie głosowe trybu gotowania rozpoznaje polecenia takie jak „Dalej” czy „Ile mąki?”, więc możesz gotować bez dotykania ekranu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O controle por voz do modo de cozinha reconhece comandos como “Próximo” ou “Quanta farinha?”, para você cozinhar sem tocar na tela."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O controlo por voz do modo de cozinha reconhece comandos como “Seguinte” ou “Quanta farinha?”, para que possa cozinhar sem tocar no ecrã."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controlul vocal al modului de gătit recunoaște comenzi precum „Următorul” sau „Câtă făină?”, ca să poți găti fără să atingi ecranul."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hlasové ovládanie režimu varenia rozpoznáva príkazy ako „Ďalej“ alebo „Koľko múky?“, takže môžete variť bez dotyku obrazovky."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glasovno upravljanje načina kuhanja prepozna ukaze, kot sta »Naprej« ali »Koliko moke?«, da lahko kuhate brez dotikanja zaslona."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Röststyrningen i matlagningsläget känner igen kommandon som ”Nästa” eller ”Hur mycket mjöl?”, så att du kan laga mat utan att röra skärmen."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "சமையல் பயன்முறையின் குரல் கட்டுப்பாடு “அடுத்து” அல்லது “மாவு எவ்வளவு?” போன்ற கட்டளைகளை அடையாளம் காண்கிறது, எனவே திரையைத் தொடாமல் சமைக்கலாம்."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pişirme modunun sesli kontrolü “Sonraki” veya “Ne kadar un?” gibi komutları tanır, böylece ekrana dokunmadan pişirebilirsiniz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Голосове керування режимом готування розпізнає команди на кшталт «Далі» або «Скільки борошна?», тож можна готувати, не торкаючись екрана."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "烹饪模式的语音控制可识别“下一步”或“面粉要多少？”等命令，让你无需触摸屏幕即可烹饪。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "烹飪模式的語音控制可辨識「下一步」或「麵粉要多少？」等指令，讓你不需觸碰螢幕即可烹飪。"
           }
         }
       }

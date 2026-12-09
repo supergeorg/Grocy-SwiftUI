@@ -4,6 +4,36 @@
     "Add ${product} to the shopping list in ${applicationName}" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ca" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Afegeix ${product} a la llista de la compra a ${applicationName}",
+              "Posa ${product} a la meva llista de la compra de ${applicationName}",
+              "Afegeix alguna cosa a la llista de la compra a ${applicationName}"
+            ]
+          }
+        },
+        "cs" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Přidej ${product} na nákupní seznam v ${applicationName}",
+              "Dej ${product} na můj nákupní seznam v ${applicationName}",
+              "Přidej něco na nákupní seznam v ${applicationName}"
+            ]
+          }
+        },
+        "da" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Føj ${product} til indkøbslisten i ${applicationName}",
+              "Sæt ${product} på min indkøbsliste i ${applicationName}",
+              "Føj noget til indkøbslisten i ${applicationName}"
+            ]
+          }
+        },
         "de" : {
           "stringSet" : {
             "state" : "translated",
@@ -11,6 +41,16 @@
               "Setze ${product} in ${applicationName} auf den Einkaufszettel",
               "Setze ${product} auf meinen Einkaufszettel in ${applicationName}",
               "Füge in ${applicationName} etwas zum Einkaufszettel hinzu"
+            ]
+          }
+        },
+        "el" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Πρόσθεσε ${product} στη λίστα αγορών στο ${applicationName}",
+              "Βάλε ${product} στη λίστα αγορών μου στο ${applicationName}",
+              "Πρόσθεσε κάτι στη λίστα αγορών στο ${applicationName}"
             ]
           }
         },
@@ -23,35 +63,779 @@
               "Add to the shopping list in ${applicationName}"
             ]
           }
+        },
+        "es" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Añade ${product} a la lista de la compra en ${applicationName}",
+              "Pon ${product} en mi lista de la compra de ${applicationName}",
+              "Añade algo a la lista de la compra en ${applicationName}"
+            ]
+          }
+        },
+        "et" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Lisa ${product} ostunimekirja rakenduses ${applicationName}",
+              "Pane ${product} minu ${applicationName} ostunimekirja",
+              "Lisa midagi ostunimekirja rakenduses ${applicationName}"
+            ]
+          }
+        },
+        "fi" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Lisää ${product} ostoslistaan sovelluksessa ${applicationName}",
+              "Laita ${product} ${applicationName}-ostoslistalleni",
+              "Lisää jotain ostoslistaan sovelluksessa ${applicationName}"
+            ]
+          }
+        },
+        "fr-FR" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Ajoute ${product} à la liste de courses dans ${applicationName}",
+              "Mets ${product} sur ma liste de courses ${applicationName}",
+              "Ajoute quelque chose à la liste de courses dans ${applicationName}"
+            ]
+          }
+        },
+        "he" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "הוסף ${product} לרשימת הקניות ב־${applicationName}",
+              "שים ${product} ברשימת הקניות שלי ב־${applicationName}",
+              "הוסף משהו לרשימת הקניות ב־${applicationName}"
+            ]
+          }
+        },
+        "hu" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Tedd fel a(z) ${product} terméket a bevásárlólistára a(z) ${applicationName} appban",
+              "Írd fel a(z) ${product} terméket a(z) ${applicationName} bevásárlólistámra",
+              "Adj hozzá valamit a bevásárlólistához a(z) ${applicationName} appban"
+            ]
+          }
+        },
+        "it" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Aggiungi ${product} alla lista della spesa in ${applicationName}",
+              "Metti ${product} nella mia lista della spesa di ${applicationName}",
+              "Aggiungi qualcosa alla lista della spesa in ${applicationName}"
+            ]
+          }
+        },
+        "ja" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}で${product}を買い物リストに追加",
+              "${product}を${applicationName}の買い物リストに入れて",
+              "${applicationName}で買い物リストに追加"
+            ]
+          }
+        },
+        "ko" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}에서 ${product}을(를) 구매 목록에 추가해 줘",
+              "${product}을(를) 내 ${applicationName} 구매 목록에 넣어 줘",
+              "${applicationName}에서 구매 목록에 추가해 줘"
+            ]
+          }
+        },
+        "lt" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Pridėk ${product} į pirkinių sąrašą programoje ${applicationName}",
+              "Įrašyk ${product} į mano ${applicationName} pirkinių sąrašą",
+              "Pridėk ką nors į pirkinių sąrašą programoje ${applicationName}"
+            ]
+          }
+        },
+        "nb" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Legg til ${product} på handlelisten i ${applicationName}",
+              "Sett ${product} på handlelisten min i ${applicationName}",
+              "Legg til noe på handlelisten i ${applicationName}"
+            ]
+          }
+        },
+        "nl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Zet ${product} op de boodschappenlijst in ${applicationName}",
+              "Zet ${product} op mijn ${applicationName}-boodschappenlijst",
+              "Voeg iets toe aan de boodschappenlijst in ${applicationName}"
+            ]
+          }
+        },
+        "pl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Dodaj ${product} do listy zakupów w ${applicationName}",
+              "Wpisz ${product} na moją listę zakupów w ${applicationName}",
+              "Dodaj coś do listy zakupów w ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Adicione ${product} à lista de compras no ${applicationName}",
+              "Coloque ${product} na minha lista de compras do ${applicationName}",
+              "Adicione algo à lista de compras no ${applicationName}"
+            ]
+          }
+        },
+        "pt-PT" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Adiciona ${product} à lista de compras na ${applicationName}",
+              "Põe ${product} na minha lista de compras da ${applicationName}",
+              "Adiciona algo à lista de compras na ${applicationName}"
+            ]
+          }
+        },
+        "ro" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Adaugă ${product} în lista de cumpărături din ${applicationName}",
+              "Pune ${product} pe lista mea de cumpărături din ${applicationName}",
+              "Adaugă ceva în lista de cumpărături din ${applicationName}"
+            ]
+          }
+        },
+        "sk" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Pridaj ${product} do nákupného zoznamu v ${applicationName}",
+              "Daj ${product} do môjho nákupného zoznamu v ${applicationName}",
+              "Pridaj niečo do nákupného zoznamu v ${applicationName}"
+            ]
+          }
+        },
+        "sl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Dodaj ${product} na nakupovalni seznam v ${applicationName}",
+              "Daj ${product} na moj nakupovalni seznam v ${applicationName}",
+              "Dodaj nekaj na nakupovalni seznam v ${applicationName}"
+            ]
+          }
+        },
+        "sv" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Lägg till ${product} på inköpslistan i ${applicationName}",
+              "Sätt upp ${product} på min inköpslista i ${applicationName}",
+              "Lägg till något på inköpslistan i ${applicationName}"
+            ]
+          }
+        },
+        "ta" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} இல் ${product} ஐ வாங்க வேண்டியவை பட்டியலில் சேர்",
+              "${product} ஐ என் ${applicationName} வாங்க வேண்டியவை பட்டியலில் போடு",
+              "${applicationName} இல் வாங்க வேண்டியவை பட்டியலில் சேர்"
+            ]
+          }
+        },
+        "tr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} uygulamasında ${product} ürününü alışveriş listesine ekle",
+              "${product} ürününü ${applicationName} alışveriş listeme ekle",
+              "${applicationName} uygulamasında alışveriş listesine bir şey ekle"
+            ]
+          }
+        },
+        "uk" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Додай ${product} до списку покупок у ${applicationName}",
+              "Запиши ${product} у мій список покупок у ${applicationName}",
+              "Додай щось до списку покупок у ${applicationName}"
+            ]
+          }
+        },
+        "zh-Hans" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "在${applicationName}中将${product}添加到购物清单",
+              "把${product}加到我的${applicationName}购物清单",
+              "在${applicationName}中添加到购物清单"
+            ]
+          }
+        },
+        "zh-Hant" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "在${applicationName}中將${product}加入購物清單",
+              "把${product}加到我的${applicationName}購物清單",
+              "在${applicationName}中加入購物清單"
+            ]
+          }
         }
       }
     },
     "Add to the shopping list in ${applicationName}" : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afegeix alguna cosa a la llista de la compra a ${applicationName}"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidej něco na nákupní seznam v ${applicationName}"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Føj noget til indkøbslisten i ${applicationName}"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Füge in ${applicationName} etwas zum Einkaufszettel hinzu"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πρόσθεσε κάτι στη λίστα αγορών στο ${applicationName}"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade algo a la lista de la compra en ${applicationName}"
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lisa midagi ostunimekirja rakenduses ${applicationName}"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lisää jotain ostoslistaan sovelluksessa ${applicationName}"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoute quelque chose à la liste de courses dans ${applicationName}"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הוסף משהו לרשימת הקניות ב־${applicationName}"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adj hozzá valamit a bevásárlólistához a(z) ${applicationName} appban"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi qualcosa alla lista della spesa in ${applicationName}"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName}で買い物リストに追加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName}에서 구매 목록에 추가해 줘"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pridėk ką nors į pirkinių sąrašą programoje ${applicationName}"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legg til noe på handlelisten i ${applicationName}"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voeg iets toe aan de boodschappenlijst in ${applicationName}"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj coś do listy zakupów w ${applicationName}"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicione algo à lista de compras no ${applicationName}"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adiciona algo à lista de compras na ${applicationName}"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adaugă ceva în lista de cumpărături din ${applicationName}"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pridaj niečo do nákupného zoznamu v ${applicationName}"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj nekaj na nakupovalni seznam v ${applicationName}"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lägg till något på inköpslistan i ${applicationName}"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} இல் வாங்க வேண்டியவை பட்டியலில் சேர்"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} uygulamasında alışveriş listesine bir şey ekle"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додай щось до списку покупок у ${applicationName}"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在${applicationName}中添加到购物清单"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在${applicationName}中加入購物清單"
           }
         }
       }
     },
     "Check ${product} stock in ${applicationName}" : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consulta l'estoc de ${product} a ${applicationName}"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zkontroluj zásobu ${product} v ${applicationName}"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tjek lageret af ${product} i ${applicationName}"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prüfe den Bestand von ${product} in ${applicationName}"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Έλεγξε το απόθεμα για ${product} στο ${applicationName}"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consulta el stock de ${product} en ${applicationName}"
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontrolli toote ${product} varu rakenduses ${applicationName}"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarkista tuotteen ${product} varasto sovelluksessa ${applicationName}"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifie le stock de ${product} dans ${applicationName}"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "בדוק את המלאי של ${product} ב־${applicationName}"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nézd meg a(z) ${product} készletét a(z) ${applicationName} appban"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controlla la scorta di ${product} in ${applicationName}"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName}で${product}の在庫を確認"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName}에서 ${product} 재고 확인해 줘"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patikrink ${product} atsargas programoje ${applicationName}"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sjekk beholdningen av ${product} i ${applicationName}"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controleer de voorraad van ${product} in ${applicationName}"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdź zapas ${product} w ${applicationName}"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verifique o estoque de ${product} no ${applicationName}"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verifica o stock de ${product} na ${applicationName}"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verifică stocul de ${product} în ${applicationName}"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skontroluj zásobu ${product} v ${applicationName}"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preveri zalogo ${product} v ${applicationName}"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kolla lagret av ${product} i ${applicationName}"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} இல் ${product} இருப்பைச் சரிபார்"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} uygulamasında ${product} stoğunu kontrol et"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевір запас ${product} у ${applicationName}"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在${applicationName}中查看${product}的库存"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在${applicationName}中查看${product}的庫存"
           }
         }
       }
     },
     "Check stock in ${applicationName}" : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consulta l'estoc a ${applicationName}"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zkontroluj zásoby v ${applicationName}"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tjek lageret i ${applicationName}"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prüfe den Bestand in ${applicationName}"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Έλεγξε το απόθεμα στο ${applicationName}"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consulta el stock en ${applicationName}"
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontrolli varusid rakenduses ${applicationName}"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarkista varasto sovelluksessa ${applicationName}"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifie le stock dans ${applicationName}"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "בדוק את המלאי ב־${applicationName}"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nézd meg a készletet a(z) ${applicationName} appban"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controlla le scorte in ${applicationName}"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName}で在庫を確認"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName}에서 재고 확인해 줘"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patikrink atsargas programoje ${applicationName}"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sjekk beholdningen i ${applicationName}"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controleer de voorraad in ${applicationName}"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdź zapasy w ${applicationName}"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verifique o estoque no ${applicationName}"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verifica o stock na ${applicationName}"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verifică stocul în ${applicationName}"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skontroluj zásobu v ${applicationName}"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preveri zalogo v ${applicationName}"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kolla lagret i ${applicationName}"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} இல் இருப்பைச் சரிபார்"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} uygulamasında stoğu kontrol et"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевір запас у ${applicationName}"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在${applicationName}中查看库存"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在${applicationName}中查看庫存"
           }
         }
       }
@@ -59,6 +843,36 @@
     "Consume ${product} in ${applicationName}" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ca" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Consumeix ${product} a ${applicationName}",
+              "He acabat ${product} a ${applicationName}",
+              "Consumeix un producte a ${applicationName}"
+            ]
+          }
+        },
+        "cs" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Spotřebuj ${product} v ${applicationName}",
+              "Spotřeboval jsem ${product} v ${applicationName}",
+              "Spotřebuj produkt v ${applicationName}"
+            ]
+          }
+        },
+        "da" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Forbrug ${product} i ${applicationName}",
+              "Jeg har brugt ${product} op i ${applicationName}",
+              "Forbrug et produkt i ${applicationName}"
+            ]
+          }
+        },
         "de" : {
           "stringSet" : {
             "state" : "translated",
@@ -66,6 +880,16 @@
               "Verbrauche ${product} in ${applicationName}",
               "Ich habe ${product} in ${applicationName} aufgebraucht",
               "Verbrauche ein Produkt in ${applicationName}"
+            ]
+          }
+        },
+        "el" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Κατανάλωσε ${product} στο ${applicationName}",
+              "Τελείωσα ${product} στο ${applicationName}",
+              "Κατανάλωσε ένα προϊόν στο ${applicationName}"
             ]
           }
         },
@@ -78,15 +902,423 @@
               "Consume a product in ${applicationName}"
             ]
           }
+        },
+        "es" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Consume ${product} en ${applicationName}",
+              "He gastado ${product} en ${applicationName}",
+              "Consume un producto en ${applicationName}"
+            ]
+          }
+        },
+        "et" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Tarbi ${product} rakenduses ${applicationName}",
+              "${product} sai otsa rakenduses ${applicationName}",
+              "Tarbi toode rakenduses ${applicationName}"
+            ]
+          }
+        },
+        "fi" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Kuluta ${product} sovelluksessa ${applicationName}",
+              "${product} loppui sovelluksessa ${applicationName}",
+              "Kuluta tuote sovelluksessa ${applicationName}"
+            ]
+          }
+        },
+        "fr-FR" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Consomme ${product} dans ${applicationName}",
+              "J’ai fini ${product} dans ${applicationName}",
+              "Consomme un produit dans ${applicationName}"
+            ]
+          }
+        },
+        "he" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "צרוך ${product} ב־${applicationName}",
+              "גמרתי את ${product} ב־${applicationName}",
+              "צרוך מוצר ב־${applicationName}"
+            ]
+          }
+        },
+        "hu" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Használd fel a(z) ${product} terméket a(z) ${applicationName} appban",
+              "Elfogyott a(z) ${product} a(z) ${applicationName} appban",
+              "Használj fel egy terméket a(z) ${applicationName} appban"
+            ]
+          }
+        },
+        "it" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Consuma ${product} in ${applicationName}",
+              "Ho finito ${product} in ${applicationName}",
+              "Consuma un prodotto in ${applicationName}"
+            ]
+          }
+        },
+        "ja" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}で${product}を消費",
+              "${applicationName}で${product}を使い切った",
+              "${applicationName}で製品を消費"
+            ]
+          }
+        },
+        "ko" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}에서 ${product} 소비해 줘",
+              "${applicationName}에서 ${product} 다 썼어",
+              "${applicationName}에서 제품 소비해 줘"
+            ]
+          }
+        },
+        "lt" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Suvartok ${product} programoje ${applicationName}",
+              "Sunaudojau ${product} programoje ${applicationName}",
+              "Suvartok produktą programoje ${applicationName}"
+            ]
+          }
+        },
+        "nb" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Forbruk ${product} i ${applicationName}",
+              "Jeg har brukt opp ${product} i ${applicationName}",
+              "Forbruk et produkt i ${applicationName}"
+            ]
+          }
+        },
+        "nl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Verbruik ${product} in ${applicationName}",
+              "Ik heb ${product} opgemaakt in ${applicationName}",
+              "Verbruik een product in ${applicationName}"
+            ]
+          }
+        },
+        "pl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Zużyj ${product} w ${applicationName}",
+              "Zużyłem ${product} w ${applicationName}",
+              "Zużyj produkt w ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Consuma ${product} no ${applicationName}",
+              "Acabei com ${product} no ${applicationName}",
+              "Consuma um produto no ${applicationName}"
+            ]
+          }
+        },
+        "pt-PT" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Consome ${product} na ${applicationName}",
+              "Acabei ${product} na ${applicationName}",
+              "Consome um produto na ${applicationName}"
+            ]
+          }
+        },
+        "ro" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Consumă ${product} în ${applicationName}",
+              "Am terminat ${product} în ${applicationName}",
+              "Consumă un produs în ${applicationName}"
+            ]
+          }
+        },
+        "sk" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Spotrebuj ${product} v ${applicationName}",
+              "Minul som ${product} v ${applicationName}",
+              "Spotrebuj výrobok v ${applicationName}"
+            ]
+          }
+        },
+        "sl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Porabi ${product} v ${applicationName}",
+              "Porabil sem ${product} v ${applicationName}",
+              "Porabi izdelek v ${applicationName}"
+            ]
+          }
+        },
+        "sv" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Förbruka ${product} i ${applicationName}",
+              "Jag har gjort slut på ${product} i ${applicationName}",
+              "Förbruka en produkt i ${applicationName}"
+            ]
+          }
+        },
+        "ta" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} இல் ${product} பயன்படுத்து",
+              "${applicationName} இல் ${product} தீர்ந்துவிட்டது",
+              "${applicationName} இல் ஒரு பொருளைப் பயன்படுத்து"
+            ]
+          }
+        },
+        "tr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} uygulamasında ${product} tüket",
+              "${applicationName} uygulamasında ${product} bitti",
+              "${applicationName} uygulamasında bir ürün tüket"
+            ]
+          }
+        },
+        "uk" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Вжий ${product} у ${applicationName}",
+              "Я використав ${product} у ${applicationName}",
+              "Вжий продукт у ${applicationName}"
+            ]
+          }
+        },
+        "zh-Hans" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "在${applicationName}中消耗${product}",
+              "我在${applicationName}中用完了${product}",
+              "在${applicationName}中消耗一个产品"
+            ]
+          }
+        },
+        "zh-Hant" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "在${applicationName}中消耗${product}",
+              "我在${applicationName}中用完了${product}",
+              "在${applicationName}中消耗一項物品"
+            ]
+          }
         }
       }
     },
     "Consume a product in ${applicationName}" : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consumeix un producte a ${applicationName}"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotřebuj produkt v ${applicationName}"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forbrug et produkt i ${applicationName}"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verbrauche ein Produkt in ${applicationName}"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κατανάλωσε ένα προϊόν στο ${applicationName}"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consume un producto en ${applicationName}"
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarbi toode rakenduses ${applicationName}"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuluta tuote sovelluksessa ${applicationName}"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consomme un produit dans ${applicationName}"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "צרוך מוצר ב־${applicationName}"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Használj fel egy terméket a(z) ${applicationName} appban"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consuma un prodotto in ${applicationName}"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName}で製品を消費"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName}에서 제품 소비해 줘"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suvartok produktą programoje ${applicationName}"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forbruk et produkt i ${applicationName}"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbruik een product in ${applicationName}"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zużyj produkt w ${applicationName}"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consuma um produto no ${applicationName}"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consome um produto na ${applicationName}"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consumă un produs în ${applicationName}"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotrebuj výrobok v ${applicationName}"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Porabi izdelek v ${applicationName}"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Förbruka en produkt i ${applicationName}"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} இல் ஒரு பொருளைப் பயன்படுத்து"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} uygulamasında bir ürün tüket"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вжий продукт у ${applicationName}"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在${applicationName}中消耗一个产品"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在${applicationName}中消耗一項物品"
           }
         }
       }
@@ -94,10 +1326,178 @@
     "Continue cooking in ${applicationName}" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continua cuinant a ${applicationName}"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokračuj ve vaření v ${applicationName}"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fortsæt madlavningen i ${applicationName}"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Weiterkochen in ${applicationName}"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Συνέχισε το μαγείρεμα στο ${applicationName}"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigue cocinando en ${applicationName}"
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jätka küpsetamist rakenduses ${applicationName}"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jatka ruoanlaittoa sovelluksessa ${applicationName}"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue la cuisine dans ${applicationName}"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המשך לבשל ב־${applicationName}"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Főzés folytatása a(z) ${applicationName} appban"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continua a cucinare in ${applicationName}"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName}で料理を続ける"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName}에서 요리 계속해 줘"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tęsk gaminimą programoje ${applicationName}"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fortsett matlagingen i ${applicationName}"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ga verder met koken in ${applicationName}"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontynuuj gotowanie w ${applicationName}"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue cozinhando no ${applicationName}"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continua a cozinhar na ${applicationName}"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuă să gătești în ${applicationName}"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokračuj vo varení v ${applicationName}"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nadaljuj s kuhanjem v ${applicationName}"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fortsätt laga mat i ${applicationName}"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} இல் சமையலைத் தொடர்"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} uygulamasında pişirmeye devam et"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продовж готування в ${applicationName}"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在${applicationName}中继续烹饪"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在${applicationName}中繼續烹飪"
           }
         }
       }
@@ -105,10 +1505,178 @@
     "Get an ingredient amount in ${applicationName}" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consulta la quantitat d'un ingredient a ${applicationName}"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zjisti množství suroviny v ${applicationName}"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spørg om en ingrediensmængde i ${applicationName}"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Frage in ${applicationName} eine Zutatenmenge ab"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ζήτα την ποσότητα ενός συστατικού στο ${applicationName}"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consulta la cantidad de un ingrediente en ${applicationName}"
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Küsi koostisosa kogust rakenduses ${applicationName}"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kysy ainesosan määrä sovelluksessa ${applicationName}"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demande la quantité d’un ingrédient dans ${applicationName}"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "בדוק כמות של מרכיב ב־${applicationName}"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kérdezd le egy hozzávaló mennyiségét a(z) ${applicationName} appban"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiedi la quantità di un ingrediente in ${applicationName}"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName}で材料の量を確認"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName}에서 재료 수량 알려 줘"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sužinok ingrediento kiekį programoje ${applicationName}"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spør om en ingrediensmengde i ${applicationName}"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vraag de hoeveelheid van een ingrediënt op in ${applicationName}"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdź ilość składnika w ${applicationName}"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consulte a quantidade de um ingrediente no ${applicationName}"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consulta a quantidade de um ingrediente na ${applicationName}"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Află cantitatea unui ingredient în ${applicationName}"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zisti množstvo suroviny v ${applicationName}"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preveri količino sestavine v ${applicationName}"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fråga efter en ingrediensmängd i ${applicationName}"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} இல் தேவையான பொருளின் அளவைப் பெறு"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} uygulamasında bir malzemenin miktarını sor"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дізнайся кількість інгредієнта в ${applicationName}"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在${applicationName}中查询食材用量"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在${applicationName}中查詢食材用量"
           }
         }
       }
@@ -116,10 +1684,178 @@
     "Go back a step in ${applicationName}" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Torna un pas enrere a ${applicationName}"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vrať se o krok zpět v ${applicationName}"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gå et trin tilbage i ${applicationName}"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geh einen Schritt zurück in ${applicationName}"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πήγαινε ένα βήμα πίσω στο ${applicationName}"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelve un paso atrás en ${applicationName}"
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mine samm tagasi rakenduses ${applicationName}"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palaa vaihe taaksepäin sovelluksessa ${applicationName}"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reviens d’une étape dans ${applicationName}"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "חזור שלב אחורה ב־${applicationName}"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lépj vissza egyet a(z) ${applicationName} appban"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Torna indietro di un passo in ${applicationName}"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName}で1ステップ戻る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName}에서 한 단계 뒤로 가 줘"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grįžk žingsniu atgal programoje ${applicationName}"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gå ett trinn tilbake i ${applicationName}"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ga een stap terug in ${applicationName}"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wróć o krok w ${applicationName}"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volte um passo no ${applicationName}"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recua um passo na ${applicationName}"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mergi un pas înapoi în ${applicationName}"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vráť sa o krok späť v ${applicationName}"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pojdi korak nazaj v ${applicationName}"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gå tillbaka ett steg i ${applicationName}"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} இல் ஒரு படி பின்செல்"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} uygulamasında bir adım geri git"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повернися на крок назад у ${applicationName}"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在${applicationName}中后退一步"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在${applicationName}中退回一步"
           }
         }
       }
@@ -127,10 +1863,178 @@
     "Go to the next step in ${applicationName}" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vés al pas següent a ${applicationName}"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přejdi na další krok v ${applicationName}"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gå til næste trin i ${applicationName}"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geh zum nächsten Schritt in ${applicationName}"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πήγαινε στο επόμενο βήμα στο ${applicationName}"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ve al siguiente paso en ${applicationName}"
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mine järgmisele sammule rakenduses ${applicationName}"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siirry seuraavaan vaiheeseen sovelluksessa ${applicationName}"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passe à l’étape suivante dans ${applicationName}"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "עבור לשלב הבא ב־${applicationName}"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ugorj a következő lépésre a(z) ${applicationName} appban"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vai al passo successivo in ${applicationName}"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName}で次のステップへ進む"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName}에서 다음 단계로 가 줘"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pereik prie kito žingsnio programoje ${applicationName}"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gå til neste trinn i ${applicationName}"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ga naar de volgende stap in ${applicationName}"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przejdź do następnego kroku w ${applicationName}"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vá para o próximo passo no ${applicationName}"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avança para o passo seguinte na ${applicationName}"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treci la pasul următor în ${applicationName}"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prejdi na ďalší krok v ${applicationName}"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pojdi na naslednji korak v ${applicationName}"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gå till nästa steg i ${applicationName}"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} இல் அடுத்த படிக்குச் செல்"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} uygulamasında sonraki adıma geç"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перейди до наступного кроку в ${applicationName}"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在${applicationName}中前往下一步"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在${applicationName}中前往下一步"
           }
         }
       }
@@ -138,6 +2042,36 @@
     "How much ${ingredient} do I need in ${applicationName}" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ca" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Quant ${ingredient} necessito a ${applicationName}",
+              "Quant ${ingredient} porta la recepta a ${applicationName}",
+              "Consulta la quantitat d'un ingredient a ${applicationName}"
+            ]
+          }
+        },
+        "cs" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Kolik ${ingredient} potřebuji v ${applicationName}",
+              "Kolik ${ingredient} patří do receptu v ${applicationName}",
+              "Zjisti množství suroviny v ${applicationName}"
+            ]
+          }
+        },
+        "da" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Hvor meget ${ingredient} skal jeg bruge i ${applicationName}",
+              "Hvor meget ${ingredient} skal der i opskriften i ${applicationName}",
+              "Spørg om en ingrediensmængde i ${applicationName}"
+            ]
+          }
+        },
         "de" : {
           "stringSet" : {
             "state" : "translated",
@@ -145,6 +2079,16 @@
               "Wie viel ${ingredient} brauche ich in ${applicationName}",
               "Wie viel ${ingredient} kommt in ${applicationName} ins Rezept",
               "Frage in ${applicationName} eine Zutatenmenge ab"
+            ]
+          }
+        },
+        "el" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Πόσο ${ingredient} χρειάζομαι στο ${applicationName}",
+              "Πόσο ${ingredient} μπαίνει στη συνταγή στο ${applicationName}",
+              "Ζήτα την ποσότητα ενός συστατικού στο ${applicationName}"
             ]
           }
         },
@@ -157,16 +2101,424 @@
               "Get an ingredient amount in ${applicationName}"
             ]
           }
+        },
+        "es" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Cuánto ${ingredient} necesito en ${applicationName}",
+              "Cuánto ${ingredient} lleva la receta en ${applicationName}",
+              "Consulta la cantidad de un ingrediente en ${applicationName}"
+            ]
+          }
+        },
+        "et" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Kui palju ${ingredient} mul vaja on rakenduses ${applicationName}",
+              "Kui palju ${ingredient} retsepti läheb rakenduses ${applicationName}",
+              "Küsi koostisosa kogust rakenduses ${applicationName}"
+            ]
+          }
+        },
+        "fi" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Paljonko ${ingredient} tarvitsen sovelluksessa ${applicationName}",
+              "Paljonko ${ingredient} reseptiin tulee sovelluksessa ${applicationName}",
+              "Kysy ainesosan määrä sovelluksessa ${applicationName}"
+            ]
+          }
+        },
+        "fr-FR" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Combien de ${ingredient} me faut-il dans ${applicationName}",
+              "Combien de ${ingredient} va dans la recette dans ${applicationName}",
+              "Demande la quantité d’un ingrédient dans ${applicationName}"
+            ]
+          }
+        },
+        "he" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "כמה ${ingredient} אני צריך ב־${applicationName}",
+              "כמה ${ingredient} נכנס למתכון ב־${applicationName}",
+              "בדוק כמות של מרכיב ב־${applicationName}"
+            ]
+          }
+        },
+        "hu" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Mennyi ${ingredient} kell a(z) ${applicationName} appban",
+              "Mennyi ${ingredient} kell a receptbe a(z) ${applicationName} appban",
+              "Kérdezd le egy hozzávaló mennyiségét a(z) ${applicationName} appban"
+            ]
+          }
+        },
+        "it" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Quanto ${ingredient} mi serve in ${applicationName}",
+              "Quanto ${ingredient} va nella ricetta in ${applicationName}",
+              "Chiedi la quantità di un ingrediente in ${applicationName}"
+            ]
+          }
+        },
+        "ja" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}で${ingredient}はどれくらい必要",
+              "${applicationName}でレシピに${ingredient}はどれくらい入る",
+              "${applicationName}で材料の量を確認"
+            ]
+          }
+        },
+        "ko" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}에서 ${ingredient} 얼마나 필요해",
+              "${applicationName}에서 요리법에 ${ingredient} 얼마나 들어가",
+              "${applicationName}에서 재료 수량 알려 줘"
+            ]
+          }
+        },
+        "lt" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Kiek ${ingredient} man reikia programoje ${applicationName}",
+              "Kiek ${ingredient} dedama į receptą programoje ${applicationName}",
+              "Sužinok ingrediento kiekį programoje ${applicationName}"
+            ]
+          }
+        },
+        "nb" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Hvor mye ${ingredient} trenger jeg i ${applicationName}",
+              "Hvor mye ${ingredient} skal i oppskriften i ${applicationName}",
+              "Spør om en ingrediensmengde i ${applicationName}"
+            ]
+          }
+        },
+        "nl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Hoeveel ${ingredient} heb ik nodig in ${applicationName}",
+              "Hoeveel ${ingredient} gaat er in het recept in ${applicationName}",
+              "Vraag de hoeveelheid van een ingrediënt op in ${applicationName}"
+            ]
+          }
+        },
+        "pl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Ile ${ingredient} potrzebuję w ${applicationName}",
+              "Ile ${ingredient} idzie do przepisu w ${applicationName}",
+              "Sprawdź ilość składnika w ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Quanto de ${ingredient} eu preciso no ${applicationName}",
+              "Quanto de ${ingredient} vai na receita no ${applicationName}",
+              "Consulte a quantidade de um ingrediente no ${applicationName}"
+            ]
+          }
+        },
+        "pt-PT" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Quanto ${ingredient} preciso na ${applicationName}",
+              "Quanto ${ingredient} leva a receita na ${applicationName}",
+              "Consulta a quantidade de um ingrediente na ${applicationName}"
+            ]
+          }
+        },
+        "ro" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Cât ${ingredient} îmi trebuie în ${applicationName}",
+              "Cât ${ingredient} intră în rețetă în ${applicationName}",
+              "Află cantitatea unui ingredient în ${applicationName}"
+            ]
+          }
+        },
+        "sk" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Koľko ${ingredient} potrebujem v ${applicationName}",
+              "Koľko ${ingredient} ide do receptu v ${applicationName}",
+              "Zisti množstvo suroviny v ${applicationName}"
+            ]
+          }
+        },
+        "sl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Koliko ${ingredient} potrebujem v ${applicationName}",
+              "Koliko ${ingredient} gre v recept v ${applicationName}",
+              "Preveri količino sestavine v ${applicationName}"
+            ]
+          }
+        },
+        "sv" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Hur mycket ${ingredient} behöver jag i ${applicationName}",
+              "Hur mycket ${ingredient} ska det vara i receptet i ${applicationName}",
+              "Fråga efter en ingrediensmängd i ${applicationName}"
+            ]
+          }
+        },
+        "ta" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} இல் எனக்கு எவ்வளவு ${ingredient} வேண்டும்",
+              "${applicationName} இல் சமையல் குறிப்பில் எவ்வளவு ${ingredient} சேர்க்க வேண்டும்",
+              "${applicationName} இல் தேவையான பொருளின் அளவைப் பெறு"
+            ]
+          }
+        },
+        "tr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} uygulamasında ne kadar ${ingredient} gerekiyor",
+              "${applicationName} uygulamasında tarife ne kadar ${ingredient} giriyor",
+              "${applicationName} uygulamasında bir malzemenin miktarını sor"
+            ]
+          }
+        },
+        "uk" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Скільки ${ingredient} мені потрібно в ${applicationName}",
+              "Скільки ${ingredient} йде в рецепт у ${applicationName}",
+              "Дізнайся кількість інгредієнта в ${applicationName}"
+            ]
+          }
+        },
+        "zh-Hans" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "在${applicationName}中我需要多少${ingredient}",
+              "在${applicationName}中食谱里要放多少${ingredient}",
+              "在${applicationName}中查询食材用量"
+            ]
+          }
+        },
+        "zh-Hant" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "在${applicationName}中我需要多少${ingredient}",
+              "在${applicationName}中食譜裡要放多少${ingredient}",
+              "在${applicationName}中查詢食材用量"
+            ]
+          }
         }
       }
     },
     "How much ${ingredient} goes into the recipe in ${applicationName}" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quant ${ingredient} porta la recepta a ${applicationName}"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kolik ${ingredient} patří do receptu v ${applicationName}"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvor meget ${ingredient} skal der i opskriften i ${applicationName}"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wie viel ${ingredient} kommt in ${applicationName} ins Rezept"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πόσο ${ingredient} μπαίνει στη συνταγή στο ${applicationName}"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuánto ${ingredient} lleva la receta en ${applicationName}"
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kui palju ${ingredient} retsepti läheb rakenduses ${applicationName}"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paljonko ${ingredient} reseptiin tulee sovelluksessa ${applicationName}"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Combien de ${ingredient} va dans la recette dans ${applicationName}"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "כמה ${ingredient} נכנס למתכון ב־${applicationName}"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mennyi ${ingredient} kell a receptbe a(z) ${applicationName} appban"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quanto ${ingredient} va nella ricetta in ${applicationName}"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName}でレシピに${ingredient}はどれくらい入る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName}에서 요리법에 ${ingredient} 얼마나 들어가"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiek ${ingredient} dedama į receptą programoje ${applicationName}"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvor mye ${ingredient} skal i oppskriften i ${applicationName}"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoeveel ${ingredient} gaat er in het recept in ${applicationName}"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ile ${ingredient} idzie do przepisu w ${applicationName}"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quanto de ${ingredient} vai na receita no ${applicationName}"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quanto ${ingredient} leva a receita na ${applicationName}"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cât ${ingredient} intră în rețetă în ${applicationName}"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koľko ${ingredient} ide do receptu v ${applicationName}"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koliko ${ingredient} gre v recept v ${applicationName}"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hur mycket ${ingredient} ska det vara i receptet i ${applicationName}"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} இல் சமையல் குறிப்பில் எவ்வளவு ${ingredient} சேர்க்க வேண்டும்"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} uygulamasında tarife ne kadar ${ingredient} giriyor"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скільки ${ingredient} йде в рецепт у ${applicationName}"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在${applicationName}中食谱里要放多少${ingredient}"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在${applicationName}中食譜裡要放多少${ingredient}"
           }
         }
       }
@@ -174,6 +2526,39 @@
     "How much ${product} do I have in ${applicationName}" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ca" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Quant ${product} tinc a ${applicationName}",
+              "Quant ${product} queda a ${applicationName}",
+              "Consulta l'estoc de ${product} a ${applicationName}",
+              "Consulta l'estoc a ${applicationName}"
+            ]
+          }
+        },
+        "cs" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Kolik ${product} mám v ${applicationName}",
+              "Kolik ${product} zbývá v ${applicationName}",
+              "Zkontroluj zásobu ${product} v ${applicationName}",
+              "Zkontroluj zásoby v ${applicationName}"
+            ]
+          }
+        },
+        "da" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Hvor meget ${product} har jeg i ${applicationName}",
+              "Hvor meget ${product} er der tilbage i ${applicationName}",
+              "Tjek lageret af ${product} i ${applicationName}",
+              "Tjek lageret i ${applicationName}"
+            ]
+          }
+        },
         "de" : {
           "stringSet" : {
             "state" : "translated",
@@ -182,6 +2567,17 @@
               "Wie viel ${product} ist in ${applicationName} übrig",
               "Prüfe den Bestand von ${product} in ${applicationName}",
               "Prüfe den Bestand in ${applicationName}"
+            ]
+          }
+        },
+        "el" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Πόσο ${product} έχω στο ${applicationName}",
+              "Πόσο ${product} έμεινε στο ${applicationName}",
+              "Έλεγξε το απόθεμα για ${product} στο ${applicationName}",
+              "Έλεγξε το απόθεμα στο ${applicationName}"
             ]
           }
         },
@@ -195,35 +2591,803 @@
               "Check stock in ${applicationName}"
             ]
           }
+        },
+        "es" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Cuánto ${product} tengo en ${applicationName}",
+              "Cuánto ${product} queda en ${applicationName}",
+              "Consulta el stock de ${product} en ${applicationName}",
+              "Consulta el stock en ${applicationName}"
+            ]
+          }
+        },
+        "et" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Kui palju ${product} mul on rakenduses ${applicationName}",
+              "Kui palju ${product} alles on rakenduses ${applicationName}",
+              "Kontrolli toote ${product} varu rakenduses ${applicationName}",
+              "Kontrolli varusid rakenduses ${applicationName}"
+            ]
+          }
+        },
+        "fi" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Paljonko ${product} minulla on sovelluksessa ${applicationName}",
+              "Paljonko ${product} on jäljellä sovelluksessa ${applicationName}",
+              "Tarkista tuotteen ${product} varasto sovelluksessa ${applicationName}",
+              "Tarkista varasto sovelluksessa ${applicationName}"
+            ]
+          }
+        },
+        "fr-FR" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Combien de ${product} me reste-t-il dans ${applicationName}",
+              "Combien de ${product} reste-t-il dans ${applicationName}",
+              "Vérifie le stock de ${product} dans ${applicationName}",
+              "Vérifie le stock dans ${applicationName}"
+            ]
+          }
+        },
+        "he" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "כמה ${product} יש לי ב־${applicationName}",
+              "כמה ${product} נשאר ב־${applicationName}",
+              "בדוק את המלאי של ${product} ב־${applicationName}",
+              "בדוק את המלאי ב־${applicationName}"
+            ]
+          }
+        },
+        "hu" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Mennyi ${product} van a(z) ${applicationName} appban",
+              "Mennyi ${product} maradt a(z) ${applicationName} appban",
+              "Nézd meg a(z) ${product} készletét a(z) ${applicationName} appban",
+              "Nézd meg a készletet a(z) ${applicationName} appban"
+            ]
+          }
+        },
+        "it" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Quanto ${product} ho in ${applicationName}",
+              "Quanto ${product} è rimasto in ${applicationName}",
+              "Controlla la scorta di ${product} in ${applicationName}",
+              "Controlla le scorte in ${applicationName}"
+            ]
+          }
+        },
+        "ja" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}で${product}はどれくらいある",
+              "${applicationName}で${product}はどれくらい残っている",
+              "${applicationName}で${product}の在庫を確認",
+              "${applicationName}で在庫を確認"
+            ]
+          }
+        },
+        "ko" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}에서 ${product} 얼마나 있어",
+              "${applicationName}에서 ${product} 얼마나 남았어",
+              "${applicationName}에서 ${product} 재고 확인해 줘",
+              "${applicationName}에서 재고 확인해 줘"
+            ]
+          }
+        },
+        "lt" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Kiek ${product} turiu programoje ${applicationName}",
+              "Kiek ${product} liko programoje ${applicationName}",
+              "Patikrink ${product} atsargas programoje ${applicationName}",
+              "Patikrink atsargas programoje ${applicationName}"
+            ]
+          }
+        },
+        "nb" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Hvor mye ${product} har jeg i ${applicationName}",
+              "Hvor mye ${product} er igjen i ${applicationName}",
+              "Sjekk beholdningen av ${product} i ${applicationName}",
+              "Sjekk beholdningen i ${applicationName}"
+            ]
+          }
+        },
+        "nl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Hoeveel ${product} heb ik in ${applicationName}",
+              "Hoeveel ${product} is er nog in ${applicationName}",
+              "Controleer de voorraad van ${product} in ${applicationName}",
+              "Controleer de voorraad in ${applicationName}"
+            ]
+          }
+        },
+        "pl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Ile ${product} mam w ${applicationName}",
+              "Ile ${product} zostało w ${applicationName}",
+              "Sprawdź zapas ${product} w ${applicationName}",
+              "Sprawdź zapasy w ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Quanto de ${product} eu tenho no ${applicationName}",
+              "Quanto de ${product} sobrou no ${applicationName}",
+              "Verifique o estoque de ${product} no ${applicationName}",
+              "Verifique o estoque no ${applicationName}"
+            ]
+          }
+        },
+        "pt-PT" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Quanto ${product} tenho na ${applicationName}",
+              "Quanto ${product} resta na ${applicationName}",
+              "Verifica o stock de ${product} na ${applicationName}",
+              "Verifica o stock na ${applicationName}"
+            ]
+          }
+        },
+        "ro" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Cât ${product} am în ${applicationName}",
+              "Cât ${product} a rămas în ${applicationName}",
+              "Verifică stocul de ${product} în ${applicationName}",
+              "Verifică stocul în ${applicationName}"
+            ]
+          }
+        },
+        "sk" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Koľko ${product} mám v ${applicationName}",
+              "Koľko ${product} zostáva v ${applicationName}",
+              "Skontroluj zásobu ${product} v ${applicationName}",
+              "Skontroluj zásobu v ${applicationName}"
+            ]
+          }
+        },
+        "sl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Koliko ${product} imam v ${applicationName}",
+              "Koliko ${product} je ostalo v ${applicationName}",
+              "Preveri zalogo ${product} v ${applicationName}",
+              "Preveri zalogo v ${applicationName}"
+            ]
+          }
+        },
+        "sv" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Hur mycket ${product} har jag i ${applicationName}",
+              "Hur mycket ${product} finns kvar i ${applicationName}",
+              "Kolla lagret av ${product} i ${applicationName}",
+              "Kolla lagret i ${applicationName}"
+            ]
+          }
+        },
+        "ta" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} இல் என்னிடம் எவ்வளவு ${product} உள்ளது",
+              "${applicationName} இல் எவ்வளவு ${product} மீதமுள்ளது",
+              "${applicationName} இல் ${product} இருப்பைச் சரிபார்",
+              "${applicationName} இல் இருப்பைச் சரிபார்"
+            ]
+          }
+        },
+        "tr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} uygulamasında ne kadar ${product} var",
+              "${applicationName} uygulamasında ne kadar ${product} kaldı",
+              "${applicationName} uygulamasında ${product} stoğunu kontrol et",
+              "${applicationName} uygulamasında stoğu kontrol et"
+            ]
+          }
+        },
+        "uk" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Скільки ${product} у мене є в ${applicationName}",
+              "Скільки ${product} залишилося в ${applicationName}",
+              "Перевір запас ${product} у ${applicationName}",
+              "Перевір запас у ${applicationName}"
+            ]
+          }
+        },
+        "zh-Hans" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "在${applicationName}中我有多少${product}",
+              "在${applicationName}中${product}还剩多少",
+              "在${applicationName}中查看${product}的库存",
+              "在${applicationName}中查看库存"
+            ]
+          }
+        },
+        "zh-Hant" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "在${applicationName}中我有多少${product}",
+              "在${applicationName}中${product}還剩多少",
+              "在${applicationName}中查看${product}的庫存",
+              "在${applicationName}中查看庫存"
+            ]
+          }
         }
       }
     },
     "How much ${product} is left in ${applicationName}" : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quant ${product} queda a ${applicationName}"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kolik ${product} zbývá v ${applicationName}"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvor meget ${product} er der tilbage i ${applicationName}"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wie viel ${product} ist in ${applicationName} übrig"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πόσο ${product} έμεινε στο ${applicationName}"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuánto ${product} queda en ${applicationName}"
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kui palju ${product} alles on rakenduses ${applicationName}"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paljonko ${product} on jäljellä sovelluksessa ${applicationName}"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Combien de ${product} reste-t-il dans ${applicationName}"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "כמה ${product} נשאר ב־${applicationName}"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mennyi ${product} maradt a(z) ${applicationName} appban"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quanto ${product} è rimasto in ${applicationName}"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName}で${product}はどれくらい残っている"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName}에서 ${product} 얼마나 남았어"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiek ${product} liko programoje ${applicationName}"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvor mye ${product} er igjen i ${applicationName}"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoeveel ${product} is er nog in ${applicationName}"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ile ${product} zostało w ${applicationName}"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quanto de ${product} sobrou no ${applicationName}"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quanto ${product} resta na ${applicationName}"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cât ${product} a rămas în ${applicationName}"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koľko ${product} zostáva v ${applicationName}"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koliko ${product} je ostalo v ${applicationName}"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hur mycket ${product} finns kvar i ${applicationName}"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} இல் எவ்வளவு ${product} மீதமுள்ளது"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} uygulamasında ne kadar ${product} kaldı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скільки ${product} залишилося в ${applicationName}"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在${applicationName}中${product}还剩多少"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在${applicationName}中${product}還剩多少"
           }
         }
       }
     },
     "I opened ${product} in ${applicationName}" : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "He obert ${product} a ${applicationName}"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevřel jsem ${product} v ${applicationName}"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeg har åbnet ${product} i ${applicationName}"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ich habe ${product} in ${applicationName} geöffnet"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Άνοιξα ${product} στο ${applicationName}"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "He abierto ${product} en ${applicationName}"
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avasin ${product} rakenduses ${applicationName}"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avasin ${product} sovelluksessa ${applicationName}"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "J’ai ouvert ${product} dans ${applicationName}"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פתחתי ${product} ב־${applicationName}"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Felbontottam a(z) ${product} terméket a(z) ${applicationName} appban"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ho aperto ${product} in ${applicationName}"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName}で${product}を開封した"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName}에서 ${product} 개봉했어"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atidariau ${product} programoje ${applicationName}"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeg har åpnet ${product} i ${applicationName}"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ik heb ${product} geopend in ${applicationName}"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otworzyłem ${product} w ${applicationName}"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abri ${product} no ${applicationName}"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abri ${product} na ${applicationName}"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Am deschis ${product} în ${applicationName}"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otvoril som ${product} v ${applicationName}"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odprl sem ${product} v ${applicationName}"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jag har öppnat ${product} i ${applicationName}"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} இல் ${product} திறந்தேன்"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} uygulamasında ${product} açtım"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Я відкрив ${product} у ${applicationName}"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我在${applicationName}中开封了${product}"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我在${applicationName}中開封了${product}"
           }
         }
       }
     },
     "I used up ${product} in ${applicationName}" : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "He acabat ${product} a ${applicationName}"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotřeboval jsem ${product} v ${applicationName}"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeg har brugt ${product} op i ${applicationName}"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ich habe ${product} in ${applicationName} aufgebraucht"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Τελείωσα ${product} στο ${applicationName}"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "He gastado ${product} en ${applicationName}"
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${product} sai otsa rakenduses ${applicationName}"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${product} loppui sovelluksessa ${applicationName}"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "J’ai fini ${product} dans ${applicationName}"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "גמרתי את ${product} ב־${applicationName}"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elfogyott a(z) ${product} a(z) ${applicationName} appban"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ho finito ${product} in ${applicationName}"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName}で${product}を使い切った"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName}에서 ${product} 다 썼어"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunaudojau ${product} programoje ${applicationName}"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeg har brukt opp ${product} i ${applicationName}"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ik heb ${product} opgemaakt in ${applicationName}"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zużyłem ${product} w ${applicationName}"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acabei com ${product} no ${applicationName}"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acabei ${product} na ${applicationName}"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Am terminat ${product} în ${applicationName}"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minul som ${product} v ${applicationName}"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Porabil sem ${product} v ${applicationName}"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jag har gjort slut på ${product} i ${applicationName}"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} இல் ${product} தீர்ந்துவிட்டது"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} uygulamasında ${product} bitti"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Я використав ${product} у ${applicationName}"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我在${applicationName}中用完了${product}"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我在${applicationName}中用完了${product}"
           }
         }
       }
@@ -231,6 +3395,36 @@
     "Next step in ${applicationName}" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ca" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Pas següent a ${applicationName}",
+              "Vés al pas següent a ${applicationName}",
+              "Continua cuinant a ${applicationName}"
+            ]
+          }
+        },
+        "cs" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Další krok v ${applicationName}",
+              "Přejdi na další krok v ${applicationName}",
+              "Pokračuj ve vaření v ${applicationName}"
+            ]
+          }
+        },
+        "da" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Næste trin i ${applicationName}",
+              "Gå til næste trin i ${applicationName}",
+              "Fortsæt madlavningen i ${applicationName}"
+            ]
+          }
+        },
         "de" : {
           "stringSet" : {
             "state" : "translated",
@@ -238,6 +3432,16 @@
               "Nächster Schritt in ${applicationName}",
               "Geh zum nächsten Schritt in ${applicationName}",
               "Weiterkochen in ${applicationName}"
+            ]
+          }
+        },
+        "el" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Επόμενο βήμα στο ${applicationName}",
+              "Πήγαινε στο επόμενο βήμα στο ${applicationName}",
+              "Συνέχισε το μαγείρεμα στο ${applicationName}"
             ]
           }
         },
@@ -250,12 +3454,282 @@
               "Continue cooking in ${applicationName}"
             ]
           }
+        },
+        "es" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Siguiente paso en ${applicationName}",
+              "Ve al siguiente paso en ${applicationName}",
+              "Sigue cocinando en ${applicationName}"
+            ]
+          }
+        },
+        "et" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Järgmine samm rakenduses ${applicationName}",
+              "Mine järgmisele sammule rakenduses ${applicationName}",
+              "Jätka küpsetamist rakenduses ${applicationName}"
+            ]
+          }
+        },
+        "fi" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Seuraava vaihe sovelluksessa ${applicationName}",
+              "Siirry seuraavaan vaiheeseen sovelluksessa ${applicationName}",
+              "Jatka ruoanlaittoa sovelluksessa ${applicationName}"
+            ]
+          }
+        },
+        "fr-FR" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Étape suivante dans ${applicationName}",
+              "Passe à l’étape suivante dans ${applicationName}",
+              "Continue la cuisine dans ${applicationName}"
+            ]
+          }
+        },
+        "he" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "השלב הבא ב־${applicationName}",
+              "עבור לשלב הבא ב־${applicationName}",
+              "המשך לבשל ב־${applicationName}"
+            ]
+          }
+        },
+        "hu" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Következő lépés a(z) ${applicationName} appban",
+              "Ugorj a következő lépésre a(z) ${applicationName} appban",
+              "Főzés folytatása a(z) ${applicationName} appban"
+            ]
+          }
+        },
+        "it" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Passo successivo in ${applicationName}",
+              "Vai al passo successivo in ${applicationName}",
+              "Continua a cucinare in ${applicationName}"
+            ]
+          }
+        },
+        "ja" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}で次のステップ",
+              "${applicationName}で次のステップへ進む",
+              "${applicationName}で料理を続ける"
+            ]
+          }
+        },
+        "ko" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}에서 다음 단계",
+              "${applicationName}에서 다음 단계로 가 줘",
+              "${applicationName}에서 요리 계속해 줘"
+            ]
+          }
+        },
+        "lt" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Kitas žingsnis programoje ${applicationName}",
+              "Pereik prie kito žingsnio programoje ${applicationName}",
+              "Tęsk gaminimą programoje ${applicationName}"
+            ]
+          }
+        },
+        "nb" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Neste trinn i ${applicationName}",
+              "Gå til neste trinn i ${applicationName}",
+              "Fortsett matlagingen i ${applicationName}"
+            ]
+          }
+        },
+        "nl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Volgende stap in ${applicationName}",
+              "Ga naar de volgende stap in ${applicationName}",
+              "Ga verder met koken in ${applicationName}"
+            ]
+          }
+        },
+        "pl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Następny krok w ${applicationName}",
+              "Przejdź do następnego kroku w ${applicationName}",
+              "Kontynuuj gotowanie w ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Próximo passo no ${applicationName}",
+              "Vá para o próximo passo no ${applicationName}",
+              "Continue cozinhando no ${applicationName}"
+            ]
+          }
+        },
+        "pt-PT" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Passo seguinte na ${applicationName}",
+              "Avança para o passo seguinte na ${applicationName}",
+              "Continua a cozinhar na ${applicationName}"
+            ]
+          }
+        },
+        "ro" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Pasul următor în ${applicationName}",
+              "Treci la pasul următor în ${applicationName}",
+              "Continuă să gătești în ${applicationName}"
+            ]
+          }
+        },
+        "sk" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Ďalší krok v ${applicationName}",
+              "Prejdi na ďalší krok v ${applicationName}",
+              "Pokračuj vo varení v ${applicationName}"
+            ]
+          }
+        },
+        "sl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Naslednji korak v ${applicationName}",
+              "Pojdi na naslednji korak v ${applicationName}",
+              "Nadaljuj s kuhanjem v ${applicationName}"
+            ]
+          }
+        },
+        "sv" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Nästa steg i ${applicationName}",
+              "Gå till nästa steg i ${applicationName}",
+              "Fortsätt laga mat i ${applicationName}"
+            ]
+          }
+        },
+        "ta" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} இல் அடுத்த படி",
+              "${applicationName} இல் அடுத்த படிக்குச் செல்",
+              "${applicationName} இல் சமையலைத் தொடர்"
+            ]
+          }
+        },
+        "tr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} uygulamasında sonraki adım",
+              "${applicationName} uygulamasında sonraki adıma geç",
+              "${applicationName} uygulamasında pişirmeye devam et"
+            ]
+          }
+        },
+        "uk" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Наступний крок у ${applicationName}",
+              "Перейди до наступного кроку в ${applicationName}",
+              "Продовж готування в ${applicationName}"
+            ]
+          }
+        },
+        "zh-Hans" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "在${applicationName}中下一步",
+              "在${applicationName}中前往下一步",
+              "在${applicationName}中继续烹饪"
+            ]
+          }
+        },
+        "zh-Hant" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "在${applicationName}中下一步",
+              "在${applicationName}中前往下一步",
+              "在${applicationName}中繼續烹飪"
+            ]
+          }
         }
       }
     },
     "Open ${product} in ${applicationName}" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ca" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Obre ${product} a ${applicationName}",
+              "He obert ${product} a ${applicationName}",
+              "Obre un producte a ${applicationName}"
+            ]
+          }
+        },
+        "cs" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Otevři ${product} v ${applicationName}",
+              "Otevřel jsem ${product} v ${applicationName}",
+              "Otevři produkt v ${applicationName}"
+            ]
+          }
+        },
+        "da" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Åbn ${product} i ${applicationName}",
+              "Jeg har åbnet ${product} i ${applicationName}",
+              "Åbn et produkt i ${applicationName}"
+            ]
+          }
+        },
         "de" : {
           "stringSet" : {
             "state" : "translated",
@@ -263,6 +3737,16 @@
               "Öffne ${product} in ${applicationName}",
               "Ich habe ${product} in ${applicationName} geöffnet",
               "Öffne ein Produkt in ${applicationName}"
+            ]
+          }
+        },
+        "el" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Άνοιξε ${product} στο ${applicationName}",
+              "Άνοιξα ${product} στο ${applicationName}",
+              "Άνοιξε ένα προϊόν στο ${applicationName}"
             ]
           }
         },
@@ -275,15 +3759,423 @@
               "Open a product in ${applicationName}"
             ]
           }
+        },
+        "es" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Abre ${product} en ${applicationName}",
+              "He abierto ${product} en ${applicationName}",
+              "Abre un producto en ${applicationName}"
+            ]
+          }
+        },
+        "et" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Ava ${product} rakenduses ${applicationName}",
+              "Avasin ${product} rakenduses ${applicationName}",
+              "Ava toode rakenduses ${applicationName}"
+            ]
+          }
+        },
+        "fi" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Avaa ${product} sovelluksessa ${applicationName}",
+              "Avasin ${product} sovelluksessa ${applicationName}",
+              "Avaa tuote sovelluksessa ${applicationName}"
+            ]
+          }
+        },
+        "fr-FR" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Ouvre ${product} dans ${applicationName}",
+              "J’ai ouvert ${product} dans ${applicationName}",
+              "Ouvre un produit dans ${applicationName}"
+            ]
+          }
+        },
+        "he" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "פתח ${product} ב־${applicationName}",
+              "פתחתי ${product} ב־${applicationName}",
+              "פתח מוצר ב־${applicationName}"
+            ]
+          }
+        },
+        "hu" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Bontsd fel a(z) ${product} terméket a(z) ${applicationName} appban",
+              "Felbontottam a(z) ${product} terméket a(z) ${applicationName} appban",
+              "Bonts fel egy terméket a(z) ${applicationName} appban"
+            ]
+          }
+        },
+        "it" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Apri ${product} in ${applicationName}",
+              "Ho aperto ${product} in ${applicationName}",
+              "Apri un prodotto in ${applicationName}"
+            ]
+          }
+        },
+        "ja" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}で${product}を開封",
+              "${applicationName}で${product}を開封した",
+              "${applicationName}で製品を開封"
+            ]
+          }
+        },
+        "ko" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}에서 ${product} 개봉해 줘",
+              "${applicationName}에서 ${product} 개봉했어",
+              "${applicationName}에서 제품 개봉해 줘"
+            ]
+          }
+        },
+        "lt" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Atidaryk ${product} programoje ${applicationName}",
+              "Atidariau ${product} programoje ${applicationName}",
+              "Atidaryk produktą programoje ${applicationName}"
+            ]
+          }
+        },
+        "nb" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Åpne ${product} i ${applicationName}",
+              "Jeg har åpnet ${product} i ${applicationName}",
+              "Åpne et produkt i ${applicationName}"
+            ]
+          }
+        },
+        "nl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Open ${product} in ${applicationName}",
+              "Ik heb ${product} geopend in ${applicationName}",
+              "Open een product in ${applicationName}"
+            ]
+          }
+        },
+        "pl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Otwórz ${product} w ${applicationName}",
+              "Otworzyłem ${product} w ${applicationName}",
+              "Otwórz produkt w ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Abra ${product} no ${applicationName}",
+              "Abri ${product} no ${applicationName}",
+              "Abra um produto no ${applicationName}"
+            ]
+          }
+        },
+        "pt-PT" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Abre ${product} na ${applicationName}",
+              "Abri ${product} na ${applicationName}",
+              "Abre um produto na ${applicationName}"
+            ]
+          }
+        },
+        "ro" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Deschide ${product} în ${applicationName}",
+              "Am deschis ${product} în ${applicationName}",
+              "Deschide un produs în ${applicationName}"
+            ]
+          }
+        },
+        "sk" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Otvor ${product} v ${applicationName}",
+              "Otvoril som ${product} v ${applicationName}",
+              "Otvor výrobok v ${applicationName}"
+            ]
+          }
+        },
+        "sl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Odpri ${product} v ${applicationName}",
+              "Odprl sem ${product} v ${applicationName}",
+              "Odpri izdelek v ${applicationName}"
+            ]
+          }
+        },
+        "sv" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Öppna ${product} i ${applicationName}",
+              "Jag har öppnat ${product} i ${applicationName}",
+              "Öppna en produkt i ${applicationName}"
+            ]
+          }
+        },
+        "ta" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} இல் ${product} திற",
+              "${applicationName} இல் ${product} திறந்தேன்",
+              "${applicationName} இல் ஒரு பொருளைத் திற"
+            ]
+          }
+        },
+        "tr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} uygulamasında ${product} aç",
+              "${applicationName} uygulamasında ${product} açtım",
+              "${applicationName} uygulamasında bir ürün aç"
+            ]
+          }
+        },
+        "uk" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Відкрий ${product} у ${applicationName}",
+              "Я відкрив ${product} у ${applicationName}",
+              "Відкрий продукт у ${applicationName}"
+            ]
+          }
+        },
+        "zh-Hans" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "在${applicationName}中开封${product}",
+              "我在${applicationName}中开封了${product}",
+              "在${applicationName}中开封一个产品"
+            ]
+          }
+        },
+        "zh-Hant" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "在${applicationName}中開封${product}",
+              "我在${applicationName}中開封了${product}",
+              "在${applicationName}中開封一項物品"
+            ]
+          }
         }
       }
     },
     "Open a product in ${applicationName}" : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obre un producte a ${applicationName}"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevři produkt v ${applicationName}"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åbn et produkt i ${applicationName}"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Öffne ein Produkt in ${applicationName}"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Άνοιξε ένα προϊόν στο ${applicationName}"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre un producto en ${applicationName}"
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ava toode rakenduses ${applicationName}"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avaa tuote sovelluksessa ${applicationName}"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre un produit dans ${applicationName}"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פתח מוצר ב־${applicationName}"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bonts fel egy terméket a(z) ${applicationName} appban"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri un prodotto in ${applicationName}"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName}で製品を開封"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName}에서 제품 개봉해 줘"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atidaryk produktą programoje ${applicationName}"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åpne et produkt i ${applicationName}"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open een product in ${applicationName}"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz produkt w ${applicationName}"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abra um produto no ${applicationName}"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre um produto na ${applicationName}"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deschide un produs în ${applicationName}"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otvor výrobok v ${applicationName}"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odpri izdelek v ${applicationName}"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna en produkt i ${applicationName}"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} இல் ஒரு பொருளைத் திற"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} uygulamasında bir ürün aç"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрий продукт у ${applicationName}"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在${applicationName}中开封一个产品"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在${applicationName}中開封一項物品"
           }
         }
       }
@@ -291,12 +4183,48 @@
     "Previous step in ${applicationName}" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ca" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Pas anterior a ${applicationName}",
+              "Torna un pas enrere a ${applicationName}"
+            ]
+          }
+        },
+        "cs" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Předchozí krok v ${applicationName}",
+              "Vrať se o krok zpět v ${applicationName}"
+            ]
+          }
+        },
+        "da" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Forrige trin i ${applicationName}",
+              "Gå et trin tilbage i ${applicationName}"
+            ]
+          }
+        },
         "de" : {
           "stringSet" : {
             "state" : "translated",
             "values" : [
               "Vorheriger Schritt in ${applicationName}",
               "Geh einen Schritt zurück in ${applicationName}"
+            ]
+          }
+        },
+        "el" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Προηγούμενο βήμα στο ${applicationName}",
+              "Πήγαινε ένα βήμα πίσω στο ${applicationName}"
             ]
           }
         },
@@ -308,15 +4236,399 @@
               "Go back a step in ${applicationName}"
             ]
           }
+        },
+        "es" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Paso anterior en ${applicationName}",
+              "Vuelve un paso atrás en ${applicationName}"
+            ]
+          }
+        },
+        "et" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Eelmine samm rakenduses ${applicationName}",
+              "Mine samm tagasi rakenduses ${applicationName}"
+            ]
+          }
+        },
+        "fi" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Edellinen vaihe sovelluksessa ${applicationName}",
+              "Palaa vaihe taaksepäin sovelluksessa ${applicationName}"
+            ]
+          }
+        },
+        "fr-FR" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Étape précédente dans ${applicationName}",
+              "Reviens d’une étape dans ${applicationName}"
+            ]
+          }
+        },
+        "he" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "השלב הקודם ב־${applicationName}",
+              "חזור שלב אחורה ב־${applicationName}"
+            ]
+          }
+        },
+        "hu" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Előző lépés a(z) ${applicationName} appban",
+              "Lépj vissza egyet a(z) ${applicationName} appban"
+            ]
+          }
+        },
+        "it" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Passo precedente in ${applicationName}",
+              "Torna indietro di un passo in ${applicationName}"
+            ]
+          }
+        },
+        "ja" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}で前のステップ",
+              "${applicationName}で1ステップ戻る"
+            ]
+          }
+        },
+        "ko" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}에서 이전 단계",
+              "${applicationName}에서 한 단계 뒤로 가 줘"
+            ]
+          }
+        },
+        "lt" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Ankstesnis žingsnis programoje ${applicationName}",
+              "Grįžk žingsniu atgal programoje ${applicationName}"
+            ]
+          }
+        },
+        "nb" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Forrige trinn i ${applicationName}",
+              "Gå ett trinn tilbake i ${applicationName}"
+            ]
+          }
+        },
+        "nl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Vorige stap in ${applicationName}",
+              "Ga een stap terug in ${applicationName}"
+            ]
+          }
+        },
+        "pl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Poprzedni krok w ${applicationName}",
+              "Wróć o krok w ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Passo anterior no ${applicationName}",
+              "Volte um passo no ${applicationName}"
+            ]
+          }
+        },
+        "pt-PT" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Passo anterior na ${applicationName}",
+              "Recua um passo na ${applicationName}"
+            ]
+          }
+        },
+        "ro" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Pasul anterior în ${applicationName}",
+              "Mergi un pas înapoi în ${applicationName}"
+            ]
+          }
+        },
+        "sk" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Predchádzajúci krok v ${applicationName}",
+              "Vráť sa o krok späť v ${applicationName}"
+            ]
+          }
+        },
+        "sl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Prejšnji korak v ${applicationName}",
+              "Pojdi korak nazaj v ${applicationName}"
+            ]
+          }
+        },
+        "sv" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Föregående steg i ${applicationName}",
+              "Gå tillbaka ett steg i ${applicationName}"
+            ]
+          }
+        },
+        "ta" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} இல் முந்தைய படி",
+              "${applicationName} இல் ஒரு படி பின்செல்"
+            ]
+          }
+        },
+        "tr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} uygulamasında önceki adım",
+              "${applicationName} uygulamasında bir adım geri git"
+            ]
+          }
+        },
+        "uk" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Попередній крок у ${applicationName}",
+              "Повернися на крок назад у ${applicationName}"
+            ]
+          }
+        },
+        "zh-Hans" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "在${applicationName}中上一步",
+              "在${applicationName}中后退一步"
+            ]
+          }
+        },
+        "zh-Hant" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "在${applicationName}中上一步",
+              "在${applicationName}中退回一步"
+            ]
+          }
         }
       }
     },
     "Put ${product} on my ${applicationName} shopping list" : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posa ${product} a la meva llista de la compra de ${applicationName}"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dej ${product} na můj nákupní seznam v ${applicationName}"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sæt ${product} på min indkøbsliste i ${applicationName}"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Setze ${product} auf meinen Einkaufszettel in ${applicationName}"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Βάλε ${product} στη λίστα αγορών μου στο ${applicationName}"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pon ${product} en mi lista de la compra de ${applicationName}"
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pane ${product} minu ${applicationName} ostunimekirja"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laita ${product} ${applicationName}-ostoslistalleni"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mets ${product} sur ma liste de courses ${applicationName}"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שים ${product} ברשימת הקניות שלי ב־${applicationName}"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Írd fel a(z) ${product} terméket a(z) ${applicationName} bevásárlólistámra"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metti ${product} nella mia lista della spesa di ${applicationName}"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${product}を${applicationName}の買い物リストに入れて"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${product}을(를) 내 ${applicationName} 구매 목록에 넣어 줘"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Įrašyk ${product} į mano ${applicationName} pirkinių sąrašą"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sett ${product} på handlelisten min i ${applicationName}"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zet ${product} op mijn ${applicationName}-boodschappenlijst"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wpisz ${product} na moją listę zakupów w ${applicationName}"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coloque ${product} na minha lista de compras do ${applicationName}"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Põe ${product} na minha lista de compras da ${applicationName}"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pune ${product} pe lista mea de cumpărături din ${applicationName}"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daj ${product} do môjho nákupného zoznamu v ${applicationName}"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daj ${product} na moj nakupovalni seznam v ${applicationName}"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sätt upp ${product} på min inköpslista i ${applicationName}"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${product} ஐ என் ${applicationName} வாங்க வேண்டியவை பட்டியலில் போடு"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${product} ürününü ${applicationName} alışveriş listeme ekle"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запиши ${product} у мій список покупок у ${applicationName}"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "把${product}加到我的${applicationName}购物清单"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "把${product}加到我的${applicationName}購物清單"
           }
         }
       }
@@ -324,12 +4636,48 @@
     "Read the step in ${applicationName}" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ca" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Llegeix el pas a ${applicationName}",
+              "Repeteix el pas a ${applicationName}"
+            ]
+          }
+        },
+        "cs" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Přečti krok v ${applicationName}",
+              "Zopakuj krok v ${applicationName}"
+            ]
+          }
+        },
+        "da" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Læs trinnet op i ${applicationName}",
+              "Gentag trinnet i ${applicationName}"
+            ]
+          }
+        },
         "de" : {
           "stringSet" : {
             "state" : "translated",
             "values" : [
               "Lies den Schritt in ${applicationName} vor",
               "Wiederhole den Schritt in ${applicationName}"
+            ]
+          }
+        },
+        "el" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Διάβασε το βήμα στο ${applicationName}",
+              "Επανάλαβε το βήμα στο ${applicationName}"
             ]
           }
         },
@@ -341,16 +4689,400 @@
               "Repeat the step in ${applicationName}"
             ]
           }
+        },
+        "es" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Lee el paso en ${applicationName}",
+              "Repite el paso en ${applicationName}"
+            ]
+          }
+        },
+        "et" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Loe samm ette rakenduses ${applicationName}",
+              "Korda sammu rakenduses ${applicationName}"
+            ]
+          }
+        },
+        "fi" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Lue vaihe sovelluksessa ${applicationName}",
+              "Toista vaihe sovelluksessa ${applicationName}"
+            ]
+          }
+        },
+        "fr-FR" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Lis l’étape dans ${applicationName}",
+              "Répète l’étape dans ${applicationName}"
+            ]
+          }
+        },
+        "he" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "הקרא את השלב ב־${applicationName}",
+              "חזור על השלב ב־${applicationName}"
+            ]
+          }
+        },
+        "hu" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Olvasd fel a lépést a(z) ${applicationName} appban",
+              "Ismételd meg a lépést a(z) ${applicationName} appban"
+            ]
+          }
+        },
+        "it" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Leggi il passo in ${applicationName}",
+              "Ripeti il passo in ${applicationName}"
+            ]
+          }
+        },
+        "ja" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}でステップを読み上げる",
+              "${applicationName}でステップを繰り返す"
+            ]
+          }
+        },
+        "ko" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}에서 단계 읽어 줘",
+              "${applicationName}에서 단계 반복해 줘"
+            ]
+          }
+        },
+        "lt" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Perskaityk žingsnį programoje ${applicationName}",
+              "Pakartok žingsnį programoje ${applicationName}"
+            ]
+          }
+        },
+        "nb" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Les opp trinnet i ${applicationName}",
+              "Gjenta trinnet i ${applicationName}"
+            ]
+          }
+        },
+        "nl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Lees de stap voor in ${applicationName}",
+              "Herhaal de stap in ${applicationName}"
+            ]
+          }
+        },
+        "pl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Przeczytaj krok w ${applicationName}",
+              "Powtórz krok w ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Leia o passo no ${applicationName}",
+              "Repita o passo no ${applicationName}"
+            ]
+          }
+        },
+        "pt-PT" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Lê o passo na ${applicationName}",
+              "Repete o passo na ${applicationName}"
+            ]
+          }
+        },
+        "ro" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Citește pasul în ${applicationName}",
+              "Repetă pasul în ${applicationName}"
+            ]
+          }
+        },
+        "sk" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Prečítaj krok v ${applicationName}",
+              "Zopakuj krok v ${applicationName}"
+            ]
+          }
+        },
+        "sl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Preberi korak v ${applicationName}",
+              "Ponovi korak v ${applicationName}"
+            ]
+          }
+        },
+        "sv" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Läs upp steget i ${applicationName}",
+              "Upprepa steget i ${applicationName}"
+            ]
+          }
+        },
+        "ta" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} இல் படியைப் படி",
+              "${applicationName} இல் படியை மீண்டும் சொல்"
+            ]
+          }
+        },
+        "tr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} uygulamasında adımı oku",
+              "${applicationName} uygulamasında adımı tekrarla"
+            ]
+          }
+        },
+        "uk" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Прочитай крок у ${applicationName}",
+              "Повтори крок у ${applicationName}"
+            ]
+          }
+        },
+        "zh-Hans" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "在${applicationName}中朗读步骤",
+              "在${applicationName}中重复步骤"
+            ]
+          }
+        },
+        "zh-Hant" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "在${applicationName}中朗讀步驟",
+              "在${applicationName}中重複步驟"
+            ]
+          }
         }
       }
     },
     "Repeat the step in ${applicationName}" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repeteix el pas a ${applicationName}"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zopakuj krok v ${applicationName}"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gentag trinnet i ${applicationName}"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wiederhole den Schritt in ${applicationName}"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Επανάλαβε το βήμα στο ${applicationName}"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repite el paso en ${applicationName}"
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korda sammu rakenduses ${applicationName}"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toista vaihe sovelluksessa ${applicationName}"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Répète l’étape dans ${applicationName}"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "חזור על השלב ב־${applicationName}"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ismételd meg a lépést a(z) ${applicationName} appban"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ripeti il passo in ${applicationName}"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName}でステップを繰り返す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName}에서 단계 반복해 줘"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pakartok žingsnį programoje ${applicationName}"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gjenta trinnet i ${applicationName}"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herhaal de stap in ${applicationName}"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Powtórz krok w ${applicationName}"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repita o passo no ${applicationName}"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repete o passo na ${applicationName}"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repetă pasul în ${applicationName}"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zopakuj krok v ${applicationName}"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ponovi korak v ${applicationName}"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upprepa steget i ${applicationName}"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} இல் படியை மீண்டும் சொல்"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} uygulamasında adımı tekrarla"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повтори крок у ${applicationName}"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在${applicationName}中重复步骤"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在${applicationName}中重複步驟"
           }
         }
       }
@@ -358,10 +5090,178 @@
     "Start a cooking timer in ${applicationName}" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicia un temporitzador de cuina a ${applicationName}"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spusť kuchyňský časovač v ${applicationName}"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start en køkkentimer i ${applicationName}"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Starte einen Koch-Timer in ${applicationName}"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ξεκίνα ένα χρονόμετρο κουζίνας στο ${applicationName}"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicia un temporizador de cocina en ${applicationName}"
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Käivita köögitaimer rakenduses ${applicationName}"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Käynnistä keittiöajastin sovelluksessa ${applicationName}"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lance un minuteur de cuisine dans ${applicationName}"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הפעל טיימר בישול ב־${applicationName}"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indíts konyhai időzítőt a(z) ${applicationName} appban"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avvia un timer da cucina in ${applicationName}"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName}でキッチンタイマーを開始"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName}에서 주방 타이머 시작해 줘"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paleisk virtuvės laikmatį programoje ${applicationName}"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start en kjøkkentidtaker i ${applicationName}"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start een kookwekker in ${applicationName}"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włącz minutnik kuchenny w ${applicationName}"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicie um timer de cozinha no ${applicationName}"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicia um temporizador de cozinha na ${applicationName}"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pornește un cronometru de bucătărie în ${applicationName}"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spusti kuchynský časovač v ${applicationName}"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaženi kuhinjski časovnik v ${applicationName}"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starta en matlagningstimer i ${applicationName}"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} இல் சமையலறை டைமரைத் தொடங்கு"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} uygulamasında bir mutfak zamanlayıcısı başlat"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запусти кухонний таймер у ${applicationName}"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在${applicationName}中开始厨房计时器"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在${applicationName}中開始廚房計時器"
           }
         }
       }
@@ -369,6 +5269,33 @@
     "Start the timer in ${applicationName}" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ca" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Inicia el temporitzador a ${applicationName}",
+              "Inicia un temporitzador de cuina a ${applicationName}"
+            ]
+          }
+        },
+        "cs" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Spusť časovač v ${applicationName}",
+              "Spusť kuchyňský časovač v ${applicationName}"
+            ]
+          }
+        },
+        "da" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Start timeren i ${applicationName}",
+              "Start en køkkentimer i ${applicationName}"
+            ]
+          }
+        },
         "de" : {
           "stringSet" : {
             "state" : "translated",
@@ -378,12 +5305,237 @@
             ]
           }
         },
+        "el" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Ξεκίνα το χρονόμετρο στο ${applicationName}",
+              "Ξεκίνα ένα χρονόμετρο κουζίνας στο ${applicationName}"
+            ]
+          }
+        },
         "en" : {
           "stringSet" : {
             "state" : "new",
             "values" : [
               "Start the timer in ${applicationName}",
               "Start a cooking timer in ${applicationName}"
+            ]
+          }
+        },
+        "es" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Inicia el temporizador en ${applicationName}",
+              "Inicia un temporizador de cocina en ${applicationName}"
+            ]
+          }
+        },
+        "et" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Käivita taimer rakenduses ${applicationName}",
+              "Käivita köögitaimer rakenduses ${applicationName}"
+            ]
+          }
+        },
+        "fi" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Käynnistä ajastin sovelluksessa ${applicationName}",
+              "Käynnistä keittiöajastin sovelluksessa ${applicationName}"
+            ]
+          }
+        },
+        "fr-FR" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Lance le minuteur dans ${applicationName}",
+              "Lance un minuteur de cuisine dans ${applicationName}"
+            ]
+          }
+        },
+        "he" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "הפעל את הטיימר ב־${applicationName}",
+              "הפעל טיימר בישול ב־${applicationName}"
+            ]
+          }
+        },
+        "hu" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Indítsd el az időzítőt a(z) ${applicationName} appban",
+              "Indíts konyhai időzítőt a(z) ${applicationName} appban"
+            ]
+          }
+        },
+        "it" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Avvia il timer in ${applicationName}",
+              "Avvia un timer da cucina in ${applicationName}"
+            ]
+          }
+        },
+        "ja" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}でタイマーを開始",
+              "${applicationName}でキッチンタイマーを開始"
+            ]
+          }
+        },
+        "ko" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}에서 타이머 시작해 줘",
+              "${applicationName}에서 주방 타이머 시작해 줘"
+            ]
+          }
+        },
+        "lt" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Paleisk laikmatį programoje ${applicationName}",
+              "Paleisk virtuvės laikmatį programoje ${applicationName}"
+            ]
+          }
+        },
+        "nb" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Start tidtakeren i ${applicationName}",
+              "Start en kjøkkentidtaker i ${applicationName}"
+            ]
+          }
+        },
+        "nl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Start de timer in ${applicationName}",
+              "Start een kookwekker in ${applicationName}"
+            ]
+          }
+        },
+        "pl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Włącz minutnik w ${applicationName}",
+              "Włącz minutnik kuchenny w ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Inicie o timer no ${applicationName}",
+              "Inicie um timer de cozinha no ${applicationName}"
+            ]
+          }
+        },
+        "pt-PT" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Inicia o temporizador na ${applicationName}",
+              "Inicia um temporizador de cozinha na ${applicationName}"
+            ]
+          }
+        },
+        "ro" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Pornește cronometrul în ${applicationName}",
+              "Pornește un cronometru de bucătărie în ${applicationName}"
+            ]
+          }
+        },
+        "sk" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Spusti časovač v ${applicationName}",
+              "Spusti kuchynský časovač v ${applicationName}"
+            ]
+          }
+        },
+        "sl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Zaženi časovnik v ${applicationName}",
+              "Zaženi kuhinjski časovnik v ${applicationName}"
+            ]
+          }
+        },
+        "sv" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Starta timern i ${applicationName}",
+              "Starta en matlagningstimer i ${applicationName}"
+            ]
+          }
+        },
+        "ta" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} இல் டைமரைத் தொடங்கு",
+              "${applicationName} இல் சமையலறை டைமரைத் தொடங்கு"
+            ]
+          }
+        },
+        "tr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} uygulamasında zamanlayıcıyı başlat",
+              "${applicationName} uygulamasında bir mutfak zamanlayıcısı başlat"
+            ]
+          }
+        },
+        "uk" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Запусти таймер у ${applicationName}",
+              "Запусти кухонний таймер у ${applicationName}"
+            ]
+          }
+        },
+        "zh-Hans" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "在${applicationName}中开始计时器",
+              "在${applicationName}中开始厨房计时器"
+            ]
+          }
+        },
+        "zh-Hant" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "在${applicationName}中開始計時器",
+              "在${applicationName}中開始廚房計時器"
             ]
           }
         }
