@@ -591,12 +591,6 @@ class GrocyViewModel {
         }
     }
 
-    /// Asks the server when its data last changed, the smallest request there is, to find out whether it can be used.
-    /// Called when the app becomes active (so an outage shows even before the next list loads), by the status's button,
-    /// by the automatic retries and when the network comes back.
-    ///
-    /// When the server answers after a problem, it reloads what changed meanwhile, what failed, and what the views
-    /// asked for while it couldn't be used.
     /// Switches the app's language to the server's (`LOCALE`, the user's language in Grocy), unless the user chose one.
     func applyServerLanguage() {
         guard AppLanguage.followsServer(), let serverLocale = systemConfig?.locale, !serverLocale.isEmpty else { return }
@@ -607,6 +601,12 @@ class GrocyViewModel {
         WidgetSharedStore.saveLocalization(tag)
     }
 
+    /// Asks the server when its data last changed, the smallest request there is, to find out whether it can be used.
+    /// Called when the app becomes active (so an outage shows even before the next list loads), by the status's button,
+    /// by the automatic retries and when the network comes back.
+    ///
+    /// When the server answers after a problem, it reloads what changed meanwhile, what failed, and what the views
+    /// asked for while it couldn't be used.
     func checkServerConnection() async {
         guard grocyApi.isLoggedIn, !isCheckingServer else { return }
         isCheckingServer = true
