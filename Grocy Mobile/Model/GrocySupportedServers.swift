@@ -114,7 +114,7 @@ struct GrocyAPP {
             case .japanese:
                 return "🇯🇵 Japanese Grocy server"
             case .ukranian:
-                return "🇺🇦 Ukranian Grocy server"
+                return "🇺🇦 Ukrainian Grocy server"
             case .catalan:
                 return "🏴󠁥󠁳󠁣󠁴󠁿 Catalan Grocy server"
             case .greek:

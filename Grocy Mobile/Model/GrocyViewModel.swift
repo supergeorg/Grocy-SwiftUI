@@ -535,6 +535,7 @@ class GrocyViewModel {
         case .system_config:
             self.systemConfig = try await grocyApi.getSystemConfig()
             try swiftDataSync.syncSingletonModel(SystemConfig.self, with: self.systemConfig)
+            applyServerLanguage()
 
         case .system_db_changed_time:
             self.systemDBChangedTime = try await grocyApi.getSystemDBChangedTime()
@@ -596,6 +597,16 @@ class GrocyViewModel {
     ///
     /// When the server answers after a problem, it reloads what changed meanwhile, what failed, and what the views
     /// asked for while it couldn't be used.
+    /// Switches the app's language to the server's (`LOCALE`, the user's language in Grocy), unless the user chose one.
+    func applyServerLanguage() {
+        guard AppLanguage.followsServer(), let serverLocale = systemConfig?.locale, !serverLocale.isEmpty else { return }
+        let tag = AppLanguage.tag(forGrocyLocale: serverLocale)
+        guard tag != localizationKey else { return }
+        GrocyLogger.info("Switching the app language to the server's language \(serverLocale) (\(tag)).")
+        localizationKey = tag
+        WidgetSharedStore.saveLocalization(tag)
+    }
+
     func checkServerConnection() async {
         guard grocyApi.isLoggedIn, !isCheckingServer else { return }
         isCheckingServer = true

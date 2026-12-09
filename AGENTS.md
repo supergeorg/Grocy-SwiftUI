@@ -175,6 +175,7 @@ Grocy REST API ──► GrocyApi (URLSession, async/await)
 - Use `@State private var` for view state and `@Observable` (not `ObservableObject`) for shared state.
 - Settings go in `@AppStorage("key")`. In `@Observable` classes, mark `@AppStorage` properties `@ObservationIgnored`. Some keys are read in several places (`isLoggedIn`, `isDemoModus`, `localizationKey`, `selectedServerProfileID`, …), so reuse the exact key strings.
 - The app overrides the locale with `.environment(\.locale, Locale(identifier: localizationKey))`. It doesn't depend only on the system language.
+- By default `localizationKey` follows the Grocy server's language (`LOCALE` of `system/config`, the user's language in Grocy): `GrocyViewModel.applyServerLanguage()` sets it whenever the config is loaded, also right after the login. Choosing a language in the settings stops it (`AppLanguage.followsServerStorageKey`); "Server language" turns it on again. `AppLanguage` (`Helper/`) lists the languages and maps Grocy's locale names (`zh_CN`, `pt_BR`, …) to the app's tags.
 
 ### Concurrency
 
