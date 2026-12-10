@@ -340,6 +340,12 @@
             "state" : "translated",
             "value" : "Goccio|Gocci|spruzzo"
           }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scheutje|Scheutjes|scheut"
+          }
         }
       }
     },
@@ -477,6 +483,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Manciata|Manciate"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Handvol|Handvol|handje|handjes"
           }
         }
       }
@@ -669,6 +681,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "di|d'|d’|del|della|dello|dei|degli|delle"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "van|van de|van het"
           }
         }
       }
@@ -1095,6 +1113,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vaschetta|Vaschette"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bakje|Bakjes|kuipje|kuipjes"
           }
         }
       }
