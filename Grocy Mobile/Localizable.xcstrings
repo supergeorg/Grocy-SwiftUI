@@ -7209,13 +7209,25 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1 obveznost je že zapadla"
+                  "value" : "%lld obveznost je zapadla"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld obveznosti sta zapadli"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld obveznosti so zapadle"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1 obveznosti sta že zapadli"
+                  "value" : "%lld obveznosti je zapadlo"
                 }
               }
             }
@@ -14029,7 +14041,7 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "מוצר אחד, ערך כולל %@"
+                  "value" : "מוצר אחד, ערך כולל %2$@"
                 }
               },
               "other" : {
@@ -21433,17 +21445,6 @@
         }
       }
     },
-    "About" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Über"
-          }
-        }
-      }
-    },
     "About Grocy Mobile" : {
       "localizations" : {
         "ca" : {
@@ -24785,7 +24786,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Το προϊόν% s λήγειΠροσθέστε προϊόντα που είναι κάτω από τα καθορισμένα ελάχιστα. ποσό αποθέματος"
+            "value" : "Προσθέστε προϊόντα που είναι κάτω από το καθορισμένο ελάχιστο απόθεμα"
           }
         },
         "en-GB" : {
@@ -63055,17 +63056,6 @@
         }
       }
     },
-    "Couldn't sync \"%@\" with Reminders" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„%@“ konnte nicht mit Erinnerungen synchronisiert werden"
-          }
-        }
-      }
-    },
     "Couldn't sync with Reminders" : {
       "localizations" : {
         "ca" : {
@@ -77049,18 +77039,6 @@
           }
         }
       }
-    },
-    "DEV MODE" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ENTWICKLER-MODUS"
-          }
-        }
-      },
-      "shouldTranslate" : false
     },
     "Developer" : {
       "shouldTranslate" : false
@@ -91049,40 +91027,6 @@
         }
       }
     },
-    "Extract Recipe" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rezept extrahieren"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Extraer receta"
-          }
-        }
-      }
-    },
-    "Extracting recipe..." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rezept wird extrahiert …"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Extrayendo receta..."
-          }
-        }
-      }
-    },
     "Factor" : {
       "localizations" : {
         "ca" : {
@@ -102174,23 +102118,6 @@
         }
       }
     },
-    "Import Recipe" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rezept importieren"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Importar receta"
-          }
-        }
-      }
-    },
     "Import recipe from website" : {
       "localizations" : {
         "ca" : {
@@ -110476,17 +110403,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "上次同步"
-          }
-        }
-      }
-    },
-    "Last synced %@" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zuletzt synchronisiert %@"
           }
         }
       }
@@ -138500,7 +138416,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "% s ΠροϊόνΔεν υπάρχει αρκετό απόθεμα, %1$@ λείπει, %2$@ ήδη στη λίστα αγορών"
+            "value" : "Δεν υπάρχει αρκετό απόθεμα, λείπουν %1$@, %2$@ ήδη στη λίστα αγορών"
           }
         },
         "en" : {
@@ -149550,23 +149466,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "密碼不相符"
-          }
-        }
-      }
-    },
-    "Paste recipe URL" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rezept-URL einfügen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pega la URL de la receta"
           }
         }
       }
@@ -163031,23 +162930,6 @@
         }
       }
     },
-    "Recipe parsing" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rezept-Verarbeitung"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Análisis de recetas"
-          }
-        }
-      }
-    },
     "Recipe picture" : {
       "localizations" : {
         "ca" : {
@@ -168384,186 +168266,186 @@
         }
       }
     },
-    "Resets the text size to 100 %." : {
+    "Resets the text size to %@." : {
       "localizations" : {
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Restableix la mida del text al 100%."
+            "value" : "Restableix la mida del text al %@."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Obnoví velikost textu na 100 %."
+            "value" : "Obnoví velikost textu na %@."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nulstiller tekststørrelsen til 100 %."
+            "value" : "Nulstiller tekststørrelsen til %@."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Setzt die Schriftgröße auf 100 % zurück."
+            "value" : "Setzt die Schriftgröße auf %@ zurück."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Επαναφέρει το μέγεθος κειμένου στο 100%."
+            "value" : "Επαναφέρει το μέγεθος κειμένου στο %@."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Resets the text size to 100 %."
+            "value" : "Resets the text size to %@."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Restablece el tamaño del texto al 100 %."
+            "value" : "Restablece el tamaño del texto al %@."
           }
         },
         "et" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lähtestab teksti suuruse 100%-le."
+            "value" : "Lähtestab teksti suuruse %@-le."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Palauttaa tekstikoon 100 %:iin."
+            "value" : "Palauttaa tekstikoon %@:iin."
           }
         },
         "fr-FR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Réinitialise la taille du texte à 100 %."
+            "value" : "Réinitialise la taille du texte à %@."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "מאפס את גודל הטקסט ל־100%."
+            "value" : "מאפס את גודל הטקסט ל־%@."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Visszaállítja a szövegméretet 100%-ra."
+            "value" : "Visszaállítja a szövegméretet %@-ra."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ripristina la dimensione del testo al 100%."
+            "value" : "Ripristina la dimensione del testo al %@."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "文字サイズを100%にリセットします。"
+            "value" : "文字サイズを%@にリセットします。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "텍스트 크기를 100%로 재설정합니다."
+            "value" : "텍스트 크기를 %@로 재설정합니다."
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Atkuria 100 % teksto dydį."
+            "value" : "Atkuria %@ teksto dydį."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tilbakestiller tekststørrelsen til 100 %."
+            "value" : "Tilbakestiller tekststørrelsen til %@."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zet de tekstgrootte terug op 100%."
+            "value" : "Zet de tekstgrootte terug op %@."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Resetuje rozmiar tekstu do 100%."
+            "value" : "Resetuje rozmiar tekstu do %@."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Redefine o tamanho do texto para 100%."
+            "value" : "Redefine o tamanho do texto para %@."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Redefine o tamanho do texto para 100%."
+            "value" : "Redefine o tamanho do texto para %@."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Resetează dimensiunea textului la 100%."
+            "value" : "Resetează dimensiunea textului la %@."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Obnoví veľkosť textu na 100 %."
+            "value" : "Obnoví veľkosť textu na %@."
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ponastavi velikost besedila na 100 %."
+            "value" : "Ponastavi velikost besedila na %@."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Återställer textstorleken till 100 %."
+            "value" : "Återställer textstorleken till %@."
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "உரை அளவை 100% க்கு மீட்டமைக்கிறது."
+            "value" : "உரை அளவை %@ க்கு மீட்டமைக்கிறது."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Metin boyutunu %100'e sıfırlar."
+            "value" : "Metin boyutunu %@'e sıfırlar."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Скидає розмір тексту до 100%."
+            "value" : "Скидає розмір тексту до %@."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "将文字大小重置为 100%。"
+            "value" : "将文字大小重置为 %@。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "將文字大小重設為 100%。"
+            "value" : "將文字大小重設為 %@。"
           }
         }
       }
@@ -195288,28 +195170,6 @@
         }
       }
     },
-    "Sync" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Synchronisieren"
-          }
-        }
-      }
-    },
-    "Sync \"%@\" with Reminders?" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„%@“ mit Erinnerungen synchronisieren?"
-          }
-        }
-      }
-    },
     "Sync automatically" : {
       "localizations" : {
         "ca" : {
@@ -195674,17 +195534,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "立即同步"
-          }
-        }
-      }
-    },
-    "Sync with Reminders" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mit Erinnerungen synchronisieren"
           }
         }
       }
@@ -208587,17 +208436,6 @@
         }
       }
     },
-    "This creates the list \"%@ (Grocy Mobile)\" in Reminders. Items you check off or add there are brought into Grocy when you sync again." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dadurch wird die Liste „%@ (Grocy Mobile)“ in Erinnerungen erstellt. Einträge, die du dort abhakst oder hinzufügst, werden beim nächsten Synchronisieren in Grocy übernommen."
-          }
-        }
-      }
-    },
     "This device doesn't allow access to Calendar." : {
       "localizations" : {
         "ca" : {
@@ -220564,17 +220402,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "到"
-          }
-        }
-      }
-    },
-    "To sync shopping lists with Reminders, allow Grocy Mobile full access to Reminders in Settings." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Um Einkaufszettel mit Erinnerungen zu synchronisieren, erlaube Grocy Mobile in den Einstellungen den vollen Zugriff auf Erinnerungen."
           }
         }
       }
@@ -238439,28 +238266,6 @@
         }
       }
     },
-    "What the due list shows." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Was die Liste „Fällig“ anzeigt."
-          }
-        }
-      }
-    },
-    "What the due tab shows." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Was der Tab „Fällig“ anzeigt."
-          }
-        }
-      }
-    },
     "What's New in Grocy Mobile" : {
       "localizations" : {
         "ca" : {
@@ -241405,186 +241210,186 @@
         }
       }
     },
-    "Whole milk, 3.5 % fat" : {
+    "Whole milk, %@ fat" : {
       "localizations" : {
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Llet sencera, 3,5% de greix"
+            "value" : "Llet sencera, %@ de greix"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plnotučné mléko, 3,5 % tuku"
+            "value" : "Plnotučné mléko, %@ tuku"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sødmælk, 3,5 % fedt"
+            "value" : "Sødmælk, %@ fedt"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vollmilch, 3,5 % Fett"
+            "value" : "Vollmilch, %@ Fett"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Πλήρες γάλα, 3,5% λιπαρά"
+            "value" : "Πλήρες γάλα, %@ λιπαρά"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Whole milk, 3.5 % fat"
+            "value" : "Whole milk, %@ fat"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leche entera, 3,5 % de grasa"
+            "value" : "Leche entera, %@ de grasa"
           }
         },
         "et" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Täispiim, 3,5% rasva"
+            "value" : "Täispiim, %@ rasva"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Täysmaito, 3,5 % rasvaa"
+            "value" : "Täysmaito, %@ rasvaa"
           }
         },
         "fr-FR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lait entier, 3,5 % de matière grasse"
+            "value" : "Lait entier, %@ de matière grasse"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "חלב מלא, 3.5% שומן"
+            "value" : "חלב מלא, %@ שומן"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Teljes tej, 3,5% zsír"
+            "value" : "Teljes tej, %@ zsír"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Latte intero, 3,5% di grassi"
+            "value" : "Latte intero, %@ di grassi"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "牛乳（脂肪分3.5%）"
+            "value" : "牛乳（脂肪分%@）"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "전지 우유, 지방 3.5%"
+            "value" : "전지 우유, 지방 %@"
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nenugriebtas pienas, 3,5 % riebumo"
+            "value" : "Nenugriebtas pienas, %@ riebumo"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Helmelk, 3,5 % fett"
+            "value" : "Helmelk, %@ fett"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Volle melk, 3,5% vet"
+            "value" : "Volle melk, %@ vet"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mleko pełne, 3,5% tłuszczu"
+            "value" : "Mleko pełne, %@ tłuszczu"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leite integral, 3,5% de gordura"
+            "value" : "Leite integral, %@ de gordura"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leite integral, 3,5% de gordura"
+            "value" : "Leite integral, %@ de gordura"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lapte integral, 3,5% grăsime"
+            "value" : "Lapte integral, %@ grăsime"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plnotučné mlieko, 3,5 % tuku"
+            "value" : "Plnotučné mlieko, %@ tuku"
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Polnomastno mleko, 3,5 % maščobe"
+            "value" : "Polnomastno mleko, %@ maščobe"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Standardmjölk, 3,5 % fett"
+            "value" : "Standardmjölk, %@ fett"
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "முழுப் பால், 3.5% கொழுப்பு"
+            "value" : "முழுப் பால், %@ கொழுப்பு"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tam yağlı süt, %3,5 yağ"
+            "value" : "Tam yağlı süt, %@ yağ"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Незбиране молоко, 3,5% жиру"
+            "value" : "Незбиране молоко, %@ жиру"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "全脂牛奶，3.5% 脂肪"
+            "value" : "全脂牛奶，%@ 脂肪"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "全脂牛奶，3.5% 脂肪"
+            "value" : "全脂牛奶，%@ 脂肪"
           }
         }
       }
