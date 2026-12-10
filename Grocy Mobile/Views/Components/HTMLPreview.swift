@@ -194,7 +194,7 @@ struct HTMLPreviewView: View {
                             .foregroundStyle(.secondary)
                             .fixedSize()  // Prevents wrapping
                     }
-                    .accessibilityHint(Text("Resets the text size to 100 %."))
+                    .accessibilityHint(Text("Resets the text size to \(1.0, format: .percent)."))
                     .macHelp("Reset text size")
                 }
                 .padding(.vertical, Spacing.xxSmall)

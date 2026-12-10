@@ -91,7 +91,7 @@ private struct StockRowExample {
         let product = MDProduct(
             id: productID,
             name: text("Milk"),
-            mdProductDescription: text("Whole milk, 3.5 % fat"),
+            mdProductDescription: text("Whole milk, \(0.035.formatted(.percent.locale(locale))) fat"),
             productGroupID: productGroup.id,
             locationID: -1,
             storeID: -1,
