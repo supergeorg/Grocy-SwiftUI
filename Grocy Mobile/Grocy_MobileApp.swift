@@ -395,6 +395,7 @@ struct Grocy_MobileApp: App {
         .onChange(of: scenePhase, initial: true) { _, phase in
             switch phase {
             case .active:
+                grocyVM.applySystemLanguage()
                 ReminderStore.shared.startPeriodicSync()
                 // Finds out whether the server can be used, so an outage shows before the next list loads.
                 Task {

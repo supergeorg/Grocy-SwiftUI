@@ -255,7 +255,7 @@ class GrocyViewModel {
         // The links to Reminders belong to the shopping lists of this server.
         ReminderStore.shared.unlinkAll()
         isLoggedIn = false
-        resetLanguageWithoutServer()
+        applySystemLanguage()
         // The watch shows "not signed in" and drops the shopping lists and tasks.
         self.updateWatch()
     }
@@ -592,23 +592,25 @@ class GrocyViewModel {
         }
     }
 
-    /// Switches the app's language to the server's (`LOCALE`, the user's language in Grocy), unless the user chose one.
+    /// Switches the app's language to the server's (`LOCALE`, the user's language in Grocy), when it follows the server.
     func applyServerLanguage() {
-        guard AppLanguage.followsServer(), let serverLocale = systemConfig?.locale, !serverLocale.isEmpty else { return }
-        let tag = AppLanguage.tag(forGrocyLocale: serverLocale)
-        guard tag != localizationKey else { return }
-        GrocyLogger.info("Switching the app language to the server's language \(serverLocale) (\(tag)).")
-        localizationKey = tag
-        WidgetSharedStore.saveLocalization(tag)
+        guard AppLanguage.mode() == .server, let serverLocale = systemConfig?.locale, !serverLocale.isEmpty else { return }
+        setAppLanguage(AppLanguage.tag(forGrocyLocale: serverLocale), reason: "the server's language \(serverLocale)")
     }
 
-    /// Without a server there is no server language, so after the logout the intro and the server selection are in English
-    /// until the next login sets the server's language again. A language the user chose is kept.
-    func resetLanguageWithoutServer() {
-        guard AppLanguage.followsServer(), localizationKey != "en" else { return }
-        GrocyLogger.info("Switching the app language back to English after the logout.")
-        localizationKey = "en"
-        WidgetSharedStore.saveLocalization("en")
+    /// Switches the app's language to the system's, when it follows the system, or follows the server and there is none
+    /// (before the login and after the logout). Called when the app becomes active, as the system's language may have changed.
+    func applySystemLanguage() {
+        let mode = AppLanguage.mode()
+        guard mode == .system || (mode == .server && !isLoggedIn) else { return }
+        setAppLanguage(AppLanguage.systemLanguageTag(), reason: "the system's language")
+    }
+
+    private func setAppLanguage(_ tag: String, reason: String) {
+        guard tag != localizationKey else { return }
+        GrocyLogger.info("Switching the app language to \(reason) (\(tag)).")
+        localizationKey = tag
+        WidgetSharedStore.saveLocalization(tag)
     }
 
     /// Asks the server when its data last changed, the smallest request there is, to find out whether it can be used.
