@@ -86,6 +86,8 @@ struct QuickScanModeView: View {
     private let additionalDataToUpdate: [AdditionalEntities] = [
         .stock,
         .system_config,
+        // The product presets, for products created from an unknown barcode (#342).
+        .user_settings,
     ]
 
     private func updateData() async {

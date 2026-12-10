@@ -1,6 +1,6 @@
 # Grocy Mobile 4.0.0: detailed changelog
 
-This is the complete list of changes from **Grocy Mobile 3.4.0** (App Store, September 2026, tag `3.4.0`) to **4.0.0** (build 56). It is written for people who want every detail and for coding agents that need to know what changed. The short release notes for the App Store are in [`Changelog_4.0.0.md`](Changelog_4.0.0.md). The highlights in the app's "What's New" screen are in `WhatsNew.releases["4.0"]` (`Grocy Mobile/Views/Onboarding/WhatsNew.swift`).
+This is the complete list of changes from **Grocy Mobile 3.4.0** (App Store, September 2026, tag `3.4.0`) to **4.0.0** (build 57). It is written for people who want every detail and for coding agents that need to know what changed. The short release notes for the App Store are in [`Changelog_4.0.0.md`](Changelog_4.0.0.md). The highlights in the app's "What's New" screen are in `WhatsNew.releases["4.0"]` (`Grocy Mobile/Views/Onboarding/WhatsNew.swift`).
 
 Version 3.5.0 was never released. Everything in [`Changelog_3.5.0.md`](Changelog_3.5.0.md) is part of 4.0.0. The same goes for the widgets, batteries and equipment items in `Changelog_3.4.0.md`: they were added to the repository after 3.4.0 shipped and are new in 4.0.0.
 
@@ -428,7 +428,7 @@ New companion app for watchOS 26:
 
 See [`AGENTS.md`](../AGENTS.md) for the architecture and conventions.
 
-- **Targets:** new watchOS target `Grocy Watch Watch App` (bundle ID `georgappdev.Grocy.watchkitapp`, embedded in the iOS build only) with a shared scheme. The app, widget and watch share version 4.0.0, build 56.
+- **Targets:** new watchOS target `Grocy Watch Watch App` (bundle ID `georgappdev.Grocy.watchkitapp`, embedded in the iOS build only) with a shared scheme. The app, widget and watch share version 4.0.0, build 57.
 - **Deployment targets:** iOS, macOS and visionOS 26.5 (the newest SDK of the CI runner's Xcode); watchOS 26.0. `GrocyAPP.supportedVersions` is `["4.7.1"]`.
 - **New frameworks:** AppIntents, AlarmKit, ActivityKit, Speech, AVFAudio, NaturalLanguage, Translation, FoundationModels, PDFKit, EventKit (two-way), WatchConnectivity, Charts.
 - **Dependencies:** `swift-rich-html-editor` 3.3.1. The CodeScanner package is no longer used.
