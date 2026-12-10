@@ -7,16 +7,33 @@
 
 import Foundation
 
-/// The languages of the app's language setting (`@AppStorage("localizationKey")`), and how it follows the Grocy server.
+/// The languages of the app's language setting (`@AppStorage("localizationKey")`), and how it follows the system or the Grocy server.
 ///
-/// By default the app uses the language of the Grocy server: the `LOCALE` of `system/config`, which is the user's own
-/// language in Grocy or else the server's `DEFAULT_LOCALE`. Each time the config is loaded (also right after the login),
-/// `GrocyViewModel` sets `localizationKey` to it. Choosing a language in the settings turns this off.
+/// By default the app uses the system's language: the first of the user's preferred languages that the app has
+/// (also the app's own language in the system settings). `GrocyViewModel` sets `localizationKey` to it when the app
+/// becomes active.
+///
+/// It can follow the Grocy server instead: the `LOCALE` of `system/config`, which is the user's own language in Grocy
+/// or else the server's `DEFAULT_LOCALE`. Each time the config is loaded (also right after the login), `GrocyViewModel`
+/// sets `localizationKey` to it; without a server (after the logout) the system's language is used.
+///
+/// Choosing a language in the settings keeps it.
 nonisolated enum AppLanguage {
-    /// Whether `localizationKey` follows the server's language.
-    static let followsServerStorageKey = "localizationFollowsServer"
+    /// Where the language comes from.
+    enum Mode: String, Sendable {
+        case system
+        case server
+        /// A language the user chose.
+        case chosen
+    }
 
-    /// The picker's tag for "Server language".
+    /// The `Mode`'s raw value.
+    static let modeStorageKey = "localizationMode"
+    /// Whether `localizationKey` followed the server, from development builds before `Mode` existed.
+    private static let legacyFollowsServerStorageKey = "localizationFollowsServer"
+
+    /// The picker's tags for "System language" and "Server language".
+    static let systemTag = "system"
     static let serverTag = "server"
 
     /// A language to choose from: its tag for `localizationKey` and its name, in itself and in English.
@@ -80,15 +97,37 @@ nonisolated enum AppLanguage {
         return "en"
     }
 
-    /// Whether the language follows the server. Without a stored value, it does, unless a language was chosen before
-    /// this setting existed: then the choice is kept. The answer is stored the first time, because following the server
-    /// stores `localizationKey` too.
-    static func followsServer(in defaults: UserDefaults = .standard) -> Bool {
-        if defaults.object(forKey: followsServerStorageKey) != nil {
-            return defaults.bool(forKey: followsServerStorageKey)
+    /// The app's tag for the system's language: the first preferred language the app has, else English.
+    static func systemLanguageTag(preferredLanguages: [String] = Bundle.main.preferredLocalizations) -> String {
+        let tags = Set(all.map(\.tag))
+        for language in preferredLanguages {
+            // "zh-Hant-TW" → "zh-Hant" → "zh", "fr-CA" → "fr" (→ "fr-FR")
+            let parts = language.replacingOccurrences(of: "_", with: "-").split(separator: "-").map(String.init)
+            for count in stride(from: parts.count, through: 1, by: -1) {
+                let identifier = parts.prefix(count).joined(separator: "-")
+                if let alias = grocyAliases[identifier] { return alias }
+                if tags.contains(identifier) { return identifier }
+            }
         }
-        let follows = defaults.object(forKey: "localizationKey") == nil
-        defaults.set(follows, forKey: followsServerStorageKey)
-        return follows
+        return "en"
+    }
+
+    /// Where the language comes from. Without a stored value, it's the system, unless a language was chosen before
+    /// this setting existed: then the choice is kept. The answer is stored the first time, because following the
+    /// system or the server stores `localizationKey` too.
+    static func mode(in defaults: UserDefaults = .standard) -> Mode {
+        if let rawValue = defaults.string(forKey: modeStorageKey), let mode = Mode(rawValue: rawValue) {
+            return mode
+        }
+        let mode: Mode
+        if defaults.object(forKey: legacyFollowsServerStorageKey) != nil {
+            // Following the server was the default then, not a choice.
+            mode = defaults.bool(forKey: legacyFollowsServerStorageKey) ? .system : .chosen
+            defaults.removeObject(forKey: legacyFollowsServerStorageKey)
+        } else {
+            mode = defaults.object(forKey: "localizationKey") == nil ? .system : .chosen
+        }
+        defaults.set(mode.rawValue, forKey: modeStorageKey)
+        return mode
     }
 }

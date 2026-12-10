@@ -16,7 +16,7 @@ struct SettingsAppView: View {
     @AppStorage("autoReloadInterval") private var autoReloadInterval: Int = 0
     @AppStorage("isDemoModus") var isDemoModus: Bool = true
     @AppStorage("localizationKey") var localizationKey: String = "en"
-    @AppStorage(AppLanguage.followsServerStorageKey) private var followsServerLanguage: Bool = AppLanguage.followsServer()
+    @AppStorage(AppLanguage.modeStorageKey) private var languageMode: String = AppLanguage.mode().rawValue
     @AppStorage("timeoutInterval") var timeoutInterval: Double = 60.0
     @AppStorage("useAppleIntelligence") var useAppleIntelligence: Bool = true
 
@@ -28,20 +28,38 @@ struct SettingsAppView: View {
 
     let refreshIntervals: [Int] = [3, 5, 10, 30, 60, 300]
 
-    /// The language picker's selection: "Server language" while the language follows the server, else the chosen one.
+    /// The language picker's selection: "System language" or "Server language" while the language follows it, else the chosen one.
     private var languageSelection: Binding<String> {
         Binding(
-            get: { followsServerLanguage ? AppLanguage.serverTag : localizationKey },
+            get: {
+                switch AppLanguage.Mode(rawValue: languageMode) {
+                case .system: AppLanguage.systemTag
+                case .server: AppLanguage.serverTag
+                case .chosen, nil: localizationKey
+                }
+            },
             set: { selection in
-                if selection == AppLanguage.serverTag {
-                    followsServerLanguage = true
+                switch selection {
+                case AppLanguage.systemTag:
+                    languageMode = AppLanguage.Mode.system.rawValue
+                    grocyVM.applySystemLanguage()
+                case AppLanguage.serverTag:
+                    languageMode = AppLanguage.Mode.server.rawValue
                     grocyVM.applyServerLanguage()
-                } else {
-                    followsServerLanguage = false
+                default:
+                    languageMode = AppLanguage.Mode.chosen.rawValue
                     localizationKey = selection
+                    WidgetSharedStore.saveLocalization(selection)
                 }
             }
         )
+    }
+
+    /// "System language", with the system's language.
+    private var systemLanguageTitle: LocalizedStringKey {
+        let tag = AppLanguage.systemLanguageTag()
+        let name = Locale(identifier: localizationKey).localizedString(forIdentifier: tag) ?? tag
+        return "System language (\(name))"
     }
 
     /// "Server language", with the server's language once the config is loaded.
@@ -60,6 +78,7 @@ struct SettingsAppView: View {
                 selection: languageSelection,
                 label: Label("App language", systemImage: MySymbols.language).foregroundStyle(.primary),
                 content: {
+                    Text(systemLanguageTitle).tag(AppLanguage.systemTag)
                     Text(serverLanguageTitle).tag(AppLanguage.serverTag)
                     ForEach(AppLanguage.all, id: \.tag) { language in
                         Text(verbatim: language.name).tag(language.tag)

@@ -10,7 +10,7 @@ import Testing
 
 @testable import Grocy_Mobile
 
-@Suite("App language from the Grocy server")
+@Suite("App language from the system or the Grocy server")
 struct AppLanguageTests {
     @Test(
         "Grocy's locales map to the app's languages",
@@ -49,21 +49,55 @@ struct AppLanguageTests {
         }
     }
 
-    @Test("A new install follows the server, a language chosen before is kept")
-    func followsServerByDefault() throws {
+    @Test(
+        "The system's language is the first preferred language the app has",
+        arguments: [
+            (["de-DE", "en-US"], "de"),
+            (["fr-CA"], "fr-FR"),
+            (["ru-RU", "it-IT"], "it"),
+            (["ru-RU", "bg"], "en"),
+            (["en-GB"], "en-GB"),
+            (["zh-Hant-TW"], "zh-Hant"),
+            ([], "en"),
+        ]
+    )
+    func systemLanguage(preferredLanguages: [String], tag: String) {
+        #expect(AppLanguage.systemLanguageTag(preferredLanguages: preferredLanguages) == tag)
+    }
+
+    @Test("A new install follows the system, a language chosen before is kept")
+    func followsSystemByDefault() throws {
+        try withDefaults { defaults in
+            #expect(AppLanguage.mode(in: defaults) == .system)
+            // Following the system stores the language; it keeps following.
+            defaults.set("de", forKey: "localizationKey")
+            #expect(AppLanguage.mode(in: defaults) == .system)
+        }
+        try withDefaults { defaults in
+            defaults.set("fr-FR", forKey: "localizationKey")
+            #expect(AppLanguage.mode(in: defaults) == .chosen)
+        }
+    }
+
+    @Test("Development builds that followed the server by default now follow the system")
+    func migratesFollowsServer() throws {
+        try withDefaults { defaults in
+            defaults.set("de", forKey: "localizationKey")
+            defaults.set(true, forKey: "localizationFollowsServer")
+            #expect(AppLanguage.mode(in: defaults) == .system)
+            #expect(defaults.object(forKey: "localizationFollowsServer") == nil)
+        }
+        try withDefaults { defaults in
+            defaults.set("de", forKey: "localizationKey")
+            defaults.set(false, forKey: "localizationFollowsServer")
+            #expect(AppLanguage.mode(in: defaults) == .chosen)
+        }
+    }
+
+    private func withDefaults(_ body: (UserDefaults) throws -> Void) throws {
         let suiteName = "AppLanguageTests-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suiteName))
         defer { defaults.removePersistentDomain(forName: suiteName) }
-
-        #expect(AppLanguage.followsServer(in: defaults))
-        // Following the server stores the language; it keeps following.
-        defaults.set("de", forKey: "localizationKey")
-        #expect(AppLanguage.followsServer(in: defaults))
-
-        let chosenSuiteName = "AppLanguageTests-\(UUID().uuidString)"
-        let chosen = try #require(UserDefaults(suiteName: chosenSuiteName))
-        defer { chosen.removePersistentDomain(forName: chosenSuiteName) }
-        chosen.set("fr-FR", forKey: "localizationKey")
-        #expect(!AppLanguage.followsServer(in: chosen))
+        try body(defaults)
     }
 }
