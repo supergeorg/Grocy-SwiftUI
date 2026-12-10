@@ -1,58 +1,66 @@
 **Privacy Policy**
 
-Georg Meißner built the Grocy for iOS/macOS app as an Open Source app. This SERVICE is provided by Georg Meißner at no cost and is intended for use as is.
+Grocy Mobile is an open source app by Georg Meißner for iPhone, iPad, Mac, Apple Vision Pro and Apple Watch. It is free and a companion app for [Grocy](https://grocy.info), the self-hosted ERP for your household. This policy explains which data the app uses and where that data goes.
 
-This page is used to inform visitors regarding my policies with the collection, use, and disclosure of Personal Information if anyone decided to use my Service.
+**In short**
 
-If you choose to use my Service, then you agree to the collection and use of information in relation to this policy. The Personal Information that I collect is used for providing and improving the Service. I will not use or share your information with anyone except as described in this Privacy Policy.
+Grocy Mobile does not collect any data about you. It has no analytics, no advertising, no tracking and no crash reporting. The app talks to the Grocy server you connect it to, and only loads other websites when you ask it to, such as when you import a recipe. Neither the developer nor any third party receives your data.
 
-The terms used in this Privacy Policy have the same meanings as in our Terms and Conditions, which is accessible at Grocy for iOS/macOS unless otherwise defined in this Privacy Policy.
+**Your Grocy server**
 
-**Information Collection and Use**
+The app connects to the Grocy server you choose: your own server, a server reached through Home Assistant, or the public Grocy demo server. Everything you enter in the app, such as products, stock, shopping lists, recipes, the meal plan, chores, tasks, batteries, equipment, users and pictures, is sent to that server and stored there. Whoever runs that server is responsible for that data. If you use the public demo server, keep in mind that anyone can see and change the data on it, and that it is reset regularly.
 
-For a better experience, while using our Service, I may require you to provide us with certain personally identifiable information, including but not limited to nothing. The information that I request will be retained on your device and is not collected by me in any way.
+**Data stored on your device**
 
-**Log Data**
+The app stores the following on your device:
 
-I want to inform you that whenever you use my Service, in a case of an error in the app I collect data and information (through third party products) on your phone called Log Data. This Log Data may include information such as your device Internet Protocol (“IP”) address, device name, operating system version, the configuration of the app when utilizing my Service, the time and date of your use of the Service, and other statistics.
+*   The server address, your Grocy API key, a Home Assistant token and any custom headers you enter, so the app can connect to your server.
+*   A copy of the data from your server, so the app opens quickly and shows your data while it loads.
+*   The app log, which only stays on your device. You can look at it in the app and share it yourself if you want to.
+*   Your settings in the app.
 
-**Cookies**
+Your saved servers (address, API key, Home Assistant token, custom headers, user name and picture) are synced between your devices through your own private iCloud account, if iCloud is turned on for the app. That data is stored in your iCloud account by Apple and can't be read by the developer. The copy of your Grocy data and your settings are not synced to iCloud.
 
-Cookies are files with a small amount of data that are commonly used as anonymous unique identifiers. These are sent to your browser from the websites that you visit and are stored on your device's internal memory.
+The widgets and the Apple Watch app read data through an App Group on your device. The Apple Watch app gets its data from your iPhone over Apple's WatchConnectivity. When you log out, the copy of your Grocy data is removed from your device.
 
-This Service does not use these “cookies” explicitly. However, the app may use third party code and libraries that use “cookies” to collect information and improve their services. You have the option to either accept or refuse these cookies and know when a cookie is being sent to your device. If you choose to refuse our cookies, you may not be able to use some portions of this Service.
+**Permissions**
 
-**Service Providers**
+The app asks for a permission only when you use the feature that needs it, and you can turn each one off at any time in the system Settings.
 
-I may employ third-party companies and individuals due to the following reasons:
+*   **Camera:** to scan barcodes and take pictures of products and recipes. Barcodes are read on your device. A picture is only sent to your Grocy server when you save it there.
+*   **Photos:** to pick a picture for a product or recipe. The app only sees the pictures you pick.
+*   **Microphone and speech recognition:** for voice control in the cooking mode, such as "Next" or "How much flour?". Speech recognition runs on your device only. No audio and no text leaves your device.
+*   **Calendars:** to add due products, chores, tasks, batteries and the meal plan to a calendar when you ask the app to.
+*   **Reminders:** to sync shopping lists, tasks and chores with the Reminders app when you turn that on. The data goes between your Grocy server and Reminders on your device. Reminders may sync it through your own iCloud account, as set up on your device.
+*   **Timers (AlarmKit):** to alert you when a timer of the cooking mode is done.
+*   **Local network:** to connect to a Grocy server or Home Assistant in your home network.
 
-*   To facilitate our Service;
-*   To provide the Service on our behalf;
-*   To perform Service-related services; or
-*   To assist us in analyzing how our Service is used.
+**Apple Intelligence**
 
-I want to inform users of this Service that these third parties have access to your Personal Information. The reason is to perform the tasks assigned to them on our behalf. However, they are obligated not to disclose or use the information for any other purpose.
+On devices that support it, the app uses Apple Intelligence to match the ingredients of an imported recipe to your products and to rewrite a recipe's preparation steps as you ask. This uses Apple's on-device model. Your recipes and products are not sent to the developer or to any other service by the app.
 
-**Security**
+**Recipe import and links**
 
-I value your trust in providing us your Personal Information, thus we are striving to use commercially acceptable means of protecting it. But remember that no method of transmission over the internet, or method of electronic storage is 100% secure and reliable, and I cannot guarantee its absolute security.
+When you import a recipe from a website, the app loads that web page from your device to read the recipe. The website can see that request, like a visit in your browser. The app also contains links to other websites, such as Grocy's website and the app's GitHub page. These websites have their own privacy policies.
 
-**Links to Other Sites**
+**Siri, Shortcuts and widgets**
 
-This Service may contain links to other sites. If you click on a third-party link, you will be directed to that site. Note that these external sites are not operated by me. Therefore, I strongly advise you to review the Privacy Policy of these websites. I have no control over and assume no responsibility for the content, privacy policies, or practices of any third-party sites or services.
+When you use the app with Siri or Shortcuts, Apple handles the voice request as described in Apple's privacy policy. The app then answers from your Grocy server. Widgets and Live Activities only show data that is already on your device.
 
-**Children’s Privacy**
+**Children's privacy**
 
-These Services do not address anyone under the age of 13. I do not knowingly collect personally identifiable information from children under 13 years of age. In the case I discover that a child under 13 has provided me with personal information, I immediately delete this from our servers. If you are a parent or guardian and you are aware that your child has provided us with personal information, please contact me so that I will be able to do necessary actions.
+The app does not collect any personal information, including from children.
 
-**Changes to This Privacy Policy**
+**Open source**
 
-I may update our Privacy Policy from time to time. Thus, you are advised to review this page periodically for any changes. I will notify you of any changes by posting the new Privacy Policy on this page.
+The complete source code of the app is public at [github.com/supergeorg/Grocy-SwiftUI](https://github.com/supergeorg/Grocy-SwiftUI), so anyone can check what it does.
 
-This policy is effective as of 2021-05-16
+**Changes to this policy**
 
-**Contact Us**
+If this policy changes, the new version is posted on this page and in the repository.
 
-If you have any questions or suggestions about my Privacy Policy, do not hesitate to contact me at georgappdev@gmail.com.
+This policy is effective as of 2026-12-11.
 
-This privacy policy page was created at [privacypolicytemplate.net](https://privacypolicytemplate.net) and modified/generated by [App Privacy Policy Generator](https://app-privacy-policy-generator.nisrulz.com/)
+**Contact**
+
+If you have any questions about this policy, contact me at georgappdev@gmail.com.
