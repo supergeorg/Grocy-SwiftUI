@@ -34,6 +34,8 @@ struct RecipeView: View {
     @State private var isPrinting: Bool = false
     /// While the print is prepared (pictures loaded, pages laid out), before the print panel appears.
     @State private var isPreparingPrint: Bool = false
+    /// The visible height of the list, which limits the picture's height.
+    @State private var visibleHeight: CGFloat = 0
     #if os(macOS)
         @Environment(\.openWindow) private var openWindow
     #endif
@@ -266,19 +268,31 @@ struct RecipeView: View {
 
     /// A grouped Form on macOS (like the app's other detail and form screens there, with values in a trailing column);
     /// an inset grouped List on iOS, where it supports pull to refresh.
-    @ViewBuilder
     private var container: some View {
-        #if os(macOS)
-            Form {
-                listContent
-            }
-            .formStyle(.grouped)
-        #else
-            List {
-                listContent
-            }
-            .listStyle(.insetGrouped)
-        #endif
+        Group {
+            #if os(macOS)
+                Form {
+                    listContent
+                }
+                .formStyle(.grouped)
+            #else
+                List {
+                    listContent
+                }
+                .listStyle(.insetGrouped)
+            #endif
+        }
+        // Measured on the list: in a row, containerRelativeFrame resolves against the row, which made the picture a thin strip.
+        .onGeometryChange(for: CGFloat.self) { proxy in
+            proxy.size.height
+        } action: { height in
+            visibleHeight = height
+        }
+    }
+
+    private var headerPictureHeight: CGFloat {
+        guard visibleHeight > 0 else { return Sizes.recipeHeaderPictureMaxHeight }
+        return min(visibleHeight * Sizes.recipeHeaderPictureViewportShare, Sizes.recipeHeaderPictureMaxHeight)
     }
 
     @ViewBuilder
@@ -291,11 +305,9 @@ struct RecipeView: View {
         if let pictureFileName = recipe.pictureFileName, !pictureFileName.isEmpty {
             Section {
                 Color.clear
-                    .frame(maxWidth: .infinity)
                     // At most a share of the visible height, so it doesn't fill the screen in landscape.
-                    .containerRelativeFrame(.vertical) { height, _ in
-                        min(height * Sizes.recipeHeaderPictureViewportShare, Sizes.recipeHeaderPictureMaxHeight)
-                    }
+                    .frame(maxWidth: .infinity)
+                    .frame(height: headerPictureHeight)
                     .overlay {
                         PictureView(pictureFileName: pictureFileName, pictureType: .recipePictures, maxPointSize: Sizes.pictureLargeMaxSize)
                             .scaledToFill()
