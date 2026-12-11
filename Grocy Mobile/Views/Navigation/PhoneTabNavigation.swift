@@ -80,14 +80,19 @@ import SwiftUI
                             // (the stock tab's toolbar is already full, and a tab would be a place, not an action).
                             // Only on the search screen itself, not on a result opened from it (e.g. a product's
                             // form), where scanning isn't searching anymore.
+                            // Hidden once something is typed, so it doesn't cover the results.
                             .safeAreaInset(edge: .bottom) {
-                                QuickScanSearchButton(
-                                    // Opening the scanner hides the keyboard: the button stays up meanwhile, so it
-                                    // doesn't slide under the field while the sheet zooms out of it.
-                                    isSearchFieldFocused: isSearchFieldFocused || showQuickScan,
-                                    transitionNamespace: quickScanTransition
-                                ) { showQuickScan = true }
+                                if searchText.isEmpty {
+                                    QuickScanSearchButton(
+                                        // Opening the scanner hides the keyboard: the button stays up meanwhile, so it
+                                        // doesn't slide under the field while the sheet zooms out of it.
+                                        isSearchFieldFocused: isSearchFieldFocused || showQuickScan,
+                                        transitionNamespace: quickScanTransition
+                                    ) { showQuickScan = true }
+                                    .transition(.opacity)
+                                }
                             }
+                            .animation(.smooth, value: searchText.isEmpty)
                     }
                     // On the search tab's navigation stack, so the tab turns into the search field.
                     .searchable(text: $searchText, prompt: "Products, recipes and more")
@@ -204,6 +209,7 @@ import SwiftUI
     }
 
     /// Quick Scan on the search screen, across the whole width, right above the search field.
+    /// Only while the search text is empty: with results, it would be in their way.
     ///
     /// A tab view bottom accessory stays behind the keyboard, and the navigation bar is hidden while searching.
     /// The bottom safe area moves up with the keyboard, but while the field has the keyboard, it floats above the

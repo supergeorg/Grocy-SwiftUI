@@ -74,6 +74,8 @@ final class PhoneNavigationUITests: GrocyUITestCase {
             // The run ID is part of this run's product, location and unit names, so it finds all three.
             field.typeText(runID)
             XCTAssertTrue(element(in: app, labelContaining: productName).waitForExistence(timeout: 10), "The product isn't found.")
+            // With search text, Quick Scan is out of the way of the results.
+            XCTAssertFalse(app.buttons["Quick Scan"].exists, "Quick Scan is shown while searching.")
             XCTAssertTrue(element(in: app, labelContaining: "UITest location \(runID)").exists, "The location (master data) isn't found.")
             // A product in stock is found twice: its stock entry and the product itself (master data).
             let productResults = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", productName))
