@@ -145,7 +145,7 @@ struct StockTableRow: View {
     var body: some View {
         if isPreview {
             content
-                .listRowBackground(backgroundColor)
+                .statusRowBackground(backgroundColor)
         } else {
             linkedRow
         }
@@ -181,7 +181,7 @@ struct StockTableRow: View {
                 StockTableRowActionsView(stockElement: stockElement, shownActions: [.consumeAll], quantityUnit: quantityUnit)
             }
         }
-        .listRowBackground(backgroundColor)
+        .statusRowBackground(backgroundColor)
     }
 
     var content: some View {
@@ -336,8 +336,8 @@ struct StockTableRow: View {
             }
             if shows(.energy), item.caloriesPerStockQU > 0 {
                 // The energy of the amount in stock, and per stock quantity unit like the table's two columns.
-                let total = "\(item.calories.formattedAmount) \(energyUnit)"
-                let perUnit = "\(item.caloriesPerStockQU.formattedAmount) \(energyUnit)"
+                let total = "\(item.calories.formattedEnergy) \(energyUnit)"
+                let perUnit = "\(item.caloriesPerStockQU.formattedEnergy) \(energyUnit)"
                 RowDetail(
                     "Energy",
                     systemImage: MySymbols.energy,

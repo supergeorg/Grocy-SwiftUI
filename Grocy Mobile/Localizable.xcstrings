@@ -3840,7 +3840,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ Preis"
+            "value" : "Preis pro %@"
           }
         },
         "el" : {

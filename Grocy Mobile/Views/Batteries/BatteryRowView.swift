@@ -77,7 +77,7 @@ struct BatteryRowView: View {
             ),
             status: .overdue
         )
-        .listRowBackground(BatteryStatus.overdue.backgroundColor)
+        .statusRowBackground(BatteryStatus.overdue.backgroundColor)
         BatteryRowView(
             battery: Battery(
                 batteryName: "Due soon",
@@ -87,6 +87,6 @@ struct BatteryRowView: View {
             ),
             status: .dueSoon
         )
-        .listRowBackground(BatteryStatus.dueSoon.backgroundColor)
+        .statusRowBackground(BatteryStatus.dueSoon.backgroundColor)
     }
 }

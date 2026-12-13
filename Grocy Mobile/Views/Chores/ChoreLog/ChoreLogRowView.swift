@@ -83,7 +83,7 @@ struct ChoreLogRowView: View {
             }
             RowUserfieldsLine(values: userfields)
         }
-        .listRowBackground(isTrackedLate ? Color(.GrocyColors.grocyRedBackground) : nil)
+        .statusRowBackground(isTrackedLate ? Color(.GrocyColors.grocyRedBackground) : nil)
     }
 
     /// Whether the entry was entered more than a minute after its tracked time (or before it).

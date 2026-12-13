@@ -224,7 +224,7 @@ struct ChoresView: View {
                     status: tableStatus(of: chore),
                     userfields: rowUserfields.rowValues(fields: userfieldFields, objectID: chore.choreID)
                 )
-                .listRowBackground(backgroundColorForChore(chore))
+                .statusRowBackground(backgroundColorForChore(chore))
                 .contextMenu(menuItems: {
                     Button(
                         action: {
