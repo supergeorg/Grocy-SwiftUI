@@ -19,7 +19,7 @@ struct RecipeInfoLine: View {
         FlowLayout(spacing: Spacing.small) {
             item(recipe.desiredServings.formattedAmount, symbol: MySymbols.servings, accessibilityTitle: "Servings")
             if let calories = fulfillment?.calories, calories > 0 {
-                item("\(calories.formattedAmount) kcal", symbol: MySymbols.energy, accessibilityTitle: "Energy")
+                item("\(calories.formattedEnergy) kcal", symbol: MySymbols.energy, accessibilityTitle: "Energy")
             }
             if let costsPerServing = fulfillment?.costsPerServing, costsPerServing >= 0.01 {
                 item(grocyVM.getFormattedCurrency(amount: costsPerServing), symbol: MySymbols.price, accessibilityTitle: "per serving")

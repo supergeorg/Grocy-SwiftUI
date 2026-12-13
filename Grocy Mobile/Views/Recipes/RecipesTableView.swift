@@ -108,7 +108,7 @@ nonisolated struct RecipesTableItem: UserfieldTableRow {
 
                 TableColumn("Energy", value: \.calories) { item in
                     if item.calories > 0 {
-                        Text("\(item.calories.formattedAmount) kcal")
+                        Text("\(item.calories.formattedEnergy) kcal")
                     }
                 }
                 .alignment(.numeric)

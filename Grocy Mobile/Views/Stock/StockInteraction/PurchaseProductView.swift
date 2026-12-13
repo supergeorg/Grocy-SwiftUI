@@ -147,13 +147,19 @@ struct PurchaseProductView: View {
         return calendar.startOfDay(for: dueDate) < calendar.startOfDay(for: nextDueDate) ? nextDueDate : nil
     }
 
+    /// Grocy's user setting "Default amount for purchase". Its default is 0, which Grocy web prefills as is and makes
+    /// the form invalid, so the form starts with 1 then, like it does before the user settings are loaded.
+    private var defaultPurchaseAmount: Double {
+        if let amount = userSettings?.stockDefaultPurchaseAmount, amount > 0 {
+            return amount
+        }
+        return 1.0
+    }
+
     private func resetForm() {
         self.purchasedDate = Calendar.current.startOfDay(for: Date())
         self.productID = actionPending ? productToPurchaseID : nil
-        self.amount =
-            actionPending
-            ? (productToPurchaseAmount ?? barcode?.amount ?? userSettings?.stockDefaultPurchaseAmount ?? 1.0)
-            : (userSettings?.stockDefaultPurchaseAmount ?? 1.0)
+        self.amount = actionPending ? (productToPurchaseAmount ?? barcode?.amount ?? defaultPurchaseAmount) : defaultPurchaseAmount
         self.quantityUnitID = barcode?.quID ?? (actionPending ? product?.quIDPurchase : nil)
         if product?.defaultDueDays ?? 0 == -1 {
             self.productDoesntSpoil = true
@@ -309,8 +315,11 @@ struct PurchaseProductView: View {
                 .disabled(quickScan)
                 .onChange(of: productID) {
                     if let selectedProduct = mdProducts.first(where: { $0.id == productID }) {
-                        if locationID == -1 { locationID = selectedProduct.locationID }
-                        if storeID == -1 { storeID = selectedProduct.storeID ?? -1 }
+                        // The new product's default location, like Grocy web: the previous product's location stayed when the
+                        // product was changed. The store stays when the new product has no default store (one shopping trip).
+                        locationID = selectedProduct.locationID
+                        // A scanned barcode's store wins, like its unit does.
+                        if let defaultStoreID = productBarcode?.storeID ?? selectedProduct.storeID, defaultStoreID != -1 { storeID = defaultStoreID }
                         // A scanned barcode's unit wins over the default purchase unit, like its amount does (#257).
                         quantityUnitID = productBarcode?.quID ?? selectedProduct.quIDPurchase
                         if product?.defaultDueDays == -1 {

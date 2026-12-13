@@ -113,7 +113,7 @@ struct StockEntryRowView: View {
                 }
             }
         )
-        .listRowBackground(backgroundColor)
+        .statusRowBackground(backgroundColor)
     }
 }
 

@@ -105,7 +105,7 @@ struct RecipeIngredientRowView: View {
 
             VStack(alignment: .trailing, spacing: Spacing.xxSmall) {
                 if recipePos.calories > 0 {
-                    Text("\(recipePos.calories.formattedAmount) kcal")
+                    Text("\(recipePos.calories.formattedEnergy) kcal")
                 }
                 if recipePos.costs >= 0.01 {
                     Text(grocyVM.getFormattedCurrency(amount: recipePos.costs))

@@ -258,7 +258,7 @@ struct TasksView: View {
                         userfields: rowUserfields.rowValues(fields: userfieldFields, objectID: grocyTask.id)
                     )
                 }
-                .listRowBackground(backgroundColorForTask(grocyTask))
+                .statusRowBackground(backgroundColorForTask(grocyTask))
                 .contextMenu(menuItems: {
                     if grocyTask.done == false {
                         Button(

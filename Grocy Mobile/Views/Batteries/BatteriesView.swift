@@ -183,7 +183,7 @@ struct BatteriesView: View {
                     status: status,
                     userfields: rowUserfields.rowValues(fields: userfieldFields, objectID: battery.batteryID)
                 )
-                .listRowBackground(status?.backgroundColor)
+                .statusRowBackground(status?.backgroundColor)
                 .contentShape(.rect)
                 .onTapGesture {
                     batteryInteractionRouter.present(.batteryOverview(batteryID: battery.batteryID))

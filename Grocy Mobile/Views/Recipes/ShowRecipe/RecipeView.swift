@@ -210,7 +210,7 @@ struct RecipeView: View {
             RecipePrintDocument.Fact(label: PrintHTML.string("Servings", locale: locale), value: recipe.desiredServings.formattedAmount),
             RecipePrintDocument.Fact(
                 label: PrintHTML.string("Energy", locale: locale),
-                value: "\(summedCalories.formattedAmount) kcal \(PrintHTML.string("per serving", locale: locale))"
+                value: "\(summedCalories.formattedEnergy) kcal \(PrintHTML.string("per serving", locale: locale))"
             ),
         ]
         if grocyVM.systemConfig?.featureFlagStockPriceTracking != false {
@@ -626,7 +626,7 @@ extension RecipeView {
             }
 
             LabeledContent {
-                Text("\(summedCalories.formattedAmount) kcal")
+                Text("\(summedCalories.formattedEnergy) kcal")
                     .monospacedDigit()
             } label: {
                 labelWithHelp("Energy", systemImage: MySymbols.energy, help: "per serving")
