@@ -1,0 +1,97 @@
+{
+  "fill" : {
+    "linear-gradient" : [
+      "srgb:0.15294,0.27843,0.49412,1.00000",
+      "srgb:0.05490,0.12157,0.24706,1.00000"
+    ]
+  },
+  "groups" : [
+    {
+      "blur-material" : null,
+      "hidden" : false,
+      "layers" : [
+        {
+          "fill-specializations" : [
+            {
+              "appearance" : "tinted",
+              "value" : {
+                "solid" : "display-p3:0.12000,0.12000,0.12000,1.00000"
+              }
+            }
+          ],
+          "image-name" : "grocy_logo.svg",
+          "name" : "grocy_logo",
+          "position" : {
+            "scale" : 0.65,
+            "translation-in-points" : [
+              84,
+              -72.06225332554885
+            ]
+          }
+        },
+        {
+          "image-name" : "lights.svg",
+          "name" : "lights",
+          "glass" : true
+        },
+        {
+          "image-name" : "snow.svg",
+          "name" : "snow",
+          "glass" : true,
+          "fill-specializations" : [
+            {
+              "appearance" : "dark",
+              "value" : {
+                "solid" : "srgb:0.90000,0.94000,1.00000,1.00000"
+              }
+            }
+          ]
+        },
+        {
+          "blend-mode" : "normal",
+          "fill-specializations" : [
+            {
+              "appearance" : "tinted",
+              "value" : {
+                "solid" : "display-p3:1.00000,0.93175,0.00000,1.00000"
+              }
+            }
+          ],
+          "glass" : true,
+          "image-name" : "1 - Layer.svg",
+          "name" : "1 - Layer"
+        },
+        {
+          "image-name" : "gifts.svg",
+          "name" : "gifts",
+          "glass" : true
+        },
+        {
+          "image-name" : "flakes.svg",
+          "name" : "flakes",
+          "fill-specializations" : [
+            {
+              "appearance" : "dark",
+              "value" : {
+                "solid" : "srgb:0.74902,0.84706,0.95294,1.00000"
+              }
+            }
+          ]
+        }
+      ],
+      "lighting" : "individual",
+      "shadow" : {
+        "kind" : "layer-color",
+        "opacity" : 0.5
+      },
+      "specular" : true,
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.25
+      }
+    }
+  ],
+  "supported-platforms" : {
+    "squares" : "shared"
+  }
+}
