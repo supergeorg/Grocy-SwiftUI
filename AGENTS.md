@@ -19,31 +19,36 @@ Grocy Mobile is a native SwiftUI client for [Grocy](https://grocy.info), a self-
 ```
 Grocy Mobile/                 App target (file-system synchronized group, so new files are added automatically)
   Grocy_MobileApp.swift       @main entry: ModelContainers, GrocyViewModel, deep links, scenes
-  Localizable.xcstrings       String Catalog (source language: en, ~30 locales)
+  Localizable.xcstrings       String Catalog (source language: en, 31 locales)
   InfoPlist.xcstrings         Permission prompts (NS…UsageDescription), translated like Localizable
   AppShortcuts.xcstrings      Siri phrases of `GrocyAppShortcuts` (placeholders `${applicationName}`, `${product}`)
+  IngredientUnits.xcstrings   Spellings of units in recipe ingredient lines per language (`IngredientUnitSpellings`, recipe import)
+  AppIcon.icon, AppIcon-*.icon  Icon Composer app icons: the primary icon and the alternate icons (see App icons below)
+  AppIconPreviews.xcassets    Pictures of the icons for the icon picker
   Model/                      API client, view model, SwiftData @Model types, sync
     GrocyAPI.swift            `GrocyAPI` protocol + `GrocyApi` URLSession implementation, entity enums
     GrocyViewModel.swift      Central @Observable state & actions (injected via environment)
     SwiftDataSync.swift       `SwiftDataSynchronizer`: diff/upsert API results into SwiftData
     APIError.swift            Unified error enum
-    MasterData/ Stock/ ShoppingList/ Recipes/ Chores/ Tasks/ Batteries/ Equipment/ User/ System/ HomeAssistant/
+    MasterData/ Stock/ ShoppingList/ Recipes/ MealPlan/ Chores/ Tasks/ Batteries/ Equipment/ User/ System/
+    Calendar/ Due/ Reminders/ Print/ Pictures/ WebTables/ AppIntents/ Watch/ HomeAssistant/
     Preview/                  PreviewContainer + TestData/*.json (fixtures named after API endpoints)
   Views/                      Grouped by feature
     Navigation/               ContentView, PhoneTabNavigation, PhoneNavigationStyle (PhonePlace), AppTabNavigation, AppSidebarNavigation,
                               Navigation (NavigationItem router), GlobalSearchView, AccountView
     Calendar/                 The calendar (CalendarView): next up (the due agenda, DueItemRowView), month, week and day
-    Stock/ ShoppingList/ Recipes/ Chores/ Tasks/ Batteries/ Equipment/ MasterData/MD*/ Settings/ Onboarding/ Admin/ Scanner/
+    Stock/ ShoppingList/ Recipes/ MealPlan/ Chores/ Tasks/ Batteries/ Equipment/ MasterData/MD*/ Settings/ Onboarding/ Admin/ Scanner/
     Components/               Reusable form controls (MyTextField, MyToggle, MyDoubleStepper, ProductField, ...) and FilterCapsuleBar
     Additional/               ServerProblemView, FlowLayout, ...
   Helper/                     Logger, symbols, formatters, decoding helpers, deep links, AI matcher, reminders
 Grocy Widget/                 WidgetKit extension: stock, shopping list, chores and tasks widgets
 Grocy Watch Watch App/        watchOS companion app: shopping list, tasks and chores, data from the iPhone
-Grocy MobileTests/            Unit tests (currently XCTest)
+Grocy MobileTests/            Unit tests (Swift Testing) in Model/, integration tests against a Grocy server in Integration/
 Grocy MobileUITests/          UI tests (XCUIAutomation)
+TestServer/                   Docker Grocy server and scripts for the integration and UI tests
 Changelogs/                   Release notes per version (Changelog_<version>.md, English + German)
 Guides/<Topic>/               Feature and contributor guides (Home Assistant Ingress, Recipe Import, Translation)
-Screenshots/ PrivacyPolicy/ Assets/   Non-code assets
+Screenshots/ PrivacyPolicy/ Assets/   Non-code assets (Screenshots/README/ holds the README's screenshots)
 ```
 
 The widget target compiles a few files from the app folder through membership exceptions: `Constants.swift`, `CookingActivityAttributes.swift`, `CookingTimerMetadata.swift`, `DateFormatter.swift`, `Decoder.swift`, `MySymbols.swift`, `APIError.swift`, `SharedModel.swift`, `ProductStatus.swift`, `VolatileStockModel.swift`, `Assets.xcassets`, and `Localizable.xcstrings`. Keep these files free of app-only dependencies such as `GrocyViewModel` or SwiftUI views from the app target. Don't break them, or the widget stops building.
@@ -121,6 +126,7 @@ Grocy REST API ──► GrocyApi (URLSession, async/await)
 - **Printing:** the shopping list and recipes print like Grocy's print views. `Model/Print/` builds the documents as HTML (`ShoppingListPrintDocument`, `RecipePrintDocument`, shared style sheet in `PrintHTML`; unit-tested), and `HTMLPrinter` (`Helper/`) lays them out in an off-screen `WKWebView` (JavaScript off) and shows the system print panel: `UIPrintInteractionController` with the web view's print formatter on iOS, the web view's `printOperation` run as a sheet on the Mac. The shopping list's options (`ShoppingListPrintView`) are Grocy's user settings `shopping_list_print_*`, shared with the web app; with `FEATURE_FLAG_THERMAL_PRINTER` it can also print on the server's thermal printer. File > Print (⌘P, `PrintCommands`) uses the focused scene's `printAction`.
 - **Batteries and equipment:** `Model/Batteries/` and `Model/Equipment/`, views in `Views/Batteries/` (overview with due filters, tracking, journal, battery details) and `Views/Equipment/` (list, details with the PDF manual via PDFKit, notes form). Battery due status is `BatteryStatus`. Non-picture files (PDF manuals) are fetched without `force_serve_as=picture`. Tracked times are sent as local `Y-m-d H:i:s`, the only format Grocy accepts.
 - **User management:** `Views/Admin/` (list, form with picture and userfields, permission tree), reachable from the sidebar and on iPhone from the settings button; one's own profile is edited from the settings (`GrocyUserInfoView`). Grocy only lets admins read permissions, so `GrocyViewModel.checkCurrentUserIsAdmin()` reads the current user's own permissions to decide whether permission actions are shown; other permission checks are left to the server, whose error message the forms show. Per-user settings of other users and sessions aren't in Grocy's API.
+- **App icons (iOS and iPadOS):** the primary icon is `AppIcon.icon`; the alternate icons (`AppIcon-Snowy`, `-Christmas`, `-Version3`, `-Classic`, `-Notepad`, all `.icon` files from Icon Composer) are listed in `ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES`. `AppIconChoice` (`Helper/`) lists them with their titles ("Modern" is the primary icon) and preview pictures in `AppIconPreviews.xcassets`; `AppIconPicker` (`Views/Settings/`, in General) sets one with `UIApplication.setAlternateIconName`. The Mac has no alternate icons. A new icon needs all three: the `.icon` file, the build setting entry and an `AppIconChoice` case with its preview. The Watch app has its own `AppIcon.icon`.
 - **Widgets:** `Grocy Widget/` bundles the stock, shopping list, chores and tasks widgets (`AppIntentTimelineProvider`s, also on the Lock Screen). They never open SwiftData. After each sync, `GrocyViewModel` writes small `Codable` summaries (`WidgetStockSummary`, `WidgetShoppingListSummary`, `WidgetDueSummary`) to the App Group's `UserDefaults` via `WidgetSharedStore` (`Model/SharedModel.swift`) and reloads the matching timeline. `deleteAllCachedData` clears them. The app's language override is shared too, so widgets use the same language.
 - **Watch app:** `Grocy Watch Watch App/` never talks to the Grocy server. On iOS, `WatchSync` (`Model/Watch/WatchSync.swift`) sends a `WatchSnapshot` with the widgets' shopping list, tasks and chores summaries as the WatchConnectivity application context after each widget update and on logout. The watch keeps the last snapshot in a file and sends check-offs as `WatchAction`s with `transferUserInfo`, so they wait until the iPhone is reachable, and also with `sendMessage` while it's reachable (immediate, and `transferUserInfo` doesn't deliver between simulators). The iPhone carries out each action once with the app's login and lists the handled action IDs in the next snapshot, which is when the watch stops showing them as pending.
 
@@ -134,13 +140,13 @@ Grocy REST API ──► GrocyApi (URLSession, async/await)
 - Write a custom `init(from:)` wrapped in `do { … } catch { throw APIError.decodingError(error: error) }`. Grocy returns numbers and bools inconsistently (`1`, `"1"`, `true`), so **always** use the flexible helpers in `Helper/Decoder.swift`: `decodeFlexibleInt`, `decodeFlexibleBool`, `decodeFlexibleDouble`, and their `IfPresent` variants. Dates are parsed with `getDateFromString`.
 - Provide `encode(to:)` and a memberwise `init` with defaults. New objects use `id: Int = -1` until the server answers with their ID.
 - Implement `static func ==` comparing all relevant fields. `SwiftDataSynchronizer` relies on it to detect changes.
-- Request bodies that differ from the entity get their own small `Codable` structs, for example `ProductBuyModel`, `ChoreExecuteModel`, and `GrocyUserPOST`.
+- Request bodies that differ from the entity get their own small `Codable` structs, for example `ProductBuy`, `ChoreExecuteModel`, and `GrocyUserPOST`.
 
 ### API layer
 
 - Add new endpoints to the `GrocyAPI` protocol and implement them in `GrocyApi`, using the private `call` / `callAPI` / `callEmptyResponse` helpers. Then expose a thin wrapper on `GrocyViewModel`. Views never call `grocyApi` directly.
 - Throw `APIError` cases. Show `apiError.displayMessage` to the user.
-- Use `async`/`await` only. Don't add new Combine code. The leftover `internal import Combine` and `cancellables` are legacy.
+- Use `async`/`await` only. Don't add new Combine code. The leftover `internal import Combine` in `RecipePreparationEditorView` is legacy.
 
 ### Views
 
@@ -175,7 +181,7 @@ Grocy REST API ──► GrocyApi (URLSession, async/await)
 - Use `@State private var` for view state and `@Observable` (not `ObservableObject`) for shared state.
 - Settings go in `@AppStorage("key")`. In `@Observable` classes, mark `@AppStorage` properties `@ObservationIgnored`. Some keys are read in several places (`isLoggedIn`, `isDemoModus`, `localizationKey`, `selectedServerProfileID`, …), so reuse the exact key strings.
 - The app overrides the locale with `.environment(\.locale, Locale(identifier: localizationKey))`. It doesn't depend only on the system language.
-- By default `localizationKey` follows the Grocy server's language (`LOCALE` of `system/config`, the user's language in Grocy): `GrocyViewModel.applyServerLanguage()` sets it whenever the config is loaded, also right after the login. Choosing a language in the settings stops it (`AppLanguage.followsServerStorageKey`); "Server language" turns it on again. `AppLanguage` (`Helper/`) lists the languages and maps Grocy's locale names (`zh_CN`, `pt_BR`, …) to the app's tags.
+- Where `localizationKey` comes from is `AppLanguage.Mode` (stored under `AppLanguage.modeStorageKey`): `system` (default) uses the first of the system's preferred languages that the app has, set when the app becomes active; `server` follows the Grocy server's language (`LOCALE` of `system/config`, the user's language in Grocy), set by `GrocyViewModel` whenever the config is loaded, also right after the login, and the system's language without a server (after the logout); `chosen` keeps a language picked in the settings. The settings' picker offers "System language" and "Server language" next to the languages. `AppLanguage` (`Helper/`) lists the languages and maps Grocy's locale names (`zh_CN`, `pt_BR`, …) to the app's tags.
 
 ### Concurrency
 
@@ -216,11 +222,11 @@ To format all changed files at once: `git diff --name-only --diff-filter=d HEAD 
 
 ## Building & Testing
 
-- **CI:** `.github/workflows/ci.yml` runs on every pull request on macOS: the `Grocy MobileTests` unit tests on an iPhone simulator (integration suites skip themselves) and a swift-format check, which fails if `swift-format format` would change a file. Keep it green.
+- **CI:** `.github/workflows/ci.yml` runs on every pull request and push to main on macOS: the `Grocy MobileTests` unit tests on an iPhone simulator (`.github/scripts/pick-simulator.py` picks one; integration suites skip themselves), and a swift-format check, which fails if `swift-format format` would change a file, followed by a non-strict lint. Keep it green.
 
 - Build and run through Xcode, using the `BuildProject` / `RunProject` tools when available. The scheme is `Grocy Mobile`. For local testing without your own server, use **Demo mode**, which connects to `https://demo.grocy.info`.
 - Use `XcodeRefreshCodeIssuesInFile` for quick type-checking after edits, and `RenderPreview` to check views against the preview data.
-- Unit tests in `Grocy MobileTests/Model/` use XCTest and check that the preview fixtures decode into SwiftData. **New tests should use Swift Testing** (`import Testing`, `@Test`, `#expect`). UI tests use XCUIAutomation.
+- Unit tests in `Grocy MobileTests/Model/` use Swift Testing (`import Testing`, `@Test`, `#expect`); write new tests that way. Only the fixture decoding tests (`Test_Models.swift`) are still XCTest. UI tests use XCUIAutomation.
 - When adding a new entity, add a JSON fixture to `Model/Preview/TestData/`, named after the API path with `/` replaced by `__` (for example `objects__locations.json`), and load it in `PreviewContainer`.
 - The test target is hosted by the app (`TEST_HOST`) and builds in Swift 5 mode **without** default MainActor isolation, so mark suites that touch `GrocyViewModel` or SwiftData `@MainActor`. Keep its deployment targets equal to the app's, or `@testable import Grocy_Mobile` fails to compile.
 
