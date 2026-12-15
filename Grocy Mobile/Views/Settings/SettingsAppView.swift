@@ -148,6 +148,7 @@ struct SettingsAppView: View {
                 }
             #endif
             #if os(iOS)
+                AppIconPicker()
                 Section("\(Text("Quick Scan")) \(Text("Settings"))") {
                     MyToggle(isOn: $quickScanActionAfterAdd, description: "Do selected action after assigning a barcode", icon: MySymbols.barcodeScan)
                 }

@@ -56,6 +56,9 @@ enum Sizes {
     /// Line width of the highlight around a row that a dragged file can be dropped on.
     static let dropTargetLineWidth: CGFloat = 2
     static let avatar: CGFloat = 40
+    /// An app icon in the settings' icon picker, and its corner radius (the Home Screen's proportion).
+    static let appIconPreview: CGFloat = 60
+    static let appIconPreviewCornerRadius: CGFloat = 13.5
     /// The user picture in the user form.
     static let userPicture: CGFloat = 120
     /// The page the shopping list and recipe prints are laid out on before the print panel paginates them (A4, in points).
