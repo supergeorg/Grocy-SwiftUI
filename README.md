@@ -1,63 +1,101 @@
-# Grocy Mobile 3
+# Grocy Mobile
 
 [<img src="Assets/AppStore_Badge.svg">](https://apps.apple.com/us/app/grocy-mobile/id1567803209)
 [<img src="Assets/Mac_AppStore_Badge.svg">](https://apps.apple.com/us/app/grocy-mobile/id1567803209)
 
-Now available on App Store and Mac App Store! - Jetzt im App Store und Mac App Store erhältlich!
+<img src="Screenshots/README/header.jpg" alt="Grocy Mobile, the native client for Grocy">
 
-#### English
-This app is a companion for [Grocy](https://grocy.info/). It doesn't run on it's own, so you have to have access to a running Grocy instance, preferably with the newest version.
+A native client for [Grocy](https://grocy.info/) on iPhone, iPad, Mac and Apple Watch, available on the App Store and the Mac App Store. Deutsch: [siehe unten](#deutsch).
 
-The goal of this app is to provide a native interface for Grocy on Apple devices (iOS, iPadOS, macOS). Therefore is this app developed for being compatible with iOS 26 and its Liquid Glass design. It needs the newest XCode (26) as well as at least iOS(26) or macOS (Tahoe 26) to compile and run.
-It would be possible to support older iOS versions, but would mean testing two design languages for consistency.
+## Screenshots
 
-To connect to your own server, Grocy version 4.7.1 is required, for developing purposes a demo server is available.
+<table>
+  <tr>
+    <td><img src="Screenshots/README/iphone-stock-overview.jpg" width="200" alt="Stock overview"></td>
+    <td><img src="Screenshots/README/iphone-recipes.jpg" width="200" alt="Recipes"></td>
+    <td><img src="Screenshots/README/iphone-recipe.jpg" width="200" alt="Recipe"></td>
+    <td><img src="Screenshots/README/iphone-cooking-mode.jpg" width="200" alt="Cooking mode"></td>
+  </tr>
+  <tr>
+    <td align="center">Stock overview</td>
+    <td align="center">Recipes</td>
+    <td align="center">Recipe</td>
+    <td align="center">Cooking mode</td>
+  </tr>
+  <tr>
+    <td><img src="Screenshots/README/iphone-calendar-next-up.jpg" width="200" alt="Calendar: next up"></td>
+    <td><img src="Screenshots/README/iphone-calendar-month.jpg" width="200" alt="Calendar: month"></td>
+    <td><img src="Screenshots/README/iphone-purchase.jpg" width="200" alt="Purchase"></td>
+    <td><img src="Screenshots/README/iphone-quick-scan.jpg" width="200" alt="Quick Scan"></td>
+  </tr>
+  <tr>
+    <td align="center">Calendar: next up</td>
+    <td align="center">Calendar: month</td>
+    <td align="center">Purchase</td>
+    <td align="center">Quick Scan</td>
+  </tr>
+</table>
 
-What works or doesn't?
-- [x] Master Data: enter, edit or delete
-- [x] Products: purchase, consume, open and transfer
-- [x] Stock journal
-- [x] Stock view and filtering
-- [x] Shopping list
-- [x] Onboarding and configuration
-- [x] Quick-Scan mode with barcode (only on iOS)
-- [x] Offline shopping List (saved with CoreData)
-- [ ] Recipes
-- [ ] Meal plan
-- [ ] Chores
-- [?] Widgets for iOS and macOS
+<img src="Screenshots/README/ipad-stock-overview.jpg" width="820" alt="Stock overview on iPad">
 
-What features are planned?
-- [ ] Siri-Support
-- [ ] own icons (not everything is possible with SF Symbols)
-- [ ] additional comfort features
+<img src="Screenshots/README/watch-overview.png" width="200" alt="Apple Watch: overview"> <img src="Screenshots/README/watch-shopping.png" width="200" alt="Apple Watch: shopping list">
 
-Do you want to help translating the App? Head to the [Translation Guide](Guides/Translation/TRANSLATION.md).
+## English
 
-#### Deutsch
-Diese App ist eine Begleiter-App für [Grocy](https://grocy.info/). Sie ist nicht alleine lauffähig, daher musst du Zugriff auf eine laufende Grocy-Instanz haben, welche am besten die neueste Version benutzt.
+Grocy Mobile is a companion for [Grocy](https://grocy.info/), the self-hosted groceries and household management app. It doesn't work on its own: you need access to a Grocy server. Version 4.0 of the app requires **Grocy 4.7.1**. To try it out, connect to one of the public demo servers from the login screen.
 
-Das Ziel dieser App ist, ein natives Interface für Grocy auf Apple-Geräten (iOS, macOS) anzubieten. Daher wird diese App für iOS 26 und das Liquid Glass Design entwickelt. Es benötigt das neuese XCode (26) sowie mindestens iOS 26 oder macOS 26 Tahoe, um es zu bauen und auszuführen.
+### Features
 
-Es wird ein Server mit Grocy 4.5 benötigt, es ist jedoch auch Zugriff auf einen Demo-Server möglich.
+- **Stock:** overview with quick filters (due soon, overdue, expired, below min. stock), purchase, consume, open, transfer, inventory, stock entries and the journal
+- **Quick Scan** (iPhone and iPad): scan barcodes to purchase, consume or open products, with an external barcode lookup for unknown products
+- **Shopping lists**, synced with Reminders if you like, and printable
+- **Recipes** with the stock status of every ingredient, import from websites, printing and a **cooking mode** with one step per page, timers started from the text (with Live Activities) and hands-free voice control
+- **Meal plan** by day or week, and putting what's missing on the shopping list
+- **Calendar** of everything that's due: products, chores, tasks, batteries and the meal plan, as "Next up" or by month, week and day
+- **Chores, tasks, batteries and equipment**
+- **Master data** and **user management** with permissions
+- **Widgets**, an **Apple Watch app** (shopping list, tasks and chores) and **Siri and Shortcuts**
+- **Apple Intelligence** suggests a new product's location, product group and unit, matches imported ingredients to your products and rewrites preparation steps
+- Login with your own server, a **Home Assistant Ingress** ([guide](Guides/Home%20Assistant%20Ingress/HomeAssistantIngressGuide.md)) or self-signed certificates; server profiles sync with iCloud
+- Choice of app icons, and translations into about 30 languages
 
-Was Funktioniert bzw. was funktioniert nicht?
-- [x] Stammdaten eingeben, bearbeiten und löschen
-- [x] Produkte einkaufen, verbrauchen, öffnen und transferieren
-- [x] Bestandsjournal
-- [x] Anzeige und Filterung des Bestands
-- [x] Einkaufsliste
-- [x] Onboarding und Konfiguration
-- [x] Barcode-Scan (nur auf iOS)
-- [x] Offline Einkaufsliste (mit CoreData gespeichert)
-- [ ] Rezepte
-- [ ] Speiseplan
-- [ ] Hausarbeiten
-- [?] Widgets für iOS und macOS
+### Requirements
 
-Welche Features sind geplant?
-- [ ] Siri-Unterstützung
-- [ ] eigene Icons (noch nicht alles machbar mit SF Symbols)
-- [ ] zusätzliche Komfortfunktionen (wie bei öffnen an anderen Ort transferieren)
+- iOS / iPadOS 26.5, macOS 26.5 (Tahoe) or later; the app is built for the Liquid Glass design and doesn't support older versions
+- A Grocy 4.7.1 server, or one of the demo servers
 
-Du möchtest helfen, die App zu übersetzen? Dann schaue dir den [Übersetzungs-Guide](Guides/Translation/TRANSLATION.md) an.
+### Development
+
+Open `Grocy Mobile.xcodeproj` in the newest Xcode and run the `Grocy Mobile` scheme. The architecture, the code conventions, formatting with `swift-format` and the tests (including integration tests against a Grocy server in Docker, see [TestServer](TestServer/README.md)) are described in [AGENTS.md](AGENTS.md). Release notes are in [Changelogs](Changelogs/).
+
+Do you want to help translate the app? Head to the [Translation Guide](Guides/Translation/TRANSLATION.md).
+
+## Deutsch
+
+Grocy Mobile ist eine Begleiter-App für [Grocy](https://grocy.info/), die selbst gehostete Verwaltung für Lebensmittel und Haushalt. Sie ist nicht alleine lauffähig, du brauchst Zugriff auf einen Grocy-Server. Version 4.0 der App setzt **Grocy 4.7.1** voraus. Zum Ausprobieren kannst du dich bei der Anmeldung mit einem der öffentlichen Demo-Server verbinden.
+
+### Funktionen
+
+- **Bestand:** Übersicht mit Schnellfiltern (bald fällig, überfällig, abgelaufen, unter Mindestbestand), einkaufen, verbrauchen, öffnen, umlagern, Inventur, Bestandseinträge und Journal
+- **Quick Scan** (iPhone und iPad): Barcodes scannen, um Produkte einzukaufen, zu verbrauchen oder zu öffnen, mit externer Barcode-Suche für unbekannte Produkte
+- **Einkaufszettel**, auf Wunsch mit Erinnerungen abgeglichen, und druckbar
+- **Rezepte** mit dem Bestandsstatus jeder Zutat, Import von Webseiten, Drucken und einem **Kochmodus** mit einem Schritt pro Seite, Timern direkt aus dem Text (mit Live Activities) und Sprachsteuerung ohne Hände
+- **Speiseplan** nach Tag oder Woche, Fehlendes auf den Einkaufszettel setzen
+- **Kalender** für alles Fällige: Produkte, Hausarbeiten, Aufgaben, Batterien und der Speiseplan, als „Als Nächstes“ oder nach Monat, Woche und Tag
+- **Hausarbeiten, Aufgaben, Batterien und Ausstattung**
+- **Stammdaten** und **Benutzerverwaltung** mit Berechtigungen
+- **Widgets**, eine **Apple-Watch-App** (Einkaufszettel, Aufgaben und Hausarbeiten) sowie **Siri und Kurzbefehle**
+- **Apple Intelligence** schlägt Ort, Produktgruppe und Einheit eines neuen Produkts vor, ordnet importierte Zutaten deinen Produkten zu und überarbeitet Zubereitungsschritte
+- Anmeldung am eigenen Server, über **Home Assistant Ingress** oder mit selbst signierten Zertifikaten; Serverprofile werden über iCloud abgeglichen
+- Auswahl an App-Icons und Übersetzungen in rund 30 Sprachen
+
+### Voraussetzungen
+
+- iOS / iPadOS 26.5, macOS 26.5 (Tahoe) oder neuer; die App ist für das Liquid-Glass-Design gebaut und unterstützt keine älteren Versionen
+- Ein Server mit Grocy 4.7.1 oder einer der Demo-Server
+
+### Entwicklung
+
+Öffne `Grocy Mobile.xcodeproj` im neuesten Xcode und starte das Schema `Grocy Mobile`. Architektur, Konventionen, Formatierung und Tests sind in [AGENTS.md](AGENTS.md) beschrieben (auf Englisch).
+
+Du möchtest helfen, die App zu übersetzen? Dann schau dir den [Übersetzungs-Guide](Guides/Translation/TRANSLATION.md) an.
