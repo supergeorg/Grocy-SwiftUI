@@ -1,5 +1,10 @@
 {
-  "fill" : "automatic",
+  "fill" : {
+    "linear-gradient" : [
+      "srgb:0.90196,0.93333,0.98431,1.00000",
+      "srgb:0.78824,0.84706,0.95686,1.00000"
+    ]
+  },
   "groups" : [
     {
       "blur-material" : null,
