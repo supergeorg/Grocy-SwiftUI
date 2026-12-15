@@ -1,5 +1,10 @@
 {
-  "fill" : "automatic",
+  "fill" : {
+    "linear-gradient" : [
+      "srgb:0.90196,0.93333,0.98431,1.00000",
+      "srgb:0.78824,0.84706,0.95686,1.00000"
+    ]
+  },
   "groups" : [
     {
       "blur-material" : null,
@@ -7,7 +12,14 @@
       "layers" : [
         {
           "image-name" : "grocy_g.svg",
-          "name" : "grocy_g"
+          "name" : "grocy_g",
+          "position" : {
+            "scale" : 0.86,
+            "translation-in-points" : [
+              0,
+              0
+            ]
+          }
         },
         {
           "blend-mode" : "normal",
@@ -21,7 +33,14 @@
           ],
           "glass" : true,
           "image-name" : "1 - Layer.svg",
-          "name" : "1 - Layer"
+          "name" : "1 - Layer",
+          "position" : {
+            "scale" : 0.86,
+            "translation-in-points" : [
+              0,
+              0
+            ]
+          }
         }
       ],
       "lighting" : "individual",

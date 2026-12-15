@@ -1,11 +1,24 @@
 {
-  "fill" : "automatic",
+  "fill" : {
+    "linear-gradient" : [
+      "srgb:0.90196,0.93333,0.98431,1.00000",
+      "srgb:0.78824,0.84706,0.95686,1.00000"
+    ]
+  },
   "groups" : [
     {
       "blur-material" : null,
       "hidden" : false,
       "layers" : [
         {
+          "fill-specializations" : [
+            {
+              "appearance" : "tinted",
+              "value" : {
+                "solid" : "display-p3:0.12000,0.12000,0.12000,1.00000"
+              }
+            }
+          ],
           "image-name" : "grocy_logo.svg",
           "name" : "grocy_logo",
           "position" : {
