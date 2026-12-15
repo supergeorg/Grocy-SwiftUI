@@ -42,7 +42,7 @@
             } header: {
                 Label("App icon", systemImage: MySymbols.appIcon)
             } footer: {
-                Text("The earlier icons of Grocy Mobile are here for nostalgia.")
+                Text("Winter editions of the current icon, and the earlier icons of Grocy Mobile for nostalgia.")
             }
             .sensoryFeedback(.selection, trigger: selection)
         }

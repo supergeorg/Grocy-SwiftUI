@@ -254227,12 +254227,32 @@
         }
       }
     },
-    "The earlier icons of Grocy Mobile are here for nostalgia." : {
+    "Snowy" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die früheren Symbole von Grocy Mobile, für Nostalgiker."
+            "value" : "Verschneit"
+          }
+        }
+      }
+    },
+    "Christmas" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weihnachten"
+          }
+        }
+      }
+    },
+    "Winter editions of the current icon, and the earlier icons of Grocy Mobile for nostalgia." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Winterausgaben des aktuellen Symbols und die früheren Symbole von Grocy Mobile, für Nostalgiker."
           }
         }
       }

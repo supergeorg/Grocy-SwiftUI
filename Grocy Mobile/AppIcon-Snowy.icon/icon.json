@@ -1,0 +1,71 @@
+{
+  "fill" : {
+    "linear-gradient" : [
+      "srgb:0.74902,0.84706,0.95294,1.00000",
+      "srgb:0.43137,0.62353,0.83922,1.00000"
+    ]
+  },
+  "groups" : [
+    {
+      "blur-material" : null,
+      "hidden" : false,
+      "layers" : [
+        {
+          "fill-specializations" : [
+            {
+              "appearance" : "tinted",
+              "value" : {
+                "solid" : "display-p3:0.12000,0.12000,0.12000,1.00000"
+              }
+            }
+          ],
+          "image-name" : "grocy_logo.svg",
+          "name" : "grocy_logo",
+          "position" : {
+            "scale" : 0.65,
+            "translation-in-points" : [
+              84,
+              -72.06225332554885
+            ]
+          }
+        },
+        {
+          "image-name" : "snow.svg",
+          "name" : "snow",
+          "glass" : true
+        },
+        {
+          "blend-mode" : "normal",
+          "fill-specializations" : [
+            {
+              "appearance" : "tinted",
+              "value" : {
+                "solid" : "display-p3:1.00000,0.93175,0.00000,1.00000"
+              }
+            }
+          ],
+          "glass" : true,
+          "image-name" : "1 - Layer.svg",
+          "name" : "1 - Layer"
+        },
+        {
+          "image-name" : "flakes.svg",
+          "name" : "flakes"
+        }
+      ],
+      "lighting" : "individual",
+      "shadow" : {
+        "kind" : "layer-color",
+        "opacity" : 0.5
+      },
+      "specular" : true,
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.25
+      }
+    }
+  ],
+  "supported-platforms" : {
+    "squares" : "shared"
+  }
+}
