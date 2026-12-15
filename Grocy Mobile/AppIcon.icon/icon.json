@@ -11,6 +11,14 @@
       "hidden" : false,
       "layers" : [
         {
+          "fill-specializations" : [
+            {
+              "appearance" : "tinted",
+              "value" : {
+                "solid" : "display-p3:0.12000,0.12000,0.12000,1.00000"
+              }
+            }
+          ],
           "image-name" : "grocy_logo.svg",
           "name" : "grocy_logo",
           "position" : {
