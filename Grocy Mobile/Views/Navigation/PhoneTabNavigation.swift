@@ -127,9 +127,13 @@ import SwiftUI
                 }
                 restorePaths()
                 openPendingDestination()
+                openPendingQuickScan()
             }
             .onChange(of: deepLinkManager.pendingDestination) { _, _ in
                 openPendingDestination()
+            }
+            .onChange(of: deepLinkManager.pendingQuickScan) { _, _ in
+                openPendingQuickScan()
             }
             .onChange(of: selection) { _, newSelection in
                 if case .place(let place) = newSelection {
@@ -191,6 +195,12 @@ import SwiftUI
         private func openPendingDestination() {
             guard let destination = deepLinkManager.takeDestination() else { return }
             open(destination.place)
+        }
+
+        /// The Quick Scan control opens the scanner as a sheet, over the selected tab.
+        private func openPendingQuickScan() {
+            guard deepLinkManager.takeQuickScan() else { return }
+            showQuickScan = true
         }
 
         private func open(_ place: PhonePlace) {

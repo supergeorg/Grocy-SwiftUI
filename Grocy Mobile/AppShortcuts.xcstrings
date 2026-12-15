@@ -3036,6 +3036,311 @@
         }
       }
     },
+    "I bought ${product} in ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ca" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "He comprat ${product} a ${applicationName}",
+              "Compra ${product} a ${applicationName}",
+              "Compra un producte a ${applicationName}"
+            ]
+          }
+        },
+        "cs" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Koupil jsem ${product} v ${applicationName}",
+              "Nakup ${product} v ${applicationName}",
+              "Nakup produkt v ${applicationName}"
+            ]
+          }
+        },
+        "da" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Jeg har købt ${product} i ${applicationName}",
+              "Køb ${product} i ${applicationName}",
+              "Køb et produkt i ${applicationName}"
+            ]
+          }
+        },
+        "de" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Ich habe ${product} in ${applicationName} gekauft",
+              "Kaufe ${product} in ${applicationName}",
+              "Kaufe ein Produkt in ${applicationName}"
+            ]
+          }
+        },
+        "el" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Αγόρασα ${product} στο ${applicationName}",
+              "Αγόρασε ${product} στο ${applicationName}",
+              "Αγόρασε ένα προϊόν στο ${applicationName}"
+            ]
+          }
+        },
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "I bought ${product} in ${applicationName}",
+              "Purchase ${product} in ${applicationName}",
+              "Purchase a product in ${applicationName}"
+            ]
+          }
+        },
+        "es" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "He comprado ${product} en ${applicationName}",
+              "Compra ${product} en ${applicationName}",
+              "Compra un producto en ${applicationName}"
+            ]
+          }
+        },
+        "et" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Ostsin ${product} rakenduses ${applicationName}",
+              "Osta ${product} rakenduses ${applicationName}",
+              "Osta toode rakenduses ${applicationName}"
+            ]
+          }
+        },
+        "fi" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Ostin ${product} sovelluksessa ${applicationName}",
+              "Osta ${product} sovelluksessa ${applicationName}",
+              "Osta tuote sovelluksessa ${applicationName}"
+            ]
+          }
+        },
+        "fr-FR" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "J’ai acheté ${product} dans ${applicationName}",
+              "Achète ${product} dans ${applicationName}",
+              "Achète un produit dans ${applicationName}"
+            ]
+          }
+        },
+        "he" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "קניתי ${product} ב־${applicationName}",
+              "קנה ${product} ב־${applicationName}",
+              "קנה מוצר ב־${applicationName}"
+            ]
+          }
+        },
+        "hu" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Vettem a(z) ${product} terméket a(z) ${applicationName} appban",
+              "Vásárold meg a(z) ${product} terméket a(z) ${applicationName} appban",
+              "Vásárolj egy terméket a(z) ${applicationName} appban"
+            ]
+          }
+        },
+        "it" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Ho comprato ${product} in ${applicationName}",
+              "Acquista ${product} in ${applicationName}",
+              "Acquista un prodotto in ${applicationName}"
+            ]
+          }
+        },
+        "ja" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}で${product}を買った",
+              "${applicationName}で${product}を購入",
+              "${applicationName}で製品を購入"
+            ]
+          }
+        },
+        "ko" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}에서 ${product} 샀어",
+              "${applicationName}에서 ${product} 구매해 줘",
+              "${applicationName}에서 제품 구매해 줘"
+            ]
+          }
+        },
+        "lt" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Nupirkau ${product} programoje ${applicationName}",
+              "Nupirk ${product} programoje ${applicationName}",
+              "Nupirk produktą programoje ${applicationName}"
+            ]
+          }
+        },
+        "nb" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Jeg har kjøpt ${product} i ${applicationName}",
+              "Kjøp ${product} i ${applicationName}",
+              "Kjøp et produkt i ${applicationName}"
+            ]
+          }
+        },
+        "nl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Ik heb ${product} gekocht in ${applicationName}",
+              "Koop ${product} in ${applicationName}",
+              "Koop een product in ${applicationName}"
+            ]
+          }
+        },
+        "pl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Kupiłem ${product} w ${applicationName}",
+              "Kup ${product} w ${applicationName}",
+              "Kup produkt w ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Comprei ${product} no ${applicationName}",
+              "Compre ${product} no ${applicationName}",
+              "Compre um produto no ${applicationName}"
+            ]
+          }
+        },
+        "pt-PT" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Comprei ${product} na ${applicationName}",
+              "Compra ${product} na ${applicationName}",
+              "Compra um produto na ${applicationName}"
+            ]
+          }
+        },
+        "ro" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Am cumpărat ${product} în ${applicationName}",
+              "Cumpără ${product} în ${applicationName}",
+              "Cumpără un produs în ${applicationName}"
+            ]
+          }
+        },
+        "sk" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Kúpil som ${product} v ${applicationName}",
+              "Nakúp ${product} v ${applicationName}",
+              "Nakúp výrobok v ${applicationName}"
+            ]
+          }
+        },
+        "sl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Kupil sem ${product} v ${applicationName}",
+              "Kupi ${product} v ${applicationName}",
+              "Kupi izdelek v ${applicationName}"
+            ]
+          }
+        },
+        "sv" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Jag har köpt ${product} i ${applicationName}",
+              "Köp ${product} i ${applicationName}",
+              "Köp en produkt i ${applicationName}"
+            ]
+          }
+        },
+        "ta" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} இல் ${product} வாங்கினேன்",
+              "${applicationName} இல் ${product} வாங்கு",
+              "${applicationName} இல் ஒரு பொருளை வாங்கு"
+            ]
+          }
+        },
+        "tr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} uygulamasında ${product} satın aldım",
+              "${applicationName} uygulamasında ${product} satın al",
+              "${applicationName} uygulamasında bir ürün satın al"
+            ]
+          }
+        },
+        "uk" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Я купив ${product} у ${applicationName}",
+              "Купи ${product} у ${applicationName}",
+              "Купи продукт у ${applicationName}"
+            ]
+          }
+        },
+        "zh-Hans" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "我在${applicationName}中买了${product}",
+              "在${applicationName}中购买${product}",
+              "在${applicationName}中购买一个产品"
+            ]
+          }
+        },
+        "zh-Hant" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "我在${applicationName}中買了${product}",
+              "在${applicationName}中購買${product}",
+              "在${applicationName}中購買一項物品"
+            ]
+          }
+        }
+      }
+    },
     "I opened ${product} in ${applicationName}" : {
       "localizations" : {
         "ca" : {
@@ -4451,6 +4756,362 @@
               "在${applicationName}中上一步",
               "在${applicationName}中退回一步"
             ]
+          }
+        }
+      }
+    },
+    "Purchase ${product} in ${applicationName}" : {
+      "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compra ${product} a ${applicationName}"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nakup ${product} v ${applicationName}"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Køb ${product} i ${applicationName}"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaufe ${product} in ${applicationName}"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αγόρασε ${product} στο ${applicationName}"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compra ${product} en ${applicationName}"
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Osta ${product} rakenduses ${applicationName}"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Osta ${product} sovelluksessa ${applicationName}"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Achète ${product} dans ${applicationName}"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "קנה ${product} ב־${applicationName}"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vásárold meg a(z) ${product} terméket a(z) ${applicationName} appban"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acquista ${product} in ${applicationName}"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName}で${product}を購入"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName}에서 ${product} 구매해 줘"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nupirk ${product} programoje ${applicationName}"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kjøp ${product} i ${applicationName}"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koop ${product} in ${applicationName}"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kup ${product} w ${applicationName}"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compre ${product} no ${applicationName}"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compra ${product} na ${applicationName}"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cumpără ${product} în ${applicationName}"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nakúp ${product} v ${applicationName}"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kupi ${product} v ${applicationName}"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Köp ${product} i ${applicationName}"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} இல் ${product} வாங்கு"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} uygulamasında ${product} satın al"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Купи ${product} у ${applicationName}"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在${applicationName}中购买${product}"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在${applicationName}中購買${product}"
+          }
+        }
+      }
+    },
+    "Purchase a product in ${applicationName}" : {
+      "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compra un producte a ${applicationName}"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nakup produkt v ${applicationName}"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Køb et produkt i ${applicationName}"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaufe ein Produkt in ${applicationName}"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αγόρασε ένα προϊόν στο ${applicationName}"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compra un producto en ${applicationName}"
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Osta toode rakenduses ${applicationName}"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Osta tuote sovelluksessa ${applicationName}"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Achète un produit dans ${applicationName}"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "קנה מוצר ב־${applicationName}"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vásárolj egy terméket a(z) ${applicationName} appban"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acquista un prodotto in ${applicationName}"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName}で製品を購入"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName}에서 제품 구매해 줘"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nupirk produktą programoje ${applicationName}"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kjøp et produkt i ${applicationName}"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koop een product in ${applicationName}"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kup produkt w ${applicationName}"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compre um produto no ${applicationName}"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compra um produto na ${applicationName}"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cumpără un produs în ${applicationName}"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nakúp výrobok v ${applicationName}"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kupi izdelek v ${applicationName}"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Köp en produkt i ${applicationName}"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} இல் ஒரு பொருளை வாங்கு"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} uygulamasında bir ürün satın al"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Купи продукт у ${applicationName}"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在${applicationName}中购买一个产品"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在${applicationName}中購買一項物品"
           }
         }
       }

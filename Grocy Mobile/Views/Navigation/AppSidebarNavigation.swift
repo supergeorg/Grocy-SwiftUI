@@ -58,6 +58,7 @@ struct AppSidebarNavigation: View {
                 selection = restored
             }
             openPendingDestination()
+            openPendingQuickScan()
         }
         .onChange(of: selection) { _, newSelection in
             detailPath = NavigationPath()
@@ -68,6 +69,18 @@ struct AppSidebarNavigation: View {
         .onChange(of: deepLinkManager.pendingDestination) { _, _ in
             openPendingDestination()
         }
+        .onChange(of: deepLinkManager.pendingQuickScan) { _, _ in
+            openPendingQuickScan()
+        }
+    }
+
+    /// The Quick Scan control shows Quick Scan in place. The Mac has no Quick Scan, so the link is dropped there.
+    private func openPendingQuickScan() {
+        guard deepLinkManager.takeQuickScan() else { return }
+        #if os(iOS)
+            detailPath = NavigationPath()
+            selection = .quickScan
+        #endif
     }
 
     private func openPendingDestination() {

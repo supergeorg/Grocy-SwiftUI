@@ -162,24 +162,42 @@ private struct ShoppingListWidgetRow: View {
 
     var body: some View {
         HStack(spacing: 6) {
+            checkBox
+            HStack(spacing: 6) {
+                Text(verbatim: item.name)
+                    .font(.subheadline)
+                    .lineLimit(1)
+                if showsAmount {
+                    Spacer(minLength: 4)
+                    Text(verbatim: item.amount)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: item.name))
+            .accessibilityValue(Text("\(Text("Amount")): \(item.amount)"))
+        }
+    }
+
+    /// On iOS, the check box checks the item off (in the app, which syncs and reloads the widget).
+    @ViewBuilder
+    private var checkBox: some View {
+        #if os(iOS)
+            Button(intent: CheckOffShoppingListItemIntent(itemID: item.id)) {
+                Image(systemName: MySymbols.undone)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Mark \(Text(verbatim: item.name)) as done"))
+        #else
             Image(systemName: MySymbols.undone)
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .accessibilityHidden(true)
-            Text(verbatim: item.name)
-                .font(.subheadline)
-                .lineLimit(1)
-            if showsAmount {
-                Spacer(minLength: 4)
-                Text(verbatim: item.amount)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: item.name))
-        .accessibilityValue(Text("\(Text("Amount")): \(item.amount)"))
+        #endif
     }
 }
 

@@ -54,10 +54,16 @@ nonisolated enum WidgetSharedStore {
     static let shoppingListKind = "Grocy_ShoppingListWidget"
     static let choresKind = "Grocy_ChoresWidget"
     static let tasksKind = "Grocy_TasksWidget"
+    static let batteriesKind = "Grocy_BatteriesWidget"
+    static let mealPlanKind = "Grocy_MealPlanWidget"
+    /// The shopping list control (iOS), which shows how many items are left to buy.
+    static let shoppingListControlKind = "georgappdev.Grocy.ShoppingListControl"
 
     static let shoppingListKey = "widgetShoppingListSummary"
     static let choresKey = "widgetChoresSummary"
     static let tasksKey = "widgetTasksSummary"
+    static let batteriesKey = "widgetBatteriesSummary"
+    static let mealPlanKey = "widgetMealPlanSummary"
     /// The app's language override (`@AppStorage("localizationKey")`), so the widgets use the same language as the app.
     static let localizationKey = "widgetLocalizationKey"
 
@@ -125,6 +131,35 @@ nonisolated struct WidgetDueSummary: Codable, Equatable {
     var updated: Date
 }
 
+/// The meal plan entries of today and the coming days, shown by the meal plan widget.
+///
+/// Entries are stored with their day, so the widget can move on to the next day at midnight without the app.
+nonisolated struct WidgetMealPlanSummary: Codable, Equatable {
+    struct Entry: Codable, Equatable, Identifiable {
+        var id: Int
+        /// The start of the entry's day.
+        var day: Date
+        /// The recipe's or product's name, or the note.
+        var title: String
+        /// The section's name (for example "Breakfast"), empty for entries without a section.
+        var section: String
+        /// The section's sort number, so the entries of a day are in the order of the meal plan.
+        var sectionOrder: Int
+        var isRecipe: Bool
+        var done: Bool
+    }
+
+    var entries: [Entry]
+    var updated: Date
+
+    /// The entries planned on the day of `date`, in the meal plan's order.
+    func entries(on date: Date, calendar: Calendar = .current) -> [Entry] {
+        entries
+            .filter { calendar.isDate($0.day, inSameDayAs: date) }
+            .sorted { ($0.sectionOrder, $0.id) < ($1.sectionOrder, $1.id) }
+    }
+}
+
 /// The deep links the widgets open. `GrocyDeepLink` parses them in the app.
 nonisolated enum WidgetDeepLink {
     static func stock(filter: String) -> URL {
@@ -145,6 +180,12 @@ nonisolated enum WidgetDeepLink {
     static func tasks(filter: String) -> URL {
         url("grocy://tasks/filter/\(filter)")
     }
+
+    static let batteries = url("grocy://batteries")
+    static let mealPlan = url("grocy://mealplan")
+    static let calendar = url("grocy://calendar")
+    /// Quick Scan, the barcode scanner (iOS).
+    static let quickScan = url("grocy://quickscan")
 
     private static func url(_ string: String) -> URL {
         URL(string: string) ?? URL(filePath: "/")

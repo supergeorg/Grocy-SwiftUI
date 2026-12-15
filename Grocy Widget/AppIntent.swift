@@ -93,3 +93,19 @@ struct DueWidgetConfigurationIntent: WidgetConfigurationIntent {
     @Parameter(title: "Only assigned to me", default: false)
     var onlyAssignedToMe: Bool
 }
+
+// MARK: - Batteries and meal plan
+
+/// The batteries widget has no options.
+struct BatteriesWidgetIntent: WidgetConfigurationIntent {
+    static var title: LocalizedStringResource { "Batteries" }
+    static var description: IntentDescription { "Shows which batteries are due to be charged." }
+}
+
+struct MealPlanWidgetIntent: WidgetConfigurationIntent {
+    static var title: LocalizedStringResource { "Meal plan" }
+    static var description: IntentDescription { "Shows what's planned for today." }
+
+    @Parameter(title: "Show done entries", default: true)
+    var showsDone: Bool
+}

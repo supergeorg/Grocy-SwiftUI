@@ -15,9 +15,14 @@ struct Grocy_WidgetBundle: WidgetBundle {
         ShoppingListWidget()
         ChoresWidget()
         TasksWidget()
+        BatteriesWidget()
+        MealPlanWidget()
         #if os(iOS)
             CookingTimerLiveActivity()
             CookingModeLiveActivity()
+            QuickScanControl()
+            ShoppingListControl()
+            NextUpControl()
         #endif
     }
 }

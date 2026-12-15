@@ -237,3 +237,130 @@ struct AddProductToShoppingListIntent: AppIntent {
         return .result(dialog: "Added \(amount.formattedAmount) \(product.name) to the shopping list.")
     }
 }
+
+// MARK: - Purchase Product
+
+/// Adds a purchased product to stock ("I bought milk"). Returns the amount in stock afterwards.
+struct PurchaseProductIntent: AppIntent {
+    static let title: LocalizedStringResource = "Purchase Product"
+    static let description = IntentDescription(
+        "Adds a purchased amount of a product to stock, with the product's default due date, location and store.",
+        categoryName: "Stock",
+        searchKeywords: ["purchase", "buy", "bought", "add", "stock"]
+    )
+    static let supportedModes: IntentModes = .background
+
+    @Parameter(title: "Product")
+    var product: ProductEntity
+
+    @Parameter(title: "Amount", description: "The amount purchased, in the product's stock quantity unit.", default: 1)
+    var amount: Double
+
+    @Parameter(title: "Due date", description: "Leave it empty for the product's default due date.")
+    var dueDate: Date?
+
+    @Dependency private var grocyVM: GrocyViewModel
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("Purchase \(\.$amount) of \(\.$product)") {
+            \.$dueDate
+        }
+    }
+
+    init() {}
+
+    init(product: ProductEntity, amount: Double = 1, dueDate: Date? = nil) {
+        self.product = product
+        self.amount = amount
+        self.dueDate = dueDate
+    }
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ReturnsValue<Double> & ProvidesDialog {
+        try await grocyVM.ensureLoggedInForIntent()
+        guard amount > 0 else {
+            throw GrocyIntentError.invalidAmount
+        }
+        let before = try await grocyVM.productStockStateForIntent(productID: product.id)
+        let name = before.productName.isEmpty ? product.name : before.productName
+
+        try await grocyVM.postStockActionForIntent(
+            productID: product.id,
+            stockModePost: .add,
+            content: ProductBuy(
+                amount: amount,
+                bestBeforeDate: grocyVM.dueDateForPurchaseIntent(productID: product.id, dueDate: dueDate),
+                transactionType: .purchase,
+                price: nil,
+                // Grocy uses the product's default location.
+                locationID: nil,
+                storeID: grocyVM.defaultStoreIDForIntent(productID: product.id),
+                note: nil
+            )
+        )
+        GrocyLogger.info("Purchasing \(amount) of product \(product.id) from an intent was successful.")
+
+        let after = try await grocyVM.productStockStateForIntent(productID: product.id)
+        return .result(
+            value: after.amount,
+            dialog: "Added \(before.amountDescription(amount)) of \(name). \(after.amountDescription(after.amount)) in stock now."
+        )
+    }
+}
+
+// MARK: - Due products
+
+/// Answers "What's expiring?": the products that are expired, overdue or due soon. Returns their names, most urgent first.
+struct GetDueProductsIntent: AppIntent {
+    static let title: LocalizedStringResource = "Get Due Products"
+    static let description = IntentDescription(
+        "Tells which products in stock are expired, overdue or due soon.",
+        categoryName: "Stock",
+        searchKeywords: ["expiring", "expired", "due", "overdue", "best before", "use up"]
+    )
+    static let supportedModes: IntentModes = .background
+
+    @Dependency private var grocyVM: GrocyViewModel
+
+    init() {}
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ReturnsValue<[ProductEntity]> & ProvidesDialog {
+        try await grocyVM.ensureLoggedInForIntent()
+        // A changed due soon setting changes the volatile stock, so the user settings come first.
+        await grocyVM.requestData(objects: [.products], additionalObjects: [.user_settings])
+        grocyVM.timeStampsAdditionalObjects[.volatileStock] = nil
+        await grocyVM.requestData(additionalObjects: [.volatileStock])
+        guard let volatileStock = grocyVM.volatileStock else {
+            throw GrocyIntentError.server(message: String(localized: "The stock couldn't be loaded."))
+        }
+
+        let products = try grocyVM.modelContext.fetch(FetchDescriptor<MDProduct>())
+        let productsByID = Dictionary(products.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        func names(_ elements: [VolatileStockElement]) -> [ProductEntity] {
+            elements
+                .sorted { $0.bestBeforeDate < $1.bestBeforeDate }
+                .compactMap { productsByID[$0.productID] }
+                .map { ProductEntity(id: $0.id, name: $0.name, locationName: nil) }
+        }
+        let expired = names(volatileStock.expiredProducts)
+        let overdue = names(volatileStock.overdueProducts)
+        let dueSoon = names(volatileStock.dueProducts)
+
+        var parts: [String] = []
+        if !expired.isEmpty {
+            parts.append(String(localized: "Expired: \(expired.map(\.name).formatted(.list(type: .and)))."))
+        }
+        if !overdue.isEmpty {
+            parts.append(String(localized: "Overdue: \(overdue.map(\.name).formatted(.list(type: .and)))."))
+        }
+        if !dueSoon.isEmpty {
+            parts.append(String(localized: "Due soon: \(dueSoon.map(\.name).formatted(.list(type: .and)))."))
+        }
+        let dialog =
+            parts.isEmpty
+            ? IntentDialog("Nothing in stock is due soon.")
+            : IntentDialog("\(parts.joined(separator: " "))")
+        return .result(value: expired + overdue + dueSoon, dialog: dialog)
+    }
+}
