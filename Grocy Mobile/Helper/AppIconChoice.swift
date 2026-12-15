@@ -33,7 +33,7 @@ nonisolated enum AppIconChoice: String, CaseIterable, Identifiable {
 
     var title: LocalizedStringKey {
         switch self {
-        case .current: "Current"
+        case .current: "Modern"
         case .snowy: "Snowy"
         case .christmas: "Christmas"
         case .version3: "Version 3"

@@ -254187,16 +254187,6 @@
         }
       }
     },
-    "Current" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aktuell"
-          }
-        }
-      }
-    },
     "Version 3" : {
       "localizations" : {
         "de" : {
@@ -254247,12 +254237,22 @@
         }
       }
     },
-    "Winter editions of the current icon, and the earlier icons of Grocy Mobile for nostalgia." : {
+    "Winter editions of the modern icon, and the earlier icons of Grocy Mobile for nostalgia." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Winterausgaben des aktuellen Symbols und die früheren Symbole von Grocy Mobile, für Nostalgiker."
+            "value" : "Winterausgaben des modernen Symbols und die früheren Symbole von Grocy Mobile, für Nostalgiker."
+          }
+        }
+      }
+    },
+    "Modern" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modern"
           }
         }
       }
