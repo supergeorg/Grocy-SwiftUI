@@ -264,9 +264,16 @@ UI tests against the same server live in `Grocy MobileUITests/` (XCTest + XCUIAu
 5. Add the views (`…sView`, `…RowView`, `…FormView`), a `NavigationItem` case if it's a top-level destination, and routes in `Navigation`, the sidebar, and the tab navigation.
 6. Add symbols to `MySymbols`, and check that new strings appear in `Localizable.xcstrings`.
 
+## Local Tooling: swift-format and Axiom
+
+The maintainer develops locally with two tools, and agents working on this repository use them the same way:
+
+- **swift-format** (see Formatting above): the code is formatted and linted with `xcrun swift-format` and the repository's `.swift-format`. Run `format -i` and then `lint` on every Swift file you changed before you commit or open a pull request, also when the change is small. CI fails the pull request otherwise. Without Xcode (for example on Linux), say in the pull request that the files weren't formatted locally, and check the CI result.
+- **Axiom** (the Axiom skills for Claude Code, iOS and Apple-platform development): consult the matching Axiom skill **before** writing or reviewing Swift code, and let it shape the change, not only check it afterwards. Start with the router skill for the area: `axiom-swiftui` (views, navigation, layout, Liquid Glass), `axiom-concurrency` (actors, `@MainActor`, `Sendable`), `axiom-data` (SwiftData, CloudKit, Codable), `axiom-testing` (Swift Testing, XCUIAutomation), `axiom-build` (build failures, Xcode), `axiom-integration` (widgets, Live Activities, App Intents, Reminders, AlarmKit), `axiom-ai` (FoundationModels), `axiom-accessibility`, `axiom-performance` and `axiom-shipping` (App Store). A change that spans areas uses each of them. Axiom's facts about the newest OS and Xcode versions take precedence over memory. Where Axiom and this file disagree, this file wins for this project's conventions; point out the difference. Say in the pull request which Axiom skills were used. If the Axiom skills aren't available in your environment, say so instead of claiming to have followed them.
+- Docs-only changes (Markdown, images) need neither, but changes to the conventions in this file should still be checked against the matching Axiom skill.
+
 ## Agent Ground Rules
 
 - Keep changes scoped to the request. Don't reformat unrelated code or edit the `.xcuserstate` / `project.pbxproj` files unless that's needed.
-- Run `swift-format` on every Swift file you changed before you finish (see Formatting above), so the formatting stays consistent.
 - Look up new or unfamiliar Apple APIs (Liquid Glass, FoundationModels, iOS 27 SwiftUI changes) in the documentation instead of guessing.
 - Check both platforms: code that compiles on iOS can fail on macOS (and the reverse) because of `UIKit`/`AppKit` APIs and `#if os(...)` branches.
