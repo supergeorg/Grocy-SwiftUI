@@ -37,7 +37,15 @@
         {
           "image-name" : "snow.svg",
           "name" : "snow",
-          "glass" : true
+          "glass" : true,
+          "fill-specializations" : [
+            {
+              "appearance" : "dark",
+              "value" : {
+                "solid" : "srgb:0.90000,0.94000,1.00000,1.00000"
+              }
+            }
+          ]
         },
         {
           "blend-mode" : "normal",
@@ -60,7 +68,15 @@
         },
         {
           "image-name" : "flakes.svg",
-          "name" : "flakes"
+          "name" : "flakes",
+          "fill-specializations" : [
+            {
+              "appearance" : "dark",
+              "value" : {
+                "solid" : "srgb:0.74902,0.84706,0.95294,1.00000"
+              }
+            }
+          ]
         }
       ],
       "lighting" : "individual",
