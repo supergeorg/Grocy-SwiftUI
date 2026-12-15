@@ -155,10 +155,24 @@ extension WidgetCalendarSummary {
             events: [
                 .init(id: "product-1", kind: .product, title: String(localized: "Milk"), start: day(-1), isAllDay: true),
                 .init(id: "chore-1", kind: .chore, title: String(localized: "Water the plants"), start: day(0), isAllDay: true),
-                .init(id: "mealplan-1", kind: .mealPlan, title: String(localized: "Pizza"), detail: String(localized: "Dinner"), start: day(0, hour: 19), isAllDay: false),
+                .init(
+                    id: "mealplan-1",
+                    kind: .mealPlan,
+                    title: String(localized: "Pizza"),
+                    detail: String(localized: "Dinner"),
+                    start: day(0, hour: 19),
+                    isAllDay: false
+                ),
                 .init(id: "task-1", kind: .task, title: String(localized: "Clean the kitchen"), start: day(1), isAllDay: true),
                 .init(id: "battery-1", kind: .battery, title: String(localized: "Smoke detector"), start: day(2, hour: 10), isAllDay: false),
-                .init(id: "mealplan-2", kind: .mealPlan, title: String(localized: "Lasagna"), detail: String(localized: "Dinner"), start: day(3, hour: 19), isAllDay: false),
+                .init(
+                    id: "mealplan-2",
+                    kind: .mealPlan,
+                    title: String(localized: "Lasagna"),
+                    detail: String(localized: "Dinner"),
+                    start: day(3, hour: 19),
+                    isAllDay: false
+                ),
             ],
             updated: .now
         )
