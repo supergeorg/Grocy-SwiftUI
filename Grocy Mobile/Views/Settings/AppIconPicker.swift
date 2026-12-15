@@ -41,8 +41,6 @@
                 }
             } header: {
                 Label("App icon", systemImage: MySymbols.appIcon)
-            } footer: {
-                Text("Winter editions of the modern icon, and the earlier icons of Grocy Mobile for nostalgia.")
             }
             .sensoryFeedback(.selection, trigger: selection)
         }
