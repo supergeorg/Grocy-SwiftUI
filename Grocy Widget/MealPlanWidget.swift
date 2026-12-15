@@ -61,11 +61,43 @@ extension WidgetMealPlanSummary {
         let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: today) ?? today
         return WidgetMealPlanSummary(
             entries: [
-                .init(id: 1, day: today, title: String(localized: "Porridge"), section: String(localized: "Breakfast"), sectionOrder: 1, isRecipe: true, done: true),
-                .init(id: 2, day: today, title: String(localized: "Tomato soup"), section: String(localized: "Lunch"), sectionOrder: 2, isRecipe: true, done: false),
+                .init(
+                    id: 1,
+                    day: today,
+                    title: String(localized: "Porridge"),
+                    section: String(localized: "Breakfast"),
+                    sectionOrder: 1,
+                    isRecipe: true,
+                    done: true
+                ),
+                .init(
+                    id: 2,
+                    day: today,
+                    title: String(localized: "Tomato soup"),
+                    section: String(localized: "Lunch"),
+                    sectionOrder: 2,
+                    isRecipe: true,
+                    done: false
+                ),
                 .init(id: 3, day: today, title: String(localized: "Pizza"), section: String(localized: "Dinner"), sectionOrder: 3, isRecipe: true, done: false),
-                .init(id: 4, day: tomorrow, title: String(localized: "Pancakes"), section: String(localized: "Breakfast"), sectionOrder: 1, isRecipe: true, done: false),
-                .init(id: 5, day: tomorrow, title: String(localized: "Lasagna"), section: String(localized: "Dinner"), sectionOrder: 3, isRecipe: true, done: false),
+                .init(
+                    id: 4,
+                    day: tomorrow,
+                    title: String(localized: "Pancakes"),
+                    section: String(localized: "Breakfast"),
+                    sectionOrder: 1,
+                    isRecipe: true,
+                    done: false
+                ),
+                .init(
+                    id: 5,
+                    day: tomorrow,
+                    title: String(localized: "Lasagna"),
+                    section: String(localized: "Dinner"),
+                    sectionOrder: 3,
+                    isRecipe: true,
+                    done: false
+                ),
             ],
             updated: .now
         )

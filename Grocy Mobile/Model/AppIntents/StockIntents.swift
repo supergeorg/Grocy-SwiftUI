@@ -7,6 +7,7 @@
 
 import AppIntents
 import Foundation
+import SwiftData
 
 // The type names, parameter names and the meaning of the returned values are part of the people's saved shortcuts.
 // Don't rename them; add new parameters as optionals.

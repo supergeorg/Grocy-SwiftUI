@@ -5,6 +5,7 @@
 //  Created by Georg Meißner on 15.11.26.
 //
 
+import AppIntents
 import SwiftUI
 import WidgetKit
 
