@@ -7,6 +7,11 @@
 
 import Foundation
 import SwiftData
+import WidgetKit
+
+#if os(iOS)
+    import UIKit
+#endif
 
 /// The actions behind the widgets' buttons, the Control Center controls and the household intents (check off a shopping
 /// list item, track a chore, complete a task, track a battery charge). Each one acts on the server, then resyncs, so the
@@ -76,16 +81,24 @@ enum WidgetActionHandler {
     /// Called at launch, before the system can run a widget's intent in the app.
     static func setUp(grocyVM: GrocyViewModel, deepLinkManager: DeepLinkManager) {
         WidgetActions.checkOffShoppingListItem = { id in
-            try await grocyVM.checkOffShoppingListItemForIntent(itemID: id)
+            start(kind: WidgetSharedStore.shoppingListKind, id: id) {
+                try await grocyVM.checkOffShoppingListItemForIntent(itemID: id)
+            }
         }
         WidgetActions.trackChore = { id in
-            try await grocyVM.trackChoreForIntent(choreID: id)
+            start(kind: WidgetSharedStore.choresKind, id: id) {
+                try await grocyVM.trackChoreForIntent(choreID: id)
+            }
         }
         WidgetActions.completeTask = { id in
-            try await grocyVM.completeTaskForIntent(taskID: id)
+            start(kind: WidgetSharedStore.tasksKind, id: id) {
+                try await grocyVM.completeTaskForIntent(taskID: id)
+            }
         }
         WidgetActions.chargeBattery = { id in
-            try await grocyVM.chargeBatteryForIntent(batteryID: id)
+            start(kind: WidgetSharedStore.batteriesKind, id: id) {
+                try await grocyVM.chargeBatteryForIntent(batteryID: id)
+            }
         }
         WidgetActions.open = { url in
             if let deepLink = GrocyDeepLink(url: url) {
@@ -93,4 +106,43 @@ enum WidgetActionHandler {
             }
         }
     }
+
+    /// Shows the entry as checked off at once, then carries out the action after the intent has returned.
+    ///
+    /// The widget reloads when the intent returns, so returning right away lets it show the check mark within a moment
+    /// instead of after the server round trip. The action then runs on (on iOS with a background task, so the system
+    /// doesn't suspend the app meanwhile). When it's done, the sync has written the new data; the pending mark is removed
+    /// and the widget reloads again, so the entry goes away, moves to its next due date, or comes back if it failed.
+    private static func start(kind: String, id: Int, action: @escaping @MainActor () async throws -> Void) {
+        WidgetSharedStore.setPending(true, id: id, kind: kind)
+        let backgroundTask = BackgroundActivity.begin(name: "Widget action")
+        Task { @MainActor in
+            do {
+                try await action()
+            } catch {
+                GrocyLogger.error("A widget's action for \(kind) \(id) failed. \(error)")
+            }
+            WidgetSharedStore.setPending(false, id: id, kind: kind)
+            WidgetCenter.shared.reloadTimelines(ofKind: kind)
+            BackgroundActivity.end(backgroundTask)
+        }
+    }
+}
+
+/// Asks iOS for time to finish a widget's action after its intent returned. Does nothing on the Mac.
+private enum BackgroundActivity {
+    #if os(iOS)
+        static func begin(name: String) -> UIBackgroundTaskIdentifier {
+            UIApplication.shared.beginBackgroundTask(withName: name)
+        }
+
+        static func end(_ identifier: UIBackgroundTaskIdentifier) {
+            guard identifier != .invalid else { return }
+            UIApplication.shared.endBackgroundTask(identifier)
+        }
+    #else
+        static func begin(name: String) -> Int { 0 }
+
+        static func end(_ identifier: Int) {}
+    #endif
 }

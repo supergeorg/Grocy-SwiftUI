@@ -106,9 +106,20 @@ extension WidgetMealPlanSummary {
 
 // MARK: - Views
 
+extension WidgetMealPlanSummary {
+    /// The meal plan's color: the one chosen in Grocy, else the calendar's blue.
+    var color: Color {
+        colorHex.flatMap(Color.init(grocyHex:)) ?? Color(.GrocyColors.grocyBlue)
+    }
+}
+
 struct MealPlanWidgetView: View {
     let entry: MealPlanTimelineEntry
     @Environment(\.widgetFamily) private var widgetFamily
+
+    private var tint: Color {
+        entry.summary?.color ?? Color(.GrocyColors.grocyBlue)
+    }
 
     var body: some View {
         Group {
@@ -122,14 +133,19 @@ struct MealPlanWidgetView: View {
         .environment(\.locale, WidgetSharedStore.locale)
     }
 
+    /// The next meal of today that isn't done, else the first.
+    private var nextMeal: WidgetMealPlanSummary.Entry? {
+        entry.today.first { !$0.done } ?? entry.today.first
+    }
+
     @ViewBuilder
     private var content: some View {
         switch widgetFamily {
         #if os(iOS)
             case .accessoryInline:
                 Label {
-                    if let first = entry.today.first(where: { !$0.done }) ?? entry.today.first {
-                        Text(verbatim: first.title)
+                    if let nextMeal {
+                        Text(verbatim: nextMeal.title)
                     } else {
                         Text("Nothing planned")
                     }
@@ -138,7 +154,7 @@ struct MealPlanWidgetView: View {
                 }
             case .accessoryRectangular:
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("Today")
+                    Label("Today", systemImage: MySymbols.mealPlan)
                         .font(.headline)
                         .widgetAccentable()
                     if entry.today.isEmpty {
@@ -146,6 +162,7 @@ struct MealPlanWidgetView: View {
                     } else {
                         ForEach(entry.today.prefix(2)) { mealPlanEntry in
                             Text(verbatim: mealPlanEntry.title)
+                                .strikethrough(mealPlanEntry.done)
                                 .lineLimit(1)
                         }
                     }
@@ -153,48 +170,103 @@ struct MealPlanWidgetView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityElement(children: .combine)
         #endif
+        case .systemSmall:
+            VStack(alignment: .leading, spacing: 4) {
+                MealPlanDayHeader(title: "Today", date: entry.date, tint: tint, showsDate: false)
+                Spacer(minLength: 0)
+                if let nextMeal {
+                    nextMealHero(nextMeal)
+                } else {
+                    emptyDay
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         case .systemLarge:
-            VStack(alignment: .leading, spacing: 8) {
-                WidgetHeaderView(title: Text("Meal plan"), systemImage: MySymbols.mealPlan)
-                daySection(title: "Today", entries: entry.today, maxEntries: 5)
-                daySection(title: "Tomorrow", entries: entry.tomorrow, maxEntries: 4)
+            VStack(alignment: .leading, spacing: 12) {
+                daySection(title: "Today", date: entry.date, entries: entry.today, maxEntries: 4)
+                daySection(
+                    title: "Tomorrow",
+                    date: Calendar.current.date(byAdding: .day, value: 1, to: entry.date) ?? entry.date,
+                    entries: entry.tomorrow,
+                    maxEntries: 3
+                )
                 Spacer(minLength: 0)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         default:
-            VStack(alignment: .leading, spacing: 6) {
-                WidgetHeaderView(title: Text("Today"), systemImage: MySymbols.mealPlan)
+            VStack(alignment: .leading, spacing: 8) {
+                MealPlanDayHeader(title: "Today", date: entry.date, tint: tint, showsDate: true)
                 if entry.today.isEmpty {
-                    WidgetMessageView(systemImage: MySymbols.mealPlan, title: "Nothing planned")
+                    emptyDay
                 } else {
-                    entryList(entry.today, maxEntries: widgetFamily == .systemSmall ? 3 : 4)
+                    entryGrid(entry.today, maxEntries: 4)
                 }
+                Spacer(minLength: 0)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
     }
 
-    private func daySection(title: LocalizedStringKey, entries: [WidgetMealPlanSummary.Entry], maxEntries: Int) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(title)
-                .font(.caption.weight(.semibold))
+    /// The small widget: the next meal, large.
+    private func nextMealHero(_ meal: WidgetMealPlanSummary.Entry) -> some View {
+        let remaining = entry.today.count - 1
+        return VStack(alignment: .leading, spacing: 2) {
+            if !meal.section.isEmpty {
+                Text(verbatim: meal.section)
+                    .font(.caption.weight(.semibold))
+                    .textCase(.uppercase)
+                    .foregroundStyle(tint)
+                    .widgetAccentable()
+            }
+            Text(verbatim: meal.title)
+                .font(.title3.weight(.bold))
+                .strikethrough(meal.done)
+                .lineLimit(3)
+                .minimumScaleFactor(0.8)
+            if remaining > 0 {
+                Text("+ \(remaining) more")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var emptyDay: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Image(systemName: MySymbols.mealPlan)
+                .font(.title2)
+                .foregroundStyle(tint.opacity(0.6))
+                .widgetAccentable()
+                .accessibilityHidden(true)
+            Text("Nothing planned")
+                .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.secondary)
-                .accessibilityAddTraits(.isHeader)
+        }
+    }
+
+    private func daySection(title: LocalizedStringKey, date: Date, entries: [WidgetMealPlanSummary.Entry], maxEntries: Int) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            MealPlanDayHeader(title: title, date: date, tint: tint, showsDate: true)
             if entries.isEmpty {
                 Text("Nothing planned")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             } else {
-                entryList(entries, maxEntries: maxEntries)
+                entryGrid(entries, maxEntries: maxEntries)
             }
         }
     }
 
-    private func entryList(_ entries: [WidgetMealPlanSummary.Entry], maxEntries: Int) -> some View {
-        let shown = entries.prefix(maxEntries)
+    /// The entries as tiles in two columns, each with its section and a bar in the meal plan's color.
+    private func entryGrid(_ entries: [WidgetMealPlanSummary.Entry], maxEntries: Int) -> some View {
+        let shown = Array(entries.prefix(maxEntries))
+        let columns = [GridItem(.flexible(), spacing: 6), GridItem(.flexible(), spacing: 6)]
         return VStack(alignment: .leading, spacing: 4) {
-            ForEach(shown) { mealPlanEntry in
-                MealPlanWidgetRow(entry: mealPlanEntry, showsSection: widgetFamily != .systemSmall)
+            LazyVGrid(columns: columns, alignment: .leading, spacing: 6) {
+                ForEach(shown) { mealPlanEntry in
+                    MealPlanWidgetTile(entry: mealPlanEntry, tint: tint)
+                }
             }
             if entries.count > shown.count {
                 Text("+ \(entries.count - shown.count) more")
@@ -205,26 +277,75 @@ struct MealPlanWidgetView: View {
     }
 }
 
-/// An entry with its section, for example "Dinner  Pizza". Done entries are struck through.
-private struct MealPlanWidgetRow: View {
-    let entry: WidgetMealPlanSummary.Entry
-    let showsSection: Bool
+/// "Today" with the date and the meal plan's symbol in its color.
+private struct MealPlanDayHeader: View {
+    let title: LocalizedStringKey
+    let date: Date
+    let tint: Color
+    let showsDate: Bool
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
-            if showsSection, !entry.section.isEmpty {
-                Text(verbatim: entry.section)
+        HStack(alignment: .center, spacing: 6) {
+            Image(systemName: MySymbols.mealPlan)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.white)
+                .frame(width: 22, height: 22)
+                .background(tint, in: Circle())
+                .widgetAccentable()
+                .accessibilityHidden(true)
+            Text(title)
+                .font(.headline)
+            Spacer(minLength: 4)
+            if showsDate {
+                Text(date, format: .dateTime.weekday(.abbreviated).day().month(.abbreviated))
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// A meal plan entry as a tile: the section above the title, on a light background in the meal plan's color.
+/// Done entries are struck through, with a check mark.
+private struct MealPlanWidgetTile: View {
+    let entry: WidgetMealPlanSummary.Entry
+    let tint: Color
+
+    @Environment(\.widgetRenderingMode) private var renderingMode
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 6) {
+            Capsule()
+                .fill(renderingMode == .fullColor ? tint : Color.primary)
+                .frame(width: 3)
+                .widgetAccentable()
+            VStack(alignment: .leading, spacing: 1) {
+                if !entry.section.isEmpty {
+                    Text(verbatim: entry.section)
+                        .font(.caption2.weight(.semibold))
+                        .textCase(.uppercase)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+                Text(verbatim: entry.title)
+                    .font(.subheadline.weight(.semibold))
+                    .strikethrough(entry.done)
+                    .foregroundStyle(entry.done ? .secondary : .primary)
+                    .lineLimit(2)
+            }
+            Spacer(minLength: 0)
+            if entry.done {
+                Image(systemName: MySymbols.widgetCheckedOff)
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                    .lineLimit(1)
+                    .accessibilityHidden(true)
             }
-            Text(verbatim: entry.title)
-                .font(.subheadline)
-                .strikethrough(entry.done)
-                .foregroundStyle(entry.done ? .secondary : .primary)
-                .lineLimit(1)
-            Spacer(minLength: 0)
         }
+        .padding(6)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(tint.opacity(renderingMode == .fullColor ? 0.12 : 0), in: ContainerRelativeShape())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: entry.section.isEmpty ? entry.title : "\(entry.section), \(entry.title)"))
         .accessibilityValue(entry.done ? Text("Done") : Text(verbatim: ""))

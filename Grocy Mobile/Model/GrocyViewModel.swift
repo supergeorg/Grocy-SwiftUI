@@ -30,6 +30,8 @@ class GrocyViewModel {
     let quickScanSession = QuickScanSession()
 
     @ObservationIgnored @AppStorage("isLoggedIn") var isLoggedIn: Bool = false
+    /// The pending update of the calendar widget, which combines several syncs (`scheduleWidgetCalendarUpdate`).
+    @ObservationIgnored private var widgetCalendarTask: Task<Void, Never>?
     @ObservationIgnored @AppStorage("isDemoModus") var isDemoModus: Bool = false
     @ObservationIgnored @AppStorage("demoServerURL") var demoServerURL: String = GrocyAPP.DemoServers.noLanguage.rawValue
     @ObservationIgnored @AppStorage("localizationKey") var localizationKey: String = "en"
@@ -555,6 +557,8 @@ class GrocyViewModel {
             self.updateWidgetChores()
             self.updateWidgetTasks()
             self.updateWidgetBatteries()
+            // The meal plan widget uses the meal plan's calendar color.
+            self.updateWidgetMealPlan()
             // "Round up" changes how the shopping list widget shows its amounts.
             self.updateWidgetShoppingList()
 
@@ -785,6 +789,8 @@ class GrocyViewModel {
         WidgetSharedStore.remove(forKey: WidgetSharedStore.tasksKey)
         WidgetSharedStore.remove(forKey: WidgetSharedStore.batteriesKey)
         WidgetSharedStore.remove(forKey: WidgetSharedStore.mealPlanKey)
+        WidgetSharedStore.remove(forKey: WidgetSharedStore.calendarKey)
+        WidgetSharedStore.remove(forKey: WidgetSharedStore.pendingActionsKey)
         WidgetCenter.shared.reloadAllTimelines()
 
         GrocyLogger.info("Deleted all cached data from the viewmodel.")
@@ -806,6 +812,8 @@ class GrocyViewModel {
         ).save()
         WidgetSharedStore.saveLocalization(localizationKey)
         WidgetCenter.shared.reloadTimelines(ofKind: WidgetStockSummary.widgetKind)
+        // Each stock sync is followed by a volatile stock sync, so the calendar's products are updated here.
+        scheduleWidgetCalendarUpdate()
     }
 
     /// Writes the undone shopping list items to the App Group and reloads the shopping list widget.
@@ -880,6 +888,7 @@ class GrocyViewModel {
             WidgetSharedStore.save(WidgetDueSummary(items: items, dueSoonDays: dueSoonDays, updated: Date()), forKey: WidgetSharedStore.choresKey)
             WidgetSharedStore.saveLocalization(localizationKey)
             WidgetCenter.shared.reloadTimelines(ofKind: WidgetSharedStore.choresKind)
+            self.scheduleWidgetCalendarUpdate()
             self.updateWatch()
         } catch {
             GrocyLogger.error("Updating the chores widget failed. \(error)")
@@ -903,6 +912,7 @@ class GrocyViewModel {
             WidgetSharedStore.save(WidgetDueSummary(items: items, dueSoonDays: dueSoonDays, updated: Date()), forKey: WidgetSharedStore.tasksKey)
             WidgetSharedStore.saveLocalization(localizationKey)
             WidgetCenter.shared.reloadTimelines(ofKind: WidgetSharedStore.tasksKind)
+            self.scheduleWidgetCalendarUpdate()
             self.updateWatch()
         } catch {
             GrocyLogger.error("Updating the tasks widget failed. \(error)")
@@ -926,8 +936,72 @@ class GrocyViewModel {
             WidgetSharedStore.save(WidgetDueSummary(items: items, dueSoonDays: dueSoonDays, updated: Date()), forKey: WidgetSharedStore.batteriesKey)
             WidgetSharedStore.saveLocalization(localizationKey)
             WidgetCenter.shared.reloadTimelines(ofKind: WidgetSharedStore.batteriesKind)
+            self.scheduleWidgetCalendarUpdate()
         } catch {
             GrocyLogger.error("Updating the batteries widget failed. \(error)")
+        }
+    }
+
+    /// How many days ahead the calendar widget gets events. Overdue events are always included.
+    private static let calendarWidgetDays = 14
+
+    /// Updates the calendar widget half a second after the last call, so a sync of several entities writes it once.
+    private func scheduleWidgetCalendarUpdate() {
+        widgetCalendarTask?.cancel()
+        widgetCalendarTask = Task {
+            try? await Task.sleep(for: .milliseconds(500))
+            guard !Task.isCancelled else { return }
+            self.updateWidgetCalendar()
+        }
+    }
+
+    /// Writes the calendar's events (the same as `CalendarView`'s) to the App Group and reloads the calendar widget.
+    private func updateWidgetCalendar() {
+        do {
+            let systemConfig = try modelContext.fetch(FetchDescriptor<SystemConfig>()).first
+            let userSettings = try modelContext.fetch(FetchDescriptor<GrocyUserSettings>()).first
+            let calendar = MealPlanNames.calendar(
+                mealPlanFirstDayOfWeek: nil,
+                calendarFirstDayOfWeek: systemConfig?.calendarFirstDayOfWeek,
+                locale: Locale(identifier: localizationKey)
+            )
+            let today = calendar.startOfDay(for: Date())
+            let end = calendar.date(byAdding: .day, value: Self.calendarWidgetDays, to: today) ?? today
+            let mealPlan = try modelContext.fetch(FetchDescriptor<MealPlanEntry>(predicate: #Predicate { $0.day >= today && $0.day < end }))
+            let events = CalendarEvent.events(
+                stock: try modelContext.fetch(FetchDescriptor<StockElement>()),
+                tasks: try modelContext.fetch(FetchDescriptor<GrocyTask>(predicate: #Predicate { $0.done == false })),
+                chores: try modelContext.fetch(FetchDescriptor<Chore>()),
+                batteries: try modelContext.fetch(FetchDescriptor<Battery>()),
+                mealPlan: mealPlan,
+                mealPlanSections: try modelContext.fetch(FetchDescriptor<MDMealPlanSection>()),
+                recipes: try modelContext.fetch(FetchDescriptor<Recipe>()),
+                mdProducts: try modelContext.fetch(FetchDescriptor<MDProduct>()),
+                users: try modelContext.fetch(FetchDescriptor<GrocyUser>()),
+                systemConfig: systemConfig,
+                showsChoreAssignments: GrocyFeatures(systemConfig).choreAssignments,
+                calendar: calendar
+            )
+            let widgetEvents =
+                events
+                .filter { $0.start < end }
+                .compactMap { event -> WidgetCalendarSummary.Event? in
+                    guard let kind = WidgetCalendarSummary.Kind(rawValue: event.kind.rawValue) else { return nil }
+                    return WidgetCalendarSummary.Event(
+                        id: event.id,
+                        kind: kind,
+                        title: event.title,
+                        detail: event.detail,
+                        start: event.start,
+                        isAllDay: event.isAllDay,
+                        colorHex: event.kind.colorSetting(in: userSettings)
+                    )
+                }
+            WidgetSharedStore.save(WidgetCalendarSummary(events: widgetEvents, updated: Date()), forKey: WidgetSharedStore.calendarKey)
+            WidgetSharedStore.saveLocalization(localizationKey)
+            WidgetCenter.shared.reloadTimelines(ofKind: WidgetSharedStore.calendarKind)
+        } catch {
+            GrocyLogger.error("Updating the calendar widget failed. \(error)")
         }
     }
 
@@ -937,9 +1011,14 @@ class GrocyViewModel {
     /// Writes the meal plan of today and the coming days to the App Group and reloads the meal plan widget.
     private func updateWidgetMealPlan() {
         let entries = mealPlanWidgetEntries(from: Date(), days: Self.mealPlanWidgetDays)
-        WidgetSharedStore.save(WidgetMealPlanSummary(entries: entries, updated: Date()), forKey: WidgetSharedStore.mealPlanKey)
+        let colorHex = (try? modelContext.fetch(FetchDescriptor<GrocyUserSettings>()).first)?.calendarColorMealPlan
+        WidgetSharedStore.save(
+            WidgetMealPlanSummary(entries: entries, updated: Date(), colorHex: colorHex),
+            forKey: WidgetSharedStore.mealPlanKey
+        )
         WidgetSharedStore.saveLocalization(localizationKey)
         WidgetCenter.shared.reloadTimelines(ofKind: WidgetSharedStore.mealPlanKind)
+        scheduleWidgetCalendarUpdate()
     }
 
     /// The meal plan entries of `days` days from the day of `date`, with their names, in the meal plan's order.

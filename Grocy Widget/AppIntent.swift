@@ -109,3 +109,9 @@ struct MealPlanWidgetIntent: WidgetConfigurationIntent {
     @Parameter(title: "Show done entries", default: true)
     var showsDone: Bool
 }
+
+/// The calendar widget has no options.
+struct CalendarWidgetIntent: WidgetConfigurationIntent {
+    static var title: LocalizedStringResource { "Calendar" }
+    static var description: IntentDescription { "Shows what's due and planned: products, chores, tasks, batteries and the meal plan." }
+}

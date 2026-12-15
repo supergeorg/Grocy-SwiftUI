@@ -17,6 +17,7 @@ struct Grocy_WidgetBundle: WidgetBundle {
         TasksWidget()
         BatteriesWidget()
         MealPlanWidget()
+        CalendarWidget()
         #if os(iOS)
             CookingTimerLiveActivity()
             CookingModeLiveActivity()

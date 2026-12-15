@@ -104,6 +104,7 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Assets.xcassets,
+				Helper/ColorHex.swift,
 				Helper/Constants.swift,
 				Helper/DateFormatter.swift,
 				Helper/Decoder.swift,

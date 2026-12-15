@@ -56,6 +56,7 @@ nonisolated enum WidgetSharedStore {
     static let tasksKind = "Grocy_TasksWidget"
     static let batteriesKind = "Grocy_BatteriesWidget"
     static let mealPlanKind = "Grocy_MealPlanWidget"
+    static let calendarKind = "Grocy_CalendarWidget"
     /// The shopping list control (iOS), which shows how many items are left to buy.
     static let shoppingListControlKind = "georgappdev.Grocy.ShoppingListControl"
 
@@ -64,6 +65,9 @@ nonisolated enum WidgetSharedStore {
     static let tasksKey = "widgetTasksSummary"
     static let batteriesKey = "widgetBatteriesSummary"
     static let mealPlanKey = "widgetMealPlanSummary"
+    static let calendarKey = "widgetCalendarSummary"
+    /// The entries checked off in a widget whose action is still running in the app (`WidgetPendingAction`).
+    static let pendingActionsKey = "widgetPendingActions"
     /// The app's language override (`@AppStorage("localizationKey")`), so the widgets use the same language as the app.
     static let localizationKey = "widgetLocalizationKey"
 
@@ -95,6 +99,35 @@ nonisolated enum WidgetSharedStore {
     static func saveLocalization(_ identifier: String) {
         defaults?.set(identifier, forKey: localizationKey)
     }
+
+    // MARK: Pending actions
+
+    /// The IDs of the entries of a widget kind that were checked off and are still being carried out.
+    /// Entries older than `WidgetPendingAction.lifetime` are ignored, so an action the app never finished doesn't stay checked.
+    static func pendingIDs(forKind kind: String, now: Date = Date()) -> Set<Int> {
+        let actions = load([WidgetPendingAction].self, forKey: pendingActionsKey) ?? []
+        return Set(actions.filter { $0.kind == kind && now.timeIntervalSince($0.date) < WidgetPendingAction.lifetime }.map(\.id))
+    }
+
+    static func setPending(_ isPending: Bool, id: Int, kind: String, now: Date = Date()) {
+        var actions = (load([WidgetPendingAction].self, forKey: pendingActionsKey) ?? [])
+            .filter { !($0.kind == kind && $0.id == id) && now.timeIntervalSince($0.date) < WidgetPendingAction.lifetime }
+        if isPending {
+            actions.append(WidgetPendingAction(kind: kind, id: id, date: now))
+        }
+        save(actions, forKey: pendingActionsKey)
+    }
+}
+
+/// An entry checked off in a widget (a shopping list item, chore, task or battery), shown as done right away while the app
+/// carries out the action and syncs.
+nonisolated struct WidgetPendingAction: Codable, Equatable {
+    static let lifetime: TimeInterval = 120
+
+    /// The widget kind, for example `WidgetSharedStore.shoppingListKind`.
+    var kind: String
+    var id: Int
+    var date: Date
 }
 
 /// The shopping lists shown by the shopping list widget. Only items that aren't done are included.
@@ -151,6 +184,8 @@ nonisolated struct WidgetMealPlanSummary: Codable, Equatable {
 
     var entries: [Entry]
     var updated: Date
+    /// The meal plan's color chosen in Grocy (`calendar_color_meal_plan`, `#rrggbb`), or nil for the app's own.
+    var colorHex: String? = nil
 
     /// The entries planned on the day of `date`, in the meal plan's order.
     func entries(on date: Date, calendar: Calendar = .current) -> [Entry] {
@@ -158,6 +193,30 @@ nonisolated struct WidgetMealPlanSummary: Codable, Equatable {
             .filter { calendar.isDate($0.day, inSameDayAs: date) }
             .sorted { ($0.sectionOrder, $0.id) < ($1.sectionOrder, $1.id) }
     }
+}
+
+/// The events of the calendar widget: the same as the app's calendar (products, tasks, chores, batteries and the meal plan),
+/// from the overdue ones to two weeks ahead.
+nonisolated struct WidgetCalendarSummary: Codable, Equatable {
+    /// The raw values are `CalendarEventKind`'s.
+    enum Kind: String, Codable {
+        case product, task, chore, battery, mealPlan
+    }
+
+    struct Event: Codable, Equatable, Identifiable {
+        var id: String
+        var kind: Kind
+        var title: String
+        /// Who a chore is assigned to, or the meal plan section.
+        var detail: String?
+        var start: Date
+        var isAllDay: Bool
+        /// The color the user chose for the kind in Grocy (`#rrggbb`), or nil for the app's own.
+        var colorHex: String?
+    }
+
+    var events: [Event]
+    var updated: Date
 }
 
 /// The deep links the widgets open. `GrocyDeepLink` parses them in the app.

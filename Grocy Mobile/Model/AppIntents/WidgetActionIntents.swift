@@ -53,7 +53,8 @@ nonisolated enum WidgetActionError: Error, CustomLocalizedStringResourceConverti
 
 #if os(iOS)
     // `LiveActivityIntent`s always run in the app's process, also when a widget's button starts them, so they can use the
-    // app's login. The widget reloads by itself when `perform()` returns; the app has synced and written the new data by then.
+    // app's login. `perform()` marks the entry as pending and returns at once, so the widget reloads and shows it checked
+    // off; the app carries out the action afterwards and reloads the widget again (`WidgetActionHandler`).
 
     /// The check box of an item in the shopping list widget.
     struct CheckOffShoppingListItemIntent: LiveActivityIntent {

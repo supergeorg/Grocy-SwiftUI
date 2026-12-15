@@ -170,6 +170,8 @@ nonisolated struct MySymbols {
     static let widgetNoData = "arrow.down.circle"
     static let widgetAllDone = "checkmark.circle.fill"
     static let widgetNoDueDate = "circle"
+    /// An entry checked off in a widget, while the app carries it out.
+    static let widgetCheckedOff = "checkmark.circle.fill"
 
     static let darkMode = "moon.stars.fill"
     static let lightMode = "sun.horizon.fill"

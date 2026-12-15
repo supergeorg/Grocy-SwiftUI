@@ -174,6 +174,8 @@ struct DueItemsEntry: TimelineEntry {
     let date: Date
     let summary: WidgetDueSummary?
     let onlyAssignedToMe: Bool
+    /// The entries marked as done in the widget that the app is still carrying out. They're shown checked off.
+    var pendingIDs: Set<Int> = []
 
     /// The entries sorted by due date. Entries without a due date come last.
     var items: [WidgetDueSummary.Item] {
@@ -226,7 +228,12 @@ struct DueItemsProvider: AppIntentTimelineProvider {
 
     func snapshot(for configuration: DueWidgetConfigurationIntent, in context: Context) async -> DueItemsEntry {
         let summary = load() ?? (context.isPreview ? kind.placeholder : nil)
-        return DueItemsEntry(date: Date(), summary: summary, onlyAssignedToMe: configuration.onlyAssignedToMe)
+        return DueItemsEntry(
+            date: Date(),
+            summary: summary,
+            onlyAssignedToMe: configuration.onlyAssignedToMe,
+            pendingIDs: WidgetSharedStore.pendingIDs(forKind: kind.widgetKind)
+        )
     }
 
     func timeline(for configuration: DueWidgetConfigurationIntent, in context: Context) async -> Timeline<DueItemsEntry> {
@@ -234,7 +241,10 @@ struct DueItemsProvider: AppIntentTimelineProvider {
         let summary = load()
         let now = Date()
         let midnight = Calendar.current.startOfDay(for: Calendar.current.date(byAdding: .day, value: 1, to: now) ?? now)
-        let entries = [now, midnight].map { DueItemsEntry(date: $0, summary: summary, onlyAssignedToMe: configuration.onlyAssignedToMe) }
+        let pendingIDs = WidgetSharedStore.pendingIDs(forKind: kind.widgetKind)
+        let entries = [now, midnight].map {
+            DueItemsEntry(date: $0, summary: summary, onlyAssignedToMe: configuration.onlyAssignedToMe, pendingIDs: pendingIDs)
+        }
         return Timeline(entries: entries, policy: .atEnd)
     }
 
@@ -353,7 +363,15 @@ struct DueItemsWidgetView: View {
                 WidgetMessageView(systemImage: MySymbols.widgetAllDone, title: kind.emptyTitle)
             } else {
                 ForEach(shown) { item in
-                    DueItemRow(item: item, state: entry.state(of: item), referenceDate: entry.date, doneKind: kind)
+                    DueItemRow(
+                        item: item,
+                        state: entry.state(of: item),
+                        referenceDate: entry.date,
+                        doneKind: kind,
+                        isCheckedOff: entry.pendingIDs.contains(item.id)
+                    )
+                    // A completed task leaves the list; a chore or battery moves to its next due date.
+                    .transition(.push(from: .bottom).combined(with: .opacity))
                 }
                 if items.count > shown.count {
                     Text("+ \(items.count - shown.count) more")
@@ -374,6 +392,8 @@ private struct DueItemRow: View {
     var isCompact: Bool = false
     /// Shows a button that marks the entry as done (iOS): tracks the chore, completes the task or tracks the battery charge.
     var doneKind: DueItemsKind? = nil
+    /// Marked as done in the widget, while the app carries it out.
+    var isCheckedOff: Bool = false
 
     @Environment(\.locale) private var locale
     @Environment(\.widgetRenderingMode) private var renderingMode
@@ -405,6 +425,8 @@ private struct DueItemRow: View {
                 }
                 Text(verbatim: item.name)
                     .font(isCompact ? .body : .subheadline)
+                    .strikethrough(isCheckedOff)
+                    .foregroundStyle(isCheckedOff ? .secondary : .primary)
                     .lineLimit(1)
                 Spacer(minLength: 4)
                 if let dueText {
@@ -416,13 +438,15 @@ private struct DueItemRow: View {
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: item.name))
-            .accessibilityValue(accessibilityValue)
+            .accessibilityValue(isCheckedOff ? Text("Done") : accessibilityValue)
             #if os(iOS)
                 if let doneKind {
                     doneButton(for: doneKind)
                 }
             #endif
         }
+        // Dims the row while the intent runs, the first moment after the tap.
+        .invalidatableContent()
     }
 
     #if os(iOS)
@@ -440,13 +464,15 @@ private struct DueItemRow: View {
                 }
             }
             .buttonStyle(.plain)
+            .disabled(isCheckedOff)
             .accessibilityLabel(Text("Mark \(Text(verbatim: item.name)) as done"))
         }
 
         private var doneLabel: some View {
-            Image(systemName: MySymbols.done)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+            Image(systemName: isCheckedOff ? MySymbols.widgetCheckedOff : MySymbols.done)
+                .font(.body)
+                .foregroundStyle(isCheckedOff ? Color.accentColor : .secondary)
+                .contentTransition(.symbolEffect(.replace))
                 .widgetAccentable()
         }
     #endif
@@ -569,7 +595,12 @@ struct BatteriesProvider: AppIntentTimelineProvider {
 
     func snapshot(for configuration: BatteriesWidgetIntent, in context: Context) async -> DueItemsEntry {
         let summary = load() ?? (context.isPreview ? DueItemsKind.batteriesPlaceholder : nil)
-        return DueItemsEntry(date: Date(), summary: summary, onlyAssignedToMe: false)
+        return DueItemsEntry(
+            date: Date(),
+            summary: summary,
+            onlyAssignedToMe: false,
+            pendingIDs: WidgetSharedStore.pendingIDs(forKind: DueItemsKind.batteries.widgetKind)
+        )
     }
 
     func timeline(for configuration: BatteriesWidgetIntent, in context: Context) async -> Timeline<DueItemsEntry> {
@@ -577,7 +608,8 @@ struct BatteriesProvider: AppIntentTimelineProvider {
         let summary = load()
         let now = Date()
         let midnight = Calendar.current.startOfDay(for: Calendar.current.date(byAdding: .day, value: 1, to: now) ?? now)
-        let entries = [now, midnight].map { DueItemsEntry(date: $0, summary: summary, onlyAssignedToMe: false) }
+        let pendingIDs = WidgetSharedStore.pendingIDs(forKind: DueItemsKind.batteries.widgetKind)
+        let entries = [now, midnight].map { DueItemsEntry(date: $0, summary: summary, onlyAssignedToMe: false, pendingIDs: pendingIDs) }
         return Timeline(entries: entries, policy: .atEnd)
     }
 
