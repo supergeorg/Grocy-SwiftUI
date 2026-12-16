@@ -148,7 +148,8 @@ final class HTMLPrinter: NSObject, WKNavigationDelegate {
 
             return await withCheckedContinuation { continuation in
                 printContinuation = continuation
-                operation.runModal(
+                // AppKit's sheet API takes an untyped `contextInfo` pointer. Safe here: we pass nil and never read it.
+                unsafe operation.runModal(
                     for: window,
                     delegate: self,
                     didRun: #selector(printOperationDidRun(_:success:contextInfo:)),
