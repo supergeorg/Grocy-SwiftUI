@@ -200,8 +200,6 @@ private struct ShoppingListWidgetRow: View {
             .accessibilityLabel(Text(verbatim: item.name))
             .accessibilityValue(isCheckedOff ? Text("Done") : Text("\(Text("Amount")): \(item.amount)"))
         }
-        // Dims the row while the check-off's intent runs, the first moment after the tap.
-        .invalidatableContent()
     }
 
     private var checkBoxSymbol: some View {
@@ -216,8 +214,16 @@ private struct ShoppingListWidgetRow: View {
     @ViewBuilder
     private var checkBox: some View {
         #if os(iOS)
-            Button(intent: CheckOffShoppingListItemIntent(itemID: item.id)) {
-                checkBoxSymbol
+            Group {
+                if #available(iOS 27, *) {
+                    Button(intent: CheckOffShoppingListItemInAppIntent(itemID: item.id)) {
+                        checkBoxSymbol
+                    }
+                } else {
+                    Button(intent: CheckOffShoppingListItemIntent(itemID: item.id)) {
+                        checkBoxSymbol
+                    }
+                }
             }
             .buttonStyle(.plain)
             .disabled(isCheckedOff)

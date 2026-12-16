@@ -60,8 +60,8 @@ enum WidgetActions {
 }
 
 #if os(iOS)
-    // `LiveActivityIntent`s run in the app's process when they can, also when a widget's button starts them, so they can
-    // use the app's login. `perform()` marks the entry as checked off and returns at once, so the widget reloads and shows
+    // `LiveActivityIntent`s run in the app's process, also when a widget's button starts them, so they can use the app's
+    // login. The widgets use them on iOS 26; from iOS 27 they use the plain intents further down. `perform()` marks the entry as checked off and returns at once, so the widget reloads and shows
     // the check mark; the app carries out the action afterwards and reloads the widget again (`WidgetActionHandler`).
 
     /// The check box of an item in the shopping list widget.
@@ -131,6 +131,105 @@ enum WidgetActions {
     struct ChargeBatteryFromWidgetIntent: LiveActivityIntent {
         static let title: LocalizedStringResource = "Track Battery Charge"
         static let isDiscoverable = false
+
+        @Parameter(title: "Battery")
+        var batteryID: Int
+
+        init() {}
+
+        init(batteryID: Int) {
+            self.batteryID = batteryID
+        }
+
+        @MainActor
+        func perform() async throws -> some IntentResult {
+            WidgetActions.checkOff(.battery, id: batteryID)
+            return .result()
+        }
+    }
+
+    // MARK: In the app's process (iOS 27)
+
+    // After a `LiveActivityIntent`, iOS waits up to three seconds for the app to start a Live Activity, and the widget
+    // doesn't reload meanwhile, so the check mark came late or not at all. From iOS 27 these plain intents are pinned to the
+    // app's process instead (`allowedExecutionTargets`), and the widget reloads right after `perform()`. iOS 26 keeps the
+    // `LiveActivityIntent`s above, the only way there to run a widget's intent in the app.
+
+    /// The check box of an item in the shopping list widget, from iOS 27.
+    @available(iOS 27, *)
+    struct CheckOffShoppingListItemInAppIntent: AppIntent {
+        static let title: LocalizedStringResource = "Check Off Shopping List Item"
+        static let isDiscoverable = false
+        static let allowedExecutionTargets: IntentExecutionTargets = [.main]
+
+        @Parameter(title: "Item")
+        var itemID: Int
+
+        init() {}
+
+        init(itemID: Int) {
+            self.itemID = itemID
+        }
+
+        @MainActor
+        func perform() async throws -> some IntentResult {
+            WidgetActions.checkOff(.shoppingListItem, id: itemID)
+            return .result()
+        }
+    }
+
+    /// The done button of a chore in the chores widget, from iOS 27.
+    @available(iOS 27, *)
+    struct TrackChoreInAppIntent: AppIntent {
+        static let title: LocalizedStringResource = "Track Chore"
+        static let isDiscoverable = false
+        static let allowedExecutionTargets: IntentExecutionTargets = [.main]
+
+        @Parameter(title: "Chore")
+        var choreID: Int
+
+        init() {}
+
+        init(choreID: Int) {
+            self.choreID = choreID
+        }
+
+        @MainActor
+        func perform() async throws -> some IntentResult {
+            WidgetActions.checkOff(.chore, id: choreID)
+            return .result()
+        }
+    }
+
+    /// The done button of a task in the tasks widget, from iOS 27.
+    @available(iOS 27, *)
+    struct CompleteTaskInAppIntent: AppIntent {
+        static let title: LocalizedStringResource = "Complete Task"
+        static let isDiscoverable = false
+        static let allowedExecutionTargets: IntentExecutionTargets = [.main]
+
+        @Parameter(title: "Task")
+        var taskID: Int
+
+        init() {}
+
+        init(taskID: Int) {
+            self.taskID = taskID
+        }
+
+        @MainActor
+        func perform() async throws -> some IntentResult {
+            WidgetActions.checkOff(.task, id: taskID)
+            return .result()
+        }
+    }
+
+    /// The charged button of a battery in the batteries widget, from iOS 27.
+    @available(iOS 27, *)
+    struct ChargeBatteryInAppIntent: AppIntent {
+        static let title: LocalizedStringResource = "Track Battery Charge"
+        static let isDiscoverable = false
+        static let allowedExecutionTargets: IntentExecutionTargets = [.main]
 
         @Parameter(title: "Battery")
         var batteryID: Int

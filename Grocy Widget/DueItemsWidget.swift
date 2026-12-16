@@ -445,8 +445,6 @@ private struct DueItemRow: View {
                 }
             #endif
         }
-        // Dims the row while the intent runs, the first moment after the tap.
-        .invalidatableContent()
     }
 
     #if os(iOS)
@@ -454,13 +452,24 @@ private struct DueItemRow: View {
         @ViewBuilder
         private func doneButton(for kind: DueItemsKind) -> some View {
             Group {
-                switch kind {
-                case .chores:
-                    Button(intent: TrackChoreFromWidgetIntent(choreID: item.id)) { doneLabel }
-                case .tasks:
-                    Button(intent: CompleteTaskFromWidgetIntent(taskID: item.id)) { doneLabel }
-                case .batteries:
-                    Button(intent: ChargeBatteryFromWidgetIntent(batteryID: item.id)) { doneLabel }
+                if #available(iOS 27, *) {
+                    switch kind {
+                    case .chores:
+                        Button(intent: TrackChoreInAppIntent(choreID: item.id)) { doneLabel }
+                    case .tasks:
+                        Button(intent: CompleteTaskInAppIntent(taskID: item.id)) { doneLabel }
+                    case .batteries:
+                        Button(intent: ChargeBatteryInAppIntent(batteryID: item.id)) { doneLabel }
+                    }
+                } else {
+                    switch kind {
+                    case .chores:
+                        Button(intent: TrackChoreFromWidgetIntent(choreID: item.id)) { doneLabel }
+                    case .tasks:
+                        Button(intent: CompleteTaskFromWidgetIntent(taskID: item.id)) { doneLabel }
+                    case .batteries:
+                        Button(intent: ChargeBatteryFromWidgetIntent(batteryID: item.id)) { doneLabel }
+                    }
                 }
             }
             .buttonStyle(.plain)

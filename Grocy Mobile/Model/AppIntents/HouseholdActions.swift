@@ -99,6 +99,9 @@ enum WidgetActionHandler {
         }
     }
 
+    /// How long a checked off entry shows its check mark at least, before it goes away.
+    private static let minimumCheckedOffTime: Duration = .milliseconds(1200)
+
     /// Carries out a check off after its intent has returned.
     ///
     /// The widget reloads when the intent returns, and the entry is already marked as checked off then, so the widget shows
@@ -110,6 +113,9 @@ enum WidgetActionHandler {
         let kind = checkOff.widgetKind
         let backgroundTask = BackgroundActivity.begin(name: "Widget action")
         Task { @MainActor in
+            // Keeps the check mark up for a moment before the sync removes the entry, also with a fast server, so the tap
+            // is seen. (The sync reloads the widget itself, so waiting afterwards wouldn't help.)
+            try? await Task.sleep(for: minimumCheckedOffTime)
             do {
                 switch checkOff {
                 case .shoppingListItem:
