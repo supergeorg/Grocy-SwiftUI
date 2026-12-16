@@ -489,7 +489,7 @@ private struct DueItemRow: View {
         }
 
         private var doneLabel: some View {
-            Image(systemName: isCheckedOff ? MySymbols.widgetCheckedOff : MySymbols.done)
+            Image(systemName: isCheckedOff ? MySymbols.widgetCheckedOff : MySymbols.undone)
                 .font(.body)
                 .foregroundStyle(isCheckedOff ? Color.accentColor : .secondary)
                 .contentTransition(.symbolEffect(.replace))
