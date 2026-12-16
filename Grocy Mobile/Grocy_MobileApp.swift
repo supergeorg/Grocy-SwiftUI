@@ -143,7 +143,7 @@ extension ModelContainer {
 @main
 struct Grocy_MobileApp: App {
     @State private var grocyVM: GrocyViewModel
-    @State private var deepLinkManager = DeepLinkManager()
+    @State private var deepLinkManager: DeepLinkManager
     @Environment(\.scenePhase) private var scenePhase
 
     @AppStorage("localizationKey") var localizationKey: String = "en"
@@ -347,7 +347,10 @@ struct Grocy_MobileApp: App {
         // AppDependencyManager.shared is declared unsafe for strict memory safety; it's only used here, at launch.
         unsafe AppDependencyManager.shared.add(dependency: intentGrocyVM)
         // The widgets' buttons and the controls run their intents in the app, maybe launched without UI.
-        WidgetActionHandler.setUp(grocyVM: intentGrocyVM, deepLinkManager: _deepLinkManager.wrappedValue)
+        // Made here instead of read from the `@State`, which isn't installed on a view yet in `init`.
+        let deepLinkManager = DeepLinkManager()
+        _deepLinkManager = State(initialValue: deepLinkManager)
+        WidgetActionHandler.setUp(grocyVM: intentGrocyVM, deepLinkManager: deepLinkManager)
 
         // Do migration for old AppStorage based to profile
         let profileModelContext = profileModelContainer.mainContext
