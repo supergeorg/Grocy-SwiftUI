@@ -61,8 +61,9 @@ enum WidgetActions {
 
 #if os(iOS)
     // `LiveActivityIntent`s run in the app's process, also when a widget's button starts them, so they can use the app's
-    // login. The widgets use them on iOS 26; from iOS 27 they use the plain intents further down. `perform()` marks the entry as checked off and returns at once, so the widget reloads and shows
-    // the check mark; the app carries out the action afterwards and reloads the widget again (`WidgetActionHandler`).
+    // login. The widgets use them on iOS 26; from iOS 27 they use the plain intents further down. `perform()` marks the
+    // entry as checked off and returns at once, so the widget reloads and shows the check mark; the app carries out the
+    // action afterwards and reloads the widget again (`WidgetActionHandler`).
 
     /// The check box of an item in the shopping list widget.
     struct CheckOffShoppingListItemIntent: LiveActivityIntent {
