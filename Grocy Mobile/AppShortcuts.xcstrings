@@ -3037,7 +3037,6 @@
       }
     },
     "I bought ${product} in ${applicationName}" : {
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "ca" : {
           "stringSet" : {
