@@ -16,45 +16,53 @@ import Foundation
 // The type names and parameter names are stored in the widgets on the Home Screen and in the controls people added.
 // Don't rename them.
 
-/// What the widgets' and controls' buttons do. The app sets these at launch (`WidgetActionHandler.setUp`); in the widget
-/// extension they stay `nil`.
-@MainActor
-enum WidgetActions {
-    /// Marks a shopping list item as done.
-    static var checkOffShoppingListItem: (@MainActor (Int) async throws -> Void)?
-    /// Tracks the next execution of a chore, now.
-    static var trackChore: (@MainActor (Int) async throws -> Void)?
-    /// Marks a task as done, now.
-    static var completeTask: (@MainActor (Int) async throws -> Void)?
-    /// Tracks a battery charge cycle, now.
-    static var chargeBattery: (@MainActor (Int) async throws -> Void)?
-    /// Opens a deep link (`WidgetDeepLink`) in the app.
-    static var open: (@MainActor (URL) -> Void)?
+/// The kinds of entry a widget's button checks off.
+nonisolated enum WidgetCheckOff: String, Codable, Sendable {
+    case shoppingListItem, chore, task, battery
 
-    static func run(_ action: (@MainActor (Int) async throws -> Void)?, id: Int) async throws {
-        guard let action else {
-            throw WidgetActionError.appNotReady
+    /// The widget kind that shows the entries, which keeps the checked off ones (`WidgetSharedStore.setPending`).
+    var widgetKind: String {
+        switch self {
+        case .shoppingListItem: WidgetSharedStore.shoppingListKind
+        case .chore: WidgetSharedStore.choresKind
+        case .task: WidgetSharedStore.tasksKind
+        case .battery: WidgetSharedStore.batteriesKind
         }
-        try await action(id)
+    }
+
+    init?(widgetKind: String) {
+        guard let checkOff = [Self.shoppingListItem, .chore, .task, .battery].first(where: { $0.widgetKind == widgetKind }) else {
+            return nil
+        }
+        self = checkOff
     }
 }
 
-/// Shown by the system when a widget's button can't be carried out.
-nonisolated enum WidgetActionError: Error, CustomLocalizedStringResourceConvertible {
-    case appNotReady
+/// What the widgets' and controls' buttons do. The app sets the handlers at launch (`WidgetActionHandler.setUp`); in the
+/// widget extension they stay `nil`.
+@MainActor
+enum WidgetActions {
+    /// Carries out a check off (in the app).
+    static var checkOffHandler: (@MainActor (WidgetCheckOff, Int) -> Void)?
+    /// Opens a deep link (`WidgetDeepLink`) in the app.
+    static var open: (@MainActor (URL) -> Void)?
 
-    var localizedStringResource: LocalizedStringResource {
-        switch self {
-        case .appNotReady:
-            "Open Grocy Mobile and try again."
-        }
+    /// Shows the entry as checked off at once, then has the app carry out the action.
+    ///
+    /// The mark is written here, before anything else, so the widget shows the check mark when it reloads after the intent,
+    /// in whichever process the system ran it. If the app's handler isn't there (the intent ran in the widget
+    /// extension), the action is queued, and the app carries it out the next time it runs; the entry stays checked off.
+    static func checkOff(_ checkOff: WidgetCheckOff, id: Int) {
+        let handler = checkOffHandler
+        WidgetSharedStore.setPending(true, id: id, kind: checkOff.widgetKind, isQueued: handler == nil)
+        handler?(checkOff, id)
     }
 }
 
 #if os(iOS)
-    // `LiveActivityIntent`s always run in the app's process, also when a widget's button starts them, so they can use the
-    // app's login. `perform()` marks the entry as pending and returns at once, so the widget reloads and shows it checked
-    // off; the app carries out the action afterwards and reloads the widget again (`WidgetActionHandler`).
+    // `LiveActivityIntent`s run in the app's process when they can, also when a widget's button starts them, so they can
+    // use the app's login. `perform()` marks the entry as checked off and returns at once, so the widget reloads and shows
+    // the check mark; the app carries out the action afterwards and reloads the widget again (`WidgetActionHandler`).
 
     /// The check box of an item in the shopping list widget.
     struct CheckOffShoppingListItemIntent: LiveActivityIntent {
@@ -72,7 +80,7 @@ nonisolated enum WidgetActionError: Error, CustomLocalizedStringResourceConverti
 
         @MainActor
         func perform() async throws -> some IntentResult {
-            try await WidgetActions.run(WidgetActions.checkOffShoppingListItem, id: itemID)
+            WidgetActions.checkOff(.shoppingListItem, id: itemID)
             return .result()
         }
     }
@@ -93,7 +101,7 @@ nonisolated enum WidgetActionError: Error, CustomLocalizedStringResourceConverti
 
         @MainActor
         func perform() async throws -> some IntentResult {
-            try await WidgetActions.run(WidgetActions.trackChore, id: choreID)
+            WidgetActions.checkOff(.chore, id: choreID)
             return .result()
         }
     }
@@ -114,7 +122,7 @@ nonisolated enum WidgetActionError: Error, CustomLocalizedStringResourceConverti
 
         @MainActor
         func perform() async throws -> some IntentResult {
-            try await WidgetActions.run(WidgetActions.completeTask, id: taskID)
+            WidgetActions.checkOff(.task, id: taskID)
             return .result()
         }
     }
@@ -135,7 +143,7 @@ nonisolated enum WidgetActionError: Error, CustomLocalizedStringResourceConverti
 
         @MainActor
         func perform() async throws -> some IntentResult {
-            try await WidgetActions.run(WidgetActions.chargeBattery, id: batteryID)
+            WidgetActions.checkOff(.battery, id: batteryID)
             return .result()
         }
     }

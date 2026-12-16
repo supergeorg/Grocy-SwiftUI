@@ -81,7 +81,7 @@
         }
       }
     },
-    "%lld today" : {
+    "%lld overdue" : {
       "localizations" : {
         "en" : {
           "variations" : {
@@ -89,13 +89,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld today"
+                  "value" : "%lld overdue"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld today"
+                  "value" : "%lld overdue"
                 }
               }
             }
@@ -107,13 +107,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld heute"
+                  "value" : "%lld überfällig"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld heute"
+                  "value" : "%lld überfällig"
                 }
               }
             }
@@ -255623,16 +255623,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "現代"
-          }
-        }
-      }
-    },
-    "Open Grocy Mobile and try again." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Öffne Grocy Mobile und versuche es noch einmal."
           }
         }
       }

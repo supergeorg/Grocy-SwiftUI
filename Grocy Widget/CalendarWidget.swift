@@ -47,15 +47,23 @@ struct CalendarWidgetEntry: TimelineEntry {
     /// `nil` when the app hasn't written the calendar yet.
     let summary: WidgetCalendarSummary?
 
-    /// A day of the agenda: overdue events (`day == nil`), then today and the coming days.
+    /// A day of the agenda with its events, all-day ones first, then by time.
     struct AgendaDay: Identifiable {
-        let day: Date?
+        let day: Date
         let events: [WidgetCalendarSummary.Event]
 
-        var id: Date { day ?? .distantPast }
+        var id: Date { day }
     }
 
-    private var calendar: Calendar { .current }
+    /// The calendar of the app's language, with the first day of the week set in Grocy.
+    var calendar: Calendar {
+        var calendar = Calendar.current
+        calendar.locale = WidgetSharedStore.locale
+        if let firstWeekday = summary?.firstWeekday, (1...7).contains(firstWeekday) {
+            calendar.firstWeekday = firstWeekday
+        }
+        return calendar
+    }
 
     private var today: Date { calendar.startOfDay(for: date) }
 
@@ -65,25 +73,19 @@ struct CalendarWidgetEntry: TimelineEntry {
     }
 
     func events(on day: Date) -> [WidgetCalendarSummary.Event] {
-        (summary?.events ?? []).filter { calendar.isDate($0.start, inSameDayAs: day) }
+        (summary?.events ?? []).filter { calendar.isDate($0.start, inSameDayAs: day) }.sorted(by: Self.isOrderedBefore)
     }
 
     var todayEvents: [WidgetCalendarSummary.Event] {
         events(on: date)
     }
 
-    /// The overdue events and the days from today on that have events, in order.
+    /// Today and the coming days that have events, in order. Today is always there, so the agenda starts with it.
     var agenda: [AgendaDay] {
-        var days: [AgendaDay] = []
-        if !overdue.isEmpty {
-            days.append(AgendaDay(day: nil, events: overdue))
-        }
         let upcoming = (summary?.events ?? []).filter { $0.start >= today }
         let byDay = Dictionary(grouping: upcoming) { calendar.startOfDay(for: $0.start) }
-        for day in byDay.keys.sorted() {
-            days.append(AgendaDay(day: day, events: byDay[day] ?? []))
-        }
-        return days
+        let days = Set(byDay.keys).union([today]).sorted()
+        return days.map { AgendaDay(day: $0, events: (byDay[$0] ?? []).sorted(by: Self.isOrderedBefore)) }
     }
 
     /// The agenda cut to at most `maxEvents` events, keeping the days' headers.
@@ -97,21 +99,44 @@ struct CalendarWidgetEntry: TimelineEntry {
                 continue
             }
             let events = Array(agendaDay.events.prefix(remaining))
-            remaining -= events.count
+            remaining -= max(events.count, 1)
             hidden += agendaDay.events.count - events.count
             shown.append(AgendaDay(day: agendaDay.day, events: events))
         }
         return (shown, hidden)
     }
 
-    /// The seven days from today, for the week strip.
-    var week: [Date] {
-        (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: today) }
+    /// The weeks of this month, with `nil` for the days before the first and after the last.
+    var monthWeeks: [[Date?]] {
+        guard let month = calendar.dateInterval(of: .month, for: date),
+            let dayCount = calendar.range(of: .day, in: .month, for: date)?.count
+        else { return [] }
+        let leadingDays = (calendar.component(.weekday, from: month.start) - calendar.firstWeekday + 7) % 7
+        var days: [Date?] = Array(repeating: nil, count: leadingDays)
+        days += (0..<dayCount).map { calendar.date(byAdding: .day, value: $0, to: month.start) }
+        while days.count % 7 != 0 {
+            days.append(nil)
+        }
+        return stride(from: 0, to: days.count, by: 7).map { Array(days[$0..<($0 + 7)]) }
+    }
+
+    /// The very short weekday symbols, starting with the first day of the week.
+    var weekdaySymbols: [String] {
+        let symbols = calendar.veryShortStandaloneWeekdaySymbols
+        let first = calendar.firstWeekday - 1
+        return Array(symbols[first...] + symbols[..<first])
     }
 
     /// The next event that isn't overdue: what's coming up.
     var nextEvent: WidgetCalendarSummary.Event? {
-        (summary?.events ?? []).first { $0.start >= today && ($0.isAllDay || $0.start >= date) }
+        agenda.flatMap(\.events).first { $0.isAllDay || $0.start >= date }
+    }
+
+    /// All-day events first, then by time, then by title.
+    private static func isOrderedBefore(_ lhs: WidgetCalendarSummary.Event, _ rhs: WidgetCalendarSummary.Event) -> Bool {
+        if lhs.isAllDay != rhs.isAllDay { return lhs.isAllDay }
+        if lhs.start != rhs.start { return lhs.start < rhs.start }
+        return lhs.title.localizedStandardCompare(rhs.title) == .orderedAscending
     }
 }
 
@@ -127,7 +152,7 @@ struct CalendarWidgetProvider: AppIntentTimelineProvider {
     }
 
     func timeline(for configuration: CalendarWidgetIntent, in context: Context) async -> Timeline<CalendarWidgetEntry> {
-        // The app reloads the timeline after each sync. The summary holds two weeks, so entries at the next midnights move
+        // The app reloads the timeline after each sync. The summary holds six weeks, so entries at the next midnights move
         // the widget on to the next day without the app.
         let summary = Self.load()
         let calendar = Calendar.current
@@ -231,10 +256,10 @@ struct CalendarWidgetView: View {
                     Text(entry.date, format: .dateTime.weekday(.wide).day())
                         .font(.headline)
                         .widgetAccentable()
-                    if entry.todayEvents.isEmpty && entry.overdue.isEmpty {
+                    if entry.todayEvents.isEmpty {
                         Text("Nothing due today")
                     } else {
-                        ForEach((entry.overdue + entry.todayEvents).prefix(2)) { event in
+                        ForEach(entry.todayEvents.prefix(2)) { event in
                             Text(verbatim: event.title)
                                 .lineLimit(1)
                         }
@@ -244,86 +269,86 @@ struct CalendarWidgetView: View {
                 .accessibilityElement(children: .combine)
         #endif
         case .systemSmall:
-            VStack(alignment: .leading, spacing: 2) {
-                CalendarDateHeader(date: entry.date, isCompact: true)
-                Spacer(minLength: 4)
-                agendaList(maxEvents: 3, showsDayHeaders: false)
+            // Like the Calendar app's small widget: the date, then what's next.
+            VStack(alignment: .leading, spacing: 4) {
+                CalendarDateHeader(date: entry.date)
+                agendaList(maxEvents: 3, isCompact: true)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         case .systemMedium:
-            HStack(alignment: .top, spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    CalendarDateHeader(date: entry.date, isCompact: false)
-                    Spacer(minLength: 0)
-                    dueTodaySummary
+            // The month on the left, the coming days' events on the right.
+            HStack(alignment: .top, spacing: 14) {
+                CalendarMonthGrid(entry: entry, isCompact: true)
+                    .frame(width: 128)
+                VStack(alignment: .leading, spacing: 4) {
+                    overdueBadge
+                    agendaList(maxEvents: 4, isCompact: false)
                 }
-                .frame(width: 84, alignment: .leading)
-                .frame(maxHeight: .infinity, alignment: .topLeading)
-                agendaList(maxEvents: 4, showsDayHeaders: true)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         default:
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(alignment: .firstTextBaseline) {
-                    CalendarDateHeader(date: entry.date, isCompact: false, isInline: true)
-                    Spacer(minLength: 4)
-                    dueTodaySummary
-                }
-                CalendarWeekStrip(entry: entry)
+            // The month, then the coming days' events.
+            VStack(alignment: .leading, spacing: 8) {
+                CalendarMonthGrid(entry: entry, isCompact: false)
                 Divider()
-                agendaList(maxEvents: 7, showsDayHeaders: true)
+                overdueBadge
+                agendaList(maxEvents: 4, isCompact: false)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
     }
 
-    /// For example "3 today".
-    private var dueTodaySummary: some View {
-        let count = entry.todayEvents.count + entry.overdue.count
-        return Text("\(count) today")
-            .font(.caption.weight(.medium))
-            .foregroundStyle(.secondary)
-            .contentTransition(.numericText())
+    /// For example "2 overdue", when products, chores, tasks or batteries are overdue. A calendar shows days from today on,
+    /// so the overdue ones are counted here instead.
+    @ViewBuilder
+    private var overdueBadge: some View {
+        let count = entry.overdue.count
+        if count > 0 {
+            Label {
+                Text("\(count) overdue")
+            } icon: {
+                Image(systemName: MySymbols.overdue)
+            }
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(Color(.GrocyColors.grocyRed))
+            .widgetAccentable()
+        }
     }
 
+    /// The days from today with their events, each under a header with the day.
     @ViewBuilder
-    private func agendaList(maxEvents: Int, showsDayHeaders: Bool) -> some View {
+    private func agendaList(maxEvents: Int, isCompact: Bool) -> some View {
         let agenda = entry.agenda(maxEvents: maxEvents)
-        if agenda.days.isEmpty {
-            WidgetMessageView(systemImage: MySymbols.widgetAllDone, title: "Nothing coming up")
-        } else {
-            VStack(alignment: .leading, spacing: 5) {
-                ForEach(agenda.days) { agendaDay in
-                    if showsDayHeaders {
-                        dayHeader(agendaDay.day)
-                    }
-                    ForEach(agendaDay.events) { event in
-                        CalendarEventRow(event: event, showsTime: agendaDay.day != nil, isOverdue: agendaDay.day == nil)
-                    }
+        VStack(alignment: .leading, spacing: isCompact ? 3 : 4) {
+            ForEach(agenda.days) { agendaDay in
+                if !(isCompact && Calendar.current.isDateInToday(agendaDay.day)) {
+                    dayHeader(agendaDay.day)
+                        .padding(.top, agendaDay.id == agenda.days.first?.id ? 0 : 2)
                 }
-                if agenda.hiddenCount > 0 {
-                    Text("+ \(agenda.hiddenCount) more")
-                        .font(.caption2)
+                if agendaDay.events.isEmpty {
+                    Text(agenda.days.count == 1 ? "Nothing coming up" : "Nothing due today")
+                        .font(.caption)
                         .foregroundStyle(.secondary)
                 }
-                Spacer(minLength: 0)
+                ForEach(agendaDay.events) { event in
+                    CalendarEventRow(event: event)
+                }
             }
-            .frame(maxWidth: .infinity, alignment: .topLeading)
+            if agenda.hiddenCount > 0 {
+                Text("+ \(agenda.hiddenCount) more")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
-    private func dayHeader(_ day: Date?) -> some View {
-        Group {
-            if let day {
-                Text(verbatim: dayText(day))
-                    .foregroundStyle(.secondary)
-            } else {
-                Text("Overdue")
-                    .foregroundStyle(Color(.GrocyColors.grocyRed))
-            }
-        }
-        .font(.caption2.weight(.semibold))
-        .textCase(.uppercase)
-        .accessibilityAddTraits(.isHeader)
+    private func dayHeader(_ day: Date) -> some View {
+        Text(verbatim: dayText(day))
+            .font(.caption2.weight(.semibold))
+            .textCase(.uppercase)
+            .foregroundStyle(Calendar.current.isDateInToday(day) ? Color(.GrocyColors.grocyRed) : .secondary)
+            .accessibilityAddTraits(.isHeader)
     }
 
     /// "Today", "Tomorrow", or the weekday and date.
@@ -340,48 +365,31 @@ struct CalendarWidgetView: View {
     }
 }
 
-/// The weekday and the day's number, like the Calendar app's widget.
+/// The weekday and the day's number, like the Calendar app's small widget.
 private struct CalendarDateHeader: View {
     let date: Date
-    let isCompact: Bool
-    var isInline: Bool = false
 
     var body: some View {
-        Group {
-            if isInline {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    weekday
-                    Text(date, format: .dateTime.day().month(.wide))
-                        .font(.title3.weight(.semibold))
-                }
-            } else {
-                VStack(alignment: .leading, spacing: -2) {
-                    weekday
-                    Text(date, format: .dateTime.day())
-                        .font(isCompact ? .title.weight(.semibold) : .largeTitle.weight(.semibold))
-                        .minimumScaleFactor(0.7)
-                }
-            }
+        VStack(alignment: .leading, spacing: -2) {
+            Text(date, format: .dateTime.weekday(.wide))
+                .font(.caption.weight(.bold))
+                .textCase(.uppercase)
+                .foregroundStyle(Color(.GrocyColors.grocyRed))
+                .widgetAccentable()
+            Text(date, format: .dateTime.day())
+                .font(.largeTitle.weight(.regular))
+                .minimumScaleFactor(0.7)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(date, format: .dateTime.weekday(.wide).day().month(.wide)))
         .accessibilityAddTraits(.isHeader)
     }
-
-    private var weekday: some View {
-        Text(date, format: .dateTime.weekday(.wide))
-            .font(.caption.weight(.bold))
-            .textCase(.uppercase)
-            .foregroundStyle(Color(.GrocyColors.grocyRed))
-            .widgetAccentable()
-    }
 }
 
-/// An event with a bar in its kind's color, its title and its time, the section or who it's assigned to.
+/// An event like in the Calendar app: a bar in its kind's color, the title, and the time or "All-day" with the section
+/// or who it's assigned to.
 private struct CalendarEventRow: View {
     let event: WidgetCalendarSummary.Event
-    let showsTime: Bool
-    var isOverdue: Bool = false
 
     @Environment(\.widgetRenderingMode) private var renderingMode
 
@@ -395,72 +403,90 @@ private struct CalendarEventRow: View {
                 Text(verbatim: event.title)
                     .font(.caption.weight(.semibold))
                     .lineLimit(1)
-                if let subtitle {
-                    Text(verbatim: subtitle)
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                }
+                subtitle
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
             }
             Spacer(minLength: 0)
+        }
+        .padding(.vertical, 2)
+        .padding(.trailing, 4)
+        .background {
+            if renderingMode == .fullColor {
+                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                    .fill(event.color.opacity(0.12))
+            }
         }
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: event.title))
-        .accessibilityValue(accessibilityValue)
+        .accessibilityValue(Text("\(Text(event.kind.title)), \(subtitle)"))
     }
 
-    /// The time of a timed event, then the section or the assignee.
-    private var subtitle: String? {
-        var parts: [String] = []
-        if showsTime, !event.isAllDay {
-            parts.append(event.start.formatted(.dateTime.hour().minute().locale(WidgetSharedStore.locale)))
-        }
+    /// The time, or "All-day", then the section or the assignee.
+    private var subtitle: Text {
+        let time =
+            event.isAllDay
+            ? Text("All-day") : Text(verbatim: event.start.formatted(.dateTime.hour().minute().locale(WidgetSharedStore.locale)))
         if let detail = event.detail, !detail.isEmpty {
-            parts.append(detail)
+            return Text("\(time) · \(Text(verbatim: detail))")
         }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
-    }
-
-    private var accessibilityValue: Text {
-        let kind = Text(event.kind.title)
-        if isOverdue {
-            return Text("\(kind), \(Text("Overdue"))")
-        }
-        if let subtitle {
-            return Text("\(kind), \(Text(verbatim: subtitle))")
-        }
-        return kind
+        return time
     }
 }
 
-/// The seven days from today, each with dots in the colors of its events' kinds.
-private struct CalendarWeekStrip: View {
+/// This month, like the Calendar app's month widget: today in a red circle, and dots in the colors of each day's kinds.
+private struct CalendarMonthGrid: View {
     let entry: CalendarWidgetEntry
+    let isCompact: Bool
 
     @Environment(\.widgetRenderingMode) private var renderingMode
 
     var body: some View {
-        HStack(spacing: 0) {
-            ForEach(entry.week, id: \.self) { day in
-                dayCell(day)
-                    .frame(maxWidth: .infinity)
+        VStack(alignment: .leading, spacing: isCompact ? 3 : 4) {
+            Text(entry.date, format: .dateTime.month(.wide).year())
+                .font((isCompact ? Font.caption : .subheadline).weight(.bold))
+                .textCase(.uppercase)
+                .foregroundStyle(Color(.GrocyColors.grocyRed))
+                .widgetAccentable()
+                .accessibilityAddTraits(.isHeader)
+            Grid(horizontalSpacing: 0, verticalSpacing: isCompact ? 0 : 1) {
+                GridRow {
+                    ForEach(Array(entry.weekdaySymbols.enumerated()), id: \.offset) { _, symbol in
+                        Text(verbatim: symbol)
+                            .font(.system(size: isCompact ? 8 : 10, weight: .semibold))
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity)
+                    }
+                }
+                .accessibilityHidden(true)
+                ForEach(Array(entry.monthWeeks.enumerated()), id: \.offset) { _, week in
+                    GridRow {
+                        ForEach(Array(week.enumerated()), id: \.offset) { _, day in
+                            dayCell(day)
+                                .frame(maxWidth: .infinity)
+                        }
+                    }
+                }
             }
         }
     }
 
-    private func dayCell(_ day: Date) -> some View {
-        let isToday = Calendar.current.isDate(day, inSameDayAs: entry.date)
-        let events = entry.events(on: day)
-        let colors = uniqueColors(of: events).prefix(3)
-        return VStack(spacing: 3) {
-            Text(day, format: .dateTime.weekday(.narrow))
-                .font(.caption2.weight(.semibold))
-                .foregroundStyle(.secondary)
+    @ViewBuilder
+    private func dayCell(_ day: Date?) -> some View {
+        if let day {
+            let calendar = entry.calendar
+            let isToday = calendar.isDate(day, inSameDayAs: entry.date)
+            let isPast = day < calendar.startOfDay(for: entry.date)
+            let events = isPast ? [] : entry.events(on: day)
+            let size: CGFloat = isCompact ? 14 : 20
+            let dotSize: CGFloat = isCompact ? 2.5 : 3.5
             Text(day, format: .dateTime.day())
-                .font(.subheadline.weight(isToday ? .bold : .regular))
-                .foregroundStyle(isToday ? Color.white : .primary)
-                .frame(width: 26, height: 26)
+                .font(.system(size: isCompact ? 9 : 12, weight: isToday ? .bold : .medium))
+                .monospacedDigit()
+                .foregroundStyle(isToday ? Color.white : isPast ? Color.secondary : Color.primary)
+                .frame(width: size, height: size)
                 .background {
                     if isToday {
                         Circle()
@@ -468,18 +494,26 @@ private struct CalendarWeekStrip: View {
                             .widgetAccentable()
                     }
                 }
-            HStack(spacing: 2) {
-                ForEach(Array(colors.enumerated()), id: \.offset) { _, color in
-                    Circle()
-                        .fill(renderingMode == .fullColor ? color : Color.primary)
-                        .frame(width: 4, height: 4)
+                // The dots sit just below the number, so the grid keeps its rows close.
+                .overlay(alignment: .bottom) {
+                    HStack(spacing: 1.5) {
+                        ForEach(Array(uniqueColors(of: events).prefix(3).enumerated()), id: \.offset) { _, color in
+                            Circle()
+                                .fill(renderingMode == .fullColor ? color : Color.primary)
+                                .frame(width: dotSize, height: dotSize)
+                        }
+                    }
+                    .offset(y: dotSize + 0.5)
                 }
-            }
-            .frame(height: 4)
+                .padding(.bottom, dotSize)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(day, format: .dateTime.weekday(.wide).day().month(.wide)))
+            .accessibilityValue(Text("\(events.count) events"))
+        } else {
+            Color.clear
+                .frame(height: 1)
+                .accessibilityHidden(true)
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(day, format: .dateTime.weekday(.wide).day().month(.wide)))
-        .accessibilityValue(Text("\(events.count) events"))
     }
 
     /// One color per kind of the day's events, in the order of the events.

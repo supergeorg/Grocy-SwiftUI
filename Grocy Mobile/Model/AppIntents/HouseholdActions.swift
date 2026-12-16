@@ -80,25 +80,8 @@ extension GrocyViewModel {
 enum WidgetActionHandler {
     /// Called at launch, before the system can run a widget's intent in the app.
     static func setUp(grocyVM: GrocyViewModel, deepLinkManager: DeepLinkManager) {
-        WidgetActions.checkOffShoppingListItem = { id in
-            start(kind: WidgetSharedStore.shoppingListKind, id: id) {
-                try await grocyVM.checkOffShoppingListItemForIntent(itemID: id)
-            }
-        }
-        WidgetActions.trackChore = { id in
-            start(kind: WidgetSharedStore.choresKind, id: id) {
-                try await grocyVM.trackChoreForIntent(choreID: id)
-            }
-        }
-        WidgetActions.completeTask = { id in
-            start(kind: WidgetSharedStore.tasksKind, id: id) {
-                try await grocyVM.completeTaskForIntent(taskID: id)
-            }
-        }
-        WidgetActions.chargeBattery = { id in
-            start(kind: WidgetSharedStore.batteriesKind, id: id) {
-                try await grocyVM.chargeBatteryForIntent(batteryID: id)
-            }
+        WidgetActions.checkOffHandler = { checkOff, id in
+            start(checkOff, id: id, grocyVM: grocyVM)
         }
         WidgetActions.open = { url in
             if let deepLink = GrocyDeepLink(url: url) {
@@ -107,18 +90,37 @@ enum WidgetActionHandler {
         }
     }
 
-    /// Shows the entry as checked off at once, then carries out the action after the intent has returned.
+    /// Carries out the check offs that a widget queued while the app couldn't take them (`WidgetActions.checkOff`).
+    /// Called whenever the app becomes active.
+    static func runQueuedActions(grocyVM: GrocyViewModel) {
+        for action in WidgetSharedStore.takeQueuedActions() {
+            guard let checkOff = WidgetCheckOff(widgetKind: action.kind) else { continue }
+            start(checkOff, id: action.id, grocyVM: grocyVM)
+        }
+    }
+
+    /// Carries out a check off after its intent has returned.
     ///
-    /// The widget reloads when the intent returns, so returning right away lets it show the check mark within a moment
-    /// instead of after the server round trip. The action then runs on (on iOS with a background task, so the system
-    /// doesn't suspend the app meanwhile). When it's done, the sync has written the new data; the pending mark is removed
-    /// and the widget reloads again, so the entry goes away, moves to its next due date, or comes back if it failed.
-    private static func start(kind: String, id: Int, action: @escaping @MainActor () async throws -> Void) {
-        WidgetSharedStore.setPending(true, id: id, kind: kind)
+    /// The widget reloads when the intent returns, and the entry is already marked as checked off then, so the widget shows
+    /// the check mark within a moment instead of after the server round trip. The action then runs on (on iOS with a
+    /// background task, so the system doesn't suspend the app meanwhile). When it's done, the sync has written the new data;
+    /// the mark is removed and the widget reloads again, so the entry goes away, moves to its next due date, or comes back
+    /// if it failed.
+    private static func start(_ checkOff: WidgetCheckOff, id: Int, grocyVM: GrocyViewModel) {
+        let kind = checkOff.widgetKind
         let backgroundTask = BackgroundActivity.begin(name: "Widget action")
         Task { @MainActor in
             do {
-                try await action()
+                switch checkOff {
+                case .shoppingListItem:
+                    try await grocyVM.checkOffShoppingListItemForIntent(itemID: id)
+                case .chore:
+                    try await grocyVM.trackChoreForIntent(choreID: id)
+                case .task:
+                    try await grocyVM.completeTaskForIntent(taskID: id)
+                case .battery:
+                    try await grocyVM.chargeBatteryForIntent(batteryID: id)
+                }
             } catch {
                 GrocyLogger.error("A widget's action for \(kind) \(id) failed. \(error)")
             }

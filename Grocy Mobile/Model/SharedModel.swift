@@ -66,8 +66,6 @@ nonisolated enum WidgetSharedStore {
     static let batteriesKey = "widgetBatteriesSummary"
     static let mealPlanKey = "widgetMealPlanSummary"
     static let calendarKey = "widgetCalendarSummary"
-    /// The entries checked off in a widget whose action is still running in the app (`WidgetPendingAction`).
-    static let pendingActionsKey = "widgetPendingActions"
     /// The app's language override (`@AppStorage("localizationKey")`), so the widgets use the same language as the app.
     static let localizationKey = "widgetLocalizationKey"
 
@@ -102,32 +100,74 @@ nonisolated enum WidgetSharedStore {
 
     // MARK: Pending actions
 
-    /// The IDs of the entries of a widget kind that were checked off and are still being carried out.
-    /// Entries older than `WidgetPendingAction.lifetime` are ignored, so an action the app never finished doesn't stay checked.
-    static func pendingIDs(forKind kind: String, now: Date = Date()) -> Set<Int> {
-        let actions = load([WidgetPendingAction].self, forKey: pendingActionsKey) ?? []
-        return Set(actions.filter { $0.kind == kind && now.timeIntervalSince($0.date) < WidgetPendingAction.lifetime }.map(\.id))
+    /// The entries checked off in a widget that the app hasn't finished yet. They're kept in a file in the App Group
+    /// container instead of `UserDefaults`, so the widget always reads what the intent wrote a moment before, whichever
+    /// process wrote it.
+    private static var pendingActionsURL: URL? {
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: WidgetStockSummary.appGroupID)?
+            .appendingPathComponent("WidgetPendingActions.json")
     }
 
-    static func setPending(_ isPending: Bool, id: Int, kind: String, now: Date = Date()) {
-        var actions = (load([WidgetPendingAction].self, forKey: pendingActionsKey) ?? [])
-            .filter { !($0.kind == kind && $0.id == id) && now.timeIntervalSince($0.date) < WidgetPendingAction.lifetime }
+    /// The checked off entries that haven't expired (`WidgetPendingAction.isExpired`).
+    static func pendingActions(now: Date = Date()) -> [WidgetPendingAction] {
+        guard let url = pendingActionsURL, let data = try? Data(contentsOf: url),
+            let actions = try? JSONDecoder().decode([WidgetPendingAction].self, from: data)
+        else { return [] }
+        return actions.filter { !$0.isExpired(now: now) }
+    }
+
+    private static func savePendingActions(_ actions: [WidgetPendingAction]) {
+        guard let url = pendingActionsURL, let data = try? JSONEncoder().encode(actions) else { return }
+        try? data.write(to: url, options: .atomic)
+    }
+
+    /// The IDs of the entries of a widget kind that were checked off and aren't done yet.
+    static func pendingIDs(forKind kind: String, now: Date = Date()) -> Set<Int> {
+        Set(pendingActions(now: now).filter { $0.kind == kind }.map(\.id))
+    }
+
+    /// Marks an entry as checked off (`isPending`), or removes the mark. `isQueued` marks an action that the app still
+    /// has to carry out, the next time it runs.
+    static func setPending(_ isPending: Bool, id: Int, kind: String, isQueued: Bool = false, now: Date = Date()) {
+        var actions = pendingActions(now: now).filter { !($0.kind == kind && $0.id == id) }
         if isPending {
-            actions.append(WidgetPendingAction(kind: kind, id: id, date: now))
+            actions.append(WidgetPendingAction(kind: kind, id: id, date: now, isQueued: isQueued))
         }
-        save(actions, forKey: pendingActionsKey)
+        savePendingActions(actions)
+    }
+
+    /// Takes the queued actions, for the app to carry out. They stay checked off, now as running.
+    static func takeQueuedActions(now: Date = Date()) -> [WidgetPendingAction] {
+        let actions = pendingActions(now: now)
+        let queued = actions.filter { $0.isQueued == true }
+        guard !queued.isEmpty else { return [] }
+        savePendingActions(actions.map { WidgetPendingAction(kind: $0.kind, id: $0.id, date: $0.isQueued == true ? now : $0.date) })
+        return queued
+    }
+
+    static func removePendingActions() {
+        savePendingActions([])
     }
 }
 
 /// An entry checked off in a widget (a shopping list item, chore, task or battery), shown as done right away while the app
 /// carries out the action and syncs.
 nonisolated struct WidgetPendingAction: Codable, Equatable {
+    /// How long a running action stays checked off at most, so one the app never finished doesn't stay checked.
     static let lifetime: TimeInterval = 120
+    /// How long a queued action waits for the app to run.
+    static let queuedLifetime: TimeInterval = 24 * 60 * 60
 
     /// The widget kind, for example `WidgetSharedStore.shoppingListKind`.
     var kind: String
     var id: Int
     var date: Date
+    /// Whether the action still waits for the app: the widget's intent ran while the app couldn't take it.
+    var isQueued: Bool?
+
+    func isExpired(now: Date) -> Bool {
+        now.timeIntervalSince(date) >= (isQueued == true ? Self.queuedLifetime : Self.lifetime)
+    }
 }
 
 /// The shopping lists shown by the shopping list widget. Only items that aren't done are included.
@@ -217,6 +257,8 @@ nonisolated struct WidgetCalendarSummary: Codable, Equatable {
 
     var events: [Event]
     var updated: Date
+    /// The first day of the week set in Grocy (1 is Sunday), for the month grid. `nil` for the locale's.
+    var firstWeekday: Int? = nil
 }
 
 /// The deep links the widgets open. `GrocyDeepLink` parses them in the app.

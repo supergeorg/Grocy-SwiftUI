@@ -415,6 +415,8 @@ struct Grocy_MobileApp: App {
             switch phase {
             case .active:
                 grocyVM.applySystemLanguage()
+                // Carries out what was checked off in a widget while the app couldn't take it.
+                WidgetActionHandler.runQueuedActions(grocyVM: grocyVM)
                 ReminderStore.shared.startPeriodicSync()
                 // Finds out whether the server can be used, so an outage shows before the next list loads.
                 Task {

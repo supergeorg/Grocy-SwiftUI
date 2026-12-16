@@ -790,7 +790,7 @@ class GrocyViewModel {
         WidgetSharedStore.remove(forKey: WidgetSharedStore.batteriesKey)
         WidgetSharedStore.remove(forKey: WidgetSharedStore.mealPlanKey)
         WidgetSharedStore.remove(forKey: WidgetSharedStore.calendarKey)
-        WidgetSharedStore.remove(forKey: WidgetSharedStore.pendingActionsKey)
+        WidgetSharedStore.removePendingActions()
         WidgetCenter.shared.reloadAllTimelines()
 
         GrocyLogger.info("Deleted all cached data from the viewmodel.")
@@ -943,7 +943,8 @@ class GrocyViewModel {
     }
 
     /// How many days ahead the calendar widget gets events. Overdue events are always included.
-    private static let calendarWidgetDays = 14
+    /// Six weeks, so the widget's month grid has the dots of the whole month.
+    private static let calendarWidgetDays = 42
 
     /// Updates the calendar widget half a second after the last call, so a sync of several entities writes it once.
     private func scheduleWidgetCalendarUpdate() {
@@ -997,7 +998,19 @@ class GrocyViewModel {
                         colorHex: event.kind.colorSetting(in: userSettings)
                     )
                 }
-            WidgetSharedStore.save(WidgetCalendarSummary(events: widgetEvents, updated: Date()), forKey: WidgetSharedStore.calendarKey)
+            // Sorted like a calendar's day: all-day entries first, then by time.
+            let sortedEvents = widgetEvents.sorted { lhs, rhs in
+                let lhsDay = calendar.startOfDay(for: lhs.start)
+                let rhsDay = calendar.startOfDay(for: rhs.start)
+                if lhsDay != rhsDay { return lhsDay < rhsDay }
+                if lhs.isAllDay != rhs.isAllDay { return lhs.isAllDay }
+                if lhs.start != rhs.start { return lhs.start < rhs.start }
+                return lhs.title.localizedStandardCompare(rhs.title) == .orderedAscending
+            }
+            WidgetSharedStore.save(
+                WidgetCalendarSummary(events: sortedEvents, updated: Date(), firstWeekday: calendar.firstWeekday),
+                forKey: WidgetSharedStore.calendarKey
+            )
             WidgetSharedStore.saveLocalization(localizationKey)
             WidgetCenter.shared.reloadTimelines(ofKind: WidgetSharedStore.calendarKind)
         } catch {
