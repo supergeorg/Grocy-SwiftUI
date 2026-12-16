@@ -263,12 +263,18 @@ func formatDays(daysToFormat: Int?) -> String? {
     return dcf.string(from: datecomponents)
 }
 
-func getRelativeDateAsText(_ date: Date?, localizationKey: String? = nil) -> String? {
+/// "Today", "Tomorrow", "in 3 days", "2 months ago", ...
+///
+/// - Parameter now: A time today. Only tests pass it, to check different times of the day.
+func getRelativeDateAsText(_ date: Date?, localizationKey: String? = nil, now: Date = Date()) -> String? {
     guard let date else { return nil }
     if Calendar.current.isDateInToday(date) || Calendar.current.isDateInTomorrow(date) || Calendar.current.isDateInYesterday(date) {
         return CachedFormatter.dateFormatter(dateStyle: .medium, relative: true, localizationKey: localizationKey).string(from: date)
     }
-    return CachedFormatter.relativeDateTimeFormatter(localizationKey: localizationKey).localizedString(for: date, relativeTo: Date())
+    // Between the starts of the days: the formatter counts elapsed time, so in the evening, the day after tomorrow was "tomorrow".
+    let calendar = Calendar.current
+    return CachedFormatter.relativeDateTimeFormatter(localizationKey: localizationKey)
+        .localizedString(for: calendar.startOfDay(for: date), relativeTo: calendar.startOfDay(for: now))
 }
 
 func formatDuration(value: Int, unit: Calendar.Component, localizationKey: String? = nil) -> String? {
