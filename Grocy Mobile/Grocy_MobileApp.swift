@@ -203,6 +203,10 @@ struct Grocy_MobileApp: App {
     let profileModelContainer: ModelContainer
 
     init() {
+        // Made here instead of read from the `@State` later, which isn't installed on a view yet in `init`.
+        let deepLinkManager = DeepLinkManager()
+        _deepLinkManager = State(initialValue: deepLinkManager)
+
         #if os(iOS)
             // The cooking mode's Live Activity: its buttons turn the page, and one left over from before ends.
             CookingLiveActivityController.setUp()
@@ -347,9 +351,6 @@ struct Grocy_MobileApp: App {
         // AppDependencyManager.shared is declared unsafe for strict memory safety; it's only used here, at launch.
         unsafe AppDependencyManager.shared.add(dependency: intentGrocyVM)
         // The widgets' buttons and the controls run their intents in the app, maybe launched without UI.
-        // Made here instead of read from the `@State`, which isn't installed on a view yet in `init`.
-        let deepLinkManager = DeepLinkManager()
-        _deepLinkManager = State(initialValue: deepLinkManager)
         WidgetActionHandler.setUp(grocyVM: intentGrocyVM, deepLinkManager: deepLinkManager)
 
         // Do migration for old AppStorage based to profile
