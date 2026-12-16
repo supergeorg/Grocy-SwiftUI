@@ -452,16 +452,27 @@ private struct DueItemRow: View {
         @ViewBuilder
         private func doneButton(for kind: DueItemsKind) -> some View {
             Group {
-                if #available(iOS 27, *) {
-                    switch kind {
-                    case .chores:
-                        Button(intent: TrackChoreInAppIntent(choreID: item.id)) { doneLabel }
-                    case .tasks:
-                        Button(intent: CompleteTaskInAppIntent(taskID: item.id)) { doneLabel }
-                    case .batteries:
-                        Button(intent: ChargeBatteryInAppIntent(batteryID: item.id)) { doneLabel }
+                #if compiler(>=6.4)
+                    if #available(iOS 27, *) {
+                        switch kind {
+                        case .chores:
+                            Button(intent: TrackChoreInAppIntent(choreID: item.id)) { doneLabel }
+                        case .tasks:
+                            Button(intent: CompleteTaskInAppIntent(taskID: item.id)) { doneLabel }
+                        case .batteries:
+                            Button(intent: ChargeBatteryInAppIntent(batteryID: item.id)) { doneLabel }
+                        }
+                    } else {
+                        switch kind {
+                        case .chores:
+                            Button(intent: TrackChoreFromWidgetIntent(choreID: item.id)) { doneLabel }
+                        case .tasks:
+                            Button(intent: CompleteTaskFromWidgetIntent(taskID: item.id)) { doneLabel }
+                        case .batteries:
+                            Button(intent: ChargeBatteryFromWidgetIntent(batteryID: item.id)) { doneLabel }
+                        }
                     }
-                } else {
+                #else
                     switch kind {
                     case .chores:
                         Button(intent: TrackChoreFromWidgetIntent(choreID: item.id)) { doneLabel }
@@ -470,7 +481,7 @@ private struct DueItemRow: View {
                     case .batteries:
                         Button(intent: ChargeBatteryFromWidgetIntent(batteryID: item.id)) { doneLabel }
                     }
-                }
+                #endif
             }
             .buttonStyle(.plain)
             .disabled(isCheckedOff)

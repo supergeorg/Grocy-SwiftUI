@@ -215,15 +215,21 @@ private struct ShoppingListWidgetRow: View {
     private var checkBox: some View {
         #if os(iOS)
             Group {
-                if #available(iOS 27, *) {
-                    Button(intent: CheckOffShoppingListItemInAppIntent(itemID: item.id)) {
-                        checkBoxSymbol
+                #if compiler(>=6.4)
+                    if #available(iOS 27, *) {
+                        Button(intent: CheckOffShoppingListItemInAppIntent(itemID: item.id)) {
+                            checkBoxSymbol
+                        }
+                    } else {
+                        Button(intent: CheckOffShoppingListItemIntent(itemID: item.id)) {
+                            checkBoxSymbol
+                        }
                     }
-                } else {
+                #else
                     Button(intent: CheckOffShoppingListItemIntent(itemID: item.id)) {
                         checkBoxSymbol
                     }
-                }
+                #endif
             }
             .buttonStyle(.plain)
             .disabled(isCheckedOff)
