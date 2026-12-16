@@ -272,6 +272,7 @@ struct CalendarWidgetView: View {
             // Like the Calendar app's small widget: the date, then what's next.
             VStack(alignment: .leading, spacing: 4) {
                 CalendarDateHeader(date: entry.date)
+                    .fixedSize(horizontal: false, vertical: true)
                 agendaList(maxEvents: 3, isCompact: true)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -280,19 +281,21 @@ struct CalendarWidgetView: View {
             HStack(alignment: .top, spacing: 14) {
                 CalendarMonthGrid(entry: entry, isCompact: true)
                     .frame(width: 128)
+                    .fixedSize(horizontal: false, vertical: true)
                 VStack(alignment: .leading, spacing: 4) {
                     overdueBadge
-                    agendaList(maxEvents: 4, isCompact: false)
+                    agendaList(maxEvents: 3, isCompact: false)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         default:
             // The month, then the coming days' events.
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 6) {
                 CalendarMonthGrid(entry: entry, isCompact: false)
+                    .fixedSize(horizontal: false, vertical: true)
                 Divider()
                 overdueBadge
-                agendaList(maxEvents: 4, isCompact: false)
+                agendaList(maxEvents: 6, isCompact: false)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
@@ -315,11 +318,22 @@ struct CalendarWidgetView: View {
         }
     }
 
-    /// The days from today with their events, each under a header with the day.
-    @ViewBuilder
+    /// The days from today with their events, each under a header with the day: as many events as fit, at most
+    /// `maxEvents`, and "+ N more" for the others.
     private func agendaList(maxEvents: Int, isCompact: Bool) -> some View {
+        ViewThatFits(in: .vertical) {
+            agendaContent(maxEvents: maxEvents, isCompact: isCompact)
+            agendaContent(maxEvents: max(maxEvents - 1, 1), isCompact: isCompact)
+            agendaContent(maxEvents: max(maxEvents - 2, 1), isCompact: isCompact)
+            agendaContent(maxEvents: max(maxEvents - 3, 1), isCompact: isCompact)
+            agendaContent(maxEvents: 1, isCompact: isCompact)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    private func agendaContent(maxEvents: Int, isCompact: Bool) -> some View {
         let agenda = entry.agenda(maxEvents: maxEvents)
-        VStack(alignment: .leading, spacing: isCompact ? 3 : 4) {
+        return VStack(alignment: .leading, spacing: 3) {
             ForEach(agenda.days) { agendaDay in
                 if !(isCompact && Calendar.current.isDateInToday(agendaDay.day)) {
                     dayHeader(agendaDay.day)
@@ -340,7 +354,7 @@ struct CalendarWidgetView: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 
     private func dayHeader(_ day: Date) -> some View {
@@ -377,7 +391,7 @@ private struct CalendarDateHeader: View {
                 .foregroundStyle(Color(.GrocyColors.grocyRed))
                 .widgetAccentable()
             Text(date, format: .dateTime.day())
-                .font(.largeTitle.weight(.regular))
+                .font(.title.weight(.regular))
                 .minimumScaleFactor(0.7)
         }
         .accessibilityElement(children: .ignore)
@@ -410,7 +424,7 @@ private struct CalendarEventRow: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, 1)
         .padding(.trailing, 4)
         .background {
             if renderingMode == .fullColor {
@@ -444,7 +458,7 @@ private struct CalendarMonthGrid: View {
     @Environment(\.widgetRenderingMode) private var renderingMode
 
     var body: some View {
-        VStack(alignment: .leading, spacing: isCompact ? 3 : 4) {
+        VStack(alignment: .leading, spacing: isCompact ? 2 : 4) {
             Text(entry.date, format: .dateTime.month(.wide).year())
                 .font((isCompact ? Font.caption : .subheadline).weight(.bold))
                 .textCase(.uppercase)
@@ -480,8 +494,8 @@ private struct CalendarMonthGrid: View {
             let isToday = calendar.isDate(day, inSameDayAs: entry.date)
             let isPast = day < calendar.startOfDay(for: entry.date)
             let events = isPast ? [] : entry.events(on: day)
-            let size: CGFloat = isCompact ? 14 : 20
-            let dotSize: CGFloat = isCompact ? 2.5 : 3.5
+            let size: CGFloat = isCompact ? 13 : 19
+            let dotSize: CGFloat = isCompact ? 2 : 3.5
             Text(day, format: .dateTime.day())
                 .font(.system(size: isCompact ? 9 : 12, weight: isToday ? .bold : .medium))
                 .monospacedDigit()
@@ -506,9 +520,9 @@ private struct CalendarMonthGrid: View {
                     .offset(y: dotSize + 0.5)
                 }
                 .padding(.bottom, dotSize)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(day, format: .dateTime.weekday(.wide).day().month(.wide)))
-            .accessibilityValue(Text("\(events.count) events"))
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(day, format: .dateTime.weekday(.wide).day().month(.wide)))
+                .accessibilityValue(Text("\(events.count) events"))
         } else {
             Color.clear
                 .frame(height: 1)
