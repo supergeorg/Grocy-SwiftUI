@@ -326,6 +326,7 @@ struct CalendarWidgetView: View {
             agendaContent(maxEvents: max(maxEvents - 1, 1), isCompact: isCompact)
             agendaContent(maxEvents: max(maxEvents - 2, 1), isCompact: isCompact)
             agendaContent(maxEvents: max(maxEvents - 3, 1), isCompact: isCompact)
+            agendaContent(maxEvents: min(maxEvents, 2), isCompact: isCompact)
             agendaContent(maxEvents: 1, isCompact: isCompact)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
