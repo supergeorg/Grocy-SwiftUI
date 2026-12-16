@@ -15,12 +15,17 @@ import SwiftUI
 /// - `grocy://chores/filter/<ChoreStatus>`
 /// - `grocy://tasks/filter/<TaskStatus>`
 /// - `grocy://calendar`, also with `?event=<CalendarEvent id>` (the events copied into the device's calendar)
+/// - `grocy://batteries` and `grocy://mealplan`
+/// - `grocy://quickscan` (Quick Scan, opened by the Control Center control; iOS)
 enum GrocyDeepLink: Equatable {
     case stock(filter: ProductStatus)
     case shoppingList(id: Int?)
     case chores(filter: ChoreStatus)
     case tasks(filter: TaskStatus)
     case calendar
+    case batteries
+    case mealPlan
+    case quickScan
 
     init?(url: URL) {
         guard url.scheme == "grocy" else { return nil }
@@ -57,6 +62,15 @@ enum GrocyDeepLink: Equatable {
 
         case ("calendar", nil):
             self = .calendar
+
+        case ("batteries", nil):
+            self = .batteries
+
+        case ("mealplan", nil):
+            self = .mealPlan
+
+        case ("quickscan", nil):
+            self = .quickScan
 
         default:
             return nil

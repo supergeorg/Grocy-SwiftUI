@@ -18,6 +18,8 @@ enum DeepLinkDestination: Equatable {
     case chores
     case tasks
     case calendar
+    case batteries
+    case mealPlan
 }
 
 extension DeepLinkDestination {
@@ -29,6 +31,8 @@ extension DeepLinkDestination {
         case .chores: .chores
         case .tasks: .tasks
         case .calendar: .calendar
+        case .batteries: .batteries
+        case .mealPlan: .mealPlan
         }
     }
 }
@@ -43,6 +47,8 @@ final class DeepLinkManager {
     private(set) var pendingShoppingListID: Int?
     private(set) var pendingChoreFilter: ChoreStatus?
     private(set) var pendingTaskFilter: TaskStatus?
+    /// Quick Scan isn't a place on every navigation (on iPhone it's a sheet), so it has its own flag.
+    private(set) var pendingQuickScan = false
 
     func apply(deepLink: GrocyDeepLink) {
         switch deepLink {
@@ -60,6 +66,12 @@ final class DeepLinkManager {
             pendingDestination = .tasks
         case .calendar:
             pendingDestination = .calendar
+        case .batteries:
+            pendingDestination = .batteries
+        case .mealPlan:
+            pendingDestination = .mealPlan
+        case .quickScan:
+            pendingQuickScan = true
         }
     }
 
@@ -86,6 +98,11 @@ final class DeepLinkManager {
     func takeTaskFilter() -> TaskStatus? {
         defer { pendingTaskFilter = nil }
         return pendingTaskFilter
+    }
+
+    func takeQuickScan() -> Bool {
+        defer { pendingQuickScan = false }
+        return pendingQuickScan
     }
 }
 
@@ -126,7 +143,7 @@ extension ModelContainer {
 @main
 struct Grocy_MobileApp: App {
     @State private var grocyVM: GrocyViewModel
-    @State private var deepLinkManager = DeepLinkManager()
+    @State private var deepLinkManager: DeepLinkManager
     @Environment(\.scenePhase) private var scenePhase
 
     @AppStorage("localizationKey") var localizationKey: String = "en"
@@ -186,6 +203,10 @@ struct Grocy_MobileApp: App {
     let profileModelContainer: ModelContainer
 
     init() {
+        // Made here instead of read from the `@State` later, which isn't installed on a view yet in `init`.
+        let deepLinkManager = DeepLinkManager()
+        _deepLinkManager = State(initialValue: deepLinkManager)
+
         #if os(iOS)
             // The cooking mode's Live Activity: its buttons turn the page, and one left over from before ends.
             CookingLiveActivityController.setUp()
@@ -329,6 +350,8 @@ struct Grocy_MobileApp: App {
         let intentGrocyVM = _grocyVM.wrappedValue
         // AppDependencyManager.shared is declared unsafe for strict memory safety; it's only used here, at launch.
         unsafe AppDependencyManager.shared.add(dependency: intentGrocyVM)
+        // The widgets' buttons and the controls run their intents in the app, maybe launched without UI.
+        WidgetActionHandler.setUp(grocyVM: intentGrocyVM, deepLinkManager: deepLinkManager)
 
         // Do migration for old AppStorage based to profile
         let profileModelContext = profileModelContainer.mainContext
@@ -396,6 +419,8 @@ struct Grocy_MobileApp: App {
             switch phase {
             case .active:
                 grocyVM.applySystemLanguage()
+                // Carries out what was checked off in a widget while the app couldn't take it.
+                WidgetActionHandler.runQueuedActions(grocyVM: grocyVM)
                 ReminderStore.shared.startPeriodicSync()
                 // Finds out whether the server can be used, so an outage shows before the next list loads.
                 Task {

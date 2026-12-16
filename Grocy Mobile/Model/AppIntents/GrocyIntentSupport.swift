@@ -17,6 +17,7 @@ nonisolated enum GrocyIntentError: Error, CustomLocalizedStringResourceConvertib
     case openedTrackingDisabled
     case invalidAmount
     case noCookingMode
+    case shoppingListNotFound
     case server(message: String)
 
     var localizedStringResource: LocalizedStringResource {
@@ -31,6 +32,8 @@ nonisolated enum GrocyIntentError: Error, CustomLocalizedStringResourceConvertib
             "The amount must be greater than zero."
         case .noCookingMode:
             "Open a recipe in cooking mode in Grocy Mobile first."
+        case .shoppingListNotFound:
+            "The shopping list wasn't found on your Grocy server."
         case .server(let message):
             "Grocy couldn't do that: \(message)"
         }
@@ -107,5 +110,31 @@ extension GrocyViewModel {
             _ = await addMissingProductsIfEnabled()
         }
         await requestData(additionalObjects: [.stock, .volatileStock])
+    }
+}
+
+extension GrocyViewModel {
+    /// The due date a purchase from Siri gets, as `yyyy-MM-dd`: the given date, else the product's default due days
+    /// (`-1` means it never spoils). Without due date tracking, Grocy picks it, like in the purchase form.
+    func dueDateForPurchaseIntent(productID: Int, dueDate: Date?) -> String? {
+        let config = try? modelContext.fetch(FetchDescriptor<SystemConfig>()).first
+        guard GrocyFeatures(config).dueDateTracking else { return nil }
+        if let dueDate {
+            return dueDate.asJSONDateString
+        }
+        let product = try? modelContext.fetch(FetchDescriptor<MDProduct>(predicate: #Predicate { $0.id == productID })).first
+        guard let defaultDueDays = product?.defaultDueDays else { return nil }
+        if defaultDueDays == -1 {
+            return "2999-12-31"
+        }
+        let today = Calendar.current.startOfDay(for: Date())
+        return (Calendar.current.date(byAdding: .day, value: defaultDueDays, to: today) ?? today).asJSONDateString
+    }
+
+    /// The product's default store, for a purchase from Siri.
+    func defaultStoreIDForIntent(productID: Int) -> Int? {
+        let product = try? modelContext.fetch(FetchDescriptor<MDProduct>(predicate: #Predicate { $0.id == productID })).first
+        guard let storeID = product?.storeID, storeID != -1 else { return nil }
+        return storeID
     }
 }

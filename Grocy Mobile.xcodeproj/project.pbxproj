@@ -104,12 +104,14 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Assets.xcassets,
+				Helper/ColorHex.swift,
 				Helper/Constants.swift,
 				Helper/DateFormatter.swift,
 				Helper/Decoder.swift,
 				Helper/MySymbols.swift,
 				Localizable.xcstrings,
 				Model/APIError.swift,
+				Model/AppIntents/WidgetActionIntents.swift,
 				Model/Recipes/CookingActivityAttributes.swift,
 				Model/Recipes/CookingTimerMetadata.swift,
 				Model/SharedModel.swift,

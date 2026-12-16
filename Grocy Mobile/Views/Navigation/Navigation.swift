@@ -50,6 +50,8 @@ extension NavigationItem {
         case .chores: self = .choresOverview
         case .tasks: self = .tasks
         case .calendar: self = .calendar
+        case .batteries: self = .batteriesOverview
+        case .mealPlan: self = .mealPlan
         }
     }
 }

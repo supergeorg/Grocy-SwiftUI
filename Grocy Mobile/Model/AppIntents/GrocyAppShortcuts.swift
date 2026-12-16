@@ -13,11 +13,13 @@ import AppIntents
 /// `updateAppShortcutParameters()` when the products change, so Siri knows the new names.
 ///
 /// The symbol names are literals, not `MySymbols`: the App Intents metadata is extracted at build time and needs
-/// compile-time constants. Keep them equal to `MySymbols.stockOverview`, `open`, `consume`, `addToShoppingList`,
+/// compile-time constants. Keep them equal to `MySymbols.stockOverview`, `open`, `consume`, `purchase`, `addToShoppingList`,
 /// `nextStep`, `previousStep`, `readAloud`, `miseEnPlace` and `timer`.
 ///
 /// The cooking phrases work while a recipe is open in cooking mode (`CookingSession.active`); the ingredient in them comes
-/// from that recipe, which calls `updateAppShortcutParameters()` when it opens. At most ten shortcuts are allowed.
+/// from that recipe, which calls `updateAppShortcutParameters()` when it opens. At most ten shortcuts are allowed, and all ten
+/// are used. The other intents (chores, tasks, batteries, the shopping list, the meal plan and due products) have no
+/// phrases of their own; they're in the Shortcuts app, and people can add them to Siri there.
 struct GrocyAppShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(
@@ -50,6 +52,16 @@ struct GrocyAppShortcuts: AppShortcutsProvider {
             ],
             shortTitle: "Consume Product",
             systemImageName: "fork.knife"
+        )
+        AppShortcut(
+            intent: PurchaseProductIntent(),
+            phrases: [
+                "I bought \(\.$product) in \(.applicationName)",
+                "Purchase \(\.$product) in \(.applicationName)",
+                "Purchase a product in \(.applicationName)",
+            ],
+            shortTitle: "Purchase Product",
+            systemImageName: "cart"
         )
         AppShortcut(
             intent: AddProductToShoppingListIntent(),

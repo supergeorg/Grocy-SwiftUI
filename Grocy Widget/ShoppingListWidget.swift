@@ -5,6 +5,7 @@
 //  Created by Georg Meißner on 15.11.26.
 //
 
+import AppIntents
 import SwiftUI
 import WidgetKit
 
@@ -14,6 +15,13 @@ struct ShoppingListEntry: TimelineEntry {
     let date: Date
     /// The selected list, or `nil` when the app hasn't written any shopping lists yet.
     let list: WidgetShoppingListSummary.List?
+    /// The items checked off in the widget that the app is still carrying out. They're shown checked off.
+    var pendingIDs: Set<Int> = []
+
+    /// The items that aren't checked off yet.
+    var openItemCount: Int {
+        (list?.items ?? []).count { !pendingIDs.contains($0.id) }
+    }
 }
 
 struct ShoppingListProvider: AppIntentTimelineProvider {
@@ -23,12 +31,17 @@ struct ShoppingListProvider: AppIntentTimelineProvider {
 
     func snapshot(for configuration: ShoppingListWidgetIntent, in context: Context) async -> ShoppingListEntry {
         let list = Self.list(for: configuration) ?? (context.isPreview ? .placeholder : nil)
-        return ShoppingListEntry(date: Date(), list: list)
+        return ShoppingListEntry(date: Date(), list: list, pendingIDs: WidgetSharedStore.pendingIDs(forKind: WidgetSharedStore.shoppingListKind))
     }
 
     func timeline(for configuration: ShoppingListWidgetIntent, in context: Context) async -> Timeline<ShoppingListEntry> {
-        // The app reloads the timeline after each shopping list sync.
-        Timeline(entries: [ShoppingListEntry(date: Date(), list: Self.list(for: configuration))], policy: .never)
+        // The app reloads the timeline after each shopping list sync, and after an item checked off here is carried out.
+        let entry = ShoppingListEntry(
+            date: Date(),
+            list: Self.list(for: configuration),
+            pendingIDs: WidgetSharedStore.pendingIDs(forKind: WidgetSharedStore.shoppingListKind)
+        )
+        return Timeline(entries: [entry], policy: .never)
     }
 
     /// The configured list. Falls back to the first list, for example when the configured one was deleted.
@@ -84,17 +97,17 @@ struct ShoppingListWidgetView: View {
                         Image(systemName: MySymbols.shoppingList)
                             .font(.body)
                             .widgetAccentable()
-                        Text(list.items.count, format: .number)
+                        Text(entry.openItemCount, format: .number)
                             .font(.title3.bold())
                             .minimumScaleFactor(0.6)
                     }
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text(verbatim: list.name))
-                .accessibilityValue(Text("\(list.items.count) items to buy"))
+                .accessibilityValue(Text("\(entry.openItemCount) items to buy"))
             case .accessoryInline:
                 Label {
-                    Text("\(Text(verbatim: list.name)): \(list.items.count)")
+                    Text("\(Text(verbatim: list.name)): \(entry.openItemCount)")
                 } icon: {
                     Image(systemName: MySymbols.shoppingList)
                 }
@@ -118,8 +131,8 @@ struct ShoppingListWidgetView: View {
                 WidgetHeaderView(
                     title: Text(verbatim: list.name),
                     systemImage: MySymbols.shoppingList,
-                    count: widgetFamily == .systemSmall ? nil : list.items.count,
-                    countDescription: Text("\(list.items.count) items to buy")
+                    count: widgetFamily == .systemSmall ? nil : entry.openItemCount,
+                    countDescription: Text("\(entry.openItemCount) items to buy")
                 )
                 if list.items.isEmpty {
                     WidgetMessageView(systemImage: MySymbols.widgetAllDone, title: "All done", message: "Nothing left to buy.")
@@ -144,7 +157,9 @@ struct ShoppingListWidgetView: View {
         let hiddenCount = items.count - shown.count
         return VStack(alignment: .leading, spacing: 4) {
             ForEach(shown) { item in
-                ShoppingListWidgetRow(item: item, showsAmount: widgetFamily != .systemSmall)
+                ShoppingListWidgetRow(item: item, showsAmount: widgetFamily != .systemSmall, isCheckedOff: entry.pendingIDs.contains(item.id))
+                    // Slides out when the app has carried out the check-off and the item is gone from the list.
+                    .transition(.push(from: .bottom).combined(with: .opacity))
             }
             if hiddenCount > 0 {
                 Text("+ \(hiddenCount) more")
@@ -156,30 +171,73 @@ struct ShoppingListWidgetView: View {
     }
 }
 
+/// An item with its amount. Checked off in the widget, it shows a filled check mark and is struck through until the app has
+/// carried it out and it leaves the list.
 private struct ShoppingListWidgetRow: View {
     let item: WidgetShoppingListSummary.Item
     let showsAmount: Bool
+    var isCheckedOff: Bool = false
 
     var body: some View {
         HStack(spacing: 6) {
-            Image(systemName: MySymbols.undone)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .accessibilityHidden(true)
-            Text(verbatim: item.name)
-                .font(.subheadline)
-                .lineLimit(1)
-            if showsAmount {
-                Spacer(minLength: 4)
-                Text(verbatim: item.amount)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+            checkBox
+            HStack(spacing: 6) {
+                Text(verbatim: item.name)
+                    .font(.subheadline)
+                    .strikethrough(isCheckedOff)
+                    .foregroundStyle(isCheckedOff ? .secondary : .primary)
                     .lineLimit(1)
+                if showsAmount {
+                    Spacer(minLength: 4)
+                    Text(verbatim: item.amount)
+                        .font(.caption)
+                        .strikethrough(isCheckedOff)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
             }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: item.name))
+            .accessibilityValue(isCheckedOff ? Text("Done") : Text("\(Text("Amount")): \(item.amount)"))
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: item.name))
-        .accessibilityValue(Text("\(Text("Amount")): \(item.amount)"))
+    }
+
+    private var checkBoxSymbol: some View {
+        Image(systemName: isCheckedOff ? MySymbols.widgetCheckedOff : MySymbols.undone)
+            .font(.body)
+            .foregroundStyle(isCheckedOff ? Color.accentColor : .secondary)
+            .contentTransition(.symbolEffect(.replace))
+            .widgetAccentable()
+    }
+
+    /// On iOS, the check box checks the item off (in the app, which syncs and reloads the widget).
+    @ViewBuilder
+    private var checkBox: some View {
+        #if os(iOS)
+            Group {
+                #if compiler(>=6.4)
+                    if #available(iOS 27, *) {
+                        Button(intent: CheckOffShoppingListItemInAppIntent(itemID: item.id)) {
+                            checkBoxSymbol
+                        }
+                    } else {
+                        Button(intent: CheckOffShoppingListItemIntent(itemID: item.id)) {
+                            checkBoxSymbol
+                        }
+                    }
+                #else
+                    Button(intent: CheckOffShoppingListItemIntent(itemID: item.id)) {
+                        checkBoxSymbol
+                    }
+                #endif
+            }
+            .buttonStyle(.plain)
+            .disabled(isCheckedOff)
+            .accessibilityLabel(Text("Mark \(Text(verbatim: item.name)) as done"))
+        #else
+            checkBoxSymbol
+                .accessibilityHidden(true)
+        #endif
     }
 }
 

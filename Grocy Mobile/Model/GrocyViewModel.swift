@@ -30,6 +30,8 @@ class GrocyViewModel {
     let quickScanSession = QuickScanSession()
 
     @ObservationIgnored @AppStorage("isLoggedIn") var isLoggedIn: Bool = false
+    /// The pending update of the calendar widget, which combines several syncs (`scheduleWidgetCalendarUpdate`).
+    @ObservationIgnored private var widgetCalendarTask: Task<Void, Never>?
     @ObservationIgnored @AppStorage("isDemoModus") var isDemoModus: Bool = false
     @ObservationIgnored @AppStorage("demoServerURL") var demoServerURL: String = GrocyAPP.DemoServers.noLanguage.rawValue
     @ObservationIgnored @AppStorage("localizationKey") var localizationKey: String = "en"
@@ -385,9 +387,11 @@ class GrocyViewModel {
                         case .meal_plan:
                             self.mealPlan = try await grocyApi.getObject(object: object)
                             try swiftDataSync.syncPersistentCollection(self.mealPlan)
+                            self.updateWidgetMealPlan()
                         case .meal_plan_sections:
                             self.mdMealPlanSections = try await grocyApi.getObject(object: object)
                             try swiftDataSync.syncPersistentCollection(self.mdMealPlanSections)
+                            self.updateWidgetMealPlan()
                         case .locations:
                             self.mdLocations = try await grocyApi.getObject(object: object)
                             try swiftDataSync.syncPersistentCollection(self.mdLocations)
@@ -411,6 +415,8 @@ class GrocyViewModel {
                         case .recipes:
                             self.recipes = try await grocyApi.getObject(object: object)
                             try swiftDataSync.syncPersistentCollection(self.recipes)
+                            // The meal plan widget shows the recipes' names.
+                            self.updateWidgetMealPlan()
                         case .recipes_nestings:
                             self.recipesNestings = try await grocyApi.getObject(object: object)
                             try swiftDataSync.syncPersistentCollection(self.recipesNestings)
@@ -523,6 +529,7 @@ class GrocyViewModel {
         case .batteries:
             self.batteries = try await grocyApi.getBatteries()
             try swiftDataSync.syncPersistentCollection(self.batteries)
+            self.updateWidgetBatteries()
         case .chores:
             self.chores = try await grocyApi.getChores()
             try swiftDataSync.syncPersistentCollection(self.chores)
@@ -549,6 +556,9 @@ class GrocyViewModel {
             try swiftDataSync.syncSingletonModel(GrocyUserSettings.self, with: self.userSettings)
             self.updateWidgetChores()
             self.updateWidgetTasks()
+            self.updateWidgetBatteries()
+            // The meal plan widget uses the meal plan's calendar color.
+            self.updateWidgetMealPlan()
             // "Round up" changes how the shopping list widget shows its amounts.
             self.updateWidgetShoppingList()
 
@@ -777,6 +787,10 @@ class GrocyViewModel {
         WidgetSharedStore.remove(forKey: WidgetSharedStore.shoppingListKey)
         WidgetSharedStore.remove(forKey: WidgetSharedStore.choresKey)
         WidgetSharedStore.remove(forKey: WidgetSharedStore.tasksKey)
+        WidgetSharedStore.remove(forKey: WidgetSharedStore.batteriesKey)
+        WidgetSharedStore.remove(forKey: WidgetSharedStore.mealPlanKey)
+        WidgetSharedStore.remove(forKey: WidgetSharedStore.calendarKey)
+        WidgetSharedStore.removePendingActions()
         WidgetCenter.shared.reloadAllTimelines()
 
         GrocyLogger.info("Deleted all cached data from the viewmodel.")
@@ -798,6 +812,8 @@ class GrocyViewModel {
         ).save()
         WidgetSharedStore.saveLocalization(localizationKey)
         WidgetCenter.shared.reloadTimelines(ofKind: WidgetStockSummary.widgetKind)
+        // Each stock sync is followed by a volatile stock sync, so the calendar's products are updated here.
+        scheduleWidgetCalendarUpdate()
     }
 
     /// Writes the undone shopping list items to the App Group and reloads the shopping list widget.
@@ -839,6 +855,9 @@ class GrocyViewModel {
             WidgetSharedStore.save(WidgetShoppingListSummary(lists: lists, updated: Date()), forKey: WidgetSharedStore.shoppingListKey)
             WidgetSharedStore.saveLocalization(localizationKey)
             WidgetCenter.shared.reloadTimelines(ofKind: WidgetSharedStore.shoppingListKind)
+            #if os(iOS)
+                ControlCenter.shared.reloadControls(ofKind: WidgetSharedStore.shoppingListControlKind)
+            #endif
             self.updateWatch()
         } catch {
             GrocyLogger.error("Updating the shopping list widget failed. \(error)")
@@ -869,6 +888,7 @@ class GrocyViewModel {
             WidgetSharedStore.save(WidgetDueSummary(items: items, dueSoonDays: dueSoonDays, updated: Date()), forKey: WidgetSharedStore.choresKey)
             WidgetSharedStore.saveLocalization(localizationKey)
             WidgetCenter.shared.reloadTimelines(ofKind: WidgetSharedStore.choresKind)
+            self.scheduleWidgetCalendarUpdate()
             self.updateWatch()
         } catch {
             GrocyLogger.error("Updating the chores widget failed. \(error)")
@@ -892,9 +912,173 @@ class GrocyViewModel {
             WidgetSharedStore.save(WidgetDueSummary(items: items, dueSoonDays: dueSoonDays, updated: Date()), forKey: WidgetSharedStore.tasksKey)
             WidgetSharedStore.saveLocalization(localizationKey)
             WidgetCenter.shared.reloadTimelines(ofKind: WidgetSharedStore.tasksKind)
+            self.scheduleWidgetCalendarUpdate()
             self.updateWatch()
         } catch {
             GrocyLogger.error("Updating the tasks widget failed. \(error)")
+        }
+    }
+
+    /// Writes the batteries with their next charge to the App Group and reloads the batteries widget.
+    private func updateWidgetBatteries() {
+        do {
+            let batteries = try modelContext.fetch(FetchDescriptor<Battery>())
+            let dueSoonDays = try modelContext.fetch(FetchDescriptor<GrocyUserSettings>()).first?.batteriesDueSoonDays ?? 5
+            let items = batteries.map { battery in
+                WidgetDueSummary.Item(
+                    id: battery.batteryID,
+                    name: battery.batteryName,
+                    dueDate: battery.nextEstimatedChargeTime,
+                    // Batteries aren't assigned to anyone, so the widget's "Only assigned to me" keeps them.
+                    assignedToMe: true
+                )
+            }
+            WidgetSharedStore.save(WidgetDueSummary(items: items, dueSoonDays: dueSoonDays, updated: Date()), forKey: WidgetSharedStore.batteriesKey)
+            WidgetSharedStore.saveLocalization(localizationKey)
+            WidgetCenter.shared.reloadTimelines(ofKind: WidgetSharedStore.batteriesKind)
+            self.scheduleWidgetCalendarUpdate()
+        } catch {
+            GrocyLogger.error("Updating the batteries widget failed. \(error)")
+        }
+    }
+
+    /// How many days ahead the calendar widget gets events. Overdue events are always included.
+    /// Six weeks, so the widget's month grid has the dots of the whole month.
+    private static let calendarWidgetDays = 42
+
+    /// Updates the calendar widget half a second after the last call, so a sync of several entities writes it once.
+    private func scheduleWidgetCalendarUpdate() {
+        widgetCalendarTask?.cancel()
+        widgetCalendarTask = Task {
+            try? await Task.sleep(for: .milliseconds(500))
+            guard !Task.isCancelled else { return }
+            self.updateWidgetCalendar()
+        }
+    }
+
+    /// Writes the calendar's events (the same as `CalendarView`'s) to the App Group and reloads the calendar widget.
+    private func updateWidgetCalendar() {
+        do {
+            let systemConfig = try modelContext.fetch(FetchDescriptor<SystemConfig>()).first
+            let userSettings = try modelContext.fetch(FetchDescriptor<GrocyUserSettings>()).first
+            let calendar = MealPlanNames.calendar(
+                mealPlanFirstDayOfWeek: nil,
+                calendarFirstDayOfWeek: systemConfig?.calendarFirstDayOfWeek,
+                locale: Locale(identifier: localizationKey)
+            )
+            let today = calendar.startOfDay(for: Date())
+            let end = calendar.date(byAdding: .day, value: Self.calendarWidgetDays, to: today) ?? today
+            let mealPlan = try modelContext.fetch(FetchDescriptor<MealPlanEntry>(predicate: #Predicate { $0.day >= today && $0.day < end }))
+            let events = CalendarEvent.events(
+                stock: try modelContext.fetch(FetchDescriptor<StockElement>()),
+                tasks: try modelContext.fetch(FetchDescriptor<GrocyTask>(predicate: #Predicate { $0.done == false })),
+                chores: try modelContext.fetch(FetchDescriptor<Chore>()),
+                batteries: try modelContext.fetch(FetchDescriptor<Battery>()),
+                mealPlan: mealPlan,
+                mealPlanSections: try modelContext.fetch(FetchDescriptor<MDMealPlanSection>()),
+                recipes: try modelContext.fetch(FetchDescriptor<Recipe>()),
+                mdProducts: try modelContext.fetch(FetchDescriptor<MDProduct>()),
+                users: try modelContext.fetch(FetchDescriptor<GrocyUser>()),
+                systemConfig: systemConfig,
+                showsChoreAssignments: GrocyFeatures(systemConfig).choreAssignments,
+                calendar: calendar
+            )
+            let widgetEvents =
+                events
+                .filter { $0.start < end }
+                .compactMap { event -> WidgetCalendarSummary.Event? in
+                    guard let kind = WidgetCalendarSummary.Kind(rawValue: event.kind.rawValue) else { return nil }
+                    return WidgetCalendarSummary.Event(
+                        id: event.id,
+                        kind: kind,
+                        title: event.title,
+                        detail: event.detail,
+                        start: event.start,
+                        isAllDay: event.isAllDay,
+                        colorHex: event.kind.colorSetting(in: userSettings)
+                    )
+                }
+            // Sorted like a calendar's day: all-day entries first, then by time.
+            let sortedEvents = widgetEvents.sorted { lhs, rhs in
+                let lhsDay = calendar.startOfDay(for: lhs.start)
+                let rhsDay = calendar.startOfDay(for: rhs.start)
+                if lhsDay != rhsDay { return lhsDay < rhsDay }
+                if lhs.isAllDay != rhs.isAllDay { return lhs.isAllDay }
+                if lhs.start != rhs.start { return lhs.start < rhs.start }
+                return lhs.title.localizedStandardCompare(rhs.title) == .orderedAscending
+            }
+            WidgetSharedStore.save(
+                WidgetCalendarSummary(events: sortedEvents, updated: Date(), firstWeekday: calendar.firstWeekday),
+                forKey: WidgetSharedStore.calendarKey
+            )
+            WidgetSharedStore.saveLocalization(localizationKey)
+            WidgetCenter.shared.reloadTimelines(ofKind: WidgetSharedStore.calendarKind)
+        } catch {
+            GrocyLogger.error("Updating the calendar widget failed. \(error)")
+        }
+    }
+
+    /// How many days of the meal plan the widget gets, so it can move on at midnight without the app.
+    private static let mealPlanWidgetDays = 7
+
+    /// Writes the meal plan of today and the coming days to the App Group and reloads the meal plan widget.
+    private func updateWidgetMealPlan() {
+        let entries = mealPlanWidgetEntries(from: Date(), days: Self.mealPlanWidgetDays)
+        let colorHex = (try? modelContext.fetch(FetchDescriptor<GrocyUserSettings>()).first)?.calendarColorMealPlan
+        WidgetSharedStore.save(
+            WidgetMealPlanSummary(entries: entries, updated: Date(), colorHex: colorHex),
+            forKey: WidgetSharedStore.mealPlanKey
+        )
+        WidgetSharedStore.saveLocalization(localizationKey)
+        WidgetCenter.shared.reloadTimelines(ofKind: WidgetSharedStore.mealPlanKind)
+        scheduleWidgetCalendarUpdate()
+    }
+
+    /// The meal plan entries of `days` days from the day of `date`, with their names, in the meal plan's order.
+    /// Used by the meal plan widget and Siri.
+    func mealPlanWidgetEntries(from date: Date, days: Int) -> [WidgetMealPlanSummary.Entry] {
+        let calendar = Calendar.current
+        let start = calendar.startOfDay(for: date)
+        let end = calendar.date(byAdding: .day, value: days, to: start) ?? start
+        do {
+            let entries = try modelContext.fetch(FetchDescriptor<MealPlanEntry>(predicate: #Predicate { $0.day >= start && $0.day < end }))
+            guard !entries.isEmpty else { return [] }
+            let sections = Dictionary(
+                try modelContext.fetch(FetchDescriptor<MDMealPlanSection>()).map { ($0.id, $0) },
+                uniquingKeysWith: { first, _ in first }
+            )
+            let recipeIDs = Array(Set(entries.compactMap(\.recipeID)))
+            let recipes = Dictionary(
+                try modelContext.fetch(FetchDescriptor<Recipe>(predicate: #Predicate { recipeIDs.contains($0.id) })).map { ($0.id, $0.name) },
+                uniquingKeysWith: { first, _ in first }
+            )
+            let productIDs = Array(Set(entries.compactMap(\.productID)))
+            let products = Dictionary(
+                try modelContext.fetch(FetchDescriptor<MDProduct>(predicate: #Predicate { productIDs.contains($0.id) })).map { ($0.id, $0.name) },
+                uniquingKeysWith: { first, _ in first }
+            )
+            return entries.map { entry in
+                let title: String =
+                    switch entry.type {
+                    case .recipe: entry.recipeID.flatMap { recipes[$0] } ?? ""
+                    case .product: entry.productID.flatMap { products[$0] } ?? ""
+                    case .note: entry.note
+                    }
+                let section = sections[entry.sectionID]
+                return WidgetMealPlanSummary.Entry(
+                    id: entry.id,
+                    day: calendar.startOfDay(for: entry.day),
+                    title: title,
+                    section: section?.name ?? "",
+                    sectionOrder: section?.sortNumber ?? 0,
+                    isRecipe: entry.type == .recipe,
+                    done: entry.done
+                )
+            }
+            .sorted { ($0.day, $0.sectionOrder, $0.id) < ($1.day, $1.sectionOrder, $1.id) }
+        } catch {
+            GrocyLogger.error("Reading the meal plan for the widget failed. \(error)")
+            return []
         }
     }
 

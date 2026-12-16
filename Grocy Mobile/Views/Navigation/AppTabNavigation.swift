@@ -17,6 +17,8 @@ private enum TabNavigationItem: String, Codable {
         case .chores: self = .chores
         case .tasks: self = .tasks
         case .calendar: self = .calendar
+        case .batteries: self = .batteries
+        case .mealPlan: self = .mealPlan
         }
     }
 
@@ -352,9 +354,13 @@ struct AppTabNavigation: View {
                 await grocyVM.requestData(additionalObjects: [.system_config])
             }
             openPendingDestination()
+            openPendingQuickScan()
         }
         .onChange(of: deepLinkManager.pendingDestination) { _, _ in
             openPendingDestination()
+        }
+        .onChange(of: deepLinkManager.pendingQuickScan) { _, _ in
+            openPendingQuickScan()
         }
     }
 
@@ -373,8 +379,14 @@ struct AppTabNavigation: View {
         case .shoppingList: return enableShoppingList
         case .chores: return enableChores
         case .tasks: return enableTasks
-        case .calendar: return true
+        case .calendar, .batteries, .mealPlan: return true
         }
+    }
+
+    /// The Quick Scan control selects the Quick Scan tab, if it's shown.
+    private func openPendingQuickScan() {
+        guard deepLinkManager.takeQuickScan(), enableQuickScan else { return }
+        tabSelection = .quickScanMode
     }
 
     private func openPendingDestination() {
