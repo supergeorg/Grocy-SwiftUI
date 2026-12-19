@@ -75,7 +75,7 @@ Grocy REST API ──► GrocyApi (URLSession, async/await)
 
 1. **SwiftData is the offline cache and the views' source of truth.** Views mostly read through `@Query` or computed properties that call `modelContext.fetch(FetchDescriptor(predicate:sortBy:))`. The latter is used when the predicate depends on `@State`, such as a search string.
 2. **`GrocyViewModel` is the single façade for server interaction.** It's created in `Grocy_MobileApp.init` and injected with `.environment(grocyVM)`. Views access it with `@Environment(GrocyViewModel.self) private var grocyVM`. It also holds in-memory mirrors of the data (`mdProducts`, `stock`, …), loading and failure sets, and picture caches.
-3. **Refreshes are driven by timestamps.** `requestData(objects:additionalObjects:)` fetches `system/db-changed-time` first and only reloads entities whose stored timestamp differs. Each view declares the entities it needs:
+3. **Refreshes are driven by timestamps.** `requestData(objects:additionalObjects:)` fetches `system/db-changed-time` first and only reloads entities whose stored timestamp differs. Because that timestamp has one-second resolution, an entity is loaded once more at the next request with the same timestamp, until a load started more than a second after the timestamp was read (`UnsettledDBChangedTimes` in `SystemDBChangedTimeModel.swift`); so a write in the same second as a sync isn't missed. Each view declares the entities it needs:
    ```swift
    private let dataToUpdate: [ObjectEntities] = [.locations]
    private func updateData() async { await grocyVM.requestData(objects: dataToUpdate) }
@@ -245,7 +245,7 @@ Adding a suite for another entity (use `MDLocationIntegrationTests.swift` as the
    `@Suite("…", .tags(.integration), .serialized, .enabled(if: GrocyTestServer.isConfigured, GrocyTestServer.notConfiguredComment))`
    and an `init() async throws` that calls `GrocyTestServer.makeLoggedInViewModel()`.
 2. Test the way the views do it: write through `grocyVM` (`postMDObject` and its `createdObjectID`, `putMDObjectWithID`, `deleteMDObject`, …), resync with `requestData(objects:)`, then assert on the server (`grocyVM.grocyApi.getObject…`) **and** on SwiftData (`container.mainContext.fetch`).
-3. Before syncing after a write, clear the entity's cached timestamp (`grocyVM.timeStampsObjects[.<entity>] = nil`; see `syncLocations(forceReload:)`). Grocy's `db-changed-time` has one-second resolution, so writes in the same second as the last sync are otherwise skipped. This is a known app bug, pinned by `writeInSameSecondAsLastSyncIsPickedUp` with `withKnownIssue`. When it's fixed, that test fails; remove the `withKnownIssue` and the forced reset then.
+3. Resync after a write with a plain `requestData`, as the views do (see `syncLocations()`). Grocy's `db-changed-time` has one-second resolution, but the app handles writes in the same second as the last sync (`UnsettledDBChangedTimes`, tested by `writeInSameSecondAsLastSyncIsPickedUp`), so there's no need to clear cached timestamps.
 4. Make tests independent of each other and of the server's contents: use unique names (`UUID`), create your own fixtures, and delete them with the `withCleanup` pattern (it also runs when a test fails). Create the entities a test depends on (e.g. a location and quantity unit before a product) inside that test.
 5. Check the server's supported version still matches `GrocyAPP.supportedVersions` when updating the Grocy clone.
 

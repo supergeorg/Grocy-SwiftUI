@@ -128,6 +128,9 @@ class GrocyViewModel {
 
     var timeStampsObjects: [ObjectEntities: SystemDBChangedTime] = [:]
     var timeStampsAdditionalObjects: [AdditionalEntities: SystemDBChangedTime] = [:]
+    /// Entities loaded at a `db-changed-time` that may still hide a write in the same second (see `UnsettledDBChangedTimes`).
+    @ObservationIgnored private var unsettledObjects = UnsettledDBChangedTimes<ObjectEntities>()
+    @ObservationIgnored private var unsettledAdditionalObjects = UnsettledDBChangedTimes<AdditionalEntities>()
 
     var logEntries: [OSLogEntryLog] = []
     /// How far reading the log has come, from 0 to 1, while `getLogEntries()` runs; nil otherwise.
@@ -324,6 +327,8 @@ class GrocyViewModel {
         // The server may have changed, so reload everything and forget errors from the previous server.
         self.timeStampsObjects.removeAll()
         self.timeStampsAdditionalObjects.removeAll()
+        self.unsettledObjects.removeAll()
+        self.unsettledAdditionalObjects.removeAll()
         self.failedToLoadObjects.removeAll()
         self.resetServerConnection()
         self.failedToLoadAdditionalObjects.removeAll()
@@ -353,7 +358,9 @@ class GrocyViewModel {
         }
 
         do {
+            let requested = ContinuousClock.now
             let timestamp = try await grocyApi.getSystemDBChangedTime()
+            let answered = ContinuousClock.now
             serverAnswered()
             // Also what the views asked for while the server couldn't be used.
             let objects = pendingObjects.isEmpty ? objects : Array(pendingObjects.union(objects ?? []))
@@ -361,7 +368,13 @@ class GrocyViewModel {
                 pendingAdditionalObjects.isEmpty ? additionalObjects : Array(pendingAdditionalObjects.union(additionalObjects ?? []))
             pendingObjects.removeAll()
             pendingAdditionalObjects.removeAll()
-            await self.requestDataWithTimeStamp(objects: objects, additionalObjects: additionalObjects, timeStamp: timestamp)
+            await self.requestDataWithTimeStamp(
+                objects: objects,
+                additionalObjects: additionalObjects,
+                timeStamp: timestamp,
+                requested: requested,
+                answered: answered
+            )
         } catch {
             guard !isCancellation(error) else { return }
             GrocyLogger.error("Getting timestamp failed. Message: \(error)")
@@ -371,11 +384,20 @@ class GrocyViewModel {
         }
     }
 
-    func requestDataWithTimeStamp(objects: [ObjectEntities]? = nil, additionalObjects: [AdditionalEntities]? = nil, timeStamp: SystemDBChangedTime) async {
+    /// Loads the entities whose data may have changed since they were loaded. `requested` and `answered` are when `timeStamp`
+    /// was asked for and when it arrived, to tell whether a write in the same second could still be missing.
+    func requestDataWithTimeStamp(
+        objects: [ObjectEntities]? = nil,
+        additionalObjects: [AdditionalEntities]? = nil,
+        timeStamp: SystemDBChangedTime,
+        requested: ContinuousClock.Instant,
+        answered: ContinuousClock.Instant
+    ) async {
         if let objects = objects {
             for object in objects {
                 do {
-                    if timeStamp != self.timeStampsObjects[object] {
+                    let previous = self.timeStampsObjects[object]
+                    if unsettledObjects.needsReload(object, cached: previous, current: timeStamp) {
                         self.loadingObjectEntities.insert(object)
 
                         switch object {
@@ -483,6 +505,7 @@ class GrocyViewModel {
                         }
 
                         self.timeStampsObjects[object] = timeStamp
+                        unsettledObjects.didLoad(object, previous: previous, current: timeStamp, requested: requested, answered: answered)
                         self.loadingObjectEntities.remove(object)
                         self.failedToLoadObjects.remove(object)
                     }
@@ -503,12 +526,20 @@ class GrocyViewModel {
         if let additionalObjects = additionalObjects {
             for additionalObject in additionalObjects {
                 do {
-                    if timeStamp != self.timeStampsAdditionalObjects[additionalObject] {
+                    let previous = self.timeStampsAdditionalObjects[additionalObject]
+                    if unsettledAdditionalObjects.needsReload(additionalObject, cached: previous, current: timeStamp) {
                         self.loadingAdditionalEntities.insert(additionalObject)
 
                         try await self.fetchAndSyncAdditionalObject(additionalObject)
 
                         self.timeStampsAdditionalObjects[additionalObject] = timeStamp
+                        unsettledAdditionalObjects.didLoad(
+                            additionalObject,
+                            previous: previous,
+                            current: timeStamp,
+                            requested: requested,
+                            answered: answered
+                        )
                         self.loadingAdditionalEntities.remove(additionalObject)
                         self.failedToLoadAdditionalObjects.remove(additionalObject)
                     }
@@ -774,6 +805,8 @@ class GrocyViewModel {
 
         self.timeStampsObjects.removeAll()
         self.timeStampsAdditionalObjects.removeAll()
+        self.unsettledObjects.removeAll()
+        self.unsettledAdditionalObjects.removeAll()
 
         self.failedToLoadObjects.removeAll()
         self.resetServerConnection()
