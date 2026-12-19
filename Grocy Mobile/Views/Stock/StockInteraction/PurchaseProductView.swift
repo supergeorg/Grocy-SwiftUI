@@ -52,6 +52,8 @@ struct PurchaseProductView: View {
     /// Called after a successful purchase instead of closing the form (used to purchase a whole shopping list).
     var onPurchased: (() -> Void)? = nil
 
+    /// The prefilled purchase is booking itself (`autoPurchase`).
+    @State private var isAutoPurchasing: Bool = false
     @State private var productID: Int?
     @State private var amount: Double = 0.0
     @State private var quantityUnitID: Int?
@@ -184,11 +186,15 @@ struct PurchaseProductView: View {
         if actionPending {
             applyQuickScanSession()
         }
-        if autoPurchase, actionPending, product?.defaultDueDays != nil, productID != nil, isFormValid {
+        // Like Grocy's web form: only a prefilled due date ("Default due days" set, -1 = never overdue) books by itself.
+        if autoPurchase, actionPending, let defaultDueDays = product?.defaultDueDays, defaultDueDays != 0, productID != nil, isFormValid {
             self.price = priceInSelectedUnit(productDetails?.lastPrice)
             self.isTotalPrice = false
+            isAutoPurchasing = true
             Task {
                 await purchaseProduct()
+                // On success the form closes; otherwise it stays usable to correct and book by hand.
+                isAutoPurchasing = false
             }
         }
     }
@@ -472,7 +478,8 @@ struct PurchaseProductView: View {
             }
         }
         .navigationTitle("Purchase")
-        .disabled(autoPurchase)
+        // Only while it books itself: without a prefilled due date it stays a normal purchase form, like Grocy's.
+        .disabled(isAutoPurchasing)
         .formStyle(.grouped)
         .task {
             if firstAppear {

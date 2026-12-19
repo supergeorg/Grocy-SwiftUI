@@ -42,7 +42,7 @@ A native client for [Grocy](https://grocy.info/) on iPhone, iPad, Mac and Apple 
 
 ## English
 
-Grocy Mobile is a companion for [Grocy](https://grocy.info/), the self-hosted groceries and household management app. It doesn't work on its own: you need access to a Grocy server. Version 4.0 of the app requires **Grocy 4.7.1**. To try it out, connect to one of the public demo servers from the login screen.
+Grocy Mobile is a companion for [Grocy](https://grocy.info/), the self-hosted groceries and household management app. It doesn't work on its own: you need access to a Grocy server. Version 4.0 of the app requires **Grocy 4.7.1 or 4.8.0**. To try it out, connect to one of the public demo servers from the login screen.
 
 ### Features
 
@@ -62,7 +62,7 @@ Grocy Mobile is a companion for [Grocy](https://grocy.info/), the self-hosted gr
 ### Requirements
 
 - iOS / iPadOS 26.5, macOS 26.5 (Tahoe) or later; the app is built for the Liquid Glass design and doesn't support older versions
-- A Grocy 4.7.1 server, or one of the demo servers
+- A Grocy 4.7.1 or 4.8.0 server, or one of the demo servers
 
 ### Development
 
@@ -72,7 +72,7 @@ Do you want to help translate the app? Head to the [Translation Guide](Guides/Tr
 
 ## Deutsch
 
-Grocy Mobile ist eine Begleiter-App für [Grocy](https://grocy.info/), die selbst gehostete Verwaltung für Lebensmittel und Haushalt. Sie ist nicht alleine lauffähig, du brauchst Zugriff auf einen Grocy-Server. Version 4.0 der App setzt **Grocy 4.7.1** voraus. Zum Ausprobieren kannst du dich bei der Anmeldung mit einem der öffentlichen Demo-Server verbinden.
+Grocy Mobile ist eine Begleiter-App für [Grocy](https://grocy.info/), die selbst gehostete Verwaltung für Lebensmittel und Haushalt. Sie ist nicht alleine lauffähig, du brauchst Zugriff auf einen Grocy-Server. Version 4.0 der App setzt **Grocy 4.7.1 oder 4.8.0** voraus. Zum Ausprobieren kannst du dich bei der Anmeldung mit einem der öffentlichen Demo-Server verbinden.
 
 ### Funktionen
 
@@ -92,7 +92,7 @@ Grocy Mobile ist eine Begleiter-App für [Grocy](https://grocy.info/), die selbs
 ### Voraussetzungen
 
 - iOS / iPadOS 26.5, macOS 26.5 (Tahoe) oder neuer; die App ist für das Liquid-Glass-Design gebaut und unterstützt keine älteren Versionen
-- Ein Server mit Grocy 4.7.1 oder einer der Demo-Server
+- Ein Server mit Grocy 4.7.1 oder 4.8.0 oder einer der Demo-Server
 
 ### Entwicklung
 

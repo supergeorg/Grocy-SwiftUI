@@ -68,12 +68,7 @@ struct ShoppingListRowView: View {
         .contextMenu(menuItems: {
             Button(
                 action: {
-                    Task {
-                        if !shoppingListItem.done && userSettings?.shoppingListToStockWorkflowAutoSubmitWhenPrefilled ?? false {
-                            shoppingListInteractionRouter.present(.autoPurchase(item: shoppingListItem))
-                        }
-                        await onToggleDone(shoppingListItem)
-                    }
+                    Task { await onToggleDone(shoppingListItem) }
                 },
                 label: {
                     if !shoppingListItem.done {
@@ -86,7 +81,7 @@ struct ShoppingListRowView: View {
             if shoppingListItem.productID != nil {
                 Button(
                     action: {
-                        shoppingListInteractionRouter.present(.purchase(item: shoppingListItem))
+                        shoppingListInteractionRouter.presentPurchase(of: shoppingListItem, userSettings: userSettings)
                     },
                     label: {
                         Label("Add this item to stock", systemImage: MySymbols.purchase)
@@ -122,12 +117,7 @@ struct ShoppingListRowView: View {
                 Group {
                     Button(
                         action: {
-                            Task {
-                                if !shoppingListItem.done && userSettings?.shoppingListToStockWorkflowAutoSubmitWhenPrefilled ?? false {
-                                    shoppingListInteractionRouter.present(.autoPurchase(item: shoppingListItem))
-                                }
-                                await onToggleDone(shoppingListItem)
-                            }
+                            Task { await onToggleDone(shoppingListItem) }
                         },
                         label: { Label("Done", systemImage: MySymbols.done) }
                     )
@@ -137,7 +127,7 @@ struct ShoppingListRowView: View {
                     if shoppingListItem.productID != nil {
                         Button(
                             action: {
-                                shoppingListInteractionRouter.present(.purchase(item: shoppingListItem))
+                                shoppingListInteractionRouter.presentPurchase(of: shoppingListItem, userSettings: userSettings)
                             },
                             label: { Label("Purchase", systemImage: MySymbols.purchase) }
                         )

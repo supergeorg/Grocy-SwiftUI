@@ -103,6 +103,8 @@ struct MDProductFormView: View {
                 quIDConsume: quantityUnitID ?? userSettings?.productPresetsQuID ?? -1,
                 quIDPrice: quantityUnitID ?? userSettings?.productPresetsQuID ?? -1,
                 defaultDueDays: userSettings?.productPresetsDefaultDueDays ?? 0,
+                // The due date type preset of Grocy 4.8.0; older servers don't have it, so new products are "best before".
+                dueType: userSettings?.productPresetsDefaultDueType.flatMap(DueType.init(rawValue:)) ?? .bestBefore,
                 // Like Grocy's web form: new products take the label preset, which the server doesn't apply itself (#194).
                 defaultStockLabelType: userSettings?.productPresetsDefaultStockLabelType ?? 0,
                 treatOpenedAsOutOfStock: userSettings?.productPresetsTreatOpenedAsOutOfStock ?? false,

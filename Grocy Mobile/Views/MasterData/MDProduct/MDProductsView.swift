@@ -104,7 +104,7 @@ struct MDProductsView: View {
         }
     }
 
-    /// Copies the product on the server and opens the copy's form, like Grocy's web product list.
+    /// Copies the product on the server and opens the copy's form in a sheet, like Grocy's web product list opens its edit page.
     private func copyProduct(_ product: MDProduct) async {
         do {
             let copyID = try await grocyVM.copyProduct(productID: product.id)
@@ -402,8 +402,25 @@ struct MDProductsView: View {
                 #endif
             }
         )
-        .navigationDestination(item: $copiedProduct) { product in
-            MDProductFormView(existingProduct: product, userSettings: userSettings)
+        // A sheet, like creating a product: the copy is a new product. Pushed from here with `navigationDestination(item:)`,
+        // the form never appeared in the path-driven stacks (this list is itself pushed by value) and the app hung,
+        // rebuilding the form without end.
+        .sheet(item: $copiedProduct) { product in
+            NavigationStack {
+                MDProductFormView(existingProduct: product, userSettings: userSettings)
+                    .toolbar {
+                        // The copy is already on the server, so there's nothing to cancel, only the sheet to close.
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button(role: .close) {
+                                copiedProduct = nil
+                            }
+                            .keyboardShortcut(.cancelAction)
+                        }
+                    }
+            }
+            #if os(macOS)
+                .presentationSizing(.form)
+            #endif
         }
         .navigationDestination(
             for: MDProduct.self,

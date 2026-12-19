@@ -183,9 +183,15 @@ struct RecipeFormView: View {
                     product: product,
                     conversions: mdQuantityUnitConversions
                 )
-                let unit = mdQuantityUnits.first(where: { $0.id == ingredient.quID })?.getName(amount: amount) ?? ""
-                let amountText = ingredient.variableAmount.isEmpty ? amount.formattedAmount : ingredient.variableAmount
-                var line = [amountText, unit, product.name].filter { !$0.isEmpty }.joined(separator: " ")
+                let amountText: String
+                if ingredient.variableAmount.isEmpty {
+                    let unit = mdQuantityUnits.first(where: { $0.id == ingredient.quID })?.getName(amount: amount) ?? ""
+                    amountText = [amount.formattedAmount, unit].filter { !$0.isEmpty }.joined(separator: " ")
+                } else {
+                    // A variable amount is shown without a unit, like Grocy 4.8.0 does everywhere.
+                    amountText = ingredient.variableAmount
+                }
+                var line = [amountText, product.name].filter { !$0.isEmpty }.joined(separator: " ")
                 if !ingredient.note.isEmpty {
                     line += " (\(ingredient.note))"
                 }

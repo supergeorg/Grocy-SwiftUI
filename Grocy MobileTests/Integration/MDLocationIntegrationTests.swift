@@ -156,9 +156,9 @@ struct MDLocationIntegrationTests {
 
     // MARK: - Change detection
 
-    /// `requestData` only reloads when `system/db-changed-time` differs from the last sync. Grocy derives it from
-    /// the database file's mtime with one-second resolution, so a second write within the same second as the
-    /// previous sync leaves the timestamp unchanged, and the app keeps showing stale data.
+    /// Grocy derives `system/db-changed-time` from the database file's mtime with one-second resolution, so a second write
+    /// within the same second as the previous sync leaves the timestamp unchanged. `requestData` still has to pick it up
+    /// (`UnsettledDBChangedTimes` loads again until a load started after that second).
     @Test("A write in the same second as the last sync still reaches SwiftData")
     func writeInSameSecondAsLastSyncIsPickedUp() async throws {
         try await withCleanup { cleanup in
@@ -183,13 +183,10 @@ struct MDLocationIntegrationTests {
             }
             let edited = try #require(renamed, "Could not land two writes within the same second")
 
-            try await syncLocations(forceReload: false)  // exactly what the views do
+            try await syncLocations()  // exactly what the views do
 
             let stored = try storedLocation(id: edited.id)
-            // Intermittent: a write from another suite running in parallel can trigger the reload anyway.
-            withKnownIssue("db-changed-time has one-second resolution, so same-second writes are not detected", isIntermittent: true) {
-                #expect(stored?.name == edited.name)
-            }
+            #expect(stored?.name == edited.name)
         }
     }
 
@@ -232,15 +229,10 @@ struct MDLocationIntegrationTests {
         return try #require(try storedLocation(id: response.createdObjectID), "Fixture location was not synced into SwiftData")
     }
 
-    /// Runs the refresh that location views trigger in `.task` / `.refreshable`.
-    ///
-    /// By default, the cached `db-changed-time` for locations is dropped first so the reload always happens.
-    /// Grocy reports that timestamp with one-second resolution, so writes that land in the same second as the
-    /// previous sync would otherwise be skipped (see `writeInSameSecondAsLastSyncIsPickedUp`).
-    private func syncLocations(forceReload: Bool = true, sourceLocation: SourceLocation = #_sourceLocation) async throws {
-        if forceReload {
-            grocyVM.timeStampsObjects[.locations] = nil
-        }
+    /// Runs the refresh that location views trigger in `.task` / `.refreshable`, without clearing the cached
+    /// `db-changed-time`: writes in the same second as the last sync are picked up by the app itself
+    /// (see `writeInSameSecondAsLastSyncIsPickedUp`).
+    private func syncLocations(sourceLocation: SourceLocation = #_sourceLocation) async throws {
         await grocyVM.requestData(objects: [.locations])
         try #require(!grocyVM.failedToLoadObjects.contains(.locations), "Loading locations failed", sourceLocation: sourceLocation)
     }

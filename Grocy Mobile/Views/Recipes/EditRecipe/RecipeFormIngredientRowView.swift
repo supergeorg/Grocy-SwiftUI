@@ -29,7 +29,12 @@ struct RecipeFormIngredientRowView: View {
         HStack {
             Text(product?.name ?? "")
             Spacer()
-            Text("\(amount.formattedAmount) \(quantityUnit?.getName(amount: amount) ?? "")")
+            // A variable amount is shown instead of the amount and without a unit, like Grocy 4.8.0 does everywhere.
+            if recipePos.variableAmount.isEmpty {
+                Text("\(amount.formattedAmount) \(quantityUnit?.getName(amount: amount) ?? "")")
+            } else {
+                Text(recipePos.variableAmount)
+            }
         }
     }
 }

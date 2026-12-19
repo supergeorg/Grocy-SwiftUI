@@ -74,6 +74,17 @@ class ShoppingListInteractionNavigationRouter {
         presentedInteraction = interaction
     }
 
+    /// Opens the purchase of a shopping list item ("Add this item to stock"). Like Grocy's shopping list to stock workflow,
+    /// it books the purchase by itself when the user setting `shopping_list_to_stock_workflow_auto_submit_when_prefilled`
+    /// is on and the form is prefilled. Marking an item as done doesn't open it, as in Grocy.
+    func presentPurchase(of item: ShoppingListItem, userSettings: GrocyUserSettings?) {
+        if userSettings?.shoppingListToStockWorkflowAutoSubmitWhenPrefilled ?? false {
+            present(.autoPurchase(item: item))
+        } else {
+            present(.purchase(item: item))
+        }
+    }
+
     func dismiss() {
         presentedInteraction = nil
     }
@@ -169,6 +180,19 @@ struct ShoppingListView: View {
         objects += [.products_last_purchased, .product_barcodes]
         return objects
     }()
+    /// The list to show when none is selected or the selected one is gone: Grocy's default list (ID 1, which Grocy's web
+    /// shows after deleting a list too), otherwise the first one. `excluding` leaves out a list that's being deleted.
+    private func defaultShoppingListID(excluding excludedID: Int? = nil) -> Int {
+        let lists = shoppingListDescriptions.filter { $0.id != excludedID }
+        return (lists.first(where: { $0.id == 1 }) ?? lists.first)?.id ?? -1
+    }
+
+    /// Keeps a list selected when the selected one disappears, deleted here or elsewhere (Grocy's web, another device).
+    private func ensureValidSelection() {
+        guard !firstAppear, !shoppingListDescriptions.contains(where: { $0.id == selectedShoppingListID }) else { return }
+        selectedShoppingListID = defaultShoppingListID()
+    }
+
     /// Selects the shopping list a widget link asked for.
     private func applyPendingShoppingList() {
         guard let listID = deepLinkManager?.takeShoppingListID() else { return }
@@ -178,7 +202,8 @@ struct ShoppingListView: View {
     }
 
     func updateData() async {
-        await grocyVM.requestData(objects: dataToUpdate)
+        // The user settings decide rounding and whether "Add this item to stock" books by itself, so they're loaded here too.
+        await grocyVM.requestData(objects: dataToUpdate, additionalObjects: [.user_settings])
     }
 
     func checkBelowStock(item: ShoppingListItem, product: MDProduct?) -> Bool {
@@ -332,13 +357,32 @@ struct ShoppingListView: View {
     }
 
     func deleteShoppingList(alertSHL: ShoppingListDescription) async {
+        // Read before deleting: a deleted model object must not be used any more.
+        let deletedID = alertSHL.id
         do {
-            try await grocyVM.deleteMDObject(object: .shopping_lists, id: alertSHL.id)
+            try await grocyVM.deleteMDObject(object: .shopping_lists, id: deletedID)
             GrocyLogger.info("Deleting shopping list was successful.")
-            await grocyVM.requestData(objects: [.shopping_lists])
+            // Select the default list right away, so the picker never shows no list while the lists reload.
+            if selectedShoppingListID == deletedID {
+                selectedShoppingListID = defaultShoppingListID(excluding: deletedID)
+            }
+            await grocyVM.requestData(objects: [.shopping_lists, .shopping_list])
         } catch {
             GrocyLogger.error("Deleting shopping list failed. \(error)")
             reportFailure("Couldn't delete \"\(alertSHL.name)\"", error)
+        }
+    }
+
+    /// Copies the list with its items on the server (Grocy 4.8.0) and shows the copy.
+    private func copyShoppingList(_ shoppingList: ShoppingListDescription) async {
+        do {
+            let copyID = try await grocyVM.copyShoppingList(listID: shoppingList.id)
+            GrocyLogger.info("Copying shopping list \(shoppingList.id) was successful.")
+            await grocyVM.requestData(objects: [.shopping_lists, .shopping_list])
+            selectedShoppingListID = copyID
+        } catch {
+            GrocyLogger.error("Copying shopping list failed. \(error)")
+            reportFailure("Couldn't copy \"\(shoppingList.name)\"", error)
         }
     }
 
@@ -675,7 +719,11 @@ struct ShoppingListView: View {
                 }
                 firstAppear = false
             }
+            ensureValidSelection()
             applyPendingShoppingList()
+        }
+        .onChange(of: shoppingListDescriptions.map(\.id)) {
+            ensureValidSelection()
         }
         .onChange(of: deepLinkManager?.pendingShoppingListID) { _, _ in
             applyPendingShoppingList()
@@ -808,6 +856,18 @@ struct ShoppingListView: View {
                 }
             )
             .macHelp("Edit shopping list")
+            // Grocy 4.8.0 and newer
+            if features.multipleShoppingLists && grocyVM.serverSupports(.copyShoppingList) {
+                Button {
+                    if let selectedShoppingList {
+                        Task { await copyShoppingList(selectedShoppingList) }
+                    }
+                } label: {
+                    Label("Copy shopping list", systemImage: MySymbols.duplicate)
+                }
+                .macHelp("Copy shopping list")
+                .disabled(selectedShoppingList == nil)
+            }
             Button {
                 showPrintOptions = true
             } label: {

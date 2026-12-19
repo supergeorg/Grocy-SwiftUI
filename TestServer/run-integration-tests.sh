@@ -22,6 +22,16 @@ if [[ -z "$DESTINATION" ]]; then
     DESTINATION="platform=iOS Simulator,id=$SIMULATOR_ID"
 fi
 
+EXTRA_ARGS=()
+SIMULATOR_ID="${SIMULATOR_ID:-$(sed -n 's/.*platform=iOS Simulator.*id=\([0-9A-F-]\{36\}\).*/\1/p' <<<"$DESTINATION")}"
+if [[ -n "$SIMULATOR_ID" ]]; then
+    # The Reminders tests need full access to Reminders, which a simulator grants without a prompt. Clones of a simulator
+    # (parallel testing) don't get the grant, so the tests run on this simulator itself.
+    xcrun simctl boot "$SIMULATOR_ID" 2>/dev/null || true
+    xcrun simctl privacy "$SIMULATOR_ID" grant reminders georgappdev.Grocy
+    EXTRA_ARGS+=(-parallel-testing-enabled NO)
+fi
+
 "$HARNESS_DIR/grocy-test-server.sh" start
 if [[ "${KEEP_SERVER:-0}" != "1" ]]; then
     trap '"$HARNESS_DIR/grocy-test-server.sh" stop' EXIT
@@ -34,4 +44,5 @@ xcodebuild test \
     -project "$REPO_DIR/Grocy Mobile.xcodeproj" \
     -scheme "Grocy MobileTests" \
     -destination "$DESTINATION" \
+    ${EXTRA_ARGS[@]+"${EXTRA_ARGS[@]}"} \
     -only-testing "Grocy MobileTests"

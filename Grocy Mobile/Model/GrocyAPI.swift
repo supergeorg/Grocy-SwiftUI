@@ -88,7 +88,7 @@ protocol GrocyAPI {
     func getRecipeFulfillments() async throws -> RecipeFulfilments
     func addNotFulfilledProductsToShoppinglist(id: Int, content: Data) async throws
     func recipeConsume(id: Int) async throws
-    func recipeCopy(id: Int) async throws
+    func recipeCopy(id: Int) async throws -> SuccessfulCreationMessage
     // MARK: - Chores
     func getChores() async throws -> Chores
     func getChoreDetails(id: Int) async throws -> ChoreDetails
@@ -119,6 +119,7 @@ protocol GrocyAPI {
     // MARK: - Shopping List
     func shoppingListAddItem(content: Data) async throws
     func shoppingListAction(content: Data, actionType: ShoppingListActionType) async throws
+    func shoppingListCopy(content: Data) async throws -> SuccessfulCreationMessage
     func printShoppingListThermal(shoppingListID: Int, printHeader: Bool) async throws
     func shoppingListAddProduct(content: Data) async throws
     // MARK: - Master Data
@@ -546,6 +547,7 @@ extension GrocyApi {
         case stockShoppingListAddMissing = "/stock/shoppinglist/add-missing-products"
         case stockShoppingListAddOverdue = "/stock/shoppinglist/add-overdue-products"
         case stockShoppingListAddExpired = "/stock/shoppinglist/add-expired-products"
+        case stockShoppingListCopy = "/stock/shoppinglist/copy"
         case stockShoppingListClear = "/stock/shoppinglist/clear"
         case stockShoppingListAddProduct = "/stock/shoppinglist/add-product"
         case stockShoppingListRemoveProduct = "/stock/shoppinglist/remove-product"
@@ -656,8 +658,8 @@ extension GrocyApi {
     func recipeConsume(id: Int) async throws {
         try await callEmptyResponse(.recipeWithIDConsume, method: .POST, id: String(id))
     }
-    func recipeCopy(id: Int) async throws {
-        try await callEmptyResponse(.recipeWithIDCopy, method: .POST, id: String(id))
+    func recipeCopy(id: Int) async throws -> SuccessfulCreationMessage {
+        return try await call(.recipeWithIDCopy, method: .POST, id: String(id))
     }
 
     // MARK: - Chores
@@ -790,6 +792,11 @@ extension GrocyApi {
         case .addOverdue:
             return try await callEmptyResponse(.stockShoppingListAddOverdue, method: .POST, content: content)
         }
+    }
+
+    /// Copies a shopping list with its items (Grocy 4.8.0). The copy is named "Copy of …" in the server's language.
+    func shoppingListCopy(content: Data) async throws -> SuccessfulCreationMessage {
+        return try await call(.stockShoppingListCopy, method: .POST, content: content)
     }
 
     /// Prints the shopping list on the server's thermal printer (feature flag `THERMAL_PRINTER`).
