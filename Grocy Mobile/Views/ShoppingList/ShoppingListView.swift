@@ -74,6 +74,17 @@ class ShoppingListInteractionNavigationRouter {
         presentedInteraction = interaction
     }
 
+    /// Opens the purchase of a shopping list item ("Add this item to stock"). Like Grocy's shopping list to stock workflow,
+    /// it books the purchase by itself when the user setting `shopping_list_to_stock_workflow_auto_submit_when_prefilled`
+    /// is on and the form is prefilled. Marking an item as done doesn't open it, as in Grocy.
+    func presentPurchase(of item: ShoppingListItem, userSettings: GrocyUserSettings?) {
+        if userSettings?.shoppingListToStockWorkflowAutoSubmitWhenPrefilled ?? false {
+            present(.autoPurchase(item: item))
+        } else {
+            present(.purchase(item: item))
+        }
+    }
+
     func dismiss() {
         presentedInteraction = nil
     }

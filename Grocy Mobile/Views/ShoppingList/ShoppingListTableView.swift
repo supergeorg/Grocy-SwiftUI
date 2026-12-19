@@ -310,7 +310,7 @@ nonisolated struct ShoppingListTableItem: UserfieldTableRow {
             }
             if item.productID != nil {
                 Button {
-                    shoppingListInteractionRouter.present(.purchase(item: item))
+                    shoppingListInteractionRouter.presentPurchase(of: item, userSettings: userSettings)
                 } label: {
                     Label("Add this item to stock", systemImage: MySymbols.purchase)
                 }
@@ -328,14 +328,8 @@ nonisolated struct ShoppingListTableItem: UserfieldTableRow {
             }
         }
 
-        /// Like the list's done action: also opens the purchase when the item is done and the workflow is set to it.
         private func toggleDone(_ item: ShoppingListItem) {
-            Task {
-                if !item.done && userSettings?.shoppingListToStockWorkflowAutoSubmitWhenPrefilled ?? false {
-                    shoppingListInteractionRouter.present(.autoPurchase(item: item))
-                }
-                await onToggleDone(item)
-            }
+            Task { await onToggleDone(item) }
         }
 
         private func comparators(option: ShoppingListSortOption, order: SortOrder) -> [KeyPathComparator<ShoppingListTableItem>] {
