@@ -11,7 +11,8 @@ import re
 import subprocess
 import sys
 
-PROJECT = "Grocy Mobile.xcodeproj/project.pbxproj"
+# The project in Xcode's JSON format (Xcode 27 and later), with settings like "IPHONEOS_DEPLOYMENT_TARGET": "26.5".
+PROJECT = "Grocy Mobile.xcodeproj/project.xcproj"
 
 
 def version(text):
@@ -38,7 +39,11 @@ def find_iphone(runtimes):
 
 def main():
     with open(PROJECT, encoding="utf-8") as project:
-        required = version(re.search(r"IPHONEOS_DEPLOYMENT_TARGET = ([\d.]+);", project.read()).group(1))
+        # The highest target: the project's own default can be lower than the targets' setting.
+        targets = re.findall(r'"IPHONEOS_DEPLOYMENT_TARGET"\s*:\s*"([\d.]+)"', project.read())
+    if not targets:
+        sys.exit(f"error: no IPHONEOS_DEPLOYMENT_TARGET in {PROJECT}.")
+    required = max(version(target) for target in targets)
     print(f"Deployment target: iOS {'.'.join(map(str, required))}", file=sys.stderr)
 
     runtimes = ios_runtimes(required)

@@ -8,7 +8,7 @@ Grocy Mobile is a native SwiftUI client for [Grocy](https://grocy.info), a self-
 
 - **Platforms:** iOS / iPadOS 26.5+ and macOS 26.5+ (Tahoe), built from one multiplatform target. All targets share these deployment targets (`IPHONEOS_`/`MACOSX_`/`XROS_DEPLOYMENT_TARGET = 26.5`; kept at the newest SDK of the CI runner's Xcode). visionOS is listed in `SUPPORTED_PLATFORMS` but isn't a focus.
 - **Design language:** Liquid Glass (`.glassEffect(...)`, system toolbars, `ContentUnavailableView`). There's no fallback for older OS versions, and none should be added.
-- **Language / toolchain:** Swift 6, latest Xcode. The app target uses `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`, `SWIFT_STRICT_CONCURRENCY = complete`, `SWIFT_APPROACHABLE_CONCURRENCY = YES`, and `SWIFT_STRICT_MEMORY_SAFETY = YES`.
+- **Language / toolchain:** Swift 6, latest Xcode (at least Xcode 27: the project file is `Grocy Mobile.xcodeproj/project.xcproj`, Xcode's JSON project format, which older versions can't open). The app target uses `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`, `SWIFT_STRICT_CONCURRENCY = complete`, `SWIFT_APPROACHABLE_CONCURRENCY = YES`, and `SWIFT_STRICT_MEMORY_SAFETY = YES`.
 - **Bundle IDs:** `georgappdev.Grocy` (app), `georgappdev.Grocy.Grocy-Widget` (widget), `georgappdev.Grocy.watchkitapp` (Watch app). App Group: `group.georgappdev.Grocy`. iCloud container: `iCloud.georgappdev.Grocy`.
 - **Version:** `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in the project (currently 4.0.0). The app, widget and Watch app must have the same version and build, or App Store Connect rejects the upload. Release notes go in `Changelogs/Changelog_<version>.md`, in English and German (the App Store's "What's New", at most 4,000 characters per language), with the highlights in `WhatsNew.releases`. A major release also gets a complete list of changes in `Changelogs/Changelog_<version>_Detailed.md` (see `Changelog_4.0.0_Detailed.md`).
 - **Privacy manifests:** `PrivacyInfo.xcprivacy` in `Grocy Mobile/`, `Grocy Widget/` and `Grocy Watch Watch App/`. They declare no tracking and no collected data, and the UserDefaults reasons (`CA92.1`, and `1C8F.1` for the App Group). Update them when a target starts using another required-reason API (file timestamps, disk space, system boot time, active keyboards) or sends data off the device.
@@ -274,6 +274,6 @@ The maintainer develops locally with two tools, and agents working on this repos
 
 ## Agent Ground Rules
 
-- Keep changes scoped to the request. Don't reformat unrelated code or edit the `.xcuserstate` / `project.pbxproj` files unless that's needed.
+- Keep changes scoped to the request. Don't reformat unrelated code or edit the `.xcuserstate` / `project.xcproj` files unless that's needed.
 - Look up new or unfamiliar Apple APIs (Liquid Glass, FoundationModels, iOS 27 SwiftUI changes) in the documentation instead of guessing.
 - Check both platforms: code that compiles on iOS can fail on macOS (and the reverse) because of `UIKit`/`AppKit` APIs and `#if os(...)` branches.
