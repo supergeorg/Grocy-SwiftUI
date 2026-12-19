@@ -206924,6 +206924,16 @@
         }
       }
     },
+    "There isn't enough unopened stock at this location." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An diesem Ort ist nicht genug ungeöffneter Bestand vorhanden."
+          }
+        }
+      }
+    },
     "There's no account in Calendar that can hold a new calendar." : {
       "localizations" : {
         "ca" : {

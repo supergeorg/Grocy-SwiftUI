@@ -223,19 +223,68 @@ struct ConsumeProductView: View {
         }
     }
 
+    /// Grocy 4.8.0 opens only stock at the chosen location, like consuming does. Older versions ignore the location,
+    /// so the app opens the location's stock entries one by one there (`OpenAtLocationPlan`).
+    private var opensAtLocationEntryByEntry: Bool {
+        features.locationTracking && locationID != -1 && stockEntryID == nil && !grocyVM.serverSupports(.openProductAtLocation)
+    }
+
+    /// The stock entries at the chosen location, with their amounts in the selected product's stock unit.
+    private var openCandidatesAtLocation: [OpenAtLocationPlan.Candidate] {
+        guard let product else { return [] }
+        return stockEntriesForConsumableProducts.filter { $0.locationID == locationID }
+            .map { entry in
+                var amount = entry.amount
+                if entry.productID != product.id, let childProduct = mdProducts.first(where: { $0.id == entry.productID }) {
+                    // Grocy converts the amount to the child product's stock unit; this converts back.
+                    let childAmountPerUnit = QuantityUnitConversionResolver(product: childProduct, conversions: mdQuantityUnitConversions)
+                        .stockAmount(1, in: product.quIDStock)
+                    if childAmountPerUnit > 0 {
+                        amount = entry.amount / childAmountPerUnit
+                    }
+                }
+                return OpenAtLocationPlan.Candidate(
+                    stockEntryID: entry.stockID,
+                    amount: amount,
+                    bestBeforeDate: entry.bestBeforeDate,
+                    purchasedDate: entry.purchasedDate,
+                    isOpen: entry.stockEntryOpen
+                )
+            }
+    }
+
+    /// The open requests: one, or on servers before 4.8.0 with a chosen location, one per stock entry at that location.
+    private func openRequests() -> [ProductOpen]? {
+        guard opensAtLocationEntryByEntry else {
+            return [
+                ProductOpen(
+                    amount: factoredAmount,
+                    stockEntryID: stockEntryID,
+                    allowSubproductSubstitution: true,
+                    locationID: features.locationTracking && locationID != -1 ? locationID : nil
+                )
+            ]
+        }
+        let candidates = openCandidatesAtLocation
+        // A small tolerance, as the amounts may have been converted between units.
+        guard OpenAtLocationPlan.unopenedAmount(of: candidates) + 0.000_001 >= factoredAmount else { return nil }
+        return OpenAtLocationPlan.steps(opening: factoredAmount, from: candidates)
+            .map { ProductOpen(amount: $0.amount, stockEntryID: $0.stockEntryID, allowSubproductSubstitution: true) }
+    }
+
     private func openProduct() async {
         if let transactionProductID = transactionProductID {
-            // Grocy 4.8.0 opens only stock at the chosen location, like consuming does; older versions ignore the location.
-            let openInfo = ProductOpen(
-                amount: factoredAmount,
-                stockEntryID: stockEntryID,
-                allowSubproductSubstitution: true,
-                locationID: features.locationTracking && locationID != -1 ? locationID : nil
-            )
+            guard let requests = openRequests() else {
+                isSuccessful = false
+                errorMessage = String(localized: "There isn't enough unopened stock at this location.")
+                return
+            }
             isProcessingAction = true
             isSuccessful = nil
             do {
-                try await grocyVM.postStockObject(id: transactionProductID, stockModePost: .open, content: openInfo)
+                for openInfo in requests {
+                    try await grocyVM.postStockObject(id: transactionProductID, stockModePost: .open, content: openInfo)
+                }
                 GrocyLogger.info("Opening successful.")
                 await grocyVM.requestData(additionalObjects: [.stock])
                 isSuccessful = true
@@ -246,6 +295,10 @@ struct ConsumeProductView: View {
                 resetForm()
             } catch {
                 GrocyLogger.error("Opening failed: \(error)")
+                if requests.count > 1 {
+                    // Some entries may have been opened before the failure.
+                    await grocyVM.requestData(additionalObjects: [.stock])
+                }
                 isSuccessful = false
                 if let apiError = error as? APIError {
                     errorMessage = apiError.displayMessage
