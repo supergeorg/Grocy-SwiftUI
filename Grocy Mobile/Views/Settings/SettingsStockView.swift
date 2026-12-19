@@ -86,6 +86,14 @@ struct SettingsStockView: View {
                     objects: .quantityUnit
                 )
                 if features.dueDateTracking {
+                    // Grocy 4.8.0 and newer
+                    if grocyVM.serverSupports(.productPresetDueType) {
+                        ServerSettingsDueTypePicker(
+                            settingKey: GrocyUserSettings.CodingKeys.productPresetsDefaultDueType.rawValue,
+                            description: "Due date type",
+                            icon: MySymbols.date
+                        )
+                    }
                     ServerSettingsIntStepper(
                         settingKey: GrocyUserSettings.CodingKeys.productPresetsDefaultDueDays.rawValue,
                         description: "Default due days",

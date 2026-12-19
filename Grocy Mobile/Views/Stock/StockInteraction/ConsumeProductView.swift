@@ -225,7 +225,13 @@ struct ConsumeProductView: View {
 
     private func openProduct() async {
         if let transactionProductID = transactionProductID {
-            let openInfo = ProductOpen(amount: factoredAmount, stockEntryID: stockEntryID, allowSubproductSubstitution: true)
+            // Grocy 4.8.0 opens only stock at the chosen location, like consuming does; older versions ignore the location.
+            let openInfo = ProductOpen(
+                amount: factoredAmount,
+                stockEntryID: stockEntryID,
+                allowSubproductSubstitution: true,
+                locationID: features.locationTracking && locationID != -1 ? locationID : nil
+            )
             isProcessingAction = true
             isSuccessful = nil
             do {

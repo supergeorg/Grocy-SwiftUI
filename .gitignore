@@ -6,3 +6,6 @@ xcuserdata/
 
 # Self-signed certificate of the HTTPS test server (TestServer/grocy-https-proxy.sh)
 TestServer/.certs/
+
+# Grocy clones of the test server, one per version (TestServer/grocy-test-server.sh)
+TestServer/grocy-*/

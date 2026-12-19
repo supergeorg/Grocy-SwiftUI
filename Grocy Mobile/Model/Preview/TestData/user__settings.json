@@ -15,6 +15,7 @@
   "product_presets_default_due_days": 0,
   "product_presets_treat_opened_as_out_of_stock": true,
   "product_presets_default_stock_label_type": 0,
+  "product_presets_default_due_type": 1,
   "stock_decimal_places_amounts": 4,
   "stock_decimal_places_prices_input": 2,
   "stock_decimal_places_prices_display": 2,

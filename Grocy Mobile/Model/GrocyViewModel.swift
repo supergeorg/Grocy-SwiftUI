@@ -20,6 +20,10 @@ class GrocyViewModel {
     var grocyApi: GrocyAPI
 
     let modelContext: ModelContext
+    /// The containers of `modelContext` and `profileModelContext`. A context doesn't keep its container alive, so the view model
+    /// does: a delayed task (the calendar widget's update) may still fetch after whoever made the container let it go,
+    /// which traps in SwiftData (it crashed the test host when a test's in-memory container was released).
+    @ObservationIgnored private let modelContainers: [ModelContainer]
     let profileModelContext: ModelContext?
     private let swiftDataSync: SwiftDataSynchronizer
 
@@ -49,6 +53,11 @@ class GrocyViewModel {
     var systemDBChangedTime: SystemDBChangedTime?
     var systemConfig: SystemConfig?
     var userSettings: GrocyUserSettings?
+
+    /// Whether the server's Grocy version has a feature that only newer supported versions have (see `GrocyAPP.ServerFeature`).
+    func serverSupports(_ feature: GrocyAPP.ServerFeature) -> Bool {
+        GrocyAPP.version(systemInfo?.grocyVersion.version, supports: feature)
+    }
 
     var users: GrocyUsers = []
     var currentUser: GrocyUser? = nil
@@ -119,6 +128,9 @@ class GrocyViewModel {
 
     var timeStampsObjects: [ObjectEntities: SystemDBChangedTime] = [:]
     var timeStampsAdditionalObjects: [AdditionalEntities: SystemDBChangedTime] = [:]
+    /// Entities loaded at a `db-changed-time` that may still hide a write in the same second (see `UnsettledDBChangedTimes`).
+    @ObservationIgnored private var unsettledObjects = UnsettledDBChangedTimes<ObjectEntities>()
+    @ObservationIgnored private var unsettledAdditionalObjects = UnsettledDBChangedTimes<AdditionalEntities>()
 
     var logEntries: [OSLogEntryLog] = []
     /// How far reading the log has come, from 0 to 1, while `getLogEntries()` runs; nil otherwise.
@@ -157,6 +169,7 @@ class GrocyViewModel {
         self.modelContext = modelContext
         self.modelContext.autosaveEnabled = false
         self.profileModelContext = profileModelContext
+        self.modelContainers = [modelContext.container, profileModelContext.container]
         self.swiftDataSync = SwiftDataSynchronizer(modelContext: modelContext)
         self.aiCategoryMatcher = nil
         self.jsonEncoder = JSONEncoder()
@@ -314,6 +327,8 @@ class GrocyViewModel {
         // The server may have changed, so reload everything and forget errors from the previous server.
         self.timeStampsObjects.removeAll()
         self.timeStampsAdditionalObjects.removeAll()
+        self.unsettledObjects.removeAll()
+        self.unsettledAdditionalObjects.removeAll()
         self.failedToLoadObjects.removeAll()
         self.resetServerConnection()
         self.failedToLoadAdditionalObjects.removeAll()
@@ -343,7 +358,9 @@ class GrocyViewModel {
         }
 
         do {
+            let requested = ContinuousClock.now
             let timestamp = try await grocyApi.getSystemDBChangedTime()
+            let answered = ContinuousClock.now
             serverAnswered()
             // Also what the views asked for while the server couldn't be used.
             let objects = pendingObjects.isEmpty ? objects : Array(pendingObjects.union(objects ?? []))
@@ -351,7 +368,13 @@ class GrocyViewModel {
                 pendingAdditionalObjects.isEmpty ? additionalObjects : Array(pendingAdditionalObjects.union(additionalObjects ?? []))
             pendingObjects.removeAll()
             pendingAdditionalObjects.removeAll()
-            await self.requestDataWithTimeStamp(objects: objects, additionalObjects: additionalObjects, timeStamp: timestamp)
+            await self.requestDataWithTimeStamp(
+                objects: objects,
+                additionalObjects: additionalObjects,
+                timeStamp: timestamp,
+                requested: requested,
+                answered: answered
+            )
         } catch {
             guard !isCancellation(error) else { return }
             GrocyLogger.error("Getting timestamp failed. Message: \(error)")
@@ -361,11 +384,20 @@ class GrocyViewModel {
         }
     }
 
-    func requestDataWithTimeStamp(objects: [ObjectEntities]? = nil, additionalObjects: [AdditionalEntities]? = nil, timeStamp: SystemDBChangedTime) async {
+    /// Loads the entities whose data may have changed since they were loaded. `requested` and `answered` are when `timeStamp`
+    /// was asked for and when it arrived, to tell whether a write in the same second could still be missing.
+    func requestDataWithTimeStamp(
+        objects: [ObjectEntities]? = nil,
+        additionalObjects: [AdditionalEntities]? = nil,
+        timeStamp: SystemDBChangedTime,
+        requested: ContinuousClock.Instant,
+        answered: ContinuousClock.Instant
+    ) async {
         if let objects = objects {
             for object in objects {
                 do {
-                    if timeStamp != self.timeStampsObjects[object] {
+                    let previous = self.timeStampsObjects[object]
+                    if unsettledObjects.needsReload(object, cached: previous, current: timeStamp) {
                         self.loadingObjectEntities.insert(object)
 
                         switch object {
@@ -473,6 +505,7 @@ class GrocyViewModel {
                         }
 
                         self.timeStampsObjects[object] = timeStamp
+                        unsettledObjects.didLoad(object, previous: previous, current: timeStamp, requested: requested, answered: answered)
                         self.loadingObjectEntities.remove(object)
                         self.failedToLoadObjects.remove(object)
                     }
@@ -493,12 +526,20 @@ class GrocyViewModel {
         if let additionalObjects = additionalObjects {
             for additionalObject in additionalObjects {
                 do {
-                    if timeStamp != self.timeStampsAdditionalObjects[additionalObject] {
+                    let previous = self.timeStampsAdditionalObjects[additionalObject]
+                    if unsettledAdditionalObjects.needsReload(additionalObject, cached: previous, current: timeStamp) {
                         self.loadingAdditionalEntities.insert(additionalObject)
 
                         try await self.fetchAndSyncAdditionalObject(additionalObject)
 
                         self.timeStampsAdditionalObjects[additionalObject] = timeStamp
+                        unsettledAdditionalObjects.didLoad(
+                            additionalObject,
+                            previous: previous,
+                            current: timeStamp,
+                            requested: requested,
+                            answered: answered
+                        )
                         self.loadingAdditionalEntities.remove(additionalObject)
                         self.failedToLoadAdditionalObjects.remove(additionalObject)
                     }
@@ -764,6 +805,8 @@ class GrocyViewModel {
 
         self.timeStampsObjects.removeAll()
         self.timeStampsAdditionalObjects.removeAll()
+        self.unsettledObjects.removeAll()
+        self.unsettledAdditionalObjects.removeAll()
 
         self.failedToLoadObjects.removeAll()
         self.resetServerConnection()
@@ -949,9 +992,10 @@ class GrocyViewModel {
     /// Updates the calendar widget half a second after the last call, so a sync of several entities writes it once.
     private func scheduleWidgetCalendarUpdate() {
         widgetCalendarTask?.cancel()
-        widgetCalendarTask = Task {
+        // Weak, so a pending update doesn't keep a view model alive that nobody uses any more.
+        widgetCalendarTask = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(500))
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled, let self else { return }
             self.updateWidgetCalendar()
         }
     }
@@ -1377,6 +1421,12 @@ class GrocyViewModel {
         try await grocyApi.shoppingListAction(content: jsonContent, actionType: actionType)
     }
 
+    /// Copies a shopping list with its items (Grocy 4.8.0) and returns the copy's ID.
+    func copyShoppingList(listID: Int) async throws -> Int {
+        let jsonContent = try jsonEncoder.encode(ShoppingListAction(listID: listID))
+        return try await grocyApi.shoppingListCopy(content: jsonContent).createdObjectID
+    }
+
     func printShoppingListThermal(shoppingListID: Int, printHeader: Bool) async throws {
         try await grocyApi.printShoppingListThermal(shoppingListID: shoppingListID, printHeader: printHeader)
     }
@@ -1562,13 +1612,31 @@ class GrocyViewModel {
         try await grocyApi.recipeConsume(id: recipeID)
     }
 
-    func copyRecipe(recipeID: Int) async throws {
-        try await grocyApi.recipeCopy(id: recipeID)
+    /// Copies a recipe on the server and returns the copy's ID.
+    @discardableResult
+    func copyRecipe(recipeID: Int) async throws -> Int {
+        let copyID = try await grocyApi.recipeCopy(id: recipeID).createdObjectID
+        await copyUserfieldValuesIfNeeded(entity: "recipes", from: recipeID, to: copyID)
+        return copyID
     }
 
     /// Copies a product on the server and returns the copy's ID.
     func copyProduct(productID: Int) async throws -> Int {
-        try await grocyApi.copyProduct(id: productID).createdObjectID
+        let copyID = try await grocyApi.copyProduct(id: productID).createdObjectID
+        await copyUserfieldValuesIfNeeded(entity: "products", from: productID, to: copyID)
+        return copyID
+    }
+
+    /// Grocy 4.8.0 copies the userfield values with a product or recipe. On older servers the app copies them, like Grocy does now.
+    /// The copy itself already succeeded, so a failure here is only logged.
+    private func copyUserfieldValuesIfNeeded(entity: String, from originalID: Int, to copyID: Int) async {
+        guard !serverSupports(.copyUserfieldsOnCopy) else { return }
+        do {
+            let values = try await grocyApi.getUserfieldValues(entity: entity, objectID: originalID).values
+            try await putUserfieldValues(entity: entity, objectID: copyID, values: values)
+        } catch {
+            GrocyLogger.warning("Copying the userfields of \(entity) \(originalID) to the copy \(copyID) failed. \(error)")
+        }
     }
 
     /// Merges a product into another, like Grocy web: its stock, journal, barcodes, conversions, recipe ingredients,

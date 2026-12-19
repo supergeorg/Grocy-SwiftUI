@@ -5,7 +5,7 @@ Integration tests in `Grocy MobileTests/Integration/` run against a real Grocy s
 ## Requirements
 
 - Docker Desktop (running)
-- A Grocy clone, by default at `../grocy` next to this repository (override with `GROCY_SOURCE_DIR`). The scripts are pinned to Grocy **4.7.1** (`GROCY_VERSION`, equal to `GrocyAPP.supportedVersions`): if there is no clone yet, `grocy-test-server.sh start` clones the `v4.7.1` tag, and a clone at another version is refused (set `GROCY_ALLOW_OTHER_VERSION=1` to test it anyway).
+- A Grocy clone per version, by default at `TestServer/grocy-<version>` (gitignored; override with `GROCY_SOURCE_DIR`). The scripts default to Grocy **4.8.0** (`GROCY_VERSION`, the newest entry of `GrocyAPP.supportedVersions`); `GROCY_VERSION=4.7.1` tests the older supported version from `TestServer/grocy-4.7.1`. If there is no clone yet, `grocy-test-server.sh start` clones the `v<version>` tag, and a clone at another version is refused (set `GROCY_ALLOW_OTHER_VERSION=1` to test it anyway).
 
 ## Run the integration tests
 
@@ -15,7 +15,7 @@ TestServer/run-integration-tests.sh "platform=macOS"    # any xcodebuild destina
 KEEP_SERVER=1 TestServer/run-integration-tests.sh       # leave the server running afterwards
 ```
 
-The script builds the image (cached after the first run, which takes about 2–3 minutes), starts a server with an empty database, runs the integration suites, and stops the server again.
+The script builds the image (cached after the first run, which takes about 2–3 minutes), starts a server with an empty database, runs the integration suites, and stops the server again. On a simulator it also grants the app full access to Reminders (`xcrun simctl privacy … grant reminders`) and turns off parallel testing, because clones of the simulator don't get the grant; so the Reminders suites run too. On the Mac, allow the Reminders prompt the first time.
 
 ## Run them from Xcode
 
@@ -74,8 +74,8 @@ TestServer/grocy-test-server.sh start|stop|restart|status|logs
 
 | Variable             | Default                          |
 |----------------------|----------------------------------|
-| `GROCY_SOURCE_DIR`   | `../grocy`                       |
-| `GROCY_VERSION`      | `4.7.1`                          |
+| `GROCY_SOURCE_DIR`   | `TestServer/grocy-$GROCY_VERSION` |
+| `GROCY_VERSION`      | `4.8.0`                          |
 | `GROCY_TEST_PORT`    | `9290` (bound to 127.0.0.1 only) |
 | `GROCY_TEST_API_KEY` | `grocy-mobile-integration-tests` |
 
