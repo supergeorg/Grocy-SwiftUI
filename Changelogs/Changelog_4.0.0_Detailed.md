@@ -56,7 +56,7 @@ Numbers like (#225) are GitHub issues or pull requests of `supergeorg/Grocy-Swif
 ## Requirements and compatibility
 
 - **Grocy 4.7.1 is now the only supported server version** (3.4.0 accepted 4.4.0 to 4.7.1). The login explains whether a server is outdated or newer than tested. After this update, logged-in users with another server version see a warning once per app and server version, after What's New. It never blocks the app, and demo mode is skipped.
-- **iOS, iPadOS and macOS 26.5 or later** (3.4.0: 26.0). visionOS 26.5.
+- **iOS, iPadOS and macOS 26.6 or later** (3.4.0: 26.0). visionOS 26.6, watchOS 26.6.
 - **Apple Watch app:** watchOS 26.0 or later, with an iPhone that runs Grocy Mobile.
 - **Apple Intelligence** features need a device that supports it, with Apple Intelligence turned on. They can be turned off in the settings.
 - The app's local cache is rebuilt on its own if it can't be migrated. A crash at launch after updating, caused by the stored purchase price type, is fixed (#291).
@@ -429,7 +429,7 @@ New companion app for watchOS 26:
 See [`AGENTS.md`](../AGENTS.md) for the architecture and conventions.
 
 - **Targets:** new watchOS target `Grocy Watch Watch App` (bundle ID `georgappdev.Grocy.watchkitapp`, embedded in the iOS build only) with a shared scheme. The app, widget and watch share version 4.0.0, build 57.
-- **Deployment targets:** iOS, macOS and visionOS 26.5 (the newest SDK of the CI runner's Xcode); watchOS 26.0. `GrocyAPP.supportedVersions` is `["4.7.1"]`.
+- **Deployment targets:** iOS, macOS, visionOS and watchOS 26.6 (the newest minor version of the 26 releases). `GrocyAPP.supportedVersions` is `["4.7.1"]`.
 - **New frameworks:** AppIntents, AlarmKit, ActivityKit, Speech, AVFAudio, NaturalLanguage, Translation, FoundationModels, PDFKit, EventKit (two-way), WatchConnectivity, Charts.
 - **Dependencies:** `swift-rich-html-editor` 3.3.1. The CodeScanner package is no longer used.
 - **New String Catalogs:** `InfoPlist.xcstrings` (permission prompts) and `AppShortcuts.xcstrings` (Siri phrases).

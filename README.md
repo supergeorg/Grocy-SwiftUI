@@ -61,7 +61,7 @@ Grocy Mobile is a companion for [Grocy](https://grocy.info/), the self-hosted gr
 
 ### Requirements
 
-- iOS / iPadOS 26.5, macOS 26.5 (Tahoe) or later; the app is built for the Liquid Glass design and doesn't support older versions
+- iOS / iPadOS 26.6, macOS 26.6 (Tahoe) or later; the app is built for the Liquid Glass design and doesn't support older versions
 - A Grocy 4.7.1 or 4.8.0 server, or one of the demo servers
 
 ### Development
@@ -91,7 +91,7 @@ Grocy Mobile ist eine Begleiter-App für [Grocy](https://grocy.info/), die selbs
 
 ### Voraussetzungen
 
-- iOS / iPadOS 26.5, macOS 26.5 (Tahoe) oder neuer; die App ist für das Liquid-Glass-Design gebaut und unterstützt keine älteren Versionen
+- iOS / iPadOS 26.6, macOS 26.6 (Tahoe) oder neuer; die App ist für das Liquid-Glass-Design gebaut und unterstützt keine älteren Versionen
 - Ein Server mit Grocy 4.7.1 oder 4.8.0 oder einer der Demo-Server
 
 ### Entwicklung
