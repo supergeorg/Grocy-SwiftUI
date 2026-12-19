@@ -232,7 +232,7 @@ To format all changed files at once: `git diff --name-only --diff-filter=d HEAD 
 
 ### Integration tests against a real Grocy server
 
-Integration tests live in `Grocy MobileTests/Integration/` and run against a throwaway Grocy server, built in Docker from a local clone of [grocy/grocy](https://github.com/grocy/grocy) (default `../grocy`, override with `GROCY_SOURCE_DIR`), pinned to Grocy 4.8.0, the newest supported version (`GROCY_VERSION`; a missing clone is cloned at that tag; set `GROCY_VERSION=4.7.1` to test the older one). Details are in `TestServer/README.md`.
+Integration tests live in `Grocy MobileTests/Integration/` and run against a throwaway Grocy server, built in Docker from a local clone of [grocy/grocy](https://github.com/grocy/grocy) (default `TestServer/grocy-<version>`, one gitignored clone per version; override with `GROCY_SOURCE_DIR`), pinned to Grocy 4.8.0, the newest supported version (`GROCY_VERSION`; a missing clone is cloned at that tag; set `GROCY_VERSION=4.7.1` to test the older one). Details are in `TestServer/README.md`.
 
 - **Run:** `TestServer/run-integration-tests.sh [destination]` starts the server, runs the `Grocy MobileTests` target with the server configured, and stops the server again (`KEEP_SERVER=1` keeps it running). Docker Desktop must be running.
 - **Server control:** `TestServer/grocy-test-server.sh start|stop|restart|status|logs`. It listens on `http://localhost:9290` with API key `grocy-mobile-integration-tests`. Every start creates an **empty database** (production mode, auth on); the only seeded data is what Grocy's migrations create (e.g. the location "Fridge").
