@@ -180,6 +180,19 @@ struct ShoppingListView: View {
         objects += [.products_last_purchased, .product_barcodes]
         return objects
     }()
+    /// The list to show when none is selected or the selected one is gone: Grocy's default list (ID 1, which Grocy's web
+    /// shows after deleting a list too), otherwise the first one. `excluding` leaves out a list that's being deleted.
+    private func defaultShoppingListID(excluding excludedID: Int? = nil) -> Int {
+        let lists = shoppingListDescriptions.filter { $0.id != excludedID }
+        return (lists.first(where: { $0.id == 1 }) ?? lists.first)?.id ?? -1
+    }
+
+    /// Keeps a list selected when the selected one disappears, deleted here or elsewhere (Grocy's web, another device).
+    private func ensureValidSelection() {
+        guard !firstAppear, !shoppingListDescriptions.contains(where: { $0.id == selectedShoppingListID }) else { return }
+        selectedShoppingListID = defaultShoppingListID()
+    }
+
     /// Selects the shopping list a widget link asked for.
     private func applyPendingShoppingList() {
         guard let listID = deepLinkManager?.takeShoppingListID() else { return }
@@ -343,10 +356,16 @@ struct ShoppingListView: View {
     }
 
     func deleteShoppingList(alertSHL: ShoppingListDescription) async {
+        // Read before deleting: a deleted model object must not be used any more.
+        let deletedID = alertSHL.id
         do {
-            try await grocyVM.deleteMDObject(object: .shopping_lists, id: alertSHL.id)
+            try await grocyVM.deleteMDObject(object: .shopping_lists, id: deletedID)
             GrocyLogger.info("Deleting shopping list was successful.")
-            await grocyVM.requestData(objects: [.shopping_lists])
+            // Select the default list right away, so the picker never shows no list while the lists reload.
+            if selectedShoppingListID == deletedID {
+                selectedShoppingListID = defaultShoppingListID(excluding: deletedID)
+            }
+            await grocyVM.requestData(objects: [.shopping_lists, .shopping_list])
         } catch {
             GrocyLogger.error("Deleting shopping list failed. \(error)")
             reportFailure("Couldn't delete \"\(alertSHL.name)\"", error)
@@ -699,7 +718,11 @@ struct ShoppingListView: View {
                 }
                 firstAppear = false
             }
+            ensureValidSelection()
             applyPendingShoppingList()
+        }
+        .onChange(of: shoppingListDescriptions.map(\.id)) {
+            ensureValidSelection()
         }
         .onChange(of: deepLinkManager?.pendingShoppingListID) { _, _ in
             applyPendingShoppingList()
