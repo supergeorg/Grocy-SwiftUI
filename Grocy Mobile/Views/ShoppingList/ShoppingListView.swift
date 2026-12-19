@@ -202,7 +202,8 @@ struct ShoppingListView: View {
     }
 
     func updateData() async {
-        await grocyVM.requestData(objects: dataToUpdate)
+        // The user settings decide rounding and whether "Add this item to stock" books by itself, so they're loaded here too.
+        await grocyVM.requestData(objects: dataToUpdate, additionalObjects: [.user_settings])
     }
 
     func checkBelowStock(item: ShoppingListItem, product: MDProduct?) -> Bool {
