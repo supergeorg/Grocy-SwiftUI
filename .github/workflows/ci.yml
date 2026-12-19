@@ -19,7 +19,8 @@ permissions:
 jobs:
   format:
     name: swift-format
-    runs-on: macos-26
+    # The project file is in Xcode 27's JSON format, which Xcode 26 can't read: macos-26 only has Xcode 26.
+    runs-on: xcode-27
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
@@ -43,7 +44,8 @@ jobs:
 
   unit-tests:
     name: Unit tests
-    runs-on: macos-26
+    # The project file is in Xcode 27's JSON format, which Xcode 26 can't read: macos-26 only has Xcode 26.
+    runs-on: xcode-27
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
