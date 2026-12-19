@@ -20,6 +20,10 @@ class GrocyViewModel {
     var grocyApi: GrocyAPI
 
     let modelContext: ModelContext
+    /// The containers of `modelContext` and `profileModelContext`. A context doesn't keep its container alive, so the view model
+    /// does: a delayed task (the calendar widget's update) may still fetch after whoever made the container let it go,
+    /// which traps in SwiftData (it crashed the test host when a test's in-memory container was released).
+    @ObservationIgnored private let modelContainers: [ModelContainer]
     let profileModelContext: ModelContext?
     private let swiftDataSync: SwiftDataSynchronizer
 
@@ -162,6 +166,7 @@ class GrocyViewModel {
         self.modelContext = modelContext
         self.modelContext.autosaveEnabled = false
         self.profileModelContext = profileModelContext
+        self.modelContainers = [modelContext.container, profileModelContext.container]
         self.swiftDataSync = SwiftDataSynchronizer(modelContext: modelContext)
         self.aiCategoryMatcher = nil
         self.jsonEncoder = JSONEncoder()
@@ -954,9 +959,10 @@ class GrocyViewModel {
     /// Updates the calendar widget half a second after the last call, so a sync of several entities writes it once.
     private func scheduleWidgetCalendarUpdate() {
         widgetCalendarTask?.cancel()
-        widgetCalendarTask = Task {
+        // Weak, so a pending update doesn't keep a view model alive that nobody uses any more.
+        widgetCalendarTask = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(500))
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled, let self else { return }
             self.updateWidgetCalendar()
         }
     }

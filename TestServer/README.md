@@ -15,7 +15,7 @@ TestServer/run-integration-tests.sh "platform=macOS"    # any xcodebuild destina
 KEEP_SERVER=1 TestServer/run-integration-tests.sh       # leave the server running afterwards
 ```
 
-The script builds the image (cached after the first run, which takes about 2–3 minutes), starts a server with an empty database, runs the integration suites, and stops the server again.
+The script builds the image (cached after the first run, which takes about 2–3 minutes), starts a server with an empty database, runs the integration suites, and stops the server again. On a simulator it also grants the app full access to Reminders (`xcrun simctl privacy … grant reminders`) and turns off parallel testing, because clones of the simulator don't get the grant; so the Reminders suites run too. On the Mac, allow the Reminders prompt the first time.
 
 ## Run them from Xcode
 
