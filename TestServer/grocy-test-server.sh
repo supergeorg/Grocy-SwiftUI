@@ -6,7 +6,7 @@
 #
 # Environment:
 #   GROCY_SOURCE_DIR    Grocy clone to build from   (default: ../grocy next to this repo)
-#   GROCY_VERSION       Grocy release to test       (default: 4.7.1, the version in GrocyAPP.supportedVersions)
+#   GROCY_VERSION       Grocy release to test       (default: 4.8.0, the newest version in GrocyAPP.supportedVersions)
 #                       A missing clone is cloned at tag v$GROCY_VERSION; an existing clone must be at that version.
 #   GROCY_ALLOW_OTHER_VERSION=1  Build an existing clone even if it is at another version
 #   GROCY_TEST_PORT     Host port                    (default: 9290)
@@ -20,7 +20,7 @@ REPO_DIR="$(dirname "$HARNESS_DIR")"
 
 GROCY_SOURCE_DIR="${GROCY_SOURCE_DIR:-$(dirname "$REPO_DIR")/grocy}"
 # Keep equal to the newest entry of GrocyAPP.supportedVersions (Grocy Mobile/Model/GrocySupportedServers.swift).
-GROCY_VERSION="${GROCY_VERSION:-4.7.1}"
+GROCY_VERSION="${GROCY_VERSION:-4.8.0}"
 GROCY_TEST_PORT="${GROCY_TEST_PORT:-9290}"
 GROCY_TEST_API_KEY="${GROCY_TEST_API_KEY:-grocy-mobile-integration-tests}"
 

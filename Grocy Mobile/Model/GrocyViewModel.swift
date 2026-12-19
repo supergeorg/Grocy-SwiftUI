@@ -50,6 +50,11 @@ class GrocyViewModel {
     var systemConfig: SystemConfig?
     var userSettings: GrocyUserSettings?
 
+    /// Whether the server's Grocy version has a feature that only newer supported versions have (see `GrocyAPP.ServerFeature`).
+    func serverSupports(_ feature: GrocyAPP.ServerFeature) -> Bool {
+        GrocyAPP.version(systemInfo?.grocyVersion.version, supports: feature)
+    }
+
     var users: GrocyUsers = []
     var currentUser: GrocyUser? = nil
     /// Whether the logged-in user has the ADMIN permission, `nil` until `checkCurrentUserIsAdmin()` knows.
@@ -1377,6 +1382,12 @@ class GrocyViewModel {
         try await grocyApi.shoppingListAction(content: jsonContent, actionType: actionType)
     }
 
+    /// Copies a shopping list with its items (Grocy 4.8.0) and returns the copy's ID.
+    func copyShoppingList(listID: Int) async throws -> Int {
+        let jsonContent = try jsonEncoder.encode(ShoppingListAction(listID: listID))
+        return try await grocyApi.shoppingListCopy(content: jsonContent).createdObjectID
+    }
+
     func printShoppingListThermal(shoppingListID: Int, printHeader: Bool) async throws {
         try await grocyApi.printShoppingListThermal(shoppingListID: shoppingListID, printHeader: printHeader)
     }
@@ -1562,13 +1573,31 @@ class GrocyViewModel {
         try await grocyApi.recipeConsume(id: recipeID)
     }
 
-    func copyRecipe(recipeID: Int) async throws {
-        try await grocyApi.recipeCopy(id: recipeID)
+    /// Copies a recipe on the server and returns the copy's ID.
+    @discardableResult
+    func copyRecipe(recipeID: Int) async throws -> Int {
+        let copyID = try await grocyApi.recipeCopy(id: recipeID).createdObjectID
+        await copyUserfieldValuesIfNeeded(entity: "recipes", from: recipeID, to: copyID)
+        return copyID
     }
 
     /// Copies a product on the server and returns the copy's ID.
     func copyProduct(productID: Int) async throws -> Int {
-        try await grocyApi.copyProduct(id: productID).createdObjectID
+        let copyID = try await grocyApi.copyProduct(id: productID).createdObjectID
+        await copyUserfieldValuesIfNeeded(entity: "products", from: productID, to: copyID)
+        return copyID
+    }
+
+    /// Grocy 4.8.0 copies the userfield values with a product or recipe. On older servers the app copies them, like Grocy does now.
+    /// The copy itself already succeeded, so a failure here is only logged.
+    private func copyUserfieldValuesIfNeeded(entity: String, from originalID: Int, to copyID: Int) async {
+        guard !serverSupports(.copyUserfieldsOnCopy) else { return }
+        do {
+            let values = try await grocyApi.getUserfieldValues(entity: entity, objectID: originalID).values
+            try await putUserfieldValues(entity: entity, objectID: copyID, values: values)
+        } catch {
+            GrocyLogger.warning("Copying the userfields of \(entity) \(originalID) to the copy \(copyID) failed. \(error)")
+        }
     }
 
     /// Merges a product into another, like Grocy web: its stock, journal, barcodes, conversions, recipe ingredients,

@@ -54,6 +54,8 @@ class GrocyUserSettings: Codable {
     var keepScreenOn: Bool?
     var keepScreenOnWhenFullscreenCard: Bool?
     var productPresetsDefaultStockLabelType: Int?
+    /// The due date type of new products (1 = best before date, 2 = expiration date). Grocy 4.8.0 and newer.
+    var productPresetsDefaultDueType: Int?
     var scanModeConsumeEnabled: Bool?
     var scanModePurchaseEnabled: Bool?
     var shoppingListPrintShowHeader: Bool?
@@ -108,6 +110,7 @@ class GrocyUserSettings: Codable {
         case keepScreenOn = "keep_screen_on"
         case keepScreenOnWhenFullscreenCard = "keep_screen_on_when_fullscreen_card"
         case productPresetsDefaultStockLabelType = "product_presets_default_stock_label_type"
+        case productPresetsDefaultDueType = "product_presets_default_due_type"
         case scanModeConsumeEnabled = "scan_mode_consume_enabled"
         case scanModePurchaseEnabled = "scan_mode_purchase_enabled"
         case shoppingListPrintShowHeader = "shopping_list_print_show_header"
@@ -174,6 +177,7 @@ class GrocyUserSettings: Codable {
             self.keepScreenOn = try container.decodeFlexibleBoolIfPresent(forKey: .keepScreenOn)
             self.keepScreenOnWhenFullscreenCard = try container.decodeFlexibleBoolIfPresent(forKey: .keepScreenOnWhenFullscreenCard)
             self.productPresetsDefaultStockLabelType = try container.decodeFlexibleIntIfPresent(forKey: .productPresetsDefaultStockLabelType)
+            self.productPresetsDefaultDueType = try container.decodeFlexibleIntIfPresent(forKey: .productPresetsDefaultDueType)
             self.scanModeConsumeEnabled = try container.decodeFlexibleBoolIfPresent(forKey: .scanModeConsumeEnabled)
             self.scanModePurchaseEnabled = try container.decodeFlexibleBoolIfPresent(forKey: .scanModePurchaseEnabled)
             self.shoppingListPrintShowHeader = try container.decodeFlexibleBoolIfPresent(forKey: .shoppingListPrintShowHeader)
@@ -233,6 +237,7 @@ class GrocyUserSettings: Codable {
         try container.encode(keepScreenOn, forKey: .keepScreenOn)
         try container.encode(keepScreenOnWhenFullscreenCard, forKey: .keepScreenOnWhenFullscreenCard)
         try container.encode(productPresetsDefaultStockLabelType, forKey: .productPresetsDefaultStockLabelType)
+        try container.encode(productPresetsDefaultDueType, forKey: .productPresetsDefaultDueType)
         try container.encode(scanModeConsumeEnabled, forKey: .scanModeConsumeEnabled)
         try container.encode(scanModePurchaseEnabled, forKey: .scanModePurchaseEnabled)
         try container.encode(shoppingListPrintShowHeader, forKey: .shoppingListPrintShowHeader)

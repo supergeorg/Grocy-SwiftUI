@@ -4,7 +4,7 @@ Guidance for AI coding agents working on **Grocy Mobile**. It covers the project
 
 ## Project Overview
 
-Grocy Mobile is a native SwiftUI client for [Grocy](https://grocy.info), a self-hosted app for managing groceries and the household. The app can't run without a server. It talks to a Grocy instance (only version 4.7.1, see `GrocyAPP.supportedVersions`) over Grocy's REST API, or to one of the public demo servers. It can also reach Grocy through a Home Assistant Ingress.
+Grocy Mobile is a native SwiftUI client for [Grocy](https://grocy.info), a self-hosted app for managing groceries and the household. The app can't run without a server. It talks to a Grocy instance (versions 4.7.1 and 4.8.0, see `GrocyAPP.supportedVersions`; features only 4.8.0 has are checked with `GrocyViewModel.serverSupports(_:)` and `GrocyAPP.ServerFeature`) over Grocy's REST API, or to one of the public demo servers. It can also reach Grocy through a Home Assistant Ingress.
 
 - **Platforms:** iOS / iPadOS 26.5+ and macOS 26.5+ (Tahoe), built from one multiplatform target. All targets share these deployment targets (`IPHONEOS_`/`MACOSX_`/`XROS_DEPLOYMENT_TARGET = 26.5`; kept at the newest SDK of the CI runner's Xcode). visionOS is listed in `SUPPORTED_PLATFORMS` but isn't a focus.
 - **Design language:** Liquid Glass (`.glassEffect(...)`, system toolbars, `ContentUnavailableView`). There's no fallback for older OS versions, and none should be added.
@@ -232,7 +232,7 @@ To format all changed files at once: `git diff --name-only --diff-filter=d HEAD 
 
 ### Integration tests against a real Grocy server
 
-Integration tests live in `Grocy MobileTests/Integration/` and run against a throwaway Grocy server, built in Docker from a local clone of [grocy/grocy](https://github.com/grocy/grocy) (default `../grocy`, override with `GROCY_SOURCE_DIR`), pinned to Grocy 4.7.1 (`GROCY_VERSION`; a missing clone is cloned at that tag). Details are in `TestServer/README.md`.
+Integration tests live in `Grocy MobileTests/Integration/` and run against a throwaway Grocy server, built in Docker from a local clone of [grocy/grocy](https://github.com/grocy/grocy) (default `../grocy`, override with `GROCY_SOURCE_DIR`), pinned to Grocy 4.8.0, the newest supported version (`GROCY_VERSION`; a missing clone is cloned at that tag; set `GROCY_VERSION=4.7.1` to test the older one). Details are in `TestServer/README.md`.
 
 - **Run:** `TestServer/run-integration-tests.sh [destination]` starts the server, runs the `Grocy MobileTests` target with the server configured, and stops the server again (`KEEP_SERVER=1` keeps it running). Docker Desktop must be running.
 - **Server control:** `TestServer/grocy-test-server.sh start|stop|restart|status|logs`. It listens on `http://localhost:9290` with API key `grocy-mobile-integration-tests`. Every start creates an **empty database** (production mode, auth on); the only seeded data is what Grocy's migrations create (e.g. the location "Fridge").

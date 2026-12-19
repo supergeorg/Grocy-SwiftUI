@@ -342,6 +342,19 @@ struct ShoppingListView: View {
         }
     }
 
+    /// Copies the list with its items on the server (Grocy 4.8.0) and shows the copy.
+    private func copyShoppingList(_ shoppingList: ShoppingListDescription) async {
+        do {
+            let copyID = try await grocyVM.copyShoppingList(listID: shoppingList.id)
+            GrocyLogger.info("Copying shopping list \(shoppingList.id) was successful.")
+            await grocyVM.requestData(objects: [.shopping_lists, .shopping_list])
+            selectedShoppingListID = copyID
+        } catch {
+            GrocyLogger.error("Copying shopping list failed. \(error)")
+            reportFailure("Couldn't copy \"\(shoppingList.name)\"", error)
+        }
+    }
+
     private func slAction(_ actionType: ShoppingListActionType, actionSHL: ShoppingListDescription) async {
         do {
             if actionType == .clearDone {
@@ -808,6 +821,18 @@ struct ShoppingListView: View {
                 }
             )
             .macHelp("Edit shopping list")
+            // Grocy 4.8.0 and newer
+            if features.multipleShoppingLists && grocyVM.serverSupports(.copyShoppingList) {
+                Button {
+                    if let selectedShoppingList {
+                        Task { await copyShoppingList(selectedShoppingList) }
+                    }
+                } label: {
+                    Label("Copy shopping list", systemImage: MySymbols.duplicate)
+                }
+                .macHelp("Copy shopping list")
+                .disabled(selectedShoppingList == nil)
+            }
             Button {
                 showPrintOptions = true
             } label: {

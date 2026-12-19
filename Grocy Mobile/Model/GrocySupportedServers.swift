@@ -8,9 +8,39 @@
 import Foundation
 
 struct GrocyAPP {
-    /// The Grocy versions the app supports: only the newest Grocy release, which is also the version in the Home Assistant add-on.
-    /// Keep the test server's `GROCY_VERSION` (`TestServer/grocy-test-server.sh`) equal to the newest entry.
-    static let supportedVersions: [String] = ["4.7.1"]
+    /// The Grocy versions the app supports: the newest Grocy release and the one before it, which can still be the version in the
+    /// Home Assistant add-on for a while. Keep the test server's `GROCY_VERSION` (`TestServer/grocy-test-server.sh`) equal to the newest entry.
+    static let supportedVersions: [String] = ["4.7.1", "4.8.0"]
+
+    /// Features of Grocy's API that only newer supported versions have. The app hides or works around them on older servers.
+    enum ServerFeature: CaseIterable {
+        /// `POST /stock/shoppinglist/copy` copies a shopping list with its items (Grocy 4.8.0).
+        case copyShoppingList
+        /// The user setting `product_presets_default_due_type`, the due date type preset for new products (Grocy 4.8.0).
+        case productPresetDueType
+        /// `/stock/products/{productId}/open` takes a `location_id` and only opens stock at that location (Grocy 4.8.0).
+        /// Older versions ignore it and open stock of any location.
+        case openProductAtLocation
+        /// Copying a product or recipe also copies its userfield values on the server (Grocy 4.8.0).
+        /// On older versions the app copies them itself.
+        case copyUserfieldsOnCopy
+
+        /// The first Grocy version with the feature.
+        var minimumVersion: String {
+            switch self {
+            case .copyShoppingList, .productPresetDueType, .openProductAtLocation, .copyUserfieldsOnCopy:
+                return "4.8.0"
+            }
+        }
+    }
+
+    /// Whether a server with the given Grocy version has the feature. An unreadable version counts as not having it.
+    static func version(_ version: String?, supports feature: ServerFeature) -> Bool {
+        guard let version, !version.isEmpty, version.first?.isNumber == true else {
+            return false
+        }
+        return version.compare(feature.minimumVersion, options: .numeric) != .orderedAscending
+    }
 
     /// How a server's Grocy version relates to `supportedVersions`.
     enum ServerCompatibility: Equatable {

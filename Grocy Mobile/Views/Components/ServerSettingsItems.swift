@@ -284,3 +284,74 @@ struct ServerSettingsObjectPicker: View {
         }
     }
 }
+
+/// A picker for a due date type setting (1 = best before date, 2 = expiration date), like the product form's.
+struct ServerSettingsDueTypePicker: View {
+    @Environment(GrocyViewModel.self) private var grocyVM
+    @Environment(\.reportActionFailure) private var reportActionFailure
+
+    @State private var dueType: DueType = .bestBefore
+
+    @State private var isFirstShown: Bool = true
+    /// The value the server has, so loading it isn't written back and a failed change can be undone.
+    @State private var savedValue: DueType?
+
+    let settingKey: String
+    let description: LocalizedStringKey
+    var icon: String? = nil
+
+    func getSetting() async {
+        do {
+            let userSettingsResult: GrocyUserSettingsInt = try await grocyVM.getUserSettingsEntry(settingKey: settingKey)
+            self.dueType = userSettingsResult.value.flatMap(DueType.init(rawValue:)) ?? .bestBefore
+            savedValue = dueType
+            // Only a loaded value can be changed: the default isn't what the server has.
+            self.isFirstShown = false
+        } catch {
+            GrocyLogger.error("Data request failed for getting the user settings entry. Message: \("\(error)")")
+        }
+    }
+
+    func putSetting() async {
+        do {
+            try await grocyVM.putUserSettingsEntry(settingKey: settingKey, content: GrocyUserSettingsInt(value: dueType.rawValue))
+            savedValue = dueType
+        } catch {
+            GrocyLogger.error("Failed to put setting key \(settingKey). Message: \("\(error)")")
+            // The server keeps the old value, so the control shows it again.
+            dueType = savedValue ?? dueType
+            reportActionFailure("Couldn't save the change", error)
+        }
+    }
+
+    var body: some View {
+        Picker(
+            selection: $dueType,
+            content: {
+                Text("Best before date").tag(DueType.bestBefore)
+                Text("Expiration date").tag(DueType.expires)
+            },
+            label: {
+                if let icon {
+                    Label(description, systemImage: icon)
+                        .foregroundStyle(.primary)
+                } else {
+                    Text(description)
+                }
+            }
+        )
+        .task {
+            if isFirstShown {
+                await getSetting()
+            }
+        }
+        .disabled(isFirstShown)
+        .onChange(of: dueType) {
+            if !self.isFirstShown && dueType != savedValue {
+                Task {
+                    await putSetting()
+                }
+            }
+        }
+    }
+}

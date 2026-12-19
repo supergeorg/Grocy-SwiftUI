@@ -28,7 +28,11 @@ class VolatileStock: Codable {
             let container = try decoder.container(keyedBy: CodingKeys.self)
 
             self.dueProducts = try container.decodeIfPresent([VolatileStockElement].self, forKey: .dueProducts) ?? []
-            self.overdueProducts = try container.decodeIfPresent([VolatileStockElement].self, forKey: .overdueProducts) ?? []
+            // Grocy 4.7.1 also lists expired products (due type "expiration date") as overdue, Grocy 4.8.0 only in `expired_products`.
+            // Leaving them out here counts them once on both versions.
+            self.overdueProducts = (try container.decodeIfPresent([VolatileStockElement].self, forKey: .overdueProducts) ?? []).filter {
+                $0.dueType != .expires
+            }
             self.expiredProducts = try container.decodeIfPresent([VolatileStockElement].self, forKey: .expiredProducts) ?? []
             self.missingProducts = try container.decodeIfPresent([VolatileStockProductMissing].self, forKey: .missingProducts) ?? []
         } catch {
