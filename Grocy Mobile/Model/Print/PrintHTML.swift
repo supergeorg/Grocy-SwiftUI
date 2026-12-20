@@ -116,5 +116,6 @@ nonisolated enum PrintHTML {
         ul.ingredients .amount { font-weight: 600; }
         .preparation { line-height: 1.5; }
         .preparation img { height: auto; }
+        \(ReadableTextColors.css)
         """
 }

@@ -75,6 +75,9 @@ final class HTMLPrinter: NSObject, WKNavigationDelegate {
             loadContinuation = continuation
             webView.loadHTMLString(html, baseURL: nil)
         }
+        // Prints are on white: pasted light text gets a readable color. The script runs in the app's own world,
+        // so it also works while the content's scripts are turned off.
+        _ = try? await webView.callAsyncJavaScript(ReadableTextColors.script(isDark: false), contentWorld: .defaultClient)
     }
 
     private func finishLoading(_ error: Error?) {

@@ -8,6 +8,7 @@
 internal import Combine
 import InfomaniakRichHTMLEditor
 import SwiftUI
+import WebKit
 
 #if os(iOS)
     import UIKit
@@ -97,8 +98,8 @@ struct WYSIWYGEditorView: View {
     @State private var bridge = RichHTMLEditorBridge()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showLinkDialog = false
-    @State private var selectedColor: Color = .black
-    @State private var selectedBackgroundColor: Color = .white
+    /// The colors shown in the formatting bar instead of its buttons, if any.
+    @State private var colorPalette: ColorTarget?
     @State private var linkURL: String = ""
     @State private var linkText: String = ""
     #if os(iOS)
@@ -180,261 +181,238 @@ struct WYSIWYGEditorView: View {
 
     var formattingBar: some View {
         HStack(spacing: Spacing.small) {
-            #if os(iOS)
-                Button {
-                    UIApplication.shared.sendAction(
-                        #selector(UIResponder.resignFirstResponder),
-                        to: nil,
-                        from: nil,
-                        for: nil
-                    )
-                } label: {
-                    Image(systemName: MySymbols.dismissKeyboard)
-                        .font(.callout.weight(.semibold))
+            if let colorPalette {
+                palette(for: colorPalette)
+            } else {
+                formattingButtons
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var formattingButtons: some View {
+        #if os(iOS)
+            FormattingButton("Hide keyboard", systemImage: MySymbols.dismissKeyboard, tint: .secondary) {
+                UIApplication.shared.sendAction(
+                    #selector(UIResponder.resignFirstResponder),
+                    to: nil,
+                    from: nil,
+                    for: nil
+                )
+            }
+
+            FormattingDivider()
+        #endif
+
+        FormattingButton("Bold", systemImage: MySymbols.formatBold, isSelected: bridge.formatting.hasBold) { bridge.bold() }
+        FormattingButton("Italic", systemImage: MySymbols.formatItalic, isSelected: bridge.formatting.hasItalic) { bridge.italic() }
+        FormattingButton("Underline", systemImage: MySymbols.formatUnderline, isSelected: bridge.formatting.hasUnderline) {
+            bridge.underline()
+        }
+        FormattingButton("Strikethrough", systemImage: MySymbols.formatStrikethrough, isSelected: bridge.formatting.hasStrikethrough) {
+            bridge.strikethrough()
+        }
+
+        FormattingDivider()
+
+        FormattingButton("Bulleted list", systemImage: MySymbols.formatBulletList, isSelected: bridge.formatting.hasUnorderedList) {
+            bridge.unorderedList()
+        }
+        FormattingButton("Numbered list", systemImage: MySymbols.formatNumberedList, isSelected: bridge.formatting.hasOrderedList) {
+            bridge.orderedList()
+        }
+
+        FormattingDivider()
+
+        FormattingButton("Align left", systemImage: MySymbols.formatAlignLeft, isSelected: bridge.formatting.textJustification == .left) {
+            bridge.justify(.left)
+        }
+        FormattingButton("Center", systemImage: MySymbols.formatAlignCenter, isSelected: bridge.formatting.textJustification == .center) {
+            bridge.justify(.center)
+        }
+        FormattingButton("Align right", systemImage: MySymbols.formatAlignRight, isSelected: bridge.formatting.textJustification == .right) {
+            bridge.justify(.right)
+        }
+        FormattingButton("Justify", systemImage: MySymbols.formatJustify, isSelected: bridge.formatting.textJustification == .full) {
+            bridge.justify(.full)
+        }
+
+        FormattingDivider()
+
+        FormattingButton("Increase indent", systemImage: MySymbols.formatIndentIncrease) { bridge.indent() }
+        FormattingButton("Decrease indent", systemImage: MySymbols.formatIndentDecrease) { bridge.outdent() }
+
+        FormattingDivider()
+
+        // The colors open a row of swatches in the bar itself. A color panel or popover would take the focus from the
+        // editor, and with it the selection the color is for.
+        FormattingButton("Text color", systemImage: MySymbols.formatTextColor, indicator: bridge.formatting.foregroundColor) {
+            showPalette(.text)
+        }
+        FormattingButton("Highlight color", systemImage: MySymbols.formatHighlightColor, indicator: bridge.formatting.backgroundColor) {
+            showPalette(.highlight)
+        }
+
+        FormattingDivider()
+
+        FormattingButton("Insert link", systemImage: MySymbols.link, isSelected: bridge.formatting.hasLink) { showLinkDialog = true }
+
+        FormattingDivider()
+
+        FormattingButton("Undo", systemImage: MySymbols.editorUndo) { bridge.undo() }
+        FormattingButton("Redo", systemImage: MySymbols.editorRedo) { bridge.redo() }
+        FormattingButton("Clear formatting", systemImage: MySymbols.formatClear) { bridge.removeFormat() }
+    }
+
+    @ViewBuilder
+    private func palette(for target: ColorTarget) -> some View {
+        FormattingButton("Close colors", systemImage: MySymbols.closeColorPalette, tint: .secondary) { showPalette(nil) }
+
+        FormattingDivider()
+
+        switch target {
+        case .text:
+            // Removes the color: the text follows the appearance again (black in light mode, white in dark mode).
+            FormattingButton("Automatic", systemImage: MySymbols.noColor) {
+                bridge.removeForegroundColor()
+                showPalette(nil)
+            }
+        case .highlight:
+            FormattingButton("No highlight", systemImage: MySymbols.noColor) {
+                bridge.setBackgroundColor(nil)
+                showPalette(nil)
+            }
+        }
+        ForEach(target.swatches) { swatch in
+            FormattingButton(swatch.name, systemImage: MySymbols.colorSwatch, tint: Color(hex: swatch.hex)) {
+                switch target {
+                case .text: bridge.setForegroundColor(swatch.hex)
+                case .highlight: bridge.setBackgroundColor(swatch.hex)
                 }
-                .accessibilityLabel(Text("Hide keyboard"))
-                .macHelp("Hide keyboard")
-                .tint(.secondary)
-                .formattingButton()
-            #endif
-
-            Divider()
-                .frame(height: Sizes.toolbarDividerHeight)
-
-            // Bold
-            Button(action: { bridge.bold() }) {
-                Image(systemName: MySymbols.formatBold)
-                    .font(.callout.weight(.semibold))
+                showPalette(nil)
             }
-            .accessibilityLabel(Text("Bold"))
-            .macHelp("Bold")
-            .tint(.primary)
-            .formattingButton(isSelected: bridge.formatting.hasBold)
+        }
+    }
 
-            // Italic
-            Button(action: { bridge.italic() }) {
-                Image(systemName: MySymbols.formatItalic)
-                    .font(.callout.weight(.semibold))
-            }
-            .accessibilityLabel(Text("Italic"))
-            .macHelp("Italic")
-            .tint(.primary)
-            .formattingButton(isSelected: bridge.formatting.hasItalic)
+    private func showPalette(_ target: ColorTarget?) {
+        withAnimation(reduceMotion ? nil : .smooth) { colorPalette = target }
+    }
+}
 
-            // Underline
-            Button(action: { bridge.underline() }) {
-                Image(systemName: MySymbols.formatUnderline)
-                    .font(.callout.weight(.semibold))
-            }
-            .accessibilityLabel(Text("Underline"))
-            .macHelp("Underline")
-            .tint(.primary)
-            .formattingButton(isSelected: bridge.formatting.hasUnderline)
+// MARK: - Colors
 
-            // Strikethrough
-            Button(action: { bridge.strikethrough() }) {
-                Image(systemName: MySymbols.formatStrikethrough)
-                    .font(.callout.weight(.semibold))
-            }
-            .accessibilityLabel(Text("Strikethrough"))
-            .macHelp("Strikethrough")
-            .tint(.primary)
-            .formattingButton(isSelected: bridge.formatting.hasStrikethrough)
+/// The colors the formatting bar offers: a few that can be read in light and in dark mode, like the swatches of Grocy's editor.
+enum ColorTarget {
+    case text
+    case highlight
 
-            Divider()
-                .frame(height: Sizes.toolbarDividerHeight)
+    struct Swatch: Identifiable {
+        let name: LocalizedStringKey
+        /// A CSS color, as the editor writes it into the HTML.
+        let hex: String
+        var id: String { hex }
+    }
 
-            // Bullet List
-            Button(action: { bridge.unorderedList() }) {
-                Image(systemName: MySymbols.formatBulletList)
-                    .font(.callout.weight(.semibold))
-            }
-            .accessibilityLabel(Text("Bulleted list"))
-            .macHelp("Bulleted list")
-            .tint(.primary)
-            .formattingButton(isSelected: bridge.formatting.hasUnorderedList)
-
-            // Numbered List
-            Button(action: { bridge.orderedList() }) {
-                Image(systemName: MySymbols.formatNumberedList)
-                    .font(.callout.weight(.semibold))
-            }
-            .accessibilityLabel(Text("Numbered list"))
-            .macHelp("Numbered list")
-            .tint(.primary)
-            .formattingButton(isSelected: bridge.formatting.hasOrderedList)
-
-            Divider()
-                .frame(height: Sizes.toolbarDividerHeight)
-
-            // Align Left
-            Button(action: { bridge.justify(.left) }) {
-                Image(systemName: MySymbols.formatAlignLeft)
-                    .font(.callout.weight(.semibold))
-            }
-            .accessibilityLabel(Text("Align left"))
-            .macHelp("Align left")
-            .tint(.primary)
-            .formattingButton(isSelected: bridge.formatting.textJustification == .left)
-
-            // Align Center
-            Button(action: { bridge.justify(.center) }) {
-                Image(systemName: MySymbols.formatAlignCenter)
-                    .font(.callout.weight(.semibold))
-            }
-            .accessibilityLabel(Text("Center"))
-            .macHelp("Center")
-            .tint(.primary)
-            .formattingButton(isSelected: bridge.formatting.textJustification == .center)
-
-            // Align Right
-            Button(action: { bridge.justify(.right) }) {
-                Image(systemName: MySymbols.formatAlignRight)
-                    .font(.callout.weight(.semibold))
-            }
-            .accessibilityLabel(Text("Align right"))
-            .macHelp("Align right")
-            .tint(.primary)
-            .formattingButton(isSelected: bridge.formatting.textJustification == .right)
-
-            // Justify
-            Button(action: { bridge.justify(.full) }) {
-                Image(systemName: MySymbols.formatJustify)
-                    .font(.callout.weight(.semibold))
-            }
-            .accessibilityLabel(Text("Justify"))
-            .macHelp("Justify")
-            .tint(.primary)
-            .formattingButton(isSelected: bridge.formatting.textJustification == .full)
-
-            Divider()
-                .frame(height: Sizes.toolbarDividerHeight)
-
-            // Indent
-            Button(action: { bridge.indent() }) {
-                Image(systemName: MySymbols.formatIndentIncrease)
-                    .font(.callout.weight(.semibold))
-            }
-            .accessibilityLabel(Text("Increase indent"))
-            .macHelp("Increase indent")
-            .tint(.primary)
-            .formattingButton()
-
-            // Outdent
-            Button(action: { bridge.outdent() }) {
-                Image(systemName: MySymbols.formatIndentDecrease)
-                    .font(.callout.weight(.semibold))
-            }
-            .accessibilityLabel(Text("Decrease indent"))
-            .macHelp("Decrease indent")
-            .tint(.primary)
-            .formattingButton()
-
-            Divider()
-                .frame(height: Sizes.toolbarDividerHeight)
-
-            // Foreground Color
-            FormattingColorPicker(title: "Text color", selection: $selectedColor, iconName: MySymbols.formatTextColor)
-                .onChange(of: selectedColor) {
-                    bridge.setForegroundColor(PlatformColor(selectedColor))
-                }
-                .labelsHidden()
-
-            // Background Color
-            FormattingColorPicker(title: "Highlight color", selection: $selectedBackgroundColor, iconName: MySymbols.formatHighlightColor)
-                .onChange(of: selectedBackgroundColor) {
-                    bridge.setBackgroundColor(PlatformColor(selectedBackgroundColor))
-                }
-                .labelsHidden()
-
-            Divider()
-                .frame(height: Sizes.toolbarDividerHeight)
-
-            // Link
-            Button(action: { showLinkDialog = true }) {
-                Image(systemName: MySymbols.link)
-                    .font(.callout.weight(.semibold))
-            }
-            .accessibilityLabel(Text("Insert link"))
-            .macHelp("Insert link")
-            .tint(.primary)
-            .formattingButton(isSelected: bridge.formatting.hasLink)
-
-            Divider()
-                .frame(height: Sizes.toolbarDividerHeight)
-
-            // Undo
-            Button(action: { bridge.undo() }) {
-                Image(systemName: MySymbols.editorUndo)
-                    .font(.callout.weight(.semibold))
-            }
-            .accessibilityLabel(Text("Undo"))
-            .macHelp("Undo")
-            .tint(.primary)
-            .formattingButton()
-
-            // Redo
-            Button(action: { bridge.redo() }) {
-                Image(systemName: MySymbols.editorRedo)
-                    .font(.callout.weight(.semibold))
-            }
-            .accessibilityLabel(Text("Redo"))
-            .macHelp("Redo")
-            .tint(.primary)
-            .formattingButton()
-
-            // Clear Format
-            Button(action: { bridge.removeFormat() }) {
-                Image(systemName: MySymbols.formatClear)
-                    .font(.callout.weight(.semibold))
-            }
-            .accessibilityLabel(Text("Clear formatting"))
-            .macHelp("Clear formatting")
-            .tint(.primary)
-            .formattingButton()
+    var swatches: [Swatch] {
+        switch self {
+        case .text:
+            [
+                Swatch(name: "Black", hex: "#000000"),
+                Swatch(name: "Red", hex: "#D32F2F"),
+                Swatch(name: "Orange", hex: "#EF6C00"),
+                Swatch(name: "Green", hex: "#2E7D32"),
+                Swatch(name: "Blue", hex: "#1565C0"),
+                Swatch(name: "Purple", hex: "#6A1B9A"),
+                Swatch(name: "Gray", hex: "#757575"),
+            ]
+        case .highlight:
+            [
+                Swatch(name: "Yellow", hex: "#FFF176"),
+                Swatch(name: "Orange", hex: "#FFCC80"),
+                Swatch(name: "Green", hex: "#C5E1A5"),
+                Swatch(name: "Blue", hex: "#B3E5FC"),
+                Swatch(name: "Pink", hex: "#F8BBD0"),
+            ]
         }
     }
 }
 
-// MARK: - Button Style
-
-extension View {
-    /// A button of the formatting bar: the system glass style, tinted while its formatting is active.
-    fileprivate func formattingButton(isSelected: Bool = false) -> some View {
-        buttonStyle(.glass(isSelected ? .regular.tint(Color.accentColor.opacity(0.2)) : .regular))
-            .buttonBorderShape(.circle)
-            .controlSize(.large)
-            // The tint isn't visible to VoiceOver, so the active formatting is told as the selected state.
-            .accessibilityAddTraits(isSelected ? .isSelected : [])
+extension Color {
+    /// A color from a CSS hex color (`#RRGGBB`), as the formatting bar's swatches use them.
+    fileprivate init(hex: String) {
+        let value = UInt32(hex.dropFirst(), radix: 16) ?? 0
+        self.init(
+            .sRGB,
+            red: Double((value >> 16) & 0xFF) / 255,
+            green: Double((value >> 8) & 0xFF) / 255,
+            blue: Double(value & 0xFF) / 255
+        )
     }
 }
 
-struct FormattingColorPicker: View {
-    /// What VoiceOver reads: the picker shows only a symbol.
+// MARK: - Formatting Bar Controls
+
+/// A button of the formatting bar: a symbol on a circle of interactive glass, all of the same size, tinted while its
+/// formatting is active. A color bar under the symbol shows the selection's color.
+private struct FormattingButton: View {
     let title: LocalizedStringKey
-    @Binding var selection: Color
-    let iconName: String
+    let systemImage: String
+    var isSelected = false
+    var indicator: Color?
+    /// The symbol's color.
+    var tint: Color = .primary
+    let action: () -> Void
+
+    init(
+        _ title: LocalizedStringKey,
+        systemImage: String,
+        isSelected: Bool = false,
+        indicator: Color? = nil,
+        tint: Color = .primary,
+        action: @escaping () -> Void
+    ) {
+        self.title = title
+        self.systemImage = systemImage
+        self.isSelected = isSelected
+        self.indicator = indicator
+        self.tint = tint
+        self.action = action
+    }
 
     var body: some View {
-        ZStack {
-            // Native control: invisible but fully tappable
-            ColorPicker(title, selection: $selection)
-                .labelsHidden()
-                .opacity(0.011)  // 0.0 disables hit testing on some versions, keep just above zero
-
-            Image(systemName: iconName)
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .font(.callout.weight(.semibold))
+                .foregroundStyle(tint)
+                // The same square for every symbol, so all buttons are circles of one size.
+                .frame(width: Sizes.formattingSymbol, height: Sizes.formattingSymbol)
                 .overlay(alignment: .bottom) {
-                    RoundedRectangle(cornerRadius: 2)
-                        .fill(selection)
-                        .frame(height: Sizes.colorIndicatorHeight)
-                        .padding(.horizontal, Spacing.xxSmall)
-                        .offset(y: 6)
+                    if let indicator {
+                        Capsule()
+                            .fill(indicator)
+                            .frame(height: Sizes.colorIndicatorHeight)
+                            .offset(y: Sizes.colorIndicatorHeight)
+                    }
                 }
-                .allowsHitTesting(false)
+                .frame(width: Sizes.minimumHitTarget, height: Sizes.minimumHitTarget)
+                .contentShape(.circle)
         }
-        .frame(height: Sizes.minimumHitTarget)
-        .frame(minWidth: Sizes.minimumHitTarget)
-        .glassEffect(.regular.interactive())
+        // Interactive glass on the button itself instead of the `.glass` button style: on the Mac that style draws a gray
+        // bordered button, while this is the light glass of the floating bar on every platform. `interactive()` gives the
+        // press feedback.
+        .buttonStyle(.plain)
+        .glassEffect(isSelected ? .regular.tint(Color.accentColor.opacity(0.3)).interactive() : .regular.interactive(), in: .circle)
+        .accessibilityLabel(Text(title))
+        // The tint isn't visible to VoiceOver, so the active formatting is told as the selected state.
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .macHelp(title)
+    }
+}
+
+private struct FormattingDivider: View {
+    var body: some View {
+        Divider()
+            .frame(height: Sizes.toolbarDividerHeight)
     }
 }
 
@@ -501,6 +479,8 @@ struct EditorFormatting: Equatable {
     var hasUnorderedList = false
     var hasLink = false
     var textJustification: TextJustification?
+    var foregroundColor: Color?
+    var backgroundColor: Color?
 
     init() {}
 
@@ -513,6 +493,8 @@ struct EditorFormatting: Equatable {
         hasUnorderedList = attributes.hasUnorderedList
         hasLink = attributes.hasLink
         textJustification = attributes.textJustification
+        foregroundColor = attributes.foregroundColor.map { Color($0) }
+        backgroundColor = attributes.backgroundColor.map { Color($0) }
     }
 }
 
@@ -590,9 +572,50 @@ final class RichHTMLEditorBridge: RichHTMLEditorViewDelegate {
     func redo() { editor?.redo() }
     func removeFormat() { editor?.removeFormat() }
     func justify(_ alignment: TextJustification) { editor?.justify(alignment) }
-    func setForegroundColor(_ color: PlatformColor) { editor?.setForegroundColor(color) }
-    func setBackgroundColor(_ color: PlatformColor) { editor?.setBackgroundColor(color) }
+    /// Sets the text color of the selection, a CSS color.
+    func setForegroundColor(_ color: String) { execCommand("foreColor", argument: color) }
+    /// Sets the highlight of the selection, a CSS color, or removes it.
+    func setBackgroundColor(_ color: String?) { execCommand("backColor", argument: color ?? "transparent") }
     func addLink(url: URL, text: String?) { editor?.addLink(url: url, text: text) }
+
+    /// Removes the text color of the selection. There's no editing command for it: the selection gets a color only used
+    /// here, whose elements are then unwrapped. Where the text is inside an element with a color of its own, the text gets
+    /// `color: initial` instead, the appearance's text color.
+    func removeForegroundColor() {
+        guard let webView = editor?.webView else { return }
+        let marker = "#010203"
+        let script = """
+            document.execCommand('foreColor', false, '\(marker)');
+            const root = document.getElementById('swift-rich-html-editor') || document.body;
+            const marked = [...root.querySelectorAll('font[color], [style*="color"]')].filter(element =>
+                (element.getAttribute('color') || '').toLowerCase() === '\(marker)' || element.style.color === 'rgb(1, 2, 3)');
+            for (const element of marked) {
+                let colored = false;
+                for (let parent = element.parentElement; parent && parent !== root; parent = parent.parentElement) {
+                    if (parent.hasAttribute('color') || parent.style.color) { colored = true; break; }
+                }
+                if (colored) {
+                    const span = document.createElement('span');
+                    span.style.color = 'initial';
+                    span.append(...element.childNodes);
+                    element.replaceWith(span);
+                } else {
+                    element.replaceWith(...element.childNodes);
+                }
+            }
+            root.querySelectorAll('[style=""]').forEach(element => element.removeAttribute('style'));
+            root.normalize();
+            """
+        webView.evaluateJavaScript(script, completionHandler: nil)
+    }
+
+    /// Runs an editing command with a CSS color. The editor's own color commands take a `PlatformColor` and drop colors
+    /// whose components aren't RGB, such as black and white on the Mac, so the colors didn't change there.
+    private func execCommand(_ command: String, argument: String) {
+        guard let webView = editor?.webView else { return }
+        let script = "document.execCommand('\(command)', false, '\(argument)');"
+        webView.evaluateJavaScript(script, completionHandler: nil)
+    }
 }
 
 // MARK: - Raw Editor View with Formatting Toolbar
