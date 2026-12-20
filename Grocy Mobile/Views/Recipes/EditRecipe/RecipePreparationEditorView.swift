@@ -270,7 +270,14 @@ struct WYSIWYGEditorView: View {
 
         FormattingDivider()
 
-        if target == .highlight {
+        switch target {
+        case .text:
+            // Removes the color: the text follows the appearance again (black in light mode, white in dark mode).
+            FormattingButton("Automatic", systemImage: MySymbols.noColor) {
+                bridge.removeForegroundColor()
+                showPalette(nil)
+            }
+        case .highlight:
             FormattingButton("No highlight", systemImage: MySymbols.noColor) {
                 bridge.setBackgroundColor(nil)
                 showPalette(nil)
@@ -310,6 +317,7 @@ enum ColorTarget {
         switch self {
         case .text:
             [
+                Swatch(name: "Black", hex: "#000000"),
                 Swatch(name: "Red", hex: "#D32F2F"),
                 Swatch(name: "Orange", hex: "#EF6C00"),
                 Swatch(name: "Green", hex: "#2E7D32"),
@@ -569,6 +577,37 @@ final class RichHTMLEditorBridge: RichHTMLEditorViewDelegate {
     /// Sets the highlight of the selection, a CSS color, or removes it.
     func setBackgroundColor(_ color: String?) { execCommand("backColor", argument: color ?? "transparent") }
     func addLink(url: URL, text: String?) { editor?.addLink(url: url, text: text) }
+
+    /// Removes the text color of the selection. There's no editing command for it: the selection gets a color only used
+    /// here, whose elements are then unwrapped. Where the text is inside an element with a color of its own, the text gets
+    /// `color: initial` instead, the appearance's text color.
+    func removeForegroundColor() {
+        guard let webView = editor?.webView else { return }
+        let marker = "#010203"
+        let script = """
+            document.execCommand('foreColor', false, '\(marker)');
+            const root = document.getElementById('swift-rich-html-editor') || document.body;
+            const marked = [...root.querySelectorAll('font[color], [style*="color"]')].filter(element =>
+                (element.getAttribute('color') || '').toLowerCase() === '\(marker)' || element.style.color === 'rgb(1, 2, 3)');
+            for (const element of marked) {
+                let colored = false;
+                for (let parent = element.parentElement; parent && parent !== root; parent = parent.parentElement) {
+                    if (parent.hasAttribute('color') || parent.style.color) { colored = true; break; }
+                }
+                if (colored) {
+                    const span = document.createElement('span');
+                    span.style.color = 'initial';
+                    span.append(...element.childNodes);
+                    element.replaceWith(span);
+                } else {
+                    element.replaceWith(...element.childNodes);
+                }
+            }
+            root.querySelectorAll('[style=""]').forEach(element => element.removeAttribute('style'));
+            root.normalize();
+            """
+        webView.evaluateJavaScript(script, completionHandler: nil)
+    }
 
     /// Runs an editing command with a CSS color. The editor's own color commands take a `PlatformColor` and drop colors
     /// whose components aren't RGB, such as black and white on the Mac, so the colors didn't change there.
