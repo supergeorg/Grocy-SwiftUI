@@ -1,4 +1,4 @@
-# Runs the unit tests and checks the formatting (swift-format) on every pull request and push to main.
+# Runs the unit tests, the Watch app's unit and UI tests and checks the formatting (swift-format) on every pull request and push to main.
 # The integration and UI tests need a Grocy server (TestServer/) and aren't run here; without
 # GROCY_TEST_SERVER_URL, the integration suites skip themselves.
 name: CI
@@ -19,7 +19,8 @@ permissions:
 jobs:
   format:
     name: swift-format
-    runs-on: macos-26
+    # The project file is in Xcode 27's JSON format, which Xcode 26 can't read: macos-26 only has Xcode 26.
+    runs-on: xcode-27
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
@@ -43,7 +44,8 @@ jobs:
 
   unit-tests:
     name: Unit tests
-    runs-on: macos-26
+    # The project file is in Xcode 27's JSON format, which Xcode 26 can't read: macos-26 only has Xcode 26.
+    runs-on: xcode-27
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
@@ -104,4 +106,59 @@ jobs:
             TestResults.xcresult
             xcodebuild-build.log
             xcodebuild.log
+          retention-days: 7
+
+  watch-tests:
+    name: Watch tests
+    # The project file is in Xcode 27's JSON format, which Xcode 26 can't read: macos-26 only has Xcode 26.
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - name: Select the newest Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest
+      - name: Pick an Apple Watch simulator
+        id: simulator
+        timeout-minutes: 30
+        run: |
+          xcodebuild -version
+          SIMULATOR_ID=$(python3 .github/scripts/pick-simulator.py watchOS)
+          echo "id=$SIMULATOR_ID" >> "$GITHUB_OUTPUT"
+      - name: Build the Watch app and its tests
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing \
+            -project "Grocy Mobile.xcodeproj" \
+            -scheme "Grocy Watch Watch App" \
+            -destination "platform=watchOS Simulator,id=${{ steps.simulator.outputs.id }}" \
+            -derivedDataPath DerivedData \
+            COMPILER_INDEX_STORE_ENABLE=NO \
+            CODE_SIGN_IDENTITY=- \
+            CODE_SIGN_STYLE=Manual \
+            DEVELOPMENT_TEAM= \
+            PROVISIONING_PROFILE_SPECIFIER= \
+            2>&1 | tee xcodebuild-watch-build.log | grep --line-buffered -E 'error:|\*\* (BUILD|TEST)'
+      - name: Run the Watch unit and UI tests
+        # The UI tests start the app from a fixed snapshot (WatchUITestConfiguration), so they need neither an iPhone nor a server.
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building \
+            -project "Grocy Mobile.xcodeproj" \
+            -scheme "Grocy Watch Watch App" \
+            -destination "platform=watchOS Simulator,id=${{ steps.simulator.outputs.id }}" \
+            -derivedDataPath DerivedData \
+            -parallel-testing-enabled NO \
+            -resultBundlePath WatchTestResults.xcresult \
+            2>&1 | tee xcodebuild-watch.log | grep --line-buffered -E 'error:|✘|✔|Test Suite|Test Case|\*\* (BUILD|TEST)'
+      - name: Upload the test results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: WatchTestResults
+          path: |
+            WatchTestResults.xcresult
+            xcodebuild-watch-build.log
+            xcodebuild-watch.log
           retention-days: 7
