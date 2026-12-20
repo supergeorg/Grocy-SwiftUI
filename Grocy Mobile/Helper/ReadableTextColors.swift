@@ -12,8 +12,8 @@ import Foundation
 /// Text pasted from a web page often keeps that page's colors, for example a light gray from a page in dark mode,
 /// which can't be read on white. Colors chosen on purpose should stay. So only text whose color has too little contrast
 /// to what's behind it (the page, or its own highlight) gets black or white instead, whichever can be read there.
-/// The page is checked again whenever the appearance changes.
-enum ReadableTextColors {
+/// The page is checked again whenever the appearance changes. Nonisolated: the print style sheet (`PrintHTML`) uses it.
+nonisolated enum ReadableTextColors {
     /// The classes the script sets. Part of the document's style sheet. Children without a color of their own inherit it.
     static let css = """
         .grocy-readable-dark { color: #000 !important; }
