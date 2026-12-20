@@ -29,6 +29,29 @@
       selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
       shouldUseLaunchSchemeArgsEnv = "YES"
       shouldAutocreateTestPlan = "YES">
+      <Testables>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "78D0E36330B674C600FF487D"
+               BuildableName = "Grocy Watch Watch AppTests.xctest"
+               BlueprintName = "Grocy Watch Watch AppTests"
+               ReferencedContainer = "container:Grocy Mobile.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "78D0E36D30B674C600FF487D"
+               BuildableName = "Grocy Watch Watch AppUITests.xctest"
+               BlueprintName = "Grocy Watch Watch AppUITests"
+               ReferencedContainer = "container:Grocy Mobile.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+      </Testables>
    </TestAction>
    <LaunchAction
       buildConfiguration = "Debug"

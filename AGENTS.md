@@ -45,6 +45,8 @@ Grocy Widget/                 WidgetKit extension: stock, shopping list, chores 
 Grocy Watch Watch App/        watchOS companion app: shopping list, tasks and chores, data from the iPhone
 Grocy MobileTests/            Unit tests (Swift Testing) in Model/, integration tests against a Grocy server in Integration/
 Grocy MobileUITests/          UI tests (XCUIAutomation)
+Grocy Watch Watch AppTests/   Unit tests of the Watch app (Swift Testing): WatchStore's pending check-offs, files and counts
+Grocy Watch Watch AppUITests/ UI tests of the Watch app (XCUIAutomation), started from a fixed snapshot
 TestServer/                   Docker Grocy server and scripts for the integration and UI tests
 Changelogs/                   Release notes per version (Changelog_<version>.md, English + German)
 Guides/<Topic>/               Feature and contributor guides (Home Assistant Ingress, Recipe Import, Translation)
@@ -222,7 +224,8 @@ To format all changed files at once: `git diff --name-only --diff-filter=d HEAD 
 
 ## Building & Testing
 
-- **CI:** `.github/workflows/ci.yml` runs on every pull request and push to main on macOS: the `Grocy MobileTests` unit tests on an iPhone simulator (`.github/scripts/pick-simulator.py` picks one; integration suites skip themselves), and a swift-format check, which fails if `swift-format format` would change a file, followed by a non-strict lint. Keep it green.
+- **CI:** `.github/workflows/ci.yml` runs on every pull request and push to main on GitHub's `xcode-27` runner image (the project needs Xcode 27): the `Grocy MobileTests` unit tests on an iPhone simulator (`.github/scripts/pick-simulator.py` picks one; integration suites skip themselves), the Watch app's unit and UI tests on an Apple Watch simulator (`pick-simulator.py watchOS`), and a swift-format check, which fails if `swift-format format` would change a file, followed by a non-strict lint. Keep it green.
+- **Watch tests:** the `Grocy Watch Watch App` scheme's Test action runs `Grocy Watch Watch AppTests` and `…UITests`. The shared types (`WatchSnapshot`, `WatchAction`, `WatchActionLog`) are tested in the iOS tests (`WatchSyncModelTests`); the watch tests cover `WatchStore` and the screens. Tests create their store with `WatchStore(directory:usesSession: false)`: its own folder, and WatchConnectivity is never activated. The UI tests pass a `WatchSnapshot` as JSON in the launch environment (`GROCY_WATCH_UITEST_SNAPSHOT`, read by `WatchUITestConfiguration`, DEBUG only; an empty value starts without data), so they need neither an iPhone nor a server. List footers only exist once they're scrolled on screen.
 
 - Build and run through Xcode, using the `BuildProject` / `RunProject` tools when available. The scheme is `Grocy Mobile`. For local testing without your own server, use **Demo mode**, which connects to `https://demo.grocy.info`.
 - Use `XcodeRefreshCodeIssuesInFile` for quick type-checking after edits, and `RenderPreview` to check views against the preview data.
