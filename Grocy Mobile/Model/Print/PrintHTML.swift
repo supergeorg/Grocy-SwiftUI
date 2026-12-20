@@ -115,6 +115,8 @@ nonisolated enum PrintHTML {
         ul.ingredients li { padding: 3pt 0; border-bottom: 1px solid #eee; break-inside: avoid; }
         ul.ingredients .amount { font-weight: 600; }
         .preparation { line-height: 1.5; }
+        /* Text pasted from a web page can keep that page's text color, for example a light gray from a page in dark mode. */
+        .preparation * { color: inherit !important; }
         .preparation img { height: auto; }
         """
 }

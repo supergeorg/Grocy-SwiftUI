@@ -122,6 +122,10 @@ struct HTMLPreviewView: View {
                 html { font-size: \(Int(fontScale * 100))%; color-scheme: \(scheme); }
                 body { overflow-x: hidden !important; word-wrap: break-word; }
                 img, video, pre, table { max-width: 100%; }
+                /* Text pasted from a web page often keeps that page's text color, for example a light gray from a page in
+                   dark mode, which can't be read on white. The text follows the appearance instead; links keep the link color. */
+                body * { color: inherit !important; }
+                a, a * { color: LinkText !important; }
             </style>
             """
         // Without a doctype, the document is rendered in quirks mode, where it fills the whole view and can't be measured.
