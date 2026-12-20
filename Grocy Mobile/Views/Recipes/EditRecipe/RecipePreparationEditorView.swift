@@ -344,8 +344,8 @@ extension Color {
 
 // MARK: - Formatting Bar Controls
 
-/// A button of the formatting bar: a symbol on the system glass style, all of the same size, tinted while its formatting
-/// is active. A color bar under the symbol shows the selection's color.
+/// A button of the formatting bar: a symbol on a circle of interactive glass, all of the same size, tinted while its
+/// formatting is active. A color bar under the symbol shows the selection's color.
 private struct FormattingButton: View {
     let title: LocalizedStringKey
     let systemImage: String
@@ -375,6 +375,7 @@ private struct FormattingButton: View {
         Button(action: action) {
             Image(systemName: systemImage)
                 .font(.callout.weight(.semibold))
+                .foregroundStyle(tint)
                 // The same square for every symbol, so all buttons are circles of one size.
                 .frame(width: Sizes.formattingSymbol, height: Sizes.formattingSymbol)
                 .overlay(alignment: .bottom) {
@@ -385,11 +386,14 @@ private struct FormattingButton: View {
                             .offset(y: Sizes.colorIndicatorHeight)
                     }
                 }
+                .frame(width: Sizes.minimumHitTarget, height: Sizes.minimumHitTarget)
+                .contentShape(.circle)
         }
-        .buttonStyle(.glass(isSelected ? .regular.tint(Color.accentColor.opacity(0.2)) : .regular))
-        .buttonBorderShape(.circle)
-        .controlSize(.large)
-        .tint(tint)
+        // Interactive glass on the button itself instead of the `.glass` button style: on the Mac that style draws a gray
+        // bordered button, while this is the light glass of the floating bar on every platform. `interactive()` gives the
+        // press feedback.
+        .buttonStyle(.plain)
+        .glassEffect(isSelected ? .regular.tint(Color.accentColor.opacity(0.3)).interactive() : .regular.interactive(), in: .circle)
         .accessibilityLabel(Text(title))
         // The tint isn't visible to VoiceOver, so the active formatting is told as the selected state.
         .accessibilityAddTraits(isSelected ? .isSelected : [])
