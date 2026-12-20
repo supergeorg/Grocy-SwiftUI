@@ -1,4 +1,4 @@
-Grocy Mobile 4.0 is a big rework of the app. It brings many new features, so it now supports most of what Grocy can do, and lots of improvements, while keeping everything you love about it. It requires Grocy 4.7.1.
+Grocy Mobile 4.0 is a big rework of the app. It brings many new features, so it now supports most of what Grocy can do, and lots of improvements, while keeping everything you love about it. It works with Grocy 4.8.0 and still supports 4.7.1.
 
 - New navigation on iPhone, with a calendar of everything that's due: products, chores, tasks, batteries and the meal plan, as a timeline or by month, week and day. Search finds everything.
 - Recipes: all ingredients with their stock status, and import from websites
@@ -16,7 +16,7 @@ Grocy Mobile 4.0 is a big rework of the app. It brings many new features, so it 
 - Trust a self-signed server certificate
 - Many bug fixes
 
-Grocy Mobile 4.0 ist eine große Überarbeitung der App. Sie bringt viele neue Funktionen, sodass sie jetzt die meisten Möglichkeiten von Grocy unterstützt, und zahlreiche Verbesserungen, und behält dabei alles, was du an ihr magst. Grocy 4.7.1 wird vorausgesetzt.
+Grocy Mobile 4.0 ist eine große Überarbeitung der App. Sie bringt viele neue Funktionen, sodass sie jetzt die meisten Möglichkeiten von Grocy unterstützt, und zahlreiche Verbesserungen, und behält dabei alles, was du an ihr magst. Sie funktioniert mit Grocy 4.8.0 und unterstützt weiterhin 4.7.1.
 
 - Neue Navigation auf dem iPhone, mit einem Kalender für alles Fällige: Produkte, Hausarbeiten, Aufgaben, Batterien und der Speiseplan, als Zeitleiste oder nach Monat, Woche und Tag. Die Suche findet alles.
 - Rezepte: Alle Zutaten mit ihrem Bestandsstatus und Import von Webseiten

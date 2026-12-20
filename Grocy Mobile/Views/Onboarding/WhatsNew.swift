@@ -155,8 +155,8 @@ enum WhatsNew {
             IntroductionFeature(
                 symbol: MySymbols.serverOS,
                 tint: Color(.GrocyColors.grocyGray),
-                title: "For Grocy 4.7.1",
-                text: "This version supports Grocy 4.7.1 and can trust a self-signed server certificate you confirm."
+                title: "For Grocy 4.8.0",
+                text: "This version supports Grocy 4.8.0 and 4.7.1, and can trust a self-signed server certificate you confirm."
             )
         )
         return features
