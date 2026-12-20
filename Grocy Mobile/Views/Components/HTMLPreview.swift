@@ -88,7 +88,10 @@ struct HTMLPreviewView: View {
             applyFontScale()
         }
         .onChange(of: controller.finishedLoads) {
-            Task { await measureContentHeight() }
+            Task {
+                await makeTextColorsReadable()
+                await measureContentHeight()
+            }
         }
         // Debounced: a window resize or a slider drag measures once, after it settled.
         .task(id: LayoutKey(width: viewWidth, fontScale: fontScale)) {
@@ -122,10 +125,7 @@ struct HTMLPreviewView: View {
                 html { font-size: \(Int(fontScale * 100))%; color-scheme: \(scheme); }
                 body { overflow-x: hidden !important; word-wrap: break-word; }
                 img, video, pre, table { max-width: 100%; }
-                /* Text pasted from a web page often keeps that page's text color, for example a light gray from a page in
-                   dark mode, which can't be read on white. The text follows the appearance instead; links keep the link color. */
-                body * { color: inherit !important; }
-                a, a * { color: LinkText !important; }
+                \(ReadableTextColors.css)
             </style>
             """
         // Without a doctype, the document is rendered in quirks mode, where it fills the whole view and can't be measured.
@@ -144,7 +144,7 @@ struct HTMLPreviewView: View {
             document.documentElement.style.colorScheme = '\(scheme)';
             document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', '\(scheme)');
             """
-        run(script)
+        run(script + ReadableTextColors.script(isDark: activeIsDark))
     }
 
     private func applyFontScale() {
@@ -155,6 +155,12 @@ struct HTMLPreviewView: View {
     private func run(_ script: String) {
         guard !controller.isLoading else { return }
         Task { _ = try? await controller.callJavaScript(script) }
+    }
+
+    /// Text pasted with colors that can't be read in the current appearance gets a readable one (see `ReadableTextColors`).
+    private func makeTextColorsReadable() async {
+        guard !controller.isLoading else { return }
+        _ = try? await controller.callJavaScript(ReadableTextColors.script(isDark: activeIsDark))
     }
 
     private func measureContentHeight() async {

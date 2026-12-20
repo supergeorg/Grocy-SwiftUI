@@ -70,6 +70,8 @@ enum Sizes {
     static let navigationLogoHeight: CGFloat = 28
     static let toolbarDividerHeight: CGFloat = 20
     static let colorIndicatorHeight: CGFloat = 4
+    /// The square every symbol of the preparation editor's formatting bar is laid out in, so its buttons are one size.
+    static let formattingSymbol: CGFloat = 22
     static let preparationEditorMinHeight: CGFloat = 400
     /// Picture in a recipe list row (scaled with Dynamic Type).
     static let recipeThumbnail: CGFloat = 64
