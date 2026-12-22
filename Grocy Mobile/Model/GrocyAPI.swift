@@ -444,6 +444,13 @@ public class GrocyApi: GrocyAPI {
             throw APIError.invalidServerURL
         }
 
+        // The person types the server's address, so a wrong one is an error to show, not a reason to crash (#251).
+        // Checked before the path is added: "http://" with a path would become a server named "api".
+        guard ServerURL.webURL(from: normalizedBaseURL) != nil else {
+            GrocyLogger.error("GrocyAPI: the server URL isn't a valid http:// or https:// address.")
+            throw APIError.invalidServerURL
+        }
+
         // Build the complete path with proper URL construction
         var path = normalizedBaseURL
         if !path.hasSuffix("/api") {
@@ -476,9 +483,8 @@ public class GrocyApi: GrocyAPI {
             path += "?\(query)"
         }
 
-        // The person types the server's address, so a wrong one is an error to show, not a reason to crash (#251).
         guard let url = ServerURL.webURL(from: path) else {
-            GrocyLogger.error("GrocyAPI: the server URL isn't a valid http:// or https:// address.")
+            GrocyLogger.error("GrocyAPI: the path of the request isn't valid.")
             throw APIError.invalidServerURL
         }
         var request = URLRequest(url: url)
