@@ -18,9 +18,12 @@ nonisolated enum ConnectionProblem: Equatable, Sendable {
     /// The problem an error means, or nil for a cancelled request, which isn't a problem.
     init?(error: Error) {
         if isCancellation(error) { return nil }
-        if case APIError.serverUnavailable = error {
+        switch error {
+        case APIError.serverUnavailable, APIError.invalidServerURL:
             self = .serverUnreachable
             return
+        default:
+            break
         }
         guard let urlError = error as? URLError else {
             self = .serverError

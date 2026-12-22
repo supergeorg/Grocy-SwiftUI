@@ -178,8 +178,9 @@ public class GrocyApi: GrocyAPI {
     }
 
     func setLoginData(baseURL: String, apiKey: String, customHeaders: [String: String] = [:]) {
-        // Validate that baseURL is not empty and is a valid URL
-        guard !baseURL.trimmingCharacters(in: .whitespaces).isEmpty else {
+        // An invalid address is reported by the first request.
+        let baseURL = ServerURL.trimmed(baseURL)
+        guard !baseURL.isEmpty else {
             GrocyLogger.error("setLoginData called with empty baseURL")
             return
         }
@@ -230,7 +231,7 @@ public class GrocyApi: GrocyAPI {
         if let bestFitWidth = bestFitWidth { queries.append("best_fit_width=\(bestFitWidth)") }
 
         let hassIngressToken = try await currentHassIngressToken()
-        let urlRequest = request(
+        let urlRequest = try request(
             for: endPoint,
             method: .GET,
             fileName: fileName,
@@ -267,7 +268,7 @@ public class GrocyApi: GrocyAPI {
         groupName: String? = nil
     ) async throws {
         let hassIngressToken = try await currentHassIngressToken()
-        let urlRequest = request(
+        let urlRequest = try request(
             for: endPoint,
             method: .PUT,
             id: id,
@@ -327,7 +328,7 @@ public class GrocyApi: GrocyAPI {
         queries: [String]? = nil,
         hassIngressToken: String? = nil
     ) async throws {
-        let urlRequest = request(
+        let urlRequest = try request(
             for: endPoint,
             method: method,
             object: object,
@@ -382,7 +383,7 @@ public class GrocyApi: GrocyAPI {
         queries: [String]? = nil,
         hassIngressToken: String? = nil
     ) async throws -> T {
-        let urlRequest = request(
+        let urlRequest = try request(
             for: endPoint,
             method: method,
             object: object,
@@ -432,7 +433,7 @@ public class GrocyApi: GrocyAPI {
         content: Data? = nil,
         queries: [String]? = nil,
         hassIngressToken: String? = nil
-    ) -> URLRequest {
+    ) throws -> URLRequest {
         // Normalize baseURL without mutating the property
         var normalizedBaseURL = self.baseURL
         if normalizedBaseURL.hasSuffix("/") { normalizedBaseURL = String(normalizedBaseURL.dropLast()) }
@@ -440,11 +441,7 @@ public class GrocyApi: GrocyAPI {
         // Validate that baseURL is set and not empty to prevent relative URLs
         if normalizedBaseURL.trimmingCharacters(in: .whitespaces).isEmpty {
             GrocyLogger.error("GrocyAPI: baseURL is not set. Call setLoginData() first before making API requests.")
-            // Return a request with a placeholder URL to prevent silent failures
-            // This will fail gracefully when executed, rather than creating an invalid relative URL
-            var request = URLRequest(url: URL(string: "about:blank")!)
-            request.timeoutInterval = self.timeoutInterval
-            return request
+            throw APIError.invalidServerURL
         }
 
         // Build the complete path with proper URL construction
@@ -479,8 +476,11 @@ public class GrocyApi: GrocyAPI {
             path += "?\(query)"
         }
 
-        guard let url = URL(string: path)
-        else { preconditionFailure("Bad URL") }
+        // The person types the server's address, so a wrong one is an error to show, not a reason to crash (#251).
+        guard let url = ServerURL.webURL(from: path) else {
+            GrocyLogger.error("GrocyAPI: the server URL isn't a valid http:// or https:// address.")
+            throw APIError.invalidServerURL
+        }
         var request = URLRequest(url: url)
         request.httpMethod = method.rawValue
         var headers = [

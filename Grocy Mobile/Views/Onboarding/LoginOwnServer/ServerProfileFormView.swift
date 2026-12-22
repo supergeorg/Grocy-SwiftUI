@@ -235,6 +235,10 @@ struct ServerProfileFormView: View {
                 Button(
                     role: .confirm,
                     action: {
+                        let trimmedServerURL = ServerURL.trimmed(serverProfile.grocyServerURL)
+                        if serverProfile.grocyServerURL != trimmedServerURL {
+                            serverProfile.grocyServerURL = trimmedServerURL
+                        }
                         if isEditing {
                             if serverProfile.hasChanges {
                                 serverProfile.userName = ""

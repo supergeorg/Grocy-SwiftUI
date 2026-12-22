@@ -244,11 +244,12 @@ class GrocyViewModel {
             GrocyLogger.info("Not logged in")
             return
         }
-        if selectedServerProfile.useHassIngress, let hassAPIPath = getHomeAssistantPathFromIngress(ingressPath: selectedServerProfile.grocyServerURL) {
+        let baseURL = ServerURL.trimmed(selectedServerProfile.grocyServerURL)
+        if selectedServerProfile.useHassIngress, let hassAPIPath = getHomeAssistantPathFromIngress(ingressPath: baseURL) {
             await grocyApi.setHassData(hassURL: hassAPIPath, hassToken: selectedServerProfile.hassToken)
         }
         grocyApi.setLoginData(
-            baseURL: selectedServerProfile.grocyServerURL,
+            baseURL: baseURL,
             apiKey: selectedServerProfile.grocyAPIKey,
             customHeaders: LoginCustomHeader.httpHeaderFields(selectedServerProfile.customHeaders ?? [])
         )
@@ -311,6 +312,7 @@ class GrocyViewModel {
         customHeaders: [LoginCustomHeader] = [],
         trustedCertificateFingerprint: String? = nil
     ) async throws {
+        let baseURL = ServerURL.trimmed(baseURL)
         // Configure the new API completely before swapping it in, so no request runs against a half-configured instance.
         let api = GrocyApi()
         if useHassIngress && !isDemoMode, let hassAPIPath = getHomeAssistantPathFromIngress(ingressPath: baseURL) {
@@ -333,6 +335,8 @@ class GrocyViewModel {
         self.resetServerConnection()
         self.failedToLoadAdditionalObjects.removeAll()
         self.failedToLoadErrors.removeAll()
+        // Checked before the first request, because Home Assistant Ingress would try to connect its socket first.
+        guard ServerURL.webURL(from: baseURL) != nil else { throw APIError.invalidServerURL }
         let systemInfo = try await api.getSystemInfo()
         if !systemInfo.grocyVersion.version.isEmpty {
             GrocyLogger.info(

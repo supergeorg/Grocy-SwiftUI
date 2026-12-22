@@ -15,6 +15,9 @@ public enum APIError: Error, Equatable {
         if case .errorString(let description) = self {
             return description
         }
+        if case .invalidServerURL = self {
+            return String(localized: "Enter a website address that starts with http:// or https://.")
+        }
         return self.localizedDescription
     }
     public static func == (lhs: APIError, rhs: APIError) -> Bool {
@@ -34,6 +37,8 @@ public enum APIError: Error, Equatable {
     case notLoggedIn(error: Error)
     /// A proxy in front of Grocy (Home Assistant, a reverse proxy) answered 502–504 because Grocy doesn't answer.
     case serverUnavailable(statusCode: Int)
+    /// The saved server address can't be used for requests, for example because `http://` is missing.
+    case invalidServerURL
 }
 
 /// True when a request ended because its task was cancelled, for example because the view that started it went away (#167).
