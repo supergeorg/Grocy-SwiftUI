@@ -198,6 +198,8 @@ struct Sidebar: View {
                             .scaledToFit()
                             .frame(height: isCollapsed ? logoHeight : Sizes.navigationLogoHeight)
                             .frame(maxWidth: isCollapsed ? .infinity : nil)
+                            // The large title area ends right above the list, which is too tight for a logo.
+                            .padding(.bottom, isCollapsed ? Spacing.large : 0)
                             .accessibilityLabel(Text(verbatim: "Grocy"))
                             .accessibilityAddTraits(.isHeader)
                     }
