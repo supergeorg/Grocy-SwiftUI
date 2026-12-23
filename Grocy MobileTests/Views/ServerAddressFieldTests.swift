@@ -34,9 +34,15 @@
 
             let field = try #require(addressField(in: window))
             field.becomeFirstResponder()
+            var typedAddress = ""
             for text in ["http://", " ", "192.168.1.5 ", ":92 83"] {
                 field.insertText(text)
-                try await Task.sleep(for: .milliseconds(200))
+                typedAddress += text.filter { $0 != " " }
+                // The form removes the spaces in its next update, which can take a while on a busy CI runner.
+                let deadline = ContinuousClock.now + .seconds(10)
+                while field.text != typedAddress, ContinuousClock.now < deadline {
+                    try await Task.sleep(for: .milliseconds(50))
+                }
             }
             #expect(field.text == "http://192.168.1.5:9283")
         }
