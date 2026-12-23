@@ -68,7 +68,12 @@ struct PurchaseProductView: View {
     @State private var selfProduction: Bool = false
 
     private let dataToUpdate: [ObjectEntities] = [.products, .quantity_units, .quantity_unit_conversions, .locations, .shopping_locations, .product_barcodes]
-    private let additionalDataToUpdate: [AdditionalEntities] = [.system_config, .system_info]
+    private let additionalDataToUpdate: [AdditionalEntities] = [
+        .system_config,
+        .system_info,
+        // The product presets, for products created from an unknown barcode.
+        .user_settings,
+    ]
 
     private func updateData() async {
         await grocyVM.requestData(objects: dataToUpdate, additionalObjects: additionalDataToUpdate)
@@ -317,7 +322,7 @@ struct PurchaseProductView: View {
                 }
             }
 
-            ProductField(productID: $productID, description: "Product", excludeNoOwnStock: true)
+            ProductField(productID: $productID, description: "Product", excludeNoOwnStock: true, canCreateProduct: true)
                 .disabled(quickScan)
                 .onChange(of: productID) {
                     if let selectedProduct = mdProducts.first(where: { $0.id == productID }) {
@@ -478,6 +483,8 @@ struct PurchaseProductView: View {
             }
         }
         .navigationTitle("Purchase")
+        // The product form reports here when a new product's barcode couldn't be added.
+        .actionFailureAlert()
         // Only while it books itself: without a prefilled due date it stays a normal purchase form, like Grocy's.
         .disabled(isAutoPurchasing)
         .formStyle(.grouped)

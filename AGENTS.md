@@ -4,7 +4,7 @@ Guidance for AI coding agents working on **Grocy Mobile**. It covers the project
 
 ## Project Overview
 
-Grocy Mobile is a native SwiftUI client for [Grocy](https://grocy.info), a self-hosted app for managing groceries and the household. The app can't run without a server. It talks to a Grocy instance (versions 4.7.1 and 4.8.0, see `GrocyAPP.supportedVersions`; features only 4.8.0 has are checked with `GrocyViewModel.serverSupports(_:)` and `GrocyAPP.ServerFeature`) over Grocy's REST API, or to one of the public demo servers. It can also reach Grocy through a Home Assistant Ingress.
+Grocy Mobile is a native SwiftUI client for [Grocy](https://grocy.info), a self-hosted app for managing groceries and the household. The app can't run without a server. It talks to a Grocy instance (versions 4.7.1, 4.8.0 and 4.8.1, see `GrocyAPP.supportedVersions`; features Grocy 4.8.0 introduced are checked with `GrocyViewModel.serverSupports(_:)` and `GrocyAPP.ServerFeature`) over Grocy's REST API, or to one of the public demo servers. It can also reach Grocy through a Home Assistant Ingress.
 
 - **Platforms:** iOS / iPadOS 26.6+ and macOS 26.6+ (Tahoe), built from one multiplatform target, and watchOS 26.6+. All targets share these deployment targets (`IPHONEOS_`/`MACOSX_`/`WATCHOS_`/`XROS_DEPLOYMENT_TARGET = 26.6`; kept at the newest minor version of the 26 releases that Xcode offers). visionOS is listed in `SUPPORTED_PLATFORMS` but isn't a focus.
 - **Design language:** Liquid Glass (`.glassEffect(...)`, system toolbars, `ContentUnavailableView`). There's no fallback for older OS versions, and none should be added.

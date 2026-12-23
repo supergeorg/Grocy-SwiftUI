@@ -118,6 +118,8 @@ class GrocyViewModel {
     /// When the server last answered, shown with a connection problem, so the person knows how old the data is.
     var lastServerContact: Date?
     @ObservationIgnored private let networkMonitor = NWPathMonitor()
+    /// Whether the device has a network connection. It doesn't say whether the app may access the local network.
+    var isDeviceOnline: Bool { networkMonitor.currentPath.status == .satisfied }
     /// Tries the server again regularly while it can't be used, so the problem goes away by itself.
     @ObservationIgnored private var connectionRetryTask: Task<Void, Never>?
     /// Set while a server check runs, so the button, the retries and the network monitor don't ask at the same time.
@@ -251,11 +253,12 @@ class GrocyViewModel {
             GrocyLogger.info("Not logged in")
             return
         }
-        if selectedServerProfile.useHassIngress, let hassAPIPath = getHomeAssistantPathFromIngress(ingressPath: selectedServerProfile.grocyServerURL) {
+        let baseURL = ServerURL.trimmed(selectedServerProfile.grocyServerURL)
+        if selectedServerProfile.useHassIngress, let hassAPIPath = getHomeAssistantPathFromIngress(ingressPath: baseURL) {
             await grocyApi.setHassData(hassURL: hassAPIPath, hassToken: selectedServerProfile.hassToken)
         }
         grocyApi.setLoginData(
-            baseURL: selectedServerProfile.grocyServerURL,
+            baseURL: baseURL,
             apiKey: selectedServerProfile.grocyAPIKey,
             customHeaders: LoginCustomHeader.httpHeaderFields(selectedServerProfile.customHeaders ?? [])
         )
@@ -318,6 +321,7 @@ class GrocyViewModel {
         customHeaders: [LoginCustomHeader] = [],
         trustedCertificateFingerprint: String? = nil
     ) async throws {
+        let baseURL = ServerURL.trimmed(baseURL)
         // Configure the new API completely before swapping it in, so no request runs against a half-configured instance.
         let api = GrocyApi()
         if useHassIngress && !isDemoMode, let hassAPIPath = getHomeAssistantPathFromIngress(ingressPath: baseURL) {
@@ -340,6 +344,8 @@ class GrocyViewModel {
         self.resetServerConnection()
         self.failedToLoadAdditionalObjects.removeAll()
         self.failedToLoadErrors.removeAll()
+        // Checked before the first request, because Home Assistant Ingress would try to connect its socket first.
+        guard ServerURL.webURL(from: baseURL) != nil else { throw APIError.invalidServerURL }
         let systemInfo = try await api.getSystemInfo()
         if !systemInfo.grocyVersion.version.isEmpty {
             GrocyLogger.info(

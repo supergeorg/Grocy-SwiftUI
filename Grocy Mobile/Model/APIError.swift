@@ -15,6 +15,15 @@ public enum APIError: Error, Equatable {
         if case .errorString(let description) = self {
             return description
         }
+        if case .invalidServerURL = self {
+            return String(localized: "The URL is invalid. Check it for typos and make sure that it starts with http:// or https://.")
+        }
+        if case .localNetworkRefused = self {
+            return String(
+                localized:
+                    "The connection was refused. If your server is in your local network, allow Grocy Mobile to access the local network in the settings."
+            )
+        }
         return self.localizedDescription
     }
     public static func == (lhs: APIError, rhs: APIError) -> Bool {
@@ -34,6 +43,10 @@ public enum APIError: Error, Equatable {
     case notLoggedIn(error: Error)
     /// A proxy in front of Grocy (Home Assistant, a reverse proxy) answered 502–504 because Grocy doesn't answer.
     case serverUnavailable(statusCode: Int)
+    /// The saved server address can't be used for requests, for example because `http://` is missing or it contains a space.
+    case invalidServerURL
+    /// The system refused the connection although the device is online, probably because the app may not access the local network.
+    case localNetworkRefused
 }
 
 /// True when a request ended because its task was cancelled, for example because the view that started it went away (#167).
