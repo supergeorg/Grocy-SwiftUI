@@ -88,11 +88,12 @@
             try? await Task.sleep(for: .milliseconds(200))
         }
 
-        private func openWindow() async throws -> UIWindow {
+        private func openWindow(_ navigation: some View = PhoneTabNavigation(places: PhonePlace.smartTabs)) async throws -> UIWindow {
             let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
             let window = UIWindow(windowScene: scene)
             window.rootViewController = UIHostingController(
-                rootView: PhoneTabNavigation(places: PhonePlace.smartTabs)
+                rootView:
+                    navigation
                     .grocyFeatures()
                     .environment(DeepLinkManager())
                     .environment(grocyVM)
@@ -130,6 +131,18 @@
             try await syncData()
             try syncConfig(disabling: feature)
             await update()
+            await close(nextLaunch)
+        }
+
+        @Test("The iPad's tabs open when the server hides the selected one")
+        func iPadTabs() async throws {
+            let login = try await openWindow(AppTabNavigation())
+            try syncConfig(disabling: .stock)
+            await update()
+            await close(login)
+
+            let nextLaunch = try await openWindow(AppTabNavigation())
+            #expect(nextLaunch.rootViewController?.view.window != nil)
             await close(nextLaunch)
         }
 

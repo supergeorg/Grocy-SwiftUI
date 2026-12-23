@@ -83,14 +83,14 @@ struct AppTabNavigation: View {
     }
 
     var body: some View {
-        TabView(selection: $tabSelection) {
+        TabView(selection: visibleSelection) {
             Tab("Quick Scan", systemImage: MySymbols.barcodeScan, value: TabNavigationItem.quickScanMode) {
                 NavigationStack {
                     QuickScanModeView()
                 }
             }
             .customizationID("georgappdev.Grocy.quickScanMode")
-            .hidden(!enableQuickScan)
+            .hidden(isHidden(.quickScanMode))
 
             Tab("Stock overview", systemImage: MySymbols.stockOverview, value: TabNavigationItem.stockOverview) {
                 NavigationStack(path: path(for: .stockOverview)) {
@@ -98,7 +98,7 @@ struct AppTabNavigation: View {
                 }
             }
             .customizationID("georgappdev.Grocy.stockOverview")
-            .hidden(systemConfig?.featureFlagStock == false || !enableStockOverview)
+            .hidden(isHidden(.stockOverview))
 
             Tab("Shopping list", systemImage: MySymbols.shoppingList, value: TabNavigationItem.shoppingList) {
                 NavigationStack(path: path(for: .shoppingList)) {
@@ -106,7 +106,7 @@ struct AppTabNavigation: View {
                 }
             }
             .customizationID("georgappdev.Grocy.shoppingList")
-            .hidden(systemConfig?.featureFlagShoppinglist == false || !enableShoppingList)
+            .hidden(isHidden(.shoppingList))
 
             Tab("Recipes", systemImage: MySymbols.recipe, value: TabNavigationItem.recipes) {
                 NavigationStack {
@@ -114,7 +114,7 @@ struct AppTabNavigation: View {
                 }
             }
             .customizationID("georgappdev.Grocy.recipes")
-            .hidden(systemConfig?.featureFlagRecipes == false || !enableRecipes)
+            .hidden(isHidden(.recipes))
 
             // Grouped, because a tab builder takes at most 10 items.
             Group {
@@ -124,7 +124,7 @@ struct AppTabNavigation: View {
                     }
                 }
                 .customizationID("georgappdev.Grocy.mealPlan")
-                .hidden(systemConfig?.featureFlagRecipes == false || systemConfig?.featureFlagRecipesMealplan == false)
+                .hidden(isHidden(.mealPlan))
                 // New tabs start in the sidebar, so the tab bar of existing users doesn't change.
                 #if os(iOS)
                     .defaultVisibility(.hidden, for: .tabBar)
@@ -136,7 +136,7 @@ struct AppTabNavigation: View {
                     }
                 }
                 .customizationID("georgappdev.Grocy.chores")
-                .hidden(systemConfig?.featureFlagChores == false || !enableChores)
+                .hidden(isHidden(.chores))
 
                 Tab("Tasks", systemImage: MySymbols.tasks, value: TabNavigationItem.tasks) {
                     NavigationStack(path: path(for: .tasks)) {
@@ -144,7 +144,7 @@ struct AppTabNavigation: View {
                     }
                 }
                 .customizationID("georgappdev.Grocy.tasks")
-                .hidden(systemConfig?.featureFlagTasks == false || !enableTasks)
+                .hidden(isHidden(.tasks))
 
                 Tab("Batteries overview", systemImage: MySymbols.batteries, value: TabNavigationItem.batteries) {
                     NavigationStack {
@@ -152,7 +152,7 @@ struct AppTabNavigation: View {
                     }
                 }
                 .customizationID("georgappdev.Grocy.batteries")
-                .hidden(systemConfig?.featureFlagBatteries == false)
+                .hidden(isHidden(.batteries))
                 // New tabs start in the sidebar, so the tab bar of existing users doesn't change.
                 #if os(iOS)
                     .defaultVisibility(.hidden, for: .tabBar)
@@ -164,7 +164,7 @@ struct AppTabNavigation: View {
                     }
                 }
                 .customizationID("georgappdev.Grocy.equipment")
-                .hidden(systemConfig?.featureFlagEquipment == false)
+                .hidden(isHidden(.equipment))
                 #if os(iOS)
                     .defaultVisibility(.hidden, for: .tabBar)
                 #endif
@@ -177,7 +177,7 @@ struct AppTabNavigation: View {
                     }
                 }
                 .customizationID("georgappdev.Grocy.due")
-                .hidden(!PhonePlace.calendar.isEnabled(in: systemConfig))
+                .hidden(isHidden(.calendar))
                 // New tabs start in the sidebar, so the tab bar of existing users doesn't change.
                 #if os(iOS)
                     .defaultVisibility(.hidden, for: .tabBar)
@@ -208,7 +208,7 @@ struct AppTabNavigation: View {
                             }
                         }
                         .customizationID("georgappdev.Grocy.transferProduct")
-                        .hidden(!features.locationTracking)
+                        .hidden(isHidden(.transferProduct))
 
                         Tab("Inventory", systemImage: MySymbols.inventory, value: TabNavigationItem.inventoryProduct) {
                             NavigationStack {
@@ -240,7 +240,7 @@ struct AppTabNavigation: View {
                             }
                         }
                         .customizationID("georgappdev.Grocy.mdLocations")
-                        .hidden(systemConfig?.featureFlagStock == false || !features.locationTracking)
+                        .hidden(isHidden(.mdLocations))
 
                         Tab("Stores", systemImage: MySymbols.store, value: TabNavigationItem.mdStores) {
                             NavigationStack {
@@ -248,7 +248,7 @@ struct AppTabNavigation: View {
                             }
                         }
                         .customizationID("georgappdev.Grocy.mdStores")
-                        .hidden(systemConfig?.featureFlagStock == false)
+                        .hidden(isHidden(.mdStores))
 
                         Tab("Quantity units", systemImage: MySymbols.quantityUnit, value: TabNavigationItem.mdQuantityUnits) {
                             NavigationStack {
@@ -270,7 +270,7 @@ struct AppTabNavigation: View {
                             }
                         }
                         .customizationID("georgappdev.Grocy.mdChores")
-                        .hidden(systemConfig?.featureFlagChores == false)
+                        .hidden(isHidden(.mdChores))
 
                         Tab("Task categories", systemImage: MySymbols.tasks, value: TabNavigationItem.mdTaskCategories) {
                             NavigationStack {
@@ -278,7 +278,7 @@ struct AppTabNavigation: View {
                             }
                         }
                         .customizationID("georgappdev.Grocy.mdTaskCategories")
-                        .hidden(systemConfig?.featureFlagTasks == false)
+                        .hidden(isHidden(.mdTaskCategories))
 
                         Tab("Batteries", systemImage: MySymbols.batteries, value: TabNavigationItem.mdBatteries) {
                             NavigationStack {
@@ -286,7 +286,7 @@ struct AppTabNavigation: View {
                             }
                         }
                         .customizationID("georgappdev.Grocy.mdBatteries")
-                        .hidden(systemConfig?.featureFlagBatteries == false)
+                        .hidden(isHidden(.mdBatteries))
 
                         Tab("Userfields", systemImage: MySymbols.userfields, value: TabNavigationItem.mdUserFields) {
                             NavigationStack {
@@ -312,7 +312,7 @@ struct AppTabNavigation: View {
                     MasterDataView()
                 }
             }
-            .hidden(!enableMasterData)
+            .hidden(isHidden(.masterData))
             #if os(iOS)
                 .defaultVisibility(.hidden, for: .sidebar)
             #endif
@@ -361,6 +361,44 @@ struct AppTabNavigation: View {
         }
         .onChange(of: deepLinkManager.pendingQuickScan) { _, _ in
             openPendingQuickScan()
+        }
+    }
+
+    /// The selected tab, or the first shown one while the selected tab is hidden: selecting a hidden tab makes UIKit
+    /// raise an exception, which ended the app at every launch (#251).
+    private var visibleSelection: Binding<TabNavigationItem> {
+        Binding(
+            get: {
+                guard isHidden(tabSelection) else { return tabSelection }
+                let places: [TabNavigationItem] = [.stockOverview, .shoppingList, .recipes, .calendar]
+                return places.first { !isHidden($0) } ?? .search
+            },
+            set: { tabSelection = $0 }
+        )
+    }
+
+    /// Whether the server or the settings hide the tab.
+    private func isHidden(_ tab: TabNavigationItem) -> Bool {
+        let isStockDisabled = systemConfig?.featureFlagStock == false
+        switch tab {
+        case .quickScanMode: return !enableQuickScan
+        case .stockOverview: return isStockDisabled || !enableStockOverview
+        case .shoppingList: return systemConfig?.featureFlagShoppinglist == false || !enableShoppingList
+        case .recipes: return systemConfig?.featureFlagRecipes == false || !enableRecipes
+        case .mealPlan: return systemConfig?.featureFlagRecipes == false || systemConfig?.featureFlagRecipesMealplan == false
+        case .chores: return systemConfig?.featureFlagChores == false || !enableChores
+        case .tasks: return systemConfig?.featureFlagTasks == false || !enableTasks
+        case .batteries, .mdBatteries: return systemConfig?.featureFlagBatteries == false
+        case .equipment: return systemConfig?.featureFlagEquipment == false
+        case .calendar: return !PhonePlace.calendar.isEnabled(in: systemConfig)
+        case .purchaseProduct, .consumeProduct, .inventoryProduct, .mdStores: return isStockDisabled
+        case .transferProduct, .mdLocations: return isStockDisabled || !features.locationTracking
+        case .mdChores: return systemConfig?.featureFlagChores == false
+        case .mdTaskCategories: return systemConfig?.featureFlagTasks == false
+        case .masterData: return !enableMasterData
+        case .stockJournal, .activities, .settings, .openFoodFacts, .stockInteraction, .mdProducts, .mdQuantityUnits, .mdProductGroups,
+            .mdUserFields, .mdUserEntities, .search:
+            return false
         }
     }
 
