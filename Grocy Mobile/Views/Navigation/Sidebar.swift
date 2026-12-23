@@ -14,6 +14,9 @@ struct Sidebar: View {
     @Binding var selection: NavigationItem?
 
     @State private var isMasterDataSectionExpanded: Bool = false
+    #if os(iOS)
+        @ScaledMetric(relativeTo: .largeTitle) private var logoHeight: CGFloat = Sizes.navigationLogoHeight
+    #endif
 
     @Environment(\.grocyFeatures) private var features
     @Query var systemConfigList: [SystemConfig]
@@ -182,14 +185,17 @@ struct Sidebar: View {
         }
         #if os(iOS)
             .toolbar(content: {
+                // In place of the large title, so it scrolls away with the list and the bar then shows the title.
                 ToolbarItem(
-                    placement: .principal,
+                    placement: .largeTitle,
                     content: {
                         Image("grocy-logo")
                             .resizable()
-                            .scaledToFill()
-                            .frame(height: Sizes.navigationLogoHeight)
+                            .scaledToFit()
+                            .frame(height: logoHeight)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                             .accessibilityLabel(Text(verbatim: "Grocy"))
+                            .accessibilityAddTraits(.isHeader)
                     }
                 )
             })
@@ -199,7 +205,8 @@ struct Sidebar: View {
         #endif
         .navigationTitle("Grocy Mobile")
         #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
+            // Also on iPad, where a sidebar's title is inline by default.
+            .navigationBarTitleDisplayMode(.large)
         #endif
         .focusedSceneValue(\.sidebarSelection, $selection)
         .focusedSceneValue(\.sidebarSystemConfig, systemConfig)
