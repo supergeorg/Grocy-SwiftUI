@@ -9,7 +9,7 @@ import Foundation
 
 /// A product's last purchase, from Grocy's view `products_last_purchased`, which Grocy web's stock overview shows
 /// (last purchased, last price). Only kept in memory: the view's `id` is the same dummy for every row.
-nonisolated struct ProductLastPurchased: Codable, Sendable {
+nonisolated struct ProductLastPurchased: Codable, Equatable, Sendable {
     var productID: Int
     var purchasedDate: Date?
     /// The price per stock quantity unit.
@@ -50,7 +50,7 @@ typealias ProductsLastPurchased = [ProductLastPurchased]
 
 /// A product's average purchase price per stock quantity unit, from Grocy's view `products_average_price`. Only kept
 /// in memory, like `ProductLastPurchased`.
-nonisolated struct ProductAveragePrice: Codable, Sendable {
+nonisolated struct ProductAveragePrice: Codable, Equatable, Sendable {
     var productID: Int
     var price: Double?
 

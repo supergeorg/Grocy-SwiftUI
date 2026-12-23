@@ -61,6 +61,94 @@ struct SwiftDataSyncTests {
         #expect(stored.map(\.id) == [2, 3])
     }
 
+    // MARK: - Unchanged data (#390)
+
+    /// Syncs a fixture twice, decoded anew each time like the server's answers, and expects the second sync to write nothing.
+    private func expectNoChangeOnSecondSync<T: SyncedModel>(_ type: T.Type, fixture name: String) throws {
+        let url = try #require(Bundle.main.url(forResource: name, withExtension: "json"), "Missing fixture \(name).json")
+        let data = try Data(contentsOf: url)
+        let first = try JSONDecoder().decode([T].self, from: data)
+        try #require(!first.isEmpty)
+        #expect(try sync.syncPersistentCollection(first), "\(name): the first sync stores the objects")
+        let storedIDs = Set(try context.fetch(FetchDescriptor<T>()).map(\.persistentModelID))
+
+        #expect(try !sync.syncPersistentCollection(JSONDecoder().decode([T].self, from: data)), "\(name): the second sync changes nothing")
+        #expect(Set(try context.fetch(FetchDescriptor<T>()).map(\.persistentModelID)) == storedIDs, "\(name): the objects stay the same")
+    }
+
+    @Test("Syncing unchanged data writes nothing")
+    func unchangedDataIsNotWritten() throws {
+        try expectNoChangeOnSecondSync(MDLocation.self, fixture: "objects__locations")
+        try expectNoChangeOnSecondSync(MDProduct.self, fixture: "objects__products")
+        try expectNoChangeOnSecondSync(MDTaskCategory.self, fixture: "objects__task_categories")
+        try expectNoChangeOnSecondSync(MDChore.self, fixture: "objects__chores")
+        try expectNoChangeOnSecondSync(Chore.self, fixture: "chores")
+        try expectNoChangeOnSecondSync(ChoreLogEntry.self, fixture: "objects__chores_log")
+        try expectNoChangeOnSecondSync(GrocyTask.self, fixture: "objects__tasks")
+        try expectNoChangeOnSecondSync(StockEntry.self, fixture: "objects__stock")
+        try expectNoChangeOnSecondSync(StockJournalEntry.self, fixture: "objects__stock_log")
+        try expectNoChangeOnSecondSync(StockLocation.self, fixture: "objects__stock_current_locations")
+        try expectNoChangeOnSecondSync(Recipe.self, fixture: "objects__recipes")
+        try expectNoChangeOnSecondSync(RecipeNesting.self, fixture: "objects__recipes_nestings")
+        try expectNoChangeOnSecondSync(RecipePos.self, fixture: "objects__recipes_pos")
+        try expectNoChangeOnSecondSync(RecipePosResolvedElement.self, fixture: "objects__recipes_pos_resolved")
+        try expectNoChangeOnSecondSync(RecipeFulfilment.self, fixture: "recipes__fulfillment")
+    }
+
+    @Test("A changed stock entry is still updated in place")
+    func changedStockEntryIsUpdated() throws {
+        let created = Date(timeIntervalSince1970: 0)
+        try sync.syncPersistentCollection([StockEntry(id: 1, amount: 1, bestBeforeDate: created, rowCreatedTimestamp: created)])
+        let original = try #require(try context.fetch(FetchDescriptor<StockEntry>()).first)
+
+        #expect(try sync.syncPersistentCollection([StockEntry(id: 1, amount: 2, bestBeforeDate: created, rowCreatedTimestamp: created)]))
+
+        let stored = try context.fetch(FetchDescriptor<StockEntry>())
+        #expect(stored.map(\.amount) == [2])
+        #expect(stored.first?.persistentModelID == original.persistentModelID)
+    }
+
+    @Test("Of the objects with a generated ID, only the changed one is replaced")
+    func changedStockLocationIsReplaced() throws {
+        try sync.syncPersistentCollection([
+            StockLocation(id: 1, productID: 1, amount: 1, locationID: 1), StockLocation(id: 1, productID: 1, amount: 1, locationID: 2),
+        ])
+        let unchangedID = try #require(try context.fetch(FetchDescriptor<StockLocation>(predicate: #Predicate { $0.locationID == 1 })).first?.id)
+
+        #expect(
+            try sync.syncPersistentCollection([
+                StockLocation(id: 1, productID: 1, amount: 1, locationID: 1), StockLocation(id: 1, productID: 1, amount: 5, locationID: 2),
+            ])
+        )
+
+        let stored = try context.fetch(FetchDescriptor<StockLocation>(sortBy: [SortDescriptor(\.locationID)]))
+        #expect(stored.map(\.amount) == [1, 5])
+        #expect(stored.first?.id == unchangedID)
+    }
+
+    @Test("The volatile stock is only replaced when it changed")
+    func unchangedVolatileStockIsKept() throws {
+        func volatileStock(missing: Double) throws -> VolatileStock {
+            let product = """
+                "amount": 1, "amount_aggregated": 1, "value": 0, "best_before_date": "2026-12-24", "amount_opened": 0,
+                "amount_opened_aggregated": 0, "is_aggregated_amount": 0, "due_type": 1
+                """
+            let json = """
+                {"due_products": [{"product_id": 1, \(product)}, {"product_id": 2, \(product)}], "overdue_products": [], "expired_products": [],
+                 "missing_products": [{"id": 3, "name": "Milk", "amount_missing": \(missing), "is_partly_in_stock": 0}]}
+                """
+            return try JSONDecoder().decode(VolatileStock.self, from: Data(json.utf8))
+        }
+        let first = try #require(try sync.syncSingletonModel(VolatileStock.self, with: try volatileStock(missing: 1)))
+        let second = try #require(try sync.syncSingletonModel(VolatileStock.self, with: try volatileStock(missing: 1)))
+        #expect(second.persistentModelID == first.persistentModelID)
+
+        try sync.syncSingletonModel(VolatileStock.self, with: try volatileStock(missing: 2))
+        let stored = try context.fetch(FetchDescriptor<VolatileStock>())
+        #expect(stored.count == 1)
+        #expect(stored.first?.missingProducts.first?.amountMissing == 2)
+    }
+
     @Test("Objects missing from the server are deleted")
     func removedObjectIsDeleted() throws {
         try sync.syncPersistentCollection([MDLocation(id: 1, name: "Fridge"), MDLocation(id: 2, name: "Pantry")])

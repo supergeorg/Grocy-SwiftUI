@@ -18,45 +18,43 @@ struct SwiftDataSynchronizer {
         self.modelContext = modelContext
     }
 
-    /// Generic sync for collection models with identity-based deduplication.
-    /// Works with any Identifiable, PersistentModel collection.
-    func syncPersistentCollection<T: Codable & Equatable & Identifiable & PersistentModel>(
-        _ incomingObjects: [T]
-    ) throws {
-        // Fetch existing objects
-        let fetchDescriptor = FetchDescriptor<T>()
+    /// Syncs a collection: inserts new objects, updates changed ones and deletes those the server no longer has.
+    /// Unchanged objects aren't touched, and without any change nothing is saved.
+    /// - Returns: Whether something changed.
+    @discardableResult
+    func syncPersistentCollection<T: SyncedModel>(_ incomingObjects: [T]) throws -> Bool {
         let existingObjects: [T]
-
         do {
-            existingObjects = try modelContext.fetch(fetchDescriptor)
+            existingObjects = try modelContext.fetch(FetchDescriptor<T>())
         } catch {
             // If fetch fails, clear and insert the new objects in a clean state
             try clearAndInsertObjects(incomingObjects)
-            return
+            return true
         }
-
-        // Perform synchronization
-        try synchronizeObjects(existing: existingObjects, incoming: incomingObjects)
-
-        return
+        return try synchronizeObjects(existing: existingObjects, incoming: incomingObjects)
     }
 
     /// Syncs one part of a collection, such as one product's stock entries. Only the stored objects that match `scope` are
     /// deleted when the server no longer has them; the rest of the collection stays as it is.
-    func syncPersistentCollection<T: Codable & Equatable & Identifiable & PersistentModel>(
-        _ incomingObjects: [T],
-        scope: Predicate<T>
-    ) throws {
+    @discardableResult
+    func syncPersistentCollection<T: SyncedModel>(_ incomingObjects: [T], scope: Predicate<T>) throws -> Bool {
         let existingObjects = try modelContext.fetch(FetchDescriptor<T>(predicate: scope))
-        try synchronizeObjects(existing: existingObjects, incoming: incomingObjects)
+        return try synchronizeObjects(existing: existingObjects, incoming: incomingObjects)
     }
 
     /// Generic sync for singleton models (one instance exists).
-    /// Replaces all with the new value.
-    func syncSingletonModel<T: PersistentModel>(
+    /// Replaces the stored object with the new value, unless both have the same content.
+    /// - Returns: The object that is stored now.
+    @discardableResult
+    func syncSingletonModel<T: ContentComparable>(
         _ modelType: T.Type,
         with value: T?
-    ) throws {
+    ) throws -> T? {
+        if let value, let stored = try? modelContext.fetch(FetchDescriptor<T>()), stored.count == 1, let current = stored.first,
+            current.hasSameContent(as: value)
+        {
+            return current
+        }
         do {
             try modelContext.delete(model: modelType)
             if let value = value {
@@ -67,24 +65,7 @@ struct SwiftDataSynchronizer {
             modelContext.rollback()
             throw error
         }
-    }
-
-    /// Generic sync for array models (complete replacement).
-    /// Used when relationship tracking requires clean state.
-    func syncArrayModel<T: PersistentModel>(
-        _ modelType: T.Type,
-        with incoming: [T]
-    ) throws {
-        do {
-            try modelContext.delete(model: modelType)
-            for item in incoming {
-                modelContext.insert(item)
-            }
-            try modelContext.save()
-        } catch {
-            modelContext.rollback()
-            throw error
-        }
+        return value
     }
 
     /// Specialized sync for StockElement with product relationship resolution.
@@ -138,7 +119,7 @@ struct SwiftDataSynchronizer {
                 }
             }
 
-            try modelContext.save()
+            try saveIfChanged()
         } catch {
             modelContext.rollback()
             throw error
@@ -195,49 +176,59 @@ struct SwiftDataSynchronizer {
 
     /// Synchronizes existing objects with incoming data, handling inserts, updates, and deletes.
     /// All operations are performed atomically within the model context.
-    private func synchronizeObjects<T: Codable & Equatable & Identifiable & PersistentModel>(
+    /// - Returns: Whether something changed.
+    private func synchronizeObjects<T: SyncedModel>(
         existing: [T],
         incoming: [T]
-    ) throws {
-        // Build lookup dictionaries for efficient comparison
-        let existingById = Dictionary(uniqueKeysWithValues: existing.map { ($0.id, $0) })
-        let incomingById = Dictionary(uniqueKeysWithValues: incoming.map { ($0.id, $0) })
+    ) throws -> Bool {
+        // The stored objects that aren't matched with an incoming one yet.
+        var unmatched = Dictionary(grouping: existing, by: \.syncKey)
+        var changed = false
+        var changedObjects: [T] = []
 
-        // Track which objects have been processed to avoid double-deletion
-        var processedIds = Set<T.ID>()
-
-        // Phase 1: Handle deletions of objects no longer in incoming data
-        for existingObject in existing {
-            if incomingById[existingObject.id] == nil {
-                modelContext.delete(existingObject)
-                processedIds.insert(existingObject.id)
+        // Phase 1: Leave the objects that didn't change alone. First, so that of several objects with the same key,
+        // a changed one doesn't take the stored object of an unchanged one.
+        for newObject in incoming {
+            if let index = unmatched[newObject.syncKey]?.firstIndex(where: { $0.hasSameContent(as: newObject) }) {
+                unmatched[newObject.syncKey]?.remove(at: index)
+            } else {
+                changedObjects.append(newObject)
             }
         }
 
         // Phase 2: Handle insertions and updates
-        for newObject in incoming {
-            if let existingObject = existingById[newObject.id] {
-                // Check if object needs updating
-                if existingObject != newObject {
-                    // Inserting an object whose unique id already exists updates the stored row (upsert).
-                    // The existing instance keeps its identity, so views and relationships that hold it stay valid.
-                    // Deleting and re-inserting would invalidate them and nullify relationships such as StockElement.product.
-                    modelContext.insert(newObject)
-                }
-            } else {
-                // New object, insert it
-                modelContext.insert(newObject)
+        for newObject in changedObjects {
+            if !T.hasGeneratedID, unmatched[newObject.syncKey]?.isEmpty == false {
+                // Inserting an object whose unique id already exists updates the stored row (upsert).
+                // The existing instance keeps its identity, so views and relationships that hold it stay valid.
+                // Deleting and re-inserting would invalidate them and nullify relationships such as StockElement.product.
+                unmatched[newObject.syncKey]?.removeFirst()
             }
-            processedIds.insert(newObject.id)
+            modelContext.insert(newObject)
+            changed = true
         }
 
-        // Phase 3: Save all changes atomically
+        // Phase 3: Delete the objects the server no longer has, and those with a generated ID that were replaced
+        for object in unmatched.values.joined() {
+            modelContext.delete(object)
+            changed = true
+        }
+
+        // Phase 4: Save all changes atomically
         do {
-            try modelContext.save()
+            try saveIfChanged()
         } catch {
             // Rollback on any error to maintain consistency
             modelContext.rollback()
             throw error
+        }
+        return changed
+    }
+
+    /// Saves only when there's something to save, because every save makes the views' queries fetch again.
+    private func saveIfChanged() throws {
+        if modelContext.hasChanges {
+            try modelContext.save()
         }
     }
 }
