@@ -195,8 +195,12 @@ struct ProductField: View {
                     } icon: {
                         Image(systemName: MySymbols.new)
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(.rect)
                 }
             )
+            // With the default style, the picker's row takes the tap and the button does nothing.
+            .buttonStyle(.borderless)
             .foregroundStyle(.primary)
             .sheet(
                 isPresented: $showProductForm,
