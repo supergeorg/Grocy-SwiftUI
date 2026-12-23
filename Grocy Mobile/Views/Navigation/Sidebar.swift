@@ -15,6 +15,9 @@ struct Sidebar: View {
 
     @State private var isMasterDataSectionExpanded: Bool = false
     #if os(iOS)
+        /// Whether the sidebar is the whole screen (compact width) instead of a column next to the detail.
+        var isCollapsed: Bool = false
+
         @ScaledMetric(relativeTo: .largeTitle) private var logoHeight: CGFloat = Sizes.navigationLogoHeight
     #endif
 
@@ -185,15 +188,16 @@ struct Sidebar: View {
         }
         #if os(iOS)
             .toolbar(content: {
-                // In place of the large title, so it scrolls away with the list and the bar then shows the title.
+                // Collapsed, in place of the large title, so it scrolls away with the list and the bar then shows the title.
+                // A sidebar column only has an inline title, which never shows a large title item.
                 ToolbarItem(
-                    placement: .largeTitle,
+                    placement: isCollapsed ? .largeTitle : .principal,
                     content: {
                         Image("grocy-logo")
                             .resizable()
                             .scaledToFit()
-                            .frame(height: logoHeight)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .frame(height: isCollapsed ? logoHeight : Sizes.navigationLogoHeight)
+                            .frame(maxWidth: isCollapsed ? .infinity : nil, alignment: .leading)
                             .accessibilityLabel(Text(verbatim: "Grocy"))
                             .accessibilityAddTraits(.isHeader)
                     }
@@ -205,8 +209,7 @@ struct Sidebar: View {
         #endif
         .navigationTitle("Grocy Mobile")
         #if os(iOS)
-            // Also on iPad, where a sidebar's title is inline by default.
-            .navigationBarTitleDisplayMode(.large)
+            .navigationBarTitleDisplayMode(isCollapsed ? .large : .inline)
         #endif
         .focusedSceneValue(\.sidebarSelection, $selection)
         .focusedSceneValue(\.sidebarSystemConfig, systemConfig)
