@@ -123,4 +123,12 @@ struct StockRowLookupsTests {
         #expect(lookups.quantityUnit(for: MDProduct(id: 2, name: "Chips", quIDStock: 9)) == nil)
         #expect(lookups.quantityUnit(for: nil) == nil)
     }
+
+    @Test(
+        "A product description becomes plain text, with and without tags",
+        arguments: [("Whole milk", "Whole milk"), ("Milk &amp; honey", "Milk & honey"), ("<p>Milk<br/>1 l</p>", "Milk\n1 l"), ("", "")]
+    )
+    func plainDescription(html: String, expected: String) {
+        #expect(html.strippingHTML == expected)
+    }
 }

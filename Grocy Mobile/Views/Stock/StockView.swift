@@ -175,7 +175,6 @@ struct StockView: View {
     @Environment(\.modelContext) private var modelContext
 
     @Query(filter: #Predicate<StockElement> { $0.amountAggregated > 0 }) var stock: [StockElement]
-    @Query(filter: #Predicate<StockLocation> { $0.amount > 0 }) var stockLocations: StockLocations
     @Query(sort: \MDProduct.name, order: .forward) var mdProducts: MDProducts
     @Query(sort: \MDProductGroup.id, order: .forward) var mdProductGroups: MDProductGroups
     @Query(sort: \MDLocation.name, order: .forward) var mdLocations: MDLocations
@@ -184,7 +183,6 @@ struct StockView: View {
     @Query var mdQuantityUnitConversions: MDQuantityUnitConversions
     @Query private var systemConfigList: [SystemConfig]
     @Query(sort: \ShoppingListItem.id, order: .forward) var shoppingList: [ShoppingListItem]
-    @Query(sort: \StockEntry.id, order: .forward) var stockEntries: StockEntries
     @Query var volatileStockList: [VolatileStock]
     var volatileStock: VolatileStock? {
         return volatileStockList.first
@@ -393,7 +391,9 @@ struct StockView: View {
         filter.searchString = searchString
         // A location filter stored before location tracking was turned off on the server no longer applies.
         if features.locationTracking, let filteredLocationID {
-            filter.productIDsAtLocation = Set(stockLocations.filter { $0.locationID == filteredLocationID }.map(\.productID))
+            // Fetched only here and not queried by the view, which would fetch all of them again after every save.
+            let descriptor = FetchDescriptor<StockLocation>(predicate: #Predicate { $0.amount > 0 && $0.locationID == filteredLocationID })
+            filter.productIDsAtLocation = Set(((try? modelContext.fetch(descriptor)) ?? []).map(\.productID))
         }
         filter.productGroupID = filteredProductGroupID
         filter.shoppingList = filteredShoppingList
@@ -409,7 +409,8 @@ struct StockView: View {
         filter.overdueProductIDs = Set(volatileStock?.overdueProducts.map(\.productID) ?? [])
         filter.missingProductIDs = Set(volatileStock?.missingProducts.map(\.productID) ?? [])
         if stockGrouping == .lastPurchased {
-            for entry in stockEntries {
+            // Fetched only for this grouping, like the locations above: a household can have tens of thousands of entries.
+            for entry in (try? modelContext.fetch(FetchDescriptor<StockEntry>())) ?? [] {
                 guard let purchasedDate = entry.purchasedDate else { continue }
                 if let known = filter.lastPurchasedByProductID[entry.productID], known >= purchasedDate { continue }
                 filter.lastPurchasedByProductID[entry.productID] = purchasedDate
@@ -765,7 +766,7 @@ struct StockView: View {
                 computeFilteredAndGroupedStock()
             }
             // Adding, deleting or (de)activating a product changes which products are listed.
-            .onChange(of: mdProducts.filter(\.active).map(\.id)) { _, _ in
+            .onChange(of: showsAllOutOfStockProducts ? mdProducts.filter(\.active).map(\.id) : []) { _, _ in
                 if showsAllOutOfStockProducts {
                     updateMissingStock()
                     computeFilteredAndGroupedStock()
