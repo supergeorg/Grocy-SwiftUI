@@ -97,6 +97,10 @@ jobs:
             -parallel-testing-enabled NO \
             -resultBundlePath TestResults.xcresult \
             2>&1 | tee xcodebuild.log | grep --line-buffered -E 'error:|✘|✔|Test Suite|Test Case|\*\* (BUILD|TEST)'
+      - name: Show why the app crashed
+        # A crash ends the app before the test can report anything, so the filtered log doesn't show the reason.
+        if: failure()
+        run: python3 .github/scripts/show-crashes.py xcodebuild.log
       - name: Upload the test results
         if: failure()
         uses: actions/upload-artifact@v4

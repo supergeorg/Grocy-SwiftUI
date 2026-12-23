@@ -57,8 +57,21 @@ import SwiftUI
             places.filter { $0.isEnabled(in: systemConfig) }
         }
 
+        /// The selected tab, or the first shown one while the server hides the selected one, for example the stock when
+        /// `FEATURE_FLAG_STOCK` is off: selecting a hidden tab makes UIKit raise an exception, which ended the app at
+        /// every launch (#251). Decided here and not in `onChange`, which runs after the tab is already hidden.
+        private var visibleSelection: Binding<Selection> {
+            Binding(
+                get: {
+                    guard case .place(let place) = selection, !visiblePlaces.contains(place) else { return selection }
+                    return visiblePlaces.first.map(Selection.place) ?? .search
+                },
+                set: { selection = $0 }
+            )
+        }
+
         var body: some View {
-            TabView(selection: $selection) {
+            TabView(selection: visibleSelection) {
                 ForEach(places) { place in
                     Tab(place.tabTitle, systemImage: place.icon, value: Selection.place(place)) {
                         NavigationStack(path: path(for: place)) {

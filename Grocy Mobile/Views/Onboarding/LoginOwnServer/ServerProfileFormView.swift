@@ -96,6 +96,13 @@ struct ServerProfileFormView: View {
                     .textInputAutocapitalization(.never)
                 #endif
                 .autocorrectionDisabled(true)
+                // The URL keyboard has no space bar, but pasting, dictation, a hardware keyboard and the QR scan can add spaces.
+                .onChange(of: serverProfile.grocyServerURL) { _, newAddress in
+                    let address = ServerURL.withoutWhitespace(newAddress)
+                    if address != newAddress {
+                        serverProfile.grocyServerURL = address
+                    }
+                }
 
                 MyTextField(
                     textToEdit: $serverProfile.grocyAPIKey,
@@ -235,6 +242,11 @@ struct ServerProfileFormView: View {
                 Button(
                     role: .confirm,
                     action: {
+                        // An address saved by an earlier version can still contain spaces.
+                        let serverURL = ServerURL.withoutWhitespace(serverProfile.grocyServerURL)
+                        if serverProfile.grocyServerURL != serverURL {
+                            serverProfile.grocyServerURL = serverURL
+                        }
                         if isEditing {
                             if serverProfile.hasChanges {
                                 serverProfile.userName = ""

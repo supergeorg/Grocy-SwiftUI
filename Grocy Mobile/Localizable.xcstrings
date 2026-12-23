@@ -1917,6 +1917,190 @@
         }
       }
     },
+    "The connection was refused. If your server is in your local network, allow Grocy Mobile to access the local network in the settings." : {
+      "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S'ha rebutjat la connexió. Si el teu servidor és a la teva xarxa local, permet que Grocy Mobile accedeixi a la xarxa local a la configuració."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Připojení bylo odmítnuto. Pokud je váš server v místní síti, povolte aplikaci Grocy Mobile přístup k místní síti v nastavení."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forbindelsen blev afvist. Hvis din server er på dit lokale netværk, skal du give Grocy Mobile adgang til det lokale netværk i indstillingerne."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Verbindung wurde abgelehnt. Wenn dein Server in deinem lokalen Netzwerk ist, erlaube Grocy Mobile in den Einstellungen den Zugriff auf das lokale Netzwerk."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η σύνδεση απορρίφθηκε. Αν ο διακομιστής σας βρίσκεται στο τοπικό σας δίκτυο, επιτρέψτε στο Grocy Mobile την πρόσβαση στο τοπικό δίκτυο από τις ρυθμίσεις."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The connection was refused. If your server is in your local network, allow Grocy Mobile to access the local network in the settings."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se ha rechazado la conexión. Si tu servidor está en tu red local, permite que Grocy Mobile acceda a la red local en los ajustes."
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ühendus lükati tagasi. Kui sinu server on kohalikus võrgus, luba seadetes Grocy Mobile'il kohalikule võrgule juurde pääseda."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yhteys evättiin. Jos palvelimesi on paikallisverkossa, salli Grocy Mobilen käyttää paikallisverkkoa asetuksissa."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La connexion a été refusée. Si votre serveur se trouve sur votre réseau local, autorisez Grocy Mobile à accéder au réseau local dans les réglages."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "החיבור נדחה. אם השרת שלך נמצא ברשת המקומית, יש לאפשר ל־Grocy Mobile גישה לרשת המקומית בהגדרות."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A kapcsolat el lett utasítva. Ha a szervered a helyi hálózaton van, engedélyezd a beállításokban, hogy a Grocy Mobile hozzáférjen a helyi hálózathoz."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La connessione è stata rifiutata. Se il tuo server si trova nella tua rete locale, consenti a Grocy Mobile di accedere alla rete locale nelle impostazioni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接続が拒否されました。サーバがローカルネットワーク内にある場合は、設定でGrocy Mobileにローカルネットワークへのアクセスを許可してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연결이 거부되었습니다. 서버가 로컬 네트워크에 있는 경우 설정에서 Grocy Mobile의 로컬 네트워크 접근을 허용하십시오."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ryšys atmestas. Jei jūsų serveris yra vietiniame tinkle, nustatymuose leiskite „Grocy Mobile“ pasiekti vietinį tinklą."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilkoblingen ble avvist. Hvis serveren din er i det lokale nettverket, må du gi Grocy Mobile tilgang til det lokale nettverket i innstillingene."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De verbinding is geweigerd. Als je server zich in je lokale netwerk bevindt, geef Grocy Mobile dan in de instellingen toegang tot het lokale netwerk."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Połączenie zostało odrzucone. Jeśli Twój serwer znajduje się w sieci lokalnej, zezwól Grocy Mobile na dostęp do sieci lokalnej w ustawieniach."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A conexão foi recusada. Se o seu servidor estiver na sua rede local, permita que o Grocy Mobile acesse a rede local nos ajustes."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A ligação foi recusada. Se o seu servidor estiver na sua rede local, permita que o Grocy Mobile aceda à rede local nas definições."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conexiunea a fost refuzată. Dacă serverul tău este în rețeaua locală, permite aplicației Grocy Mobile accesul la rețeaua locală din setări."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pripojenie bolo odmietnuté. Ak je váš server v lokálnej sieti, povoľte aplikácii Grocy Mobile prístup k lokálnej sieti v nastaveniach."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povezava je bila zavrnjena. Če je vaš strežnik v lokalnem omrežju, v nastavitvah dovolite aplikaciji Grocy Mobile dostop do lokalnega omrežja."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anslutningen nekades. Om din server finns i ditt lokala nätverk ska du ge Grocy Mobile åtkomst till det lokala nätverket i inställningarna."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "இணைப்பு மறுக்கப்பட்டது. உங்கள் சேவையகம் உங்கள் உள்ளூர் நெட்வொர்க்கில் இருந்தால், அமைப்புகளில் Grocy Mobile உள்ளூர் நெட்வொர்க்கை அணுக அனுமதிக்கவும்."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağlantı reddedildi. Sunucunuz yerel ağınızdaysa ayarlardan Grocy Mobile'ın yerel ağa erişmesine izin verin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "З'єднання відхилено. Якщо ваш сервер розташований у локальній мережі, дозвольте Grocy Mobile доступ до локальної мережі в налаштуваннях."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接被拒绝。如果你的服务器在本地网络中，请在设置中允许 Grocy Mobile 访问本地网络。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連線遭拒。如果你的伺服器在區域網路中，請在設定中允許 Grocy Mobile 取用區域網路。"
+          }
+        }
+      }
+    },
     "The print options are saved on the server, so they're also used when printing in the browser." : {
       "localizations" : {
         "ca" : {
@@ -2097,6 +2281,190 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "列印設定儲存在伺服器上，因此從瀏覽器列印時也會套用。"
+          }
+        }
+      }
+    },
+    "The URL is invalid. Check it for typos and make sure that it starts with http:// or https://." : {
+      "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'URL no és vàlid. Comprova que no hi hagi errors i que comenci per http:// o https://."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL je neplatná. Zkontrolujte překlepy a ujistěte se, že začíná http:// nebo https://."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL'en er ugyldig. Tjek den for tastefejl, og sørg for, at den starter med http:// eller https://."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die URL ist ungültig. Prüfe sie auf Tippfehler und achte darauf, dass sie mit http:// oder https:// beginnt."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το URL δεν είναι έγκυρο. Ελέγξτε το για τυπογραφικά λάθη και βεβαιωθείτε ότι αρχίζει με http:// ή https://."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The URL is invalid. Check it for typos and make sure that it starts with http:// or https://."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La URL no es válida. Comprueba que no tenga errores y que empiece por http:// o https://."
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL on vigane. Kontrolli, et selles poleks kirjavigu ja et see algaks http:// või https://."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL-osoite on virheellinen. Tarkista kirjoitusvirheet ja varmista, että se alkaa http:// tai https://."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’URL n’est pas valide. Vérifiez qu’elle ne contient pas de faute de frappe et qu’elle commence par http:// ou https://."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "כתובת ה־URL אינה תקינה. יש לבדוק שאין בה שגיאות הקלדה ושהיא מתחילה ב־http:// או https://."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az URL érvénytelen. Ellenőrizd, hogy nincs-e benne elírás, és hogy http:// vagy https:// kezdetű-e."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'URL non è valido. Controlla che non ci siano errori di battitura e che inizi con http:// o https://."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URLが無効です。入力ミスがないか、http://またはhttps://で始まっているかを確認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL이 유효하지 않습니다. 오타가 없는지, http:// 또는 https://로 시작하는지 확인하십시오."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL netinkamas. Patikrinkite, ar nėra rašybos klaidų ir ar jis prasideda http:// arba https://."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL-en er ugyldig. Se etter skrivefeil, og sørg for at den begynner med http:// eller https://."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De URL is ongeldig. Controleer op typefouten en zorg dat de URL begint met http:// of https://."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adres URL jest nieprawidłowy. Sprawdź, czy nie zawiera literówek i czy zaczyna się od http:// lub https://."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O URL é inválido. Verifique se há erros de digitação e se ele começa com http:// ou https://."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O URL é inválido. Verifique se tem erros de escrita e se começa com http:// ou https://."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL-ul nu este valid. Verifică să nu aibă greșeli de scriere și să înceapă cu http:// sau https://."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL je neplatná. Skontrolujte preklepy a uistite sa, že sa začína na http:// alebo https://."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL ni veljaven. Preverite, ali vsebuje tipkarske napake in ali se začne s http:// ali https://."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL:en är ogiltig. Kontrollera att den inte innehåller skrivfel och att den börjar med http:// eller https://."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL தவறானது. எழுத்துப் பிழைகள் உள்ளனவா எனச் சரிபார்த்து, அது http:// அல்லது https:// உடன் தொடங்குவதை உறுதிசெய்யவும்."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL geçersiz. Yazım hatası olup olmadığını ve http:// veya https:// ile başladığını kontrol edin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL-адреса недійсна. Перевірте, чи немає в ній помилок і чи починається вона з http:// або https://."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL 无效。请检查是否有拼写错误，并确保以 http:// 或 https:// 开头。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL 無效。請檢查是否有拼字錯誤，並確認以 http:// 或 https:// 開頭。"
           }
         }
       }

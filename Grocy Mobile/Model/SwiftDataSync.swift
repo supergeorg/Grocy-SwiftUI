@@ -200,8 +200,8 @@ struct SwiftDataSynchronizer {
         incoming: [T]
     ) throws {
         // Build lookup dictionaries for efficient comparison
-        let existingById = Dictionary(uniqueKeysWithValues: existing.map { ($0.id, $0) })
-        let incomingById = Dictionary(uniqueKeysWithValues: incoming.map { ($0.id, $0) })
+        let existingById = Dictionary(existing.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let incomingById = Dictionary(incoming.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
 
         // Track which objects have been processed to avoid double-deletion
         var processedIds = Set<T.ID>()

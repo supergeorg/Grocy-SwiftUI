@@ -353,7 +353,7 @@ struct StockView: View {
     ///
     /// Synchronous, so `computeFilteredAndGroupedStock()` right after it sees the new elements.
     private func updateMissingStock() {
-        let productsByID = Dictionary(uniqueKeysWithValues: mdProducts.map { ($0.id, $0) })
+        let productsByID = Dictionary(mdProducts.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let missingProducts = volatileStock?.missingProducts ?? []
         let stockProductIDs = Set(stock.map { $0.productID })
 
@@ -401,7 +401,7 @@ struct StockView: View {
         filter.status = filteredStatus
         filter.grouping = stockGrouping
         filter.sort = sortSetting
-        filter.productNamesByID = Dictionary(uniqueKeysWithValues: mdProducts.map { ($0.id, $0.name) })
+        filter.productNamesByID = Dictionary(mdProducts.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
         // Built once per pass, not per element: with "show all out of stock products" the overview has an element for every
         // product, and per-element scans of these lists made a pass quadratic.
         filter.dueProductIDs = Set(volatileStock?.dueProducts.map(\.productID) ?? [])
