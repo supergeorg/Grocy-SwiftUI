@@ -18,7 +18,7 @@ struct Sidebar: View {
         /// Whether the sidebar is the whole screen (compact width) instead of a column next to the detail.
         var isCollapsed: Bool = false
 
-        @ScaledMetric(relativeTo: .largeTitle) private var logoHeight: CGFloat = Sizes.navigationLogoHeight
+        @ScaledMetric(relativeTo: .largeTitle) private var logoHeight: CGFloat = Sizes.sidebarLogoHeight
     #endif
 
     @Environment(\.grocyFeatures) private var features
@@ -197,7 +197,7 @@ struct Sidebar: View {
                             .resizable()
                             .scaledToFit()
                             .frame(height: isCollapsed ? logoHeight : Sizes.navigationLogoHeight)
-                            .frame(maxWidth: isCollapsed ? .infinity : nil, alignment: .leading)
+                            .frame(maxWidth: isCollapsed ? .infinity : nil)
                             .accessibilityLabel(Text(verbatim: "Grocy"))
                             .accessibilityAddTraits(.isHeader)
                     }
