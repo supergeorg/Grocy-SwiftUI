@@ -444,7 +444,7 @@ struct StockView: View {
 
     /// Built once for all rows, which look up their quantity unit, product group, parent product and status in it.
     private var rowLookups: StockRowLookups {
-        var lookups = StockRowLookups(
+        let lookups = StockRowLookups(
             quantityUnits: mdQuantityUnits,
             productGroups: mdProductGroups,
             products: mdProducts,
@@ -575,7 +575,7 @@ struct StockView: View {
                     filteredAndSearchedStock.map { ($0.productID, $0) },
                     uniquingKeysWith: { first, _ in first }
                 ),
-                lookups: rowLookups,
+                quantityUnitsByID: rowLookups.quantityUnitsByID,
                 showsShoppingListIcon: userSettings?.showIconOnStockOverviewPageWhenProductIsOnShoppingList ?? true,
                 sortCategory: $sortCategory,
                 sortOrder: sortOrderBinding

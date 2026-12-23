@@ -10,7 +10,10 @@ import SwiftUI
 
 /// The objects the stock rows look up by ID, as dictionaries built once per list: searching the master data arrays
 /// in every row made the stock overview slow with a large household. The rows keep only what they looked up in it.
-struct StockRowLookups {
+///
+/// A class, because the list's closures capture it and SwiftUI compares what they captured for every row on each update:
+/// for a struct it compared all products each time, for a class only the reference. Fill it before the rows get it.
+final class StockRowLookups {
     var quantityUnitsByID: [Int: MDQuantityUnit] = [:]
     var productGroupsByID: [Int: MDProductGroup] = [:]
     var productsByID: [Int: MDProduct] = [:]

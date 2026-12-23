@@ -112,7 +112,7 @@ private struct StockRowExample {
         stockElement.bestBeforeDate = Calendar.current.date(byAdding: .day, value: 3, to: .now)
         self.stockElement = stockElement
 
-        var lookups = StockRowLookups()
+        let lookups = StockRowLookups()
         lookups.quantityUnitsByID = [quantityUnit.id: quantityUnit]
         lookups.productGroupsByID = [productGroup.id: productGroup]
         lookups.productsByID = [productID: product, parentProductID: parentProduct]

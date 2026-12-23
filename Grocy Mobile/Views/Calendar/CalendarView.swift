@@ -33,6 +33,23 @@ private enum CalendarSyncProblem {
     case noCalendarApp
 }
 
+/// What the next up rows look up, built once for the list: searching all quantity units for every product took almost
+/// half of the calendar's time with a large household. A class, like `StockRowLookups`, so comparing it is cheap.
+final class CalendarRowLookups {
+    let quantityUnitsByID: [Int: MDQuantityUnit]
+    let colors: [DueKind: Color]
+
+    init(quantityUnits: MDQuantityUnits, colors: [DueKind: Color]) {
+        quantityUnitsByID = Dictionary(quantityUnits.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        self.colors = colors
+    }
+
+    /// The unit the product's stock is counted in.
+    func quantityUnit(for product: MDProduct?) -> MDQuantityUnit? {
+        product.flatMap { quantityUnitsByID[$0.quIDStock] }
+    }
+}
+
 /// The calendar, as in the Grocy web app: its month, week and day views, and "Next up" in place of the web calendar's
 /// list. Grocy's calendar events are the products' due dates, the tasks, chores and batteries, and the meal plan
 /// (`CalendarEvent`); "Previous" and "Next" move by the shown period. The calendar can be subscribed to in the system's
@@ -521,6 +538,7 @@ struct CalendarView: View {
         let allItems = allItems
         let items = allItems.filter { filteredKind == nil || $0.kind == filteredKind }
         let counts = Dictionary(grouping: allItems, by: \.kind).mapValues(\.count)
+        let lookups = CalendarRowLookups(quantityUnits: mdQuantityUnits, colors: dueColors)
 
         return List {
             ForEach(DueUrgency.allCases) { urgency in
@@ -529,7 +547,7 @@ struct CalendarView: View {
                     Section {
                         if !collapsed.contains(urgency) {
                             ForEach(group) { item in
-                                row(for: item)
+                                row(for: item, lookups: lookups)
                             }
                         }
                     } header: {
@@ -558,7 +576,7 @@ struct CalendarView: View {
         }
         .floatingTopBar {
             if kinds.count > 1 {
-                DueFilterActionsView(filteredKind: $filteredKind, kinds: kinds, counts: counts, colors: dueColors)
+                DueFilterActionsView(filteredKind: $filteredKind, kinds: kinds, counts: counts, colors: lookups.colors)
                     .padding(.vertical, Spacing.small)
             }
         }
@@ -731,45 +749,42 @@ struct CalendarView: View {
     }
 
     @ViewBuilder
-    private func row(for item: DueItem) -> some View {
+    private func row(for item: DueItem, lookups: CalendarRowLookups) -> some View {
         if case .product(let stockElement) = item.source {
-            productRow(for: item, stockElement: stockElement)
+            productRow(for: item, stockElement: stockElement, lookups: lookups)
         } else if let destination = destination(for: item) {
-            householdRow(for: item, destination: destination)
+            householdRow(for: item, destination: destination, lookups: lookups)
         }
     }
 
     /// The same quick actions as in the stock overview: consume or open the quick consume amount, or consume all.
-    private func productRow(for item: DueItem, stockElement: StockElement) -> some View {
-        NavigationLink(value: StockEntriesDestination(productID: stockElement.productID)) {
-            DueItemRowView(item: item, color: dueColors[item.kind])
+    private func productRow(for item: DueItem, stockElement: StockElement, lookups: CalendarRowLookups) -> some View {
+        let quantityUnit = lookups.quantityUnit(for: stockElement.product)
+        return NavigationLink(value: StockEntriesDestination(productID: stockElement.productID)) {
+            DueItemRowView(item: item, color: lookups.colors[item.kind])
         }
         .swipeActions(edge: .leading, allowsFullSwipe: true) {
             if stockElement.amount > 0 {
-                StockTableRowActionsView(stockElement: stockElement, shownActions: [.consumeQA], quantityUnit: quantityUnit(for: stockElement.product))
+                StockTableRowActionsView(stockElement: stockElement, shownActions: [.consumeQA], quantityUnit: quantityUnit)
             }
             if features.openedTracking, (stockElement.amount - stockElement.amountOpened) > 0 {
-                StockTableRowActionsView(stockElement: stockElement, shownActions: [.openQA], quantityUnit: quantityUnit(for: stockElement.product))
+                StockTableRowActionsView(stockElement: stockElement, shownActions: [.openQA], quantityUnit: quantityUnit)
             }
         }
         // No full swipe here: it consumed the whole stock by accident, so "All" needs a deliberate tap (#225).
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
             if stockElement.amount > 0 {
-                StockTableRowActionsView(stockElement: stockElement, shownActions: [.consumeAll], quantityUnit: quantityUnit(for: stockElement.product))
+                StockTableRowActionsView(stockElement: stockElement, shownActions: [.consumeAll], quantityUnit: quantityUnit)
             }
         }
         .contextMenu {
-            menuEntries(for: item)
+            menuEntries(for: item, quantityUnit: quantityUnit)
         }
     }
 
-    private func quantityUnit(for product: MDProduct?) -> MDQuantityUnit? {
-        mdQuantityUnits.first(where: { $0.id == product?.quIDStock })
-    }
-
-    private func householdRow(for item: DueItem, destination: DueDestination) -> some View {
+    private func householdRow(for item: DueItem, destination: DueDestination, lookups: CalendarRowLookups) -> some View {
         NavigationLink(value: destination) {
-            DueItemRowView(item: item, user: user(for: item), color: dueColors[item.kind])
+            DueItemRowView(item: item, user: user(for: item), color: lookups.colors[item.kind])
         }
         .swipeActions(edge: .leading, allowsFullSwipe: true) {
             Button {
@@ -800,11 +815,12 @@ struct CalendarView: View {
 
     /// The actions of an item's context menu, in the next up list and on the calendar's events: the same as in the
     /// item's own list (stock overview, tasks, chores, batteries, meal plan).
+    /// A product's actions also need its stock quantity unit.
     @ViewBuilder
-    private func menuEntries(for item: DueItem) -> some View {
+    private func menuEntries(for item: DueItem, quantityUnit: MDQuantityUnit? = nil) -> some View {
         switch item.source {
         case .product(let stockElement):
-            StockTableMenuEntriesView(stockElement: stockElement, quantityUnit: quantityUnit(for: stockElement.product))
+            StockTableMenuEntriesView(stockElement: stockElement, quantityUnit: quantityUnit)
         case .task(let task):
             Button {
                 Task { await completeTask(task) }
@@ -921,7 +937,11 @@ struct CalendarView: View {
     /// The same actions on a calendar event as on its row in the next up list (right click or long press).
     private func eventMenu(_ event: CalendarEvent) -> AnyView? {
         guard let item = dueItem(for: event) else { return nil }
-        return AnyView(menuEntries(for: item))
+        var quantityUnit: MDQuantityUnit?
+        if case .product(let stockElement) = item.source, let quantityUnitID = stockElement.product?.quIDStock {
+            quantityUnit = mdQuantityUnits.first(where: { $0.id == quantityUnitID })
+        }
+        return AnyView(menuEntries(for: item, quantityUnit: quantityUnit))
     }
 
     // MARK: - Actions
