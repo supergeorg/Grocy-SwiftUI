@@ -50,13 +50,13 @@ Numbers like (#225) are GitHub issues or pull requests of `supergeorg/Grocy-Swif
 - **Recipes:** all ingredients with stock status, list and gallery layouts, import from websites, cooking mode with timers and hands-free voice control, preparation written or rewritten by Apple Intelligence.
 - **New surfaces:** widgets for the shopping list, chores and tasks (Home Screen and Lock Screen), an Apple Watch app, Siri and Shortcuts actions, two-way Reminders sync.
 - **Mac:** tables like Grocy's web app for overviews, journals and master data; journals, cooking mode, app log and About in windows of their own; settings with panes; ⌘R to reload.
-- **Server:** Grocy 4.8.1 (4.8.0 and 4.7.1 are still supported), trusted self-signed certificates, a connection status that retries by itself.
+- **Server:** Grocy 4.8.0 (4.7.1 is still supported), trusted self-signed certificates, a connection status that retries by itself.
 - **Quality:** accessibility, error messages, performance and crash fixes across the app.
 
 ## Requirements and compatibility
 
-- **Grocy 4.8.1, 4.8.0 and 4.7.1 are the supported server versions** (3.4.0 accepted 4.4.0 to 4.7.1). The login explains whether a server is outdated or newer than tested. After this update, logged-in users with another server version see a warning once per app and server version, after What's New. It never blocks the app, and demo mode is skipped.
-- **With Grocy 4.8.0 or 4.8.1:** copy a shopping list, choose whether new products default to a best before or an expiration date, and open a product at a chosen location. Copying a product or recipe also copies its userfields (on 4.7.1, the app copies them itself). The app handles 4.8.0's changed due lists, where expired products no longer count as overdue.
+- **Grocy 4.8.0 and 4.7.1 are the supported server versions** (3.4.0 accepted 4.4.0 to 4.7.1). The login explains whether a server is outdated or newer than tested. After this update, logged-in users with another server version see a warning once per app and server version, after What's New. It never blocks the app, and demo mode is skipped.
+- **With Grocy 4.8.0:** copy a shopping list, choose whether new products default to a best before or an expiration date, and open a product at a chosen location. Copying a product or recipe also copies its userfields (on 4.7.1, the app copies them itself). The app handles 4.8.0's changed due lists, where expired products no longer count as overdue.
 - **iOS, iPadOS and macOS 26.6 or later** (3.4.0: 26.0). visionOS 26.6, watchOS 26.6.
 - **Apple Watch app:** watchOS 26.6 or later, with an iPhone that runs Grocy Mobile.
 - **Apple Intelligence** features need a device that supports it, with Apple Intelligence turned on. They can be turned off in the settings.
@@ -430,14 +430,14 @@ New companion app for watchOS 26:
 See [`AGENTS.md`](../AGENTS.md) for the architecture and conventions.
 
 - **Targets:** new watchOS target `Grocy Watch Watch App` (bundle ID `georgappdev.Grocy.watchkitapp`, embedded in the iOS build only) with a shared scheme. The app, widget and watch share version 4.0.0, build 57.
-- **Deployment targets:** iOS, macOS, visionOS and watchOS 26.6 (the newest minor version of the 26 releases). `GrocyAPP.supportedVersions` is `["4.7.1", "4.8.0", "4.8.1"]`; features Grocy 4.8.0 introduced are checked with `GrocyAPP.ServerFeature` and `GrocyViewModel.serverSupports(_:)`.
+- **Deployment targets:** iOS, macOS, visionOS and watchOS 26.6 (the newest minor version of the 26 releases). `GrocyAPP.supportedVersions` is `["4.7.1", "4.8.0"]`; features only Grocy 4.8.0 has are checked with `GrocyAPP.ServerFeature` and `GrocyViewModel.serverSupports(_:)`.
 - **New frameworks:** AppIntents, AlarmKit, ActivityKit, Speech, AVFAudio, NaturalLanguage, Translation, FoundationModels, PDFKit, EventKit (two-way), WatchConnectivity, Charts.
 - **Dependencies:** `swift-rich-html-editor` 3.3.1. The CodeScanner package is no longer used.
 - **New String Catalogs:** `InfoPlist.xcstrings` (permission prompts) and `AppShortcuts.xcstrings` (Siri phrases).
 - **Model:** new `SystemConfig` and `GrocyUserSettings` cover every key; `StockElement.storedProduct` (original name `product`) with a computed `product`; `ConnectionProblem`; `CookingSession`; `RecipeImportSession`; `ReminderSync`/`ReminderStore`; `QuantityUnitConversionResolver`; tested filter models for stock, shopping list and global search; one consume path (`grocyVM.consumeProduct`); login and user saving in the view model; `postMDObject` lets the server assign IDs (`createdObjectID`).
 - **Code style:** the whole codebase is formatted with swift-format (160 columns); CI fails on unformatted files.
 - **CI:** GitHub Actions run the unit tests on an iPhone simulator and the swift-format check on every pull request.
-- **Tests:** Swift Testing for new code; integration tests and UI tests against a Grocy 4.8.1 or 4.7.1 test server in Docker (`TestServer/`, `GROCY_VERSION`), with HTTPS and a self-signed certificate, and a seed script for a large household.
+- **Tests:** Swift Testing for new code; integration tests and UI tests against a Grocy 4.8.0 or 4.7.1 test server in Docker (`TestServer/`, `GROCY_VERSION`), with HTTPS and a self-signed certificate, and a seed script for a large household.
 - **Docs:** `AGENTS.md`, the recipe import guide, and changelogs for 3.0.1 to 4.0.0.
 - Dead code and unused API endpoints were removed (for example the `StockProduct` model).
 
