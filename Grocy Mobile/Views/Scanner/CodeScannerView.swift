@@ -15,6 +15,17 @@ struct CodeResult: Hashable {
     var type: VNBarcodeSymbology? = nil
 }
 
+extension [MDProductBarcode] {
+    /// The product barcode a scanned code belongs to. An EAN-13 code also matches a longer barcode that ends with it.
+    func first(matching code: CodeResult) -> MDProductBarcode? {
+        if code.type == .ean13 {
+            return first(where: { $0.barcode.hasSuffix(code.value) })
+        } else {
+            return first(where: { $0.barcode == code.value })
+        }
+    }
+}
+
 #if os(iOS)
     @MainActor
     struct CodeScannerView: UIViewControllerRepresentable {

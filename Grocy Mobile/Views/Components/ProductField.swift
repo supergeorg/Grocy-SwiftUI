@@ -61,10 +61,16 @@ struct ProductField: View {
     var excludeNoOwnStock: Bool = false
     /// Set to a scanned product Grocycode, before the product is selected, so a form can use its stock entry.
     var scannedGrocyCode: Binding<GrocyCode?>? = nil
+    /// Offers to create a product when a scanned barcode is unknown. The new product gets the barcode and is selected.
+    var canCreateProduct: Bool = false
 
     @State private var searchTerm: String = ""
     #if os(iOS)
         @State private var isShowingScanner: Bool = false
+        /// The code the scanner found, handled once the scanner is closed.
+        @State private var scannedCode: CodeResult? = nil
+        /// The last scanned code when no product has it as a barcode.
+        @State private var unknownBarcode: String? = nil
     #endif
 
     private var filteredProducts: MDProducts {
@@ -84,53 +90,92 @@ struct ProductField: View {
 
     #if os(iOS)
         /// A product Grocycode selects its product. Any other code searches the names and barcodes.
-        private func handleScan(_ value: String) {
-            if let grocyCode = GrocyCode(string: value), grocyCode.entityType == .product,
-                filteredProducts.contains(where: { $0.id == grocyCode.entityID })
-            {
+        private func handleScan(_ result: CodeResult) {
+            unknownBarcode = nil
+            let grocyCode = GrocyCode(string: result.value)
+            if let grocyCode, grocyCode.entityType == .product, filteredProducts.contains(where: { $0.id == grocyCode.entityID }) {
                 searchTerm = ""
                 scannedGrocyCode?.wrappedValue = grocyCode
                 productID = grocyCode.entityID
+            } else if let knownBarcode = mdProductBarcodes.first(matching: result) {
+                searchTerm = knownBarcode.barcode
             } else {
-                searchTerm = value
+                searchTerm = result.value
+                // A Grocycode belongs to an existing object, so it never becomes a new product's barcode.
+                unknownBarcode = grocyCode == nil ? result.value : nil
             }
         }
 
-        var body: some View {
-            pickerView
-                .pickerStyle(.navigationLink)
+        private var selectedProductName: String {
+            mdProducts.first(where: { $0.id == productID })?.name ?? ""
         }
-        var pickerView: some View {
-            Picker(
-                selection: $productID,
-                label: HStack {
-                    Label(description, systemImage: icon).foregroundStyle(.primary)
-                    if let descriptionInfo {
-                        FieldDescription(description: descriptionInfo)
+
+        var body: some View {
+            NavigationLink {
+                productList
+            } label: {
+                LabeledContent {
+                    Text(selectedProductName)
+                } label: {
+                    HStack {
+                        Label(description, systemImage: icon).foregroundStyle(.primary)
+                        if let descriptionInfo {
+                            FieldDescription(description: descriptionInfo)
+                        }
+                    }
+                }
+            }
+        }
+
+        /// The pushed product list. A page of its own instead of the picker's `.navigationLink` style, whose toolbar items
+        /// can only be attached to a row and disappear when that row is scrolled off screen.
+        private var productList: some View {
+            ProductSelectionPage(productID: productID) {
+                Section {
+                    SearchBar(text: $searchTerm)
+                    // Only while the scanned code is what's searched for.
+                    if canCreateProduct, let unknownBarcode, unknownBarcode == searchTerm {
+                        CreateProductForBarcodeRow(barcode: unknownBarcode) { createdProductID in
+                            productID = createdProductID
+                            searchTerm = ""
+                            self.unknownBarcode = nil
+                        }
+                    }
+                }
+                Picker(
+                    selection: $productID,
+                    content: {
+                        Text("").tag(nil as Int?)
+                        ForEach(filteredProducts, id: \.id) { productElement in
+                            Text(productElement.name).tag(productElement.id)
+                        }
+                    },
+                    label: { EmptyView() }
+                )
+                .pickerStyle(.inline)
+                .labelsHidden()
+            }
+            .navigationTitle(description)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Button("Scan barcode", systemImage: MySymbols.barcodeScan) {
+                        isShowingScanner = true
+                    }
+                }
+            }
+            .sheet(
+                isPresented: $isShowingScanner,
+                onDismiss: {
+                    // Not before the scanner is gone: a product Grocycode selects its product, which closes this page.
+                    if let scannedCode {
+                        self.scannedCode = nil
+                        handleScan(scannedCode)
                     }
                 },
                 content: {
-                    HStack {
-                        SearchBar(text: $searchTerm)
-                        Button(
-                            action: {
-                                isShowingScanner.toggle()
-                            },
-                            label: {
-                                Image(systemName: MySymbols.barcodeScan)
-                            }
-                        )
-                        .accessibilityLabel(Text("Scan barcode"))
-                        .macHelp("Scan barcode")
-                        .sheet(isPresented: $isShowingScanner) {
-                            CodeScannerSheetView { result in
-                                handleScan(result.value)
-                            }
-                        }
-                    }
-                    Text("").tag(nil as Int?)
-                    ForEach(filteredProducts, id: \.id) { productElement in
-                        Text(productElement.name).tag(productElement.id)
+                    CodeScannerSheetView { result in
+                        scannedCode = result
                     }
                 }
             )
@@ -151,6 +196,79 @@ struct ProductField: View {
         }
     #endif
 }
+
+#if os(iOS)
+    /// The list to select a product from. Goes back to the form when a product is selected.
+    private struct ProductSelectionPage<Content: View>: View {
+        @Environment(\.dismiss) private var dismiss
+
+        var productID: Int?
+        @ViewBuilder var content: Content
+
+        var body: some View {
+            Form {
+                content
+            }
+            // Selected in the list, by a scanned product Grocycode or by creating the product.
+            .onChange(of: productID) {
+                dismiss()
+            }
+        }
+    }
+
+    /// Creates a product with a scanned barcode from the product list.
+    private struct CreateProductForBarcodeRow: View {
+        @Query private var userSettingsList: GrocyUserSettingsList
+
+        var barcode: String
+        var onCreated: (Int) -> Void
+
+        @State private var showProductForm: Bool = false
+        @State private var createdProductID: Int? = nil
+
+        var body: some View {
+            Button(
+                action: {
+                    showProductForm = true
+                },
+                label: {
+                    Label {
+                        Text("Create product")
+                        Text(verbatim: barcode)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    } icon: {
+                        Image(systemName: MySymbols.new)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(.rect)
+                }
+            )
+            // With the default style, the picker's row takes the tap and the button does nothing.
+            .buttonStyle(.borderless)
+            .foregroundStyle(.primary)
+            .sheet(
+                isPresented: $showProductForm,
+                onDismiss: {
+                    // Not before the sheet is gone: selecting the product removes this row, which presents it.
+                    if let createdProductID {
+                        onCreated(createdProductID)
+                    }
+                },
+                content: {
+                    NavigationStack {
+                        MDProductFormView(
+                            userSettings: userSettingsList.first,
+                            queuedBarcode: barcode,
+                            createBarcode: true,
+                            createdProductID: $createdProductID
+                        )
+                    }
+                }
+            )
+        }
+    }
+#endif
 
 #Preview(traits: .previewData) {
     @Previewable @State var productID: Int? = -1

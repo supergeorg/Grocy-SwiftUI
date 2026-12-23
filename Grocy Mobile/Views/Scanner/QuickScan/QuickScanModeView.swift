@@ -95,21 +95,13 @@ struct QuickScanModeView: View {
     }
 
     #if os(iOS)
-        func searchForBarcode(barcode: CodeResult) -> MDProductBarcode? {
-            if barcode.type == .ean13 {
-                return mdProductBarcodes.first(where: { $0.barcode.hasSuffix(barcode.value) })
-            } else {
-                return mdProductBarcodes.first(where: { $0.barcode == barcode.value })
-            }
-        }
-
         func handleScan(result: CodeResult) {
             UIImpactFeedbackGenerator(style: .soft).impactOccurred()
             if let grocyCode = GrocyCode(string: result.value) {
                 recognizedBarcode = nil
                 recognizedGrocyCode = grocyCode
                 qsActiveSheet = .grocyCode
-            } else if let foundBarcode = searchForBarcode(barcode: result) {
+            } else if let foundBarcode = mdProductBarcodes.first(matching: result) {
                 recognizedBarcode = foundBarcode
                 recognizedGrocyCode = nil
                 qsActiveSheet = .barcode
