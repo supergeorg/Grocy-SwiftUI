@@ -14,6 +14,12 @@ struct Sidebar: View {
     @Binding var selection: NavigationItem?
 
     @State private var isMasterDataSectionExpanded: Bool = false
+    #if os(iOS)
+        /// Whether the sidebar is the whole screen (compact width) instead of a column next to the detail.
+        var isCollapsed: Bool = false
+
+        @ScaledMetric(relativeTo: .largeTitle) private var logoHeight: CGFloat = Sizes.sidebarLogoHeight
+    #endif
 
     @Environment(\.grocyFeatures) private var features
     @Query var systemConfigList: [SystemConfig]
@@ -182,14 +188,20 @@ struct Sidebar: View {
         }
         #if os(iOS)
             .toolbar(content: {
+                // Collapsed, in place of the large title, so it scrolls away with the list and the bar then shows the title.
+                // A sidebar column only has an inline title, which never shows a large title item.
                 ToolbarItem(
-                    placement: .principal,
+                    placement: isCollapsed ? .largeTitle : .principal,
                     content: {
                         Image("grocy-logo")
                             .resizable()
-                            .scaledToFill()
-                            .frame(height: Sizes.navigationLogoHeight)
+                            .scaledToFit()
+                            .frame(height: isCollapsed ? logoHeight : Sizes.navigationLogoHeight)
+                            .frame(maxWidth: isCollapsed ? .infinity : nil)
+                            // The large title area ends right above the list, which is too tight for a logo.
+                            .padding(.bottom, isCollapsed ? Spacing.large : 0)
                             .accessibilityLabel(Text(verbatim: "Grocy"))
+                            .accessibilityAddTraits(.isHeader)
                     }
                 )
             })
@@ -199,7 +211,7 @@ struct Sidebar: View {
         #endif
         .navigationTitle("Grocy Mobile")
         #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
+            .navigationBarTitleDisplayMode(isCollapsed ? .large : .inline)
         #endif
         .focusedSceneValue(\.sidebarSelection, $selection)
         .focusedSceneValue(\.sidebarSystemConfig, systemConfig)

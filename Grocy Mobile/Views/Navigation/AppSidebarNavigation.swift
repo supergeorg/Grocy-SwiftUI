@@ -30,7 +30,7 @@ struct AppSidebarNavigation: View {
     var body: some View {
         NavigationSplitView(
             sidebar: {
-                Sidebar(selection: $selection)
+                sidebar
                     // Only while the server can't be used, at the bottom of the sidebar, like Mail's offline status.
                     .serverStatusBar(isShown: grocyVM.connectionProblem != nil)
             },
@@ -72,6 +72,15 @@ struct AppSidebarNavigation: View {
         .onChange(of: deepLinkManager.pendingQuickScan) { _, _ in
             openPendingQuickScan()
         }
+    }
+
+    private var sidebar: some View {
+        #if os(iOS)
+            // Read here, because the sidebar's own column can be compact on iPad too.
+            Sidebar(selection: $selection, isCollapsed: horizontalSizeClass == .compact)
+        #else
+            Sidebar(selection: $selection)
+        #endif
     }
 
     /// The Quick Scan control shows Quick Scan in place. The Mac has no Quick Scan, so the link is dropped there.

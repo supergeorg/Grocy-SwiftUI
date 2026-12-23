@@ -68,6 +68,8 @@ enum Sizes {
     /// Width of a leading row symbol column, so names line up although symbols differ in width (scaled with Dynamic Type).
     static let rowIconWidth: CGFloat = 30
     static let navigationLogoHeight: CGFloat = 28
+    /// The Grocy logo above the iPhone sidebar's list (scaled with Dynamic Type).
+    static let sidebarLogoHeight: CGFloat = 44
     static let toolbarDividerHeight: CGFloat = 20
     static let colorIndicatorHeight: CGFloat = 4
     /// The square every symbol of the preparation editor's formatting bar is laid out in, so its buttons are one size.
