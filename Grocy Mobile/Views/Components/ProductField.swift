@@ -61,10 +61,14 @@ struct ProductField: View {
     var excludeNoOwnStock: Bool = false
     /// Set to a scanned product Grocycode, before the product is selected, so a form can use its stock entry.
     var scannedGrocyCode: Binding<GrocyCode?>? = nil
+    /// Offers to create a product when a scanned barcode is unknown. The new product gets the barcode and is selected.
+    var canCreateProduct: Bool = false
 
     @State private var searchTerm: String = ""
     #if os(iOS)
         @State private var isShowingScanner: Bool = false
+        /// The last scanned code when no product has it as a barcode.
+        @State private var unknownBarcode: String? = nil
     #endif
 
     private var filteredProducts: MDProducts {
@@ -84,15 +88,19 @@ struct ProductField: View {
 
     #if os(iOS)
         /// A product Grocycode selects its product. Any other code searches the names and barcodes.
-        private func handleScan(_ value: String) {
-            if let grocyCode = GrocyCode(string: value), grocyCode.entityType == .product,
-                filteredProducts.contains(where: { $0.id == grocyCode.entityID })
-            {
+        private func handleScan(_ result: CodeResult) {
+            unknownBarcode = nil
+            let grocyCode = GrocyCode(string: result.value)
+            if let grocyCode, grocyCode.entityType == .product, filteredProducts.contains(where: { $0.id == grocyCode.entityID }) {
                 searchTerm = ""
                 scannedGrocyCode?.wrappedValue = grocyCode
                 productID = grocyCode.entityID
+            } else if let knownBarcode = mdProductBarcodes.first(matching: result) {
+                searchTerm = knownBarcode.barcode
             } else {
-                searchTerm = value
+                searchTerm = result.value
+                // A Grocycode belongs to an existing object, so it never becomes a new product's barcode.
+                unknownBarcode = grocyCode == nil ? result.value : nil
             }
         }
 
@@ -124,8 +132,16 @@ struct ProductField: View {
                         .macHelp("Scan barcode")
                         .sheet(isPresented: $isShowingScanner) {
                             CodeScannerSheetView { result in
-                                handleScan(result.value)
+                                handleScan(result)
                             }
+                        }
+                    }
+                    // Only while the scanned code is what's searched for.
+                    if canCreateProduct, let unknownBarcode, unknownBarcode == searchTerm {
+                        CreateProductForBarcodeRow(barcode: unknownBarcode) { createdProductID in
+                            productID = createdProductID
+                            searchTerm = ""
+                            self.unknownBarcode = nil
                         }
                     }
                     Text("").tag(nil as Int?)
@@ -151,6 +167,60 @@ struct ProductField: View {
         }
     #endif
 }
+
+#if os(iOS)
+    /// Creates a product with a scanned barcode from the product list, then goes back to the form.
+    private struct CreateProductForBarcodeRow: View {
+        /// Closes the pushed product list, which this row is part of.
+        @Environment(\.dismiss) private var dismiss
+        @Query private var userSettingsList: GrocyUserSettingsList
+
+        var barcode: String
+        var onCreated: (Int) -> Void
+
+        @State private var showProductForm: Bool = false
+        @State private var createdProductID: Int? = nil
+
+        var body: some View {
+            Button(
+                action: {
+                    showProductForm = true
+                },
+                label: {
+                    Label {
+                        Text("Create product")
+                        Text(verbatim: barcode)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    } icon: {
+                        Image(systemName: MySymbols.new)
+                    }
+                }
+            )
+            .foregroundStyle(.primary)
+            .sheet(
+                isPresented: $showProductForm,
+                onDismiss: {
+                    // Not before the sheet is gone: selecting the product removes this row, which presents it.
+                    if let createdProductID {
+                        onCreated(createdProductID)
+                        dismiss()
+                    }
+                },
+                content: {
+                    NavigationStack {
+                        MDProductFormView(
+                            userSettings: userSettingsList.first,
+                            queuedBarcode: barcode,
+                            createBarcode: true,
+                            createdProductID: $createdProductID
+                        )
+                    }
+                }
+            )
+        }
+    }
+#endif
 
 #Preview(traits: .previewData) {
     @Previewable @State var productID: Int? = -1
