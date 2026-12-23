@@ -19,7 +19,7 @@ nonisolated enum ConnectionProblem: Equatable, Sendable {
     init?(error: Error) {
         if isCancellation(error) { return nil }
         switch error {
-        case APIError.serverUnavailable, APIError.invalidServerURL:
+        case APIError.serverUnavailable, APIError.invalidServerURL, APIError.localNetworkRefused:
             self = .serverUnreachable
             return
         default:

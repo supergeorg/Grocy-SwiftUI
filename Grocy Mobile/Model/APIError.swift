@@ -18,6 +18,12 @@ public enum APIError: Error, Equatable {
         if case .invalidServerURL = self {
             return String(localized: "Enter a website address that starts with http:// or https://.")
         }
+        if case .localNetworkRefused = self {
+            return String(
+                localized:
+                    "The connection was refused. If your server is in your local network, allow Grocy Mobile to access the local network in the settings."
+            )
+        }
         return self.localizedDescription
     }
     public static func == (lhs: APIError, rhs: APIError) -> Bool {
@@ -39,6 +45,8 @@ public enum APIError: Error, Equatable {
     case serverUnavailable(statusCode: Int)
     /// The saved server address can't be used for requests, for example because `http://` is missing.
     case invalidServerURL
+    /// The system refused the connection although the device is online, probably because the app may not access the local network.
+    case localNetworkRefused
 }
 
 /// True when a request ended because its task was cancelled, for example because the view that started it went away (#167).

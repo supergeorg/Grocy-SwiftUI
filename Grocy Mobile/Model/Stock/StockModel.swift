@@ -54,7 +54,7 @@ class StockElement: Codable, Equatable {
             self.amountOpened = try container.decodeFlexibleDouble(forKey: .amountOpened)
             self.amountOpenedAggregated = try container.decodeFlexibleDouble(forKey: .amountOpenedAggregated)
             self.isAggregatedAmount = try container.decodeFlexibleBool(forKey: .isAggregatedAmount)
-            self.dueType = DueType(rawValue: try container.decodeFlexibleInt(forKey: .dueType))!
+            self.dueType = DueType(rawValue: try container.decodeFlexibleInt(forKey: .dueType)) ?? .bestBefore
             self.productID = try container.decodeFlexibleInt(forKey: .productID)
             self.storedProduct = nil
         } catch {

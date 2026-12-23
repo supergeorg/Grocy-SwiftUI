@@ -118,6 +118,8 @@ class GrocyViewModel {
     /// When the server last answered, shown with a connection problem, so the person knows how old the data is.
     var lastServerContact: Date?
     @ObservationIgnored private let networkMonitor = NWPathMonitor()
+    /// Whether the device has a network connection. It doesn't say whether the app may access the local network.
+    var isDeviceOnline: Bool { networkMonitor.currentPath.status == .satisfied }
     /// Tries the server again regularly while it can't be used, so the problem goes away by itself.
     @ObservationIgnored private var connectionRetryTask: Task<Void, Never>?
     /// Set while a server check runs, so the button, the retries and the network monitor don't ask at the same time.

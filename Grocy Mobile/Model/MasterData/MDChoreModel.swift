@@ -74,7 +74,7 @@ class MDChore: Codable, Equatable, Identifiable {
             self.productAmount = try container.decodeFlexibleDoubleIfPresent(forKey: .productAmount)
             self.periodInterval = try container.decodeFlexibleInt(forKey: .periodInterval)
             self.active = try container.decodeFlexibleBool(forKey: .active)
-            self.startDate = getDateFromString(try container.decode(String.self, forKey: .startDate))!
+            self.startDate = getDateFromString(try container.decode(String.self, forKey: .startDate)) ?? Date()
             self.rescheduledDate = getDateFromString(try container.decodeIfPresent(String.self, forKey: .rescheduledDate) ?? "")
             self.rescheduledNextExecutionAssignedToUserID = try container.decodeFlexibleIntIfPresent(forKey: .rescheduledNextExecutionAssignedToUserID)
             self.rowCreatedTimestamp = getDateFromString(try container.decode(String.self, forKey: .rowCreatedTimestamp)) ?? .distantPast

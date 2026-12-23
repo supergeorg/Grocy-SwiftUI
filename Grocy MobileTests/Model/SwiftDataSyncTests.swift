@@ -61,6 +61,22 @@ struct SwiftDataSyncTests {
         #expect(stored.map(\.id) == [2, 3])
     }
 
+    @Test("An ID the server sends twice doesn't crash the sync")
+    func duplicateID() throws {
+        try sync.syncPersistentCollection([MDLocation(id: 1, name: "Fridge"), MDLocation(id: 1, name: "Fridge")])
+
+        #expect(try context.fetch(FetchDescriptor<MDLocation>()).map(\.id) == [1])
+    }
+
+    @Test("An unknown due type is read as best before instead of crashing")
+    func unknownDueType() throws {
+        let json = """
+            {"amount": 1, "amount_aggregated": 1, "value": 0, "best_before_date": "2999-12-31",
+             "amount_opened": 0, "amount_opened_aggregated": 0, "is_aggregated_amount": 0, "due_type": 0, "product_id": 1}
+            """
+        #expect(try JSONDecoder().decode(StockElement.self, from: Data(json.utf8)).dueType == .bestBefore)
+    }
+
     @Test("Objects missing from the server are deleted")
     func removedObjectIsDeleted() throws {
         try sync.syncPersistentCollection([MDLocation(id: 1, name: "Fridge"), MDLocation(id: 2, name: "Pantry")])
