@@ -4,6 +4,7 @@
 //
 
 import Testing
+import Vision
 
 @testable import Grocy_Mobile
 
