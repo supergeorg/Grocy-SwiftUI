@@ -113,6 +113,8 @@
 
         @Test("Loads the data after the login and opens with it at the next launch", arguments: DisabledFeature.allCases)
         func opens(disabling feature: DisabledFeature) async throws {
+            // Names the case in the log, because a crash ends the run before the test can report it.
+            print("Opening the tab navigation with \(feature.testDescription)")
             let login = try await openWindow()
             try await syncData()
             try syncConfig(disabling: feature)
