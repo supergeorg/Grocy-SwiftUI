@@ -43,7 +43,7 @@ struct StockRowFieldsSettingsView: View {
         Form {
             Section("Preview") {
                 let example = StockRowExample(locale: locale)
-                StockTableRow(
+                let row = StockTableRowContent(
                     stockElement: example.stockElement,
                     lookups: example.lookups,
                     userSettings: userSettingsList.first,
@@ -51,6 +51,7 @@ struct StockRowFieldsSettingsView: View {
                     energyUnit: systemConfigList.first?.energyUnit ?? "kcal",
                     isPreview: true
                 )
+                row.statusRowBackground(row.backgroundColor)
             }
             Section {
                 ForEach(fields) { field in

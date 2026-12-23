@@ -66,7 +66,69 @@ final class StockRowLookups {
     }
 }
 
+/// A row of the stock overview: its content as a link to the product's stock entries, with the actions.
+///
+/// The body is one view without a branch, and so is `statusRowBackground`. Otherwise SwiftUI doesn't know that each product
+/// is one row, and the list builds the rows of all products to count them, not only the visible ones (#390).
 struct StockTableRow: View {
+    @Environment(\.grocyFeatures) private var features
+
+    let stockElement: StockElement
+    let content: StockTableRowContent
+
+    init(
+        stockElement: StockElement,
+        lookups: StockRowLookups,
+        userSettings: GrocyUserSettings?,
+        userfields: [RowUserfieldValue] = [],
+        energyUnit: String = "kcal"
+    ) {
+        self.stockElement = stockElement
+        content = StockTableRowContent(
+            stockElement: stockElement,
+            lookups: lookups,
+            userSettings: userSettings,
+            userfields: userfields,
+            energyUnit: energyUnit
+        )
+    }
+
+    var body: some View {
+        NavigationLink(
+            value: StockEntriesDestination(productID: stockElement.productID),
+            label: {
+                content
+            }
+        )
+        .contextMenu {
+            StockTableMenuEntriesView(stockElement: stockElement, quantityUnit: content.quantityUnit)
+        }
+        .swipeActions(
+            edge: .leading,
+            allowsFullSwipe: true
+        ) {
+            if stockElement.amount > 0 {
+                StockTableRowActionsView(stockElement: stockElement, shownActions: [.consumeQA], quantityUnit: content.quantityUnit)
+            }
+            if features.openedTracking, (stockElement.amount - stockElement.amountOpened) > 0 {
+                StockTableRowActionsView(stockElement: stockElement, shownActions: [.openQA], quantityUnit: content.quantityUnit)
+            }
+        }
+        // No full swipe here: it consumed the whole stock by accident, so "All" needs a deliberate tap (#225).
+        .swipeActions(
+            edge: .trailing,
+            allowsFullSwipe: false
+        ) {
+            if stockElement.amount > 0 {
+                StockTableRowActionsView(stockElement: stockElement, shownActions: [.consumeAll], quantityUnit: content.quantityUnit)
+            }
+        }
+        .statusRowBackground(content.backgroundColor)
+    }
+}
+
+/// What a stock row shows, without the link and the actions: also the preview in the settings.
+struct StockTableRowContent: View {
     @Environment(\.colorScheme) var colorScheme
     @Environment(\.grocyFeatures) private var features
     @Environment(GrocyViewModel.self) private var grocyVM
@@ -86,7 +148,7 @@ struct StockTableRow: View {
     let userfields: [RowUserfieldValue]
     /// Grocy's energy unit (`ENERGY_UNIT`).
     let energyUnit: String
-    /// Only the row's content, without the link and the actions: the preview in the settings.
+    /// The preview in the settings, whose example product has no picture on the server.
     let isPreview: Bool
 
     @ScaledMetric(relativeTo: .headline) private var thumbnailSize: CGFloat = Sizes.stockRowThumbnail
@@ -144,50 +206,7 @@ struct StockTableRow: View {
         }
     }
 
-    @ViewBuilder
     var body: some View {
-        if isPreview {
-            content
-                .statusRowBackground(backgroundColor)
-        } else {
-            linkedRow
-        }
-    }
-
-    private var linkedRow: some View {
-        NavigationLink(
-            value: StockEntriesDestination(productID: stockElement.productID),
-            label: {
-                content
-            }
-        )
-        .contextMenu {
-            StockTableMenuEntriesView(stockElement: stockElement, quantityUnit: quantityUnit)
-        }
-        .swipeActions(
-            edge: .leading,
-            allowsFullSwipe: true
-        ) {
-            if stockElement.amount > 0 {
-                StockTableRowActionsView(stockElement: stockElement, shownActions: [.consumeQA], quantityUnit: quantityUnit)
-            }
-            if features.openedTracking, (stockElement.amount - stockElement.amountOpened) > 0 {
-                StockTableRowActionsView(stockElement: stockElement, shownActions: [.openQA], quantityUnit: quantityUnit)
-            }
-        }
-        // No full swipe here: it consumed the whole stock by accident, so "All" needs a deliberate tap (#225).
-        .swipeActions(
-            edge: .trailing,
-            allowsFullSwipe: false
-        ) {
-            if stockElement.amount > 0 {
-                StockTableRowActionsView(stockElement: stockElement, shownActions: [.consumeAll], quantityUnit: quantityUnit)
-            }
-        }
-        .statusRowBackground(backgroundColor)
-    }
-
-    var content: some View {
         HStack(alignment: .top, spacing: Spacing.medium) {
             // The product picture, like the products list; the Mac table has it as a column.
             if shows(.picture), let pictureFileName = item.pictureFileName {
