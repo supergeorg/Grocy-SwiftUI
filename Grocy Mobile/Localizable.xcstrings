@@ -94253,186 +94253,186 @@
         }
       }
     },
-    "For Grocy 4.8.0" : {
+    "For Grocy 4.8.1" : {
       "localizations" : {
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per al Grocy 4.8.0"
+            "value" : "Per al Grocy 4.8.1"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pro Grocy 4.8.0"
+            "value" : "Pro Grocy 4.8.1"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Til Grocy 4.8.0"
+            "value" : "Til Grocy 4.8.1"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Für Grocy 4.8.0"
+            "value" : "Für Grocy 4.8.1"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Για το Grocy 4.8.0"
+            "value" : "Για το Grocy 4.8.1"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "For Grocy 4.8.0"
+            "value" : "For Grocy 4.8.1"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para Grocy 4.8.0"
+            "value" : "Para Grocy 4.8.1"
           }
         },
         "et" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Grocy 4.8.0 jaoks"
+            "value" : "Grocy 4.8.1 jaoks"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Grocy 4.8.0:lle"
+            "value" : "Grocy 4.8.1:lle"
           }
         },
         "fr-FR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour Grocy 4.8.0"
+            "value" : "Pour Grocy 4.8.1"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "עבור Grocy 4.8.0"
+            "value" : "עבור Grocy 4.8.1"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A Grocy 4.8.0-hez"
+            "value" : "A Grocy 4.8.1-hez"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per Grocy 4.8.0"
+            "value" : "Per Grocy 4.8.1"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Grocy 4.8.0用"
+            "value" : "Grocy 4.8.1用"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Grocy 4.8.0용"
+            "value" : "Grocy 4.8.1용"
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skirta Grocy 4.8.0"
+            "value" : "Skirta Grocy 4.8.1"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "For Grocy 4.8.0"
+            "value" : "For Grocy 4.8.1"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voor Grocy 4.8.0"
+            "value" : "Voor Grocy 4.8.1"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dla Grocy 4.8.0"
+            "value" : "Dla Grocy 4.8.1"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para o Grocy 4.8.0"
+            "value" : "Para o Grocy 4.8.1"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para o Grocy 4.8.0"
+            "value" : "Para o Grocy 4.8.1"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pentru Grocy 4.8.0"
+            "value" : "Pentru Grocy 4.8.1"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pre Grocy 4.8.0"
+            "value" : "Pre Grocy 4.8.1"
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Za Grocy 4.8.0"
+            "value" : "Za Grocy 4.8.1"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "För Grocy 4.8.0"
+            "value" : "För Grocy 4.8.1"
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Grocy 4.8.0 க்கு"
+            "value" : "Grocy 4.8.1 க்கு"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Grocy 4.8.0 için"
+            "value" : "Grocy 4.8.1 için"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Для Grocy 4.8.0"
+            "value" : "Для Grocy 4.8.1"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "适用于 Grocy 4.8.0"
+            "value" : "适用于 Grocy 4.8.1"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "適用於 Grocy 4.8.0"
+            "value" : "適用於 Grocy 4.8.1"
           }
         }
       }
@@ -218306,186 +218306,186 @@
         }
       }
     },
-    "This version supports Grocy 4.8.0 and 4.7.1, and can trust a self-signed server certificate you confirm." : {
+    "This version supports Grocy 4.8.1 and 4.7.1, and can trust a self-signed server certificate you confirm." : {
       "localizations" : {
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aquesta versió admet el Grocy 4.8.0 i 4.7.1 i pot confiar en un certificat de servidor autosignat que confirmis."
+            "value" : "Aquesta versió admet el Grocy 4.8.1 i 4.7.1 i pot confiar en un certificat de servidor autosignat que confirmis."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tato verze podporuje Grocy 4.8.0 a 4.7.1 a může důvěřovat certifikátu serveru podepsanému sám sebou, který potvrdíte."
+            "value" : "Tato verze podporuje Grocy 4.8.1 a 4.7.1 a může důvěřovat certifikátu serveru podepsanému sám sebou, který potvrdíte."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Denne version understøtter Grocy 4.8.0 og 4.7.1 og kan stole på et selvsigneret servercertifikat, som du bekræfter."
+            "value" : "Denne version understøtter Grocy 4.8.1 og 4.7.1 og kan stole på et selvsigneret servercertifikat, som du bekræfter."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Version unterstützt Grocy 4.8.0 und 4.7.1 und kann einem selbst signierten Server-Zertifikat vertrauen, das du bestätigst."
+            "value" : "Diese Version unterstützt Grocy 4.8.1 und 4.7.1 und kann einem selbst signierten Server-Zertifikat vertrauen, das du bestätigst."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Αυτή η έκδοση υποστηρίζει το Grocy 4.8.0 και 4.7.1 και μπορεί να εμπιστευτεί ένα αυτουπογεγραμμένο πιστοποιητικό διακομιστή που επιβεβαιώνετε."
+            "value" : "Αυτή η έκδοση υποστηρίζει το Grocy 4.8.1 και 4.7.1 και μπορεί να εμπιστευτεί ένα αυτουπογεγραμμένο πιστοποιητικό διακομιστή που επιβεβαιώνετε."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This version supports Grocy 4.8.0 and 4.7.1, and can trust a self-signed server certificate you confirm."
+            "value" : "This version supports Grocy 4.8.1 and 4.7.1, and can trust a self-signed server certificate you confirm."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta versión es compatible con Grocy 4.8.0 y 4.7.1 y puede confiar en un certificado de servidor autofirmado que confirmes."
+            "value" : "Esta versión es compatible con Grocy 4.8.1 y 4.7.1 y puede confiar en un certificado de servidor autofirmado que confirmes."
           }
         },
         "et" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "See versioon toetab Grocy 4.8.0 ja 4.7.1 ja võib usaldada sinu kinnitatud iseallkirjastatud serverisertifikaati."
+            "value" : "See versioon toetab Grocy 4.8.1 ja 4.7.1 ja võib usaldada sinu kinnitatud iseallkirjastatud serverisertifikaati."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tämä versio tukee Grocy 4.8.0:aa ja 4.7.1:tä ja voi luottaa vahvistamaasi itse allekirjoitettuun palvelinvarmenteeseen."
+            "value" : "Tämä versio tukee Grocy 4.8.1:aa ja 4.7.1:tä ja voi luottaa vahvistamaasi itse allekirjoitettuun palvelinvarmenteeseen."
           }
         },
         "fr-FR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cette version prend en charge Grocy 4.8.0 et 4.7.1 et peut faire confiance à un certificat de serveur auto-signé que vous confirmez."
+            "value" : "Cette version prend en charge Grocy 4.8.1 et 4.7.1 et peut faire confiance à un certificat de serveur auto-signé que vous confirmez."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "הגרסה הזו תומכת ב־Grocy 4.8.0 וב־4.7.1 ויכולה לתת אמון בתעודת שרת בחתימה עצמית שתאשר."
+            "value" : "הגרסה הזו תומכת ב־Grocy 4.8.1 וב־4.7.1 ויכולה לתת אמון בתעודת שרת בחתימה עצמית שתאשר."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ez a verzió támogatja a Grocy 4.8.0-t és 4.7.1-et, és megbízhat egy általad megerősített önaláírt szervertanúsítványban."
+            "value" : "Ez a verzió támogatja a Grocy 4.8.1-t és 4.7.1-et, és megbízhat egy általad megerősített önaláírt szervertanúsítványban."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questa versione supporta Grocy 4.8.0 e 4.7.1 e può considerare attendibile un certificato del server autofirmato che confermi."
+            "value" : "Questa versione supporta Grocy 4.8.1 e 4.7.1 e può considerare attendibile un certificato del server autofirmato che confermi."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このバージョンはGrocy 4.8.0と4.7.1に対応し、確認した自己署名のサーバ証明書を信頼できます。"
+            "value" : "このバージョンはGrocy 4.8.1と4.7.1に対応し、確認した自己署名のサーバ証明書を信頼できます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 버전은 Grocy 4.8.0과 4.7.1을 지원하며, 사용자가 확인한 자체 서명 서버 인증서를 신뢰할 수 있습니다."
+            "value" : "이 버전은 Grocy 4.8.1과 4.7.1을 지원하며, 사용자가 확인한 자체 서명 서버 인증서를 신뢰할 수 있습니다."
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ši versija palaiko Grocy 4.8.0 ir 4.7.1 ir gali pasitikėti jūsų patvirtintu savarankiškai pasirašytu serverio sertifikatu."
+            "value" : "Ši versija palaiko Grocy 4.8.1 ir 4.7.1 ir gali pasitikėti jūsų patvirtintu savarankiškai pasirašytu serverio sertifikatu."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Denne versjonen støtter Grocy 4.8.0 og 4.7.1 og kan stole på et selvsignert serversertifikat som du bekrefter."
+            "value" : "Denne versjonen støtter Grocy 4.8.1 og 4.7.1 og kan stole på et selvsignert serversertifikat som du bekrefter."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deze versie ondersteunt Grocy 4.8.0 en 4.7.1 en kan een zelfondertekend servercertificaat vertrouwen dat je bevestigt."
+            "value" : "Deze versie ondersteunt Grocy 4.8.1 en 4.7.1 en kan een zelfondertekend servercertificaat vertrouwen dat je bevestigt."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ta wersja obsługuje Grocy 4.8.0 i 4.7.1 i może zaufać samopodpisanemu certyfikatowi serwera, który potwierdzisz."
+            "value" : "Ta wersja obsługuje Grocy 4.8.1 i 4.7.1 i może zaufać samopodpisanemu certyfikatowi serwera, który potwierdzisz."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta versão é compatível com o Grocy 4.8.0 e 4.7.1 e pode confiar em um certificado de servidor autoassinado que você confirmar."
+            "value" : "Esta versão é compatível com o Grocy 4.8.1 e 4.7.1 e pode confiar em um certificado de servidor autoassinado que você confirmar."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta versão é compatível com o Grocy 4.8.0 e 4.7.1 e pode confiar num certificado de servidor autoassinado que confirmar."
+            "value" : "Esta versão é compatível com o Grocy 4.8.1 e 4.7.1 e pode confiar num certificado de servidor autoassinado que confirmar."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Această versiune acceptă Grocy 4.8.0 și 4.7.1 și poate avea încredere într-un certificat de server autosemnat pe care îl confirmi."
+            "value" : "Această versiune acceptă Grocy 4.8.1 și 4.7.1 și poate avea încredere într-un certificat de server autosemnat pe care îl confirmi."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Táto verzia podporuje Grocy 4.8.0 a 4.7.1 a môže dôverovať certifikátu servera podpísanému sebou samým, ktorý potvrdíte."
+            "value" : "Táto verzia podporuje Grocy 4.8.1 a 4.7.1 a môže dôverovať certifikátu servera podpísanému sebou samým, ktorý potvrdíte."
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ta različica podpira Grocy 4.8.0 in 4.7.1 in lahko zaupa samopodpisanemu potrdilu strežnika, ki ga potrdite."
+            "value" : "Ta različica podpira Grocy 4.8.1 in 4.7.1 in lahko zaupa samopodpisanemu potrdilu strežnika, ki ga potrdite."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Den här versionen stöder Grocy 4.8.0 och 4.7.1 och kan lita på ett självsignerat servercertifikat som du bekräftar."
+            "value" : "Den här versionen stöder Grocy 4.8.1 och 4.7.1 och kan lita på ett självsignerat servercertifikat som du bekräftar."
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "இந்தப் பதிப்பு Grocy 4.8.0 மற்றும் 4.7.1 ஐ ஆதரிக்கிறது, மேலும் நீங்கள் உறுதிப்படுத்தும் சுய-கையொப்பமிட்ட சேவையகச் சான்றிதழை நம்பலாம்."
+            "value" : "இந்தப் பதிப்பு Grocy 4.8.1 மற்றும் 4.7.1 ஐ ஆதரிக்கிறது, மேலும் நீங்கள் உறுதிப்படுத்தும் சுய-கையொப்பமிட்ட சேவையகச் சான்றிதழை நம்பலாம்."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu sürüm Grocy 4.8.0 ve 4.7.1'i destekler ve onayladığınız kendinden imzalı sunucu sertifikasına güvenebilir."
+            "value" : "Bu sürüm Grocy 4.8.1 ve 4.7.1'i destekler ve onayladığınız kendinden imzalı sunucu sertifikasına güvenebilir."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ця версія підтримує Grocy 4.8.0 і 4.7.1 і може довіряти самопідписаному сертифікату сервера, який ви підтвердите."
+            "value" : "Ця версія підтримує Grocy 4.8.1 і 4.7.1 і може довіряти самопідписаному сертифікату сервера, який ви підтвердите."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此版本支持 Grocy 4.8.0 和 4.7.1，并可以信任你确认的自签名服务器证书。"
+            "value" : "此版本支持 Grocy 4.8.1 和 4.7.1，并可以信任你确认的自签名服务器证书。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此版本支援 Grocy 4.8.0 和 4.7.1，並可信任你確認過的自簽伺服器憑證。"
+            "value" : "此版本支援 Grocy 4.8.1 和 4.7.1，並可信任你確認過的自簽伺服器憑證。"
           }
         }
       }

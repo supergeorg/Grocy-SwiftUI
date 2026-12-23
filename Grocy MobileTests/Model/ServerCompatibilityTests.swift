@@ -12,8 +12,8 @@ import Testing
 @MainActor
 @Suite("Server compatibility")
 struct ServerCompatibilityTests {
-    @Test func grocy471And480AreSupported() {
-        #expect(GrocyAPP.supportedVersions == ["4.7.1", "4.8.0"])
+    @Test func grocy471And48AreSupported() {
+        #expect(GrocyAPP.supportedVersions == ["4.7.1", "4.8.0", "4.8.1"])
     }
 
     @Test("Supported versions", arguments: GrocyAPP.supportedVersions)
@@ -26,7 +26,7 @@ struct ServerCompatibilityTests {
         #expect(GrocyAPP.compatibility(of: version) == .outdated)
     }
 
-    @Test("Newer servers aren't tested yet", arguments: ["4.8.1", "4.9.0", "4.10.0", "5.0.0"])
+    @Test("Newer servers aren't tested yet", arguments: ["4.8.2", "4.9.0", "4.10.0", "5.0.0"])
     func newer(version: String) {
         #expect(GrocyAPP.compatibility(of: version) == .newer)
     }
@@ -84,6 +84,7 @@ struct ServerVersionWarningTests {
     @Test func neverWarnsAboutASupportedOrUnknownServer() {
         #expect(!ServerVersionWarning.shouldWarn(serverVersion: "4.7.1", appVersion: "4.0.0", lastShownKey: ""))
         #expect(!ServerVersionWarning.shouldWarn(serverVersion: "4.8.0", appVersion: "4.0.0", lastShownKey: ""))
+        #expect(!ServerVersionWarning.shouldWarn(serverVersion: "4.8.1", appVersion: "4.0.0", lastShownKey: ""))
         #expect(!ServerVersionWarning.shouldWarn(serverVersion: nil, appVersion: "4.0.0", lastShownKey: ""))
         #expect(!ServerVersionWarning.shouldWarn(serverVersion: "?", appVersion: "4.0.0", lastShownKey: ""))
         #expect(!ServerVersionWarning.shouldWarn(serverVersion: "4.6.0", appVersion: "", lastShownKey: ""))
