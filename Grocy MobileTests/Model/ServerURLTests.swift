@@ -30,6 +30,14 @@ struct ServerURLTests {
     }
 
     @Test(
+        "The address field removes every space and line break",
+        arguments: ["http:// 192.168.1.5:9283", " http://192.168.1.5 :9283 ", "http://192.168.1.5\n:9283", "http://192.168.1.5:9283\u{00A0}"]
+    )
+    func whitespaceInAddress(address: String) {
+        #expect(ServerURL.withoutWhitespace(address) == "http://192.168.1.5:9283")
+    }
+
+    @Test(
         "A request to an invalid address throws instead of crashing the app",
         arguments: ["192.168.1.5:9283", "192.168.1.5", "grocy.local:9283", "http://", "http:// 192.168.1.5:9283", "http://192.168.1.5:port", " "]
     )

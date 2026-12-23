@@ -2285,6 +2285,190 @@
         }
       }
     },
+    "The URL is invalid. Check it for typos and make sure that it starts with http:// or https://." : {
+      "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'URL no és vàlid. Comprova que no hi hagi errors i que comenci per http:// o https://."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL je neplatná. Zkontrolujte překlepy a ujistěte se, že začíná http:// nebo https://."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL'en er ugyldig. Tjek den for tastefejl, og sørg for, at den starter med http:// eller https://."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die URL ist ungültig. Prüfe sie auf Tippfehler und achte darauf, dass sie mit http:// oder https:// beginnt."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το URL δεν είναι έγκυρο. Ελέγξτε το για τυπογραφικά λάθη και βεβαιωθείτε ότι αρχίζει με http:// ή https://."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The URL is invalid. Check it for typos and make sure that it starts with http:// or https://."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La URL no es válida. Comprueba que no tenga errores y que empiece por http:// o https://."
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL on vigane. Kontrolli, et selles poleks kirjavigu ja et see algaks http:// või https://."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL-osoite on virheellinen. Tarkista kirjoitusvirheet ja varmista, että se alkaa http:// tai https://."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’URL n’est pas valide. Vérifiez qu’elle ne contient pas de faute de frappe et qu’elle commence par http:// ou https://."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "כתובת ה־URL אינה תקינה. יש לבדוק שאין בה שגיאות הקלדה ושהיא מתחילה ב־http:// או https://."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az URL érvénytelen. Ellenőrizd, hogy nincs-e benne elírás, és hogy http:// vagy https:// kezdetű-e."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'URL non è valido. Controlla che non ci siano errori di battitura e che inizi con http:// o https://."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URLが無効です。入力ミスがないか、http://またはhttps://で始まっているかを確認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL이 유효하지 않습니다. 오타가 없는지, http:// 또는 https://로 시작하는지 확인하십시오."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL netinkamas. Patikrinkite, ar nėra rašybos klaidų ir ar jis prasideda http:// arba https://."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL-en er ugyldig. Se etter skrivefeil, og sørg for at den begynner med http:// eller https://."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De URL is ongeldig. Controleer op typefouten en zorg dat de URL begint met http:// of https://."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adres URL jest nieprawidłowy. Sprawdź, czy nie zawiera literówek i czy zaczyna się od http:// lub https://."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O URL é inválido. Verifique se há erros de digitação e se ele começa com http:// ou https://."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O URL é inválido. Verifique se tem erros de escrita e se começa com http:// ou https://."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL-ul nu este valid. Verifică să nu aibă greșeli de scriere și să înceapă cu http:// sau https://."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL je neplatná. Skontrolujte preklepy a uistite sa, že sa začína na http:// alebo https://."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL ni veljaven. Preverite, ali vsebuje tipkarske napake in ali se začne s http:// ali https://."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL:en är ogiltig. Kontrollera att den inte innehåller skrivfel och att den börjar med http:// eller https://."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL தவறானது. எழுத்துப் பிழைகள் உள்ளனவா எனச் சரிபார்த்து, அது http:// அல்லது https:// உடன் தொடங்குவதை உறுதிசெய்யவும்."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL geçersiz. Yazım hatası olup olmadığını ve http:// veya https:// ile başladığını kontrol edin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL-адреса недійсна. Перевірте, чи немає в ній помилок і чи починається вона з http:// або https://."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL 无效。请检查是否有拼写错误，并确保以 http:// 或 https:// 开头。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL 無效。請檢查是否有拼字錯誤，並確認以 http:// 或 https:// 開頭。"
+          }
+        }
+      }
+    },
     "There's no window to show the print panel in." : {
       "localizations" : {
         "ca" : {
