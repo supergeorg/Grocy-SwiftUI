@@ -67,6 +67,8 @@ struct ProductField: View {
     @State private var searchTerm: String = ""
     #if os(iOS)
         @State private var isShowingScanner: Bool = false
+        /// The code the scanner found, handled once the scanner is closed.
+        @State private var scannedCode: CodeResult? = nil
         /// The last scanned code when no product has it as a barcode.
         @State private var unknownBarcode: String? = nil
     #endif
@@ -104,38 +106,33 @@ struct ProductField: View {
             }
         }
 
-        var body: some View {
-            pickerView
-                .pickerStyle(.navigationLink)
+        private var selectedProductName: String {
+            mdProducts.first(where: { $0.id == productID })?.name ?? ""
         }
-        var pickerView: some View {
-            Picker(
-                selection: $productID,
-                label: HStack {
-                    Label(description, systemImage: icon).foregroundStyle(.primary)
-                    if let descriptionInfo {
-                        FieldDescription(description: descriptionInfo)
-                    }
-                },
-                content: {
+
+        var body: some View {
+            NavigationLink {
+                productList
+            } label: {
+                LabeledContent {
+                    Text(selectedProductName)
+                } label: {
                     HStack {
-                        SearchBar(text: $searchTerm)
-                        Button(
-                            action: {
-                                isShowingScanner.toggle()
-                            },
-                            label: {
-                                Image(systemName: MySymbols.barcodeScan)
-                            }
-                        )
-                        .accessibilityLabel(Text("Scan barcode"))
-                        .macHelp("Scan barcode")
-                        .sheet(isPresented: $isShowingScanner) {
-                            CodeScannerSheetView { result in
-                                handleScan(result)
-                            }
+                        Label(description, systemImage: icon).foregroundStyle(.primary)
+                        if let descriptionInfo {
+                            FieldDescription(description: descriptionInfo)
                         }
                     }
+                }
+            }
+        }
+
+        /// The pushed product list. A page of its own instead of the picker's `.navigationLink` style, whose toolbar items
+        /// can only be attached to a row and disappear when that row is scrolled off screen.
+        private var productList: some View {
+            ProductSelectionPage(productID: productID) {
+                Section {
+                    SearchBar(text: $searchTerm)
                     // Only while the scanned code is what's searched for.
                     if canCreateProduct, let unknownBarcode, unknownBarcode == searchTerm {
                         CreateProductForBarcodeRow(barcode: unknownBarcode) { createdProductID in
@@ -144,9 +141,41 @@ struct ProductField: View {
                             self.unknownBarcode = nil
                         }
                     }
-                    Text("").tag(nil as Int?)
-                    ForEach(filteredProducts, id: \.id) { productElement in
-                        Text(productElement.name).tag(productElement.id)
+                }
+                Picker(
+                    selection: $productID,
+                    content: {
+                        Text("").tag(nil as Int?)
+                        ForEach(filteredProducts, id: \.id) { productElement in
+                            Text(productElement.name).tag(productElement.id)
+                        }
+                    },
+                    label: { EmptyView() }
+                )
+                .pickerStyle(.inline)
+                .labelsHidden()
+            }
+            .navigationTitle(description)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Button("Scan barcode", systemImage: MySymbols.barcodeScan) {
+                        isShowingScanner = true
+                    }
+                }
+            }
+            .sheet(
+                isPresented: $isShowingScanner,
+                onDismiss: {
+                    // Not before the scanner is gone: a product Grocycode selects its product, which closes this page.
+                    if let scannedCode {
+                        self.scannedCode = nil
+                        handleScan(scannedCode)
+                    }
+                },
+                content: {
+                    CodeScannerSheetView { result in
+                        scannedCode = result
                     }
                 }
             )
@@ -169,10 +198,26 @@ struct ProductField: View {
 }
 
 #if os(iOS)
-    /// Creates a product with a scanned barcode from the product list, then goes back to the form.
-    private struct CreateProductForBarcodeRow: View {
-        /// Closes the pushed product list, which this row is part of.
+    /// The list to select a product from. Goes back to the form when a product is selected.
+    private struct ProductSelectionPage<Content: View>: View {
         @Environment(\.dismiss) private var dismiss
+
+        var productID: Int?
+        @ViewBuilder var content: Content
+
+        var body: some View {
+            Form {
+                content
+            }
+            // Selected in the list, by a scanned product Grocycode or by creating the product.
+            .onChange(of: productID) {
+                dismiss()
+            }
+        }
+    }
+
+    /// Creates a product with a scanned barcode from the product list.
+    private struct CreateProductForBarcodeRow: View {
         @Query private var userSettingsList: GrocyUserSettingsList
 
         var barcode: String
@@ -208,7 +253,6 @@ struct ProductField: View {
                     // Not before the sheet is gone: selecting the product removes this row, which presents it.
                     if let createdProductID {
                         onCreated(createdProductID)
-                        dismiss()
                     }
                 },
                 content: {
