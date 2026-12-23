@@ -10,7 +10,7 @@ import Foundation
 struct GrocyAPP {
     /// The Grocy versions the app supports: the newest Grocy release and the one before it, which can still be the version in the
     /// Home Assistant add-on for a while. Keep the test server's `GROCY_VERSION` (`TestServer/grocy-test-server.sh`) equal to the newest entry.
-    static let supportedVersions: [String] = ["4.7.1", "4.8.0"]
+    static let supportedVersions: [String] = ["4.7.1", "4.8.0", "4.8.1"]
 
     /// Features of Grocy's API that only newer supported versions have. The app hides or works around them on older servers.
     enum ServerFeature: CaseIterable {

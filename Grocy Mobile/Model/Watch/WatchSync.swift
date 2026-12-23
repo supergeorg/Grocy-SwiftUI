@@ -68,6 +68,9 @@
             )
             do {
                 try session.updateApplicationContext(try snapshot.applicationContext())
+            } catch let error as WCError where error.code == .watchAppNotInstalled || error.code == .deviceNotPaired {
+                // Most people don't use the Watch app. That's not a problem, so it mustn't look like one in the app log (#251).
+                GrocyLogger.debug("There's no Watch app to send the data to.")
             } catch {
                 GrocyLogger.error("Sending the data to the watch failed. \(error)")
             }

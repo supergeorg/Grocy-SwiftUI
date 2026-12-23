@@ -35,14 +35,20 @@ extension GrocyViewModel {
                     customHeaders: []
                 )
             } else if let profile = selectedServerProfile {
-                try await checkServer(
-                    baseURL: profile.grocyServerURL,
-                    apiKey: profile.grocyAPIKey,
-                    useHassIngress: profile.useHassIngress,
-                    hassToken: profile.hassToken,
-                    isDemoMode: false,
-                    customHeaders: profile.customHeaders ?? [],
-                    trustedCertificateFingerprint: profile.trustedCertificateFingerprint
+                // The first request to a server in the local network makes the system ask for the permission.
+                try await LocalNetworkAccess.retrying(
+                    isDeviceOnline: { isDeviceOnline },
+                    operation: {
+                        try await checkServer(
+                            baseURL: profile.grocyServerURL,
+                            apiKey: profile.grocyAPIKey,
+                            useHassIngress: profile.useHassIngress,
+                            hassToken: profile.hassToken,
+                            isDemoMode: false,
+                            customHeaders: profile.customHeaders ?? [],
+                            trustedCertificateFingerprint: profile.trustedCertificateFingerprint
+                        )
+                    }
                 )
             }
         } catch {

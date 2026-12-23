@@ -54,12 +54,16 @@ struct GrocyInfoView: View {
             } else if let grocyServerURL = grocyVM.selectedServerProfile?.grocyServerURL {
                 LabeledContent(
                     content: {
-                        Link(
-                            destination: URL(string: grocyServerURL)!,
-                            label: {
-                                Text(grocyServerURL)
-                            }
-                        )
+                        if let url = ServerURL.webURL(from: ServerURL.trimmed(grocyServerURL)) {
+                            Link(
+                                destination: url,
+                                label: {
+                                    Text(grocyServerURL)
+                                }
+                            )
+                        } else {
+                            Text(grocyServerURL)
+                        }
                     },
                     label: {
                         Label("Grocy Server URL", systemImage: MySymbols.serverURL)

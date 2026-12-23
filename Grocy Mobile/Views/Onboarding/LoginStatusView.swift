@@ -11,6 +11,7 @@ import SwiftUI
 struct LoginStatusView: View {
     @Environment(GrocyViewModel.self) private var grocyVM
     @Environment(\.dismiss) var dismiss
+    @Environment(\.openURL) private var openURL
     @Environment(\.colorScheme) var colorScheme
 
     var isDemoMode: Bool = false
@@ -23,8 +24,9 @@ struct LoginStatusView: View {
     @AppStorage(ServerVersionWarning.storageKey) private var serverVersionWarningShown: String = ""
 
     @State private var loginState: LoginState = .loading
-    @State private var isLoading: Bool = true
     @State private var errorMessage: String? = nil
+    /// The app may not be allowed to access the local network, so the settings are offered (#251).
+    @State private var isLocalNetworkRefused: Bool = false
     /// The certificate the system refused, which the person can choose to trust for their own server (#195).
     @State private var untrustedCertificate: UntrustedCertificate? = nil
 
@@ -57,7 +59,6 @@ struct LoginStatusView: View {
     }
 
     private func tryLogin() async {
-        isLoading = true
         do {
             switch try await grocyVM.login(demoServerURL: isDemoMode ? demoServerURL : nil) {
             case .success:
@@ -70,10 +71,12 @@ struct LoginStatusView: View {
                 loginState = .untrustedCertificate
             }
         } catch {
+            // Cancelled: the view is closing.
+            guard !isCancellation(error) else { return }
             loginState = .fail
+            isLocalNetworkRefused = (error as? APIError) == .localNetworkRefused
             errorMessage = (error as? APIError)?.displayMessage ?? error.localizedDescription
         }
-        isLoading = false
     }
 
     var body: some View {
@@ -122,18 +125,29 @@ struct LoginStatusView: View {
                 actions: {
                     Button(
                         action: {
-                            Task {
-                                await tryLogin()
-                            }
+                            // Logs in like the first time, so it can be cancelled and doesn't run twice.
+                            loginState = .loading
                         },
                         label: {
                             Label("Try again", systemImage: MySymbols.reload)
-                                .symbolEffect(.rotate, isActive: isLoading)
                                 .frame(maxWidth: .infinity)
                         }
                     )
                     .buttonStyle(.glassProminent)
                     .controlSize(.large)
+                    if isLocalNetworkRefused, let settingsURL = LocalNetworkAccess.settingsURL {
+                        Button(
+                            action: {
+                                openURL(settingsURL)
+                            },
+                            label: {
+                                Label("Open Settings", systemImage: MySymbols.settings)
+                                    .frame(maxWidth: .infinity)
+                            }
+                        )
+                        .buttonStyle(.glass)
+                        .controlSize(.large)
+                    }
                 }
             )
             .background(.red.opacity(colorScheme == .dark ? 0.3 : 1.0))

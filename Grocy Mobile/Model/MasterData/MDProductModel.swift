@@ -123,7 +123,7 @@ class MDProduct: Codable, Equatable, Identifiable {
             self.parentProductID = try container.decodeOptionalIDIfPresent(forKey: .parentProductID)
             self.calories = try container.decodeFlexibleDoubleIfPresent(forKey: .calories)
             self.cumulateMinStockAmountOfSubProducts = try container.decodeFlexibleBool(forKey: .cumulateMinStockAmountOfSubProducts)
-            self.dueType = DueType(rawValue: try container.decodeFlexibleInt(forKey: .dueType))!
+            self.dueType = DueType(rawValue: try container.decodeFlexibleInt(forKey: .dueType)) ?? .bestBefore
             self.quickConsumeAmount = try container.decodeFlexibleDoubleIfPresent(forKey: .quickConsumeAmount)
             self.quickOpenAmount = try container.decodeFlexibleDoubleIfPresent(forKey: .quickOpenAmount)
             self.hideOnStockOverview = try container.decodeFlexibleBool(forKey: .hideOnStockOverview)
