@@ -85,8 +85,10 @@ nonisolated struct StockTableItem: UserfieldTableRow {
         lastPurchased = lastPurchase?.purchasedDate
         // Grocy keeps prices per stock quantity unit; one price quantity unit is `priceFactor` stock quantity units.
         let priceFactor =
-            product.flatMap { product in
-                QuantityUnitConversionResolver(product: product, conversions: lookups.quantityUnitConversions).factorToStock(from: product.quIDPrice)
+            product.flatMap { product -> Double? in
+                // Most products have one unit for both: no need to go through all conversions for each row.
+                guard product.quIDPrice != product.quIDStock else { return 1 }
+                return QuantityUnitConversionResolver(product: product, conversions: lookups.quantityUnitConversions).factorToStock(from: product.quIDPrice)
             } ?? 1
         lastPrice = lastPurchase?.price.map { $0 * priceFactor }
         averagePrice = lookups.averagePriceByProductID[stockElement.productID].map { $0 * priceFactor }
@@ -113,7 +115,8 @@ typealias StockTableGroup = TableItemGroup<StockTableItem>
         var groups: [StockTableGroup]
         /// The stock elements by product ID, for the context menu of a row.
         var stockElementsByProductID: [Int: StockElement]
-        var lookups: StockRowLookups
+        /// For the context menu of a row, like `stockElementsByProductID`.
+        var quantityUnitsByID: [Int: MDQuantityUnit]
         var showsShoppingListIcon: Bool
         /// The stock overview's sort setting, which the sortable columns share with the sort menu.
         @Binding var sortCategory: StockSortCategory
@@ -159,7 +162,7 @@ typealias StockTableGroup = TableItemGroup<StockTableItem>
                 if productIDs.count == 1, let productID = productIDs.first, let stockElement = stockElementsByProductID[productID] {
                     StockTableMenuEntriesView(
                         stockElement: stockElement,
-                        quantityUnit: stockElement.product.flatMap { lookups.quantityUnitsByID[$0.quIDStock] }
+                        quantityUnit: stockElement.product.flatMap { quantityUnitsByID[$0.quIDStock] }
                     )
                 }
             } primaryAction: { productIDs in
@@ -542,7 +545,7 @@ typealias StockTableGroup = TableItemGroup<StockTableItem>
             StockOverviewTableView(
                 groups: [StockTableGroup(id: "", header: nil, items: elements.map { StockTableItem(stockElement: $0, lookups: lookups) })],
                 stockElementsByProductID: Dictionary(uniqueKeysWithValues: elements.map { ($0.productID, $0) }),
-                lookups: lookups,
+                quantityUnitsByID: lookups.quantityUnitsByID,
                 showsShoppingListIcon: true,
                 sortCategory: $sortCategory,
                 sortOrder: $sortOrder

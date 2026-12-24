@@ -24,15 +24,15 @@ struct UnsettledDBChangedTimesTests {
 
     @Test func sameTimestampLoadsOnceMoreAfterALoad() {
         var tracker = UnsettledDBChangedTimes<String>()
-        tracker.didLoad("locations", previous: nil, current: t1, requested: start, answered: start + .milliseconds(50))
+        tracker.didLoad("locations", current: t1, requested: start, answered: start + .milliseconds(50))
         // A write in the same second after the load keeps the timestamp, so the next request loads again.
         #expect(tracker.needsReload("locations", cached: t1, current: t1))
     }
 
     @Test func aLoadMoreThanASecondLaterSettles() {
         var tracker = UnsettledDBChangedTimes<String>()
-        tracker.didLoad("locations", previous: nil, current: t1, requested: start, answered: start + .milliseconds(50))
-        tracker.didLoad("locations", previous: t1, current: t1, requested: start + .seconds(2), answered: start + .seconds(2))
+        tracker.didLoad("locations", current: t1, requested: start, answered: start + .milliseconds(50))
+        tracker.didLoad("locations", current: t1, requested: start + .seconds(2), answered: start + .seconds(2))
         #expect(!tracker.needsReload("locations", cached: t1, current: t1))
         // A later change still loads.
         #expect(tracker.needsReload("locations", cached: t1, current: t2))
@@ -40,14 +40,30 @@ struct UnsettledDBChangedTimesTests {
 
     @Test func aLoadWithinTheSameSecondStaysUnsettled() {
         var tracker = UnsettledDBChangedTimes<String>()
-        tracker.didLoad("locations", previous: nil, current: t1, requested: start, answered: start + .milliseconds(50))
-        tracker.didLoad("locations", previous: t1, current: t1, requested: start + .milliseconds(300), answered: start + .milliseconds(350))
+        tracker.didLoad("locations", current: t1, requested: start, answered: start + .milliseconds(50))
+        tracker.didLoad("locations", current: t1, requested: start + .milliseconds(300), answered: start + .milliseconds(350))
         #expect(tracker.needsReload("locations", cached: t1, current: t1))
+    }
+
+    @Test func aFirstLoadLongAfterTheTimestampWasReadIsSettled() {
+        var tracker = UnsettledDBChangedTimes<String>()
+        tracker.didLoad("locations", current: t1, requested: start, answered: start + .milliseconds(50))
+        // Another screen's entity, loaded later at the same timestamp: no write can land in that second anymore.
+        tracker.didLoad("recipes", current: t1, requested: start + .seconds(5), answered: start + .seconds(5))
+        #expect(!tracker.needsReload("recipes", cached: t1, current: t1))
+        #expect(tracker.needsReload("locations", cached: t1, current: t1))
+    }
+
+    @Test func aNewTimestampStartsANewWindow() {
+        var tracker = UnsettledDBChangedTimes<String>()
+        tracker.didLoad("locations", current: t1, requested: start, answered: start)
+        tracker.didLoad("locations", current: t2, requested: start + .seconds(4), answered: start + .seconds(4))
+        #expect(tracker.needsReload("locations", cached: t2, current: t2))
     }
 
     @Test func entitiesAreTrackedSeparately() {
         var tracker = UnsettledDBChangedTimes<String>()
-        tracker.didLoad("locations", previous: nil, current: t1, requested: start, answered: start)
+        tracker.didLoad("locations", current: t1, requested: start, answered: start)
         #expect(!tracker.needsReload("products", cached: t1, current: t1))
     }
 }

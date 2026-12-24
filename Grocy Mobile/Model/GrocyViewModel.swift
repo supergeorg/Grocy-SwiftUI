@@ -133,6 +133,13 @@ class GrocyViewModel {
     /// Entities loaded at a `db-changed-time` that may still hide a write in the same second (see `UnsettledDBChangedTimes`).
     @ObservationIgnored private var unsettledObjects = UnsettledDBChangedTimes<ObjectEntities>()
     @ObservationIgnored private var unsettledAdditionalObjects = UnsettledDBChangedTimes<AdditionalEntities>()
+    /// The build that last told Siri the product names, so each new build does it once, also when no product changed.
+    @ObservationIgnored @AppStorage("appShortcutsBuild") private var appShortcutsBuild: String = ""
+    private var didUpdateAppShortcuts: Bool {
+        get { appShortcutsBuild == Self.appBuild }
+        set { appShortcutsBuild = newValue ? Self.appBuild : "" }
+    }
+    private static let appBuild = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?"
 
     var logEntries: [OSLogEntryLog] = []
     /// How far reading the log has come, from 0 to 1, while `getLogEntries()` runs; nil otherwise.
@@ -441,12 +448,16 @@ class GrocyViewModel {
                             try swiftDataSync.syncPersistentCollection(self.mdProductGroups)
                         case .products:
                             self.mdProducts = try await grocyApi.getObject(object: object)
-                            try swiftDataSync.syncPersistentCollection(self.mdProducts)
+                            let productsChanged = try swiftDataSync.syncPersistentCollection(self.mdProducts)
                             // Stock may have been synced before the products (for example on first launch), so link it now.
                             try swiftDataSync.linkStockElementsToProducts()
                             self.updateWidgetShoppingList()
                             // Siri's phrases name the products, so tell the system about the new names.
-                            GrocyAppShortcuts.updateAppShortcutParameters()
+                            // That reads all products again, so only when they changed or the app is new.
+                            if productsChanged || !didUpdateAppShortcuts {
+                                didUpdateAppShortcuts = true
+                                GrocyAppShortcuts.updateAppShortcutParameters()
+                            }
                         case .quantity_unit_conversions:
                             self.mdQuantityUnitConversions = try await grocyApi.getObject(object: object)
                             try swiftDataSync.syncPersistentCollection(self.mdQuantityUnitConversions)
@@ -497,9 +508,13 @@ class GrocyViewModel {
                             self.stockCurrentLocations = try await grocyApi.getObject(object: object)
                             try swiftDataSync.syncPersistentCollection(self.stockCurrentLocations)
                         case .products_last_purchased:
-                            self.productsLastPurchased = try await grocyApi.getObject(object: object)
+                            let loaded: ProductsLastPurchased = try await grocyApi.getObject(object: object)
+                            // Only when they changed: setting them redraws the whole stock overview.
+                            if self.productsLastPurchased != loaded { self.productsLastPurchased = loaded }
                         case .products_average_price:
-                            self.productsAveragePrice = try await grocyApi.getObject(object: object)
+                            let loaded: ProductsAveragePrice = try await grocyApi.getObject(object: object)
+                            // Only when they changed: setting them redraws the whole stock overview.
+                            if self.productsAveragePrice != loaded { self.productsAveragePrice = loaded }
                         case .tasks:
                             self.grocyTasks = try await grocyApi.getObject(object: object)
                             try swiftDataSync.syncPersistentCollection(self.grocyTasks)
@@ -511,9 +526,10 @@ class GrocyViewModel {
                         }
 
                         self.timeStampsObjects[object] = timeStamp
-                        unsettledObjects.didLoad(object, previous: previous, current: timeStamp, requested: requested, answered: answered)
+                        unsettledObjects.didLoad(object, current: timeStamp, requested: requested, answered: answered)
                         self.loadingObjectEntities.remove(object)
-                        self.failedToLoadObjects.remove(object)
+                        // Only when it's in there: any change of the set, even without an effect, redraws the lists that read it.
+                        if self.failedToLoadObjects.contains(object) { self.failedToLoadObjects.remove(object) }
                     }
                 } catch let error where isCancellation(error) {
                     // Not a failure: the next request loads it again (#167).
@@ -541,13 +557,14 @@ class GrocyViewModel {
                         self.timeStampsAdditionalObjects[additionalObject] = timeStamp
                         unsettledAdditionalObjects.didLoad(
                             additionalObject,
-                            previous: previous,
                             current: timeStamp,
                             requested: requested,
                             answered: answered
                         )
                         self.loadingAdditionalEntities.remove(additionalObject)
-                        self.failedToLoadAdditionalObjects.remove(additionalObject)
+                        if self.failedToLoadAdditionalObjects.contains(additionalObject) {
+                            self.failedToLoadAdditionalObjects.remove(additionalObject)
+                        }
                     }
                 } catch let error where isCancellation(error) {
                     // Not a failure: the next request loads it again (#167).
@@ -588,8 +605,8 @@ class GrocyViewModel {
             try swiftDataSync.syncStockElements(self.stock)
 
         case .system_config:
-            self.systemConfig = try await grocyApi.getSystemConfig()
-            try swiftDataSync.syncSingletonModel(SystemConfig.self, with: self.systemConfig)
+            let systemConfig = try await grocyApi.getSystemConfig()
+            self.systemConfig = try swiftDataSync.syncSingletonModel(SystemConfig.self, with: systemConfig)
             applyServerLanguage()
 
         case .system_db_changed_time:
@@ -599,8 +616,8 @@ class GrocyViewModel {
             self.systemInfo = try await grocyApi.getSystemInfo()
 
         case .user_settings:
-            self.userSettings = try await grocyApi.getUserSettings()
-            try swiftDataSync.syncSingletonModel(GrocyUserSettings.self, with: self.userSettings)
+            let userSettings = try await grocyApi.getUserSettings()
+            self.userSettings = try swiftDataSync.syncSingletonModel(GrocyUserSettings.self, with: userSettings)
             self.updateWidgetChores()
             self.updateWidgetTasks()
             self.updateWidgetBatteries()
@@ -615,13 +632,13 @@ class GrocyViewModel {
 
         case .users:
             self.users = try await grocyApi.getUsers()
-            try swiftDataSync.syncArrayModel(GrocyUser.self, with: self.users)
+            try swiftDataSync.syncPersistentCollection(self.users)
 
         case .volatileStock:
             let userSettingsFetch = FetchDescriptor<GrocyUserSettings>()
             let dueSoonDays = try modelContext.fetch(userSettingsFetch).first?.stockDueSoonDays ?? self.userSettings?.stockDueSoonDays ?? 5
-            self.volatileStock = try await grocyApi.getVolatileStock(dueSoonDays: dueSoonDays)
-            try swiftDataSync.syncSingletonModel(VolatileStock.self, with: self.volatileStock)
+            let volatileStock = try await grocyApi.getVolatileStock(dueSoonDays: dueSoonDays)
+            self.volatileStock = try swiftDataSync.syncSingletonModel(VolatileStock.self, with: volatileStock)
             self.updateWidgetSummary()
         }
     }
@@ -705,7 +722,7 @@ class GrocyViewModel {
 
     private func serverAnswered() {
         lastServerContact = .now
-        connectionProblem = nil
+        if connectionProblem != nil { connectionProblem = nil }
     }
 
     private func noteConnectionProblem(_ error: Error) {

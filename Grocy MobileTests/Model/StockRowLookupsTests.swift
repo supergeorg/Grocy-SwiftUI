@@ -91,4 +91,44 @@ struct StockRowLookupsTests {
         #expect(lookups.quantityUnitsByID[1]?.name == "First")
         #expect(lookups.statusByProductID.isEmpty)
     }
+
+    /// A struct made SwiftUI compare all products for every row on each update (#390).
+    @Test("The rows' lookups are compared by reference")
+    func comparedByReference() {
+        #expect((StockRowLookups.self as Any.Type) is AnyClass)
+        #expect((CalendarRowLookups.self as Any.Type) is AnyClass)
+    }
+
+    @Test("The price is per price quantity unit", arguments: [(7, 2.0), (8, 12.0)])
+    func pricePerPriceUnit(priceUnitID: Int, expectedPrice: Double) throws {
+        let product = MDProduct(id: 1, name: "Cookies", quIDStock: 7, quIDPrice: priceUnitID)
+        let lookups = StockRowLookups()
+        lookups.averagePriceByProductID = [1: 2]
+        // One of unit 8 is six of the stock unit; the conversion of the unit to itself must not count.
+        lookups.quantityUnitConversions = [
+            MDQuantityUnitConversion(id: 1, fromQuID: 8, toQuID: 7, factor: 6),
+            MDQuantityUnitConversion(id: 2, fromQuID: 7, toQuID: 7, factor: 3),
+        ]
+        let item = StockTableItem(stockElement: StockElement(notInStock: product), lookups: lookups)
+        #expect(item.averagePrice == expectedPrice)
+    }
+
+    @Test("The calendar's rows find a product's stock quantity unit")
+    func calendarQuantityUnit() {
+        let lookups = CalendarRowLookups(
+            quantityUnits: [MDQuantityUnit(id: 7, name: "Pack"), MDQuantityUnit(id: 7, name: "Duplicate"), MDQuantityUnit(id: 8, name: "Box")],
+            colors: [:]
+        )
+        #expect(lookups.quantityUnit(for: MDProduct(id: 1, name: "Cookies", quIDStock: 7))?.name == "Pack")
+        #expect(lookups.quantityUnit(for: MDProduct(id: 2, name: "Chips", quIDStock: 9)) == nil)
+        #expect(lookups.quantityUnit(for: nil) == nil)
+    }
+
+    @Test(
+        "A product description becomes plain text, with and without tags",
+        arguments: [("Whole milk", "Whole milk"), ("Milk &amp; honey", "Milk & honey"), ("<p>Milk<br/>1 l</p>", "Milk\n1 l"), ("", "")]
+    )
+    func plainDescription(html: String, expected: String) {
+        #expect(html.strippingHTML == expected)
+    }
 }

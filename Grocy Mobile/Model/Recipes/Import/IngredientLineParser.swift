@@ -721,6 +721,8 @@ nonisolated extension String {
 
     /// Removes HTML tags and decodes the most common HTML entities.
     var strippingHTML: String {
+        // Without a tag there's nothing to search for: the stock rows call this for every product.
+        guard contains("<") else { return decodingHTMLEntities }
         var text = replacingOccurrences(of: "<br\\s*/?>", with: "\n", options: [.regularExpression, .caseInsensitive])
         text = text.replacingOccurrences(of: "<[^>]+>", with: "", options: .regularExpression)
         return text.decodingHTMLEntities

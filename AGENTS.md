@@ -77,7 +77,7 @@ Grocy REST API ──► GrocyApi (URLSession, async/await)
 
 1. **SwiftData is the offline cache and the views' source of truth.** Views mostly read through `@Query` or computed properties that call `modelContext.fetch(FetchDescriptor(predicate:sortBy:))`. The latter is used when the predicate depends on `@State`, such as a search string.
 2. **`GrocyViewModel` is the single façade for server interaction.** It's created in `Grocy_MobileApp.init` and injected with `.environment(grocyVM)`. Views access it with `@Environment(GrocyViewModel.self) private var grocyVM`. It also holds in-memory mirrors of the data (`mdProducts`, `stock`, …), loading and failure sets, and picture caches.
-3. **Refreshes are driven by timestamps.** `requestData(objects:additionalObjects:)` fetches `system/db-changed-time` first and only reloads entities whose stored timestamp differs. Because that timestamp has one-second resolution, an entity is loaded once more at the next request with the same timestamp, until a load started more than a second after the timestamp was read (`UnsettledDBChangedTimes` in `SystemDBChangedTimeModel.swift`); so a write in the same second as a sync isn't missed. Each view declares the entities it needs:
+3. **Refreshes are driven by timestamps.** `requestData(objects:additionalObjects:)` fetches `system/db-changed-time` first and only reloads entities whose stored timestamp differs. Because that timestamp has one-second resolution, an entity loaded within a second after the timestamp was first read is loaded once more at the next request (`UnsettledDBChangedTimes` in `SystemDBChangedTimeModel.swift`); so a write in the same second as a sync isn't missed. Each view declares the entities it needs:
    ```swift
    private let dataToUpdate: [ObjectEntities] = [.locations]
    private func updateData() async { await grocyVM.requestData(objects: dataToUpdate) }
@@ -141,7 +141,7 @@ Grocy REST API ──► GrocyApi (URLSession, async/await)
 - Write explicit `CodingKeys` that map snake_case API keys. A property that collides with Swift or `CustomStringConvertible` gets a prefix, for example `mdLocationDescription = "description"`.
 - Write a custom `init(from:)` wrapped in `do { … } catch { throw APIError.decodingError(error: error) }`. Grocy returns numbers and bools inconsistently (`1`, `"1"`, `true`), so **always** use the flexible helpers in `Helper/Decoder.swift`: `decodeFlexibleInt`, `decodeFlexibleBool`, `decodeFlexibleDouble`, and their `IfPresent` variants. Dates are parsed with `getDateFromString`.
 - Provide `encode(to:)` and a memberwise `init` with defaults. New objects use `id: Int = -1` until the server answers with their ID.
-- Implement `static func ==` comparing all relevant fields. `SwiftDataSynchronizer` relies on it to detect changes.
+- Conform to `SyncedModel` in `Model/SyncedModel.swift`: `hasSameContent(as:)` compares all fields, so `SwiftDataSynchronizer` only writes what changed (every save makes all `@Query`s fetch again), and `syncKey` identifies the object on the server. Don't rely on the default `==`: without its own `==`, a `@Model` compares by identity, so a decoded object never equals the stored one. Add the model's fixture to `unchangedDataIsNotWritten` in `SwiftDataSyncTests`.
 - Request bodies that differ from the entity get their own small `Codable` structs, for example `ProductBuy`, `ChoreExecuteModel`, and `GrocyUserPOST`.
 
 ### API layer
@@ -260,7 +260,7 @@ UI tests against the same server live in `Grocy MobileUITests/` (XCTest + XCUIAu
 
 ## Checklist: Adding a New Grocy Entity
 
-1. Create the `@Model` in `Model/<Area>/`, following the model conventions above (flexible decoding, `CodingKeys`, `==`, typealias).
+1. Create the `@Model` in `Model/<Area>/`, following the model conventions above (flexible decoding, `CodingKeys`, `SyncedModel`, typealias).
 2. Add a case to `ObjectEntities` (or `AdditionalEntities`) in `GrocyAPI.swift`.
 3. Add a property to `GrocyViewModel` and a `case` in `requestDataWithTimeStamp` that fetches and calls `swiftDataSync.syncPersistentCollection(...)`. Add it to `deleteAllCachedData` if applicable.
 4. Register the type in the main `Schema` in `Grocy_MobileApp.init` and in `PreviewContainer.modelTypes`, then add a fixture.
