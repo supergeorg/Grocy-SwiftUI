@@ -338,7 +338,7 @@ struct ChoreLogView: View {
             filteredDateRangeMonths = 12
         }
         .refreshable {
-            await updateData()
+            await grocyVM.refresh { await updateData() }
         }
         .task {
             await updateData()

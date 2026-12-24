@@ -169,7 +169,7 @@ struct StockEntriesView: View {
         .navigationTitle(stockElement.product?.name ?? "Product")
         .actionFailureAlert()
         .refreshable {
-            await updateData()
+            await grocyVM.refresh { await updateData() }
         }
         .animation(.default, value: stockEntries.count)
         .task {

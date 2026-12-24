@@ -226,7 +226,7 @@ struct UserObjectsView: View {
             await updateData()
         }
         .refreshable {
-            await updateData()
+            await grocyVM.refresh { await updateData() }
         }
         .searchable(text: $searchString)
         .animation(.default, value: filteredUserObjects.count)

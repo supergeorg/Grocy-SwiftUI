@@ -212,7 +212,7 @@ struct MDUserEntitiesView: View {
         }
         .searchable(text: $searchString)
         .refreshable {
-            await updateData()
+            await grocyVM.refresh { await updateData() }
         }
         .animation(.default, value: filteredUserEntities.count)
         .alert(

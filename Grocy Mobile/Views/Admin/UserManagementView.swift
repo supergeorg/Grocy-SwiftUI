@@ -199,7 +199,7 @@ struct UserManagementView: View {
             await updateData()
         }
         .refreshable {
-            await updateData()
+            await grocyVM.refresh { await updateData() }
         }
         .searchable(text: $searchString)
     }

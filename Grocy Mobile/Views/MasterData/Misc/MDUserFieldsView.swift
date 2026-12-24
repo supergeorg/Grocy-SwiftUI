@@ -221,7 +221,7 @@ struct MDUserFieldsView: View {
         }
         .searchable(text: $searchString)
         .refreshable {
-            await updateData()
+            await grocyVM.refresh { await updateData() }
         }
         .animation(.default, value: filteredUserFields.count)
         .alert(

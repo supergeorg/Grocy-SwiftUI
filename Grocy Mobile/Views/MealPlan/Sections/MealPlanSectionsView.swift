@@ -130,7 +130,7 @@ struct MealPlanSectionsView: View {
             await updateData()
         }
         .refreshable {
-            await updateData()
+            await grocyVM.refresh { await updateData() }
         }
         .toolbar(content: {
             // Opened as a sheet from the meal plan's menu.

@@ -239,7 +239,7 @@ struct GlobalSearchView: View {
             await grocyVM.requestData(objects: dataToUpdate, additionalObjects: additionalDataToUpdate)
         }
         .refreshable {
-            await grocyVM.requestData(objects: dataToUpdate, additionalObjects: additionalDataToUpdate)
+            await grocyVM.refresh { await grocyVM.requestData(objects: dataToUpdate, additionalObjects: additionalDataToUpdate) }
         }
     }
 }

@@ -396,7 +396,7 @@ struct TasksView: View {
             }
         }
         .refreshable {
-            await updateData()
+            await grocyVM.refresh { await updateData() }
         }
         .floatingTopBar {
             filterCapsules

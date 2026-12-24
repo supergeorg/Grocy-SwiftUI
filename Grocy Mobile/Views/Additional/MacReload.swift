@@ -43,6 +43,7 @@ import SwiftUI
     private struct MacReloadButton: View {
         let action: @Sendable () async -> Void
 
+        @Environment(GrocyViewModel.self) private var grocyVM
         @State private var isReloading = false
 
         var body: some View {
@@ -50,7 +51,7 @@ import SwiftUI
                 guard !isReloading else { return }
                 isReloading = true
                 Task {
-                    await action()
+                    await grocyVM.refresh { await action() }
                     isReloading = false
                 }
             } label: {

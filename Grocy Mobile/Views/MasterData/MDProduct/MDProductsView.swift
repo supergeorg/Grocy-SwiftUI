@@ -292,7 +292,7 @@ struct MDProductsView: View {
         }
         .searchable(text: $searchString)
         .refreshable {
-            await updateData()
+            await grocyVM.refresh { await updateData() }
         }
         .animation(
             .default,

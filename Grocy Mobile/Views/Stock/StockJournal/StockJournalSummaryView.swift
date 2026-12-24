@@ -204,7 +204,7 @@ struct StockJournalSummaryView: View {
         }
         .searchable(text: $searchString)
         .refreshable {
-            await updateData()
+            await grocyVM.refresh { await updateData() }
         }
         .task {
             await updateData()

@@ -420,7 +420,7 @@ struct MealPlanView: View {
         } else if period == .day, let day = days.first {
             dayView(day: day, entries: entriesByDay[MealPlanNames.dayName(for: day)] ?? [], entriesByDay: entriesByDay, lookup: lookup)
                 .refreshable {
-                    await updateData()
+                    await grocyVM.refresh { await updateData() }
                 }
         } else if usesGrid {
             MealPlanWeekGridView(
@@ -435,7 +435,7 @@ struct MealPlanView: View {
                 perform: { action, entry in perform(action, on: entry, lookup: lookup) }
             )
             .refreshable {
-                await updateData()
+                await grocyVM.refresh { await updateData() }
             }
             #if os(iOS)
                 // The grid has no swipe actions of its own, so a swipe can turn the week.
@@ -444,7 +444,7 @@ struct MealPlanView: View {
         } else {
             weekList(entriesByDay: entriesByDay, lookup: lookup)
                 .refreshable {
-                    await updateData()
+                    await grocyVM.refresh { await updateData() }
                 }
         }
     }

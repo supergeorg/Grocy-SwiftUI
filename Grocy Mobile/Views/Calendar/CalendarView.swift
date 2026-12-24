@@ -525,7 +525,7 @@ struct CalendarView: View {
             }
         }
         .refreshable {
-            await updateData()
+            await grocyVM.refresh { await updateData() }
         }
         #if os(iOS)
             .simultaneousGesture(periodSwipe)
@@ -575,7 +575,7 @@ struct CalendarView: View {
             }
         }
         .refreshable {
-            await updateData()
+            await grocyVM.refresh { await updateData() }
         }
         .floatingTopBar {
             if kinds.count > 1 {

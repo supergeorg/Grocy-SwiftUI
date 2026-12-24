@@ -634,7 +634,7 @@ struct ShoppingListView: View {
             notesText = text.trimmingCharacters(in: .whitespacesAndNewlines)
         }
         .refreshable {
-            await updateData()
+            await grocyVM.refresh { await updateData() }
         }
         .floatingTopBar {
             filterCapsules

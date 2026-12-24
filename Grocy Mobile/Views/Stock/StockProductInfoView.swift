@@ -163,7 +163,7 @@ struct StockProductInfoView: View {
             await loadDescription()
         }
         .refreshable {
-            await reload()
+            await grocyVM.refresh { await reload() }
         }
         .navigationDestination(for: ProductOverviewDestination.self) { destination in
             switch destination {

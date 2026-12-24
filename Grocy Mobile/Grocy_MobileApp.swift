@@ -125,6 +125,9 @@ extension ModelContainer {
         if fileManager.fileExists(atPath: shmURL.path) {
             try fileManager.removeItem(at: shmURL)
         }
+
+        // What was loaded into the store is gone with it.
+        try? fileManager.removeItem(at: RememberedLoads.fileURL(forStore: url))
     }
 
     static func ensureStorePath() throws {

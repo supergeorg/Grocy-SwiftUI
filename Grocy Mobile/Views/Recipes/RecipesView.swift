@@ -277,7 +277,7 @@ struct RecipesView: View {
                 }
             }
             .refreshable(action: {
-                await updateData()
+                await grocyVM.refresh { await updateData() }
             })
             // The capsules float in a bar above the recipes (the navigation layer), as in the other overviews
             .floatingTopBar {

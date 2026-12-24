@@ -58,7 +58,7 @@ struct StockProductRecipesView: View {
             await updateData()
         }
         .refreshable {
-            await updateData()
+            await grocyVM.refresh { await updateData() }
         }
     }
 }

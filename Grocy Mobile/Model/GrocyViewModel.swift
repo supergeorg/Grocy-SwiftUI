@@ -131,8 +131,25 @@ class GrocyViewModel {
     var timeStampsObjects: [ObjectEntities: SystemDBChangedTime] = [:]
     var timeStampsAdditionalObjects: [AdditionalEntities: SystemDBChangedTime] = [:]
     /// Entities loaded at a `db-changed-time` that may still hide a write in the same second (see `UnsettledDBChangedTimes`).
-    @ObservationIgnored private var unsettledObjects = UnsettledDBChangedTimes<ObjectEntities>()
-    @ObservationIgnored private var unsettledAdditionalObjects = UnsettledDBChangedTimes<AdditionalEntities>()
+    @ObservationIgnored private var unsettledLoads = UnsettledDBChangedTimes<LoadedEntity>()
+    /// When the last load of an entity asked the server.
+    @ObservationIgnored private var loadStarts: [LoadedEntity: ContinuousClock.Instant] = [:]
+    /// The server's date at the last load, because some answers depend on it (`LoadedEntity.dependsOnDate`).
+    @ObservationIgnored private var loadDays: [LoadedEntity: String] = [:]
+    /// What earlier launches loaded, so this one only loads what changed since.
+    @ObservationIgnored private let rememberedLoads: RememberedLoads
+    /// The entities whose stored data this launch took over without asking the server for it.
+    @ObservationIgnored private var loadedByEarlierLaunch = Set<LoadedEntity>()
+    @ObservationIgnored private var serverClock = ServerClock()
+    @ObservationIgnored private var serverTimeRequest: (timeStamp: SystemDBChangedTime, task: Task<Void, Never>)?
+    @ObservationIgnored private var runningLoads: [LoadedEntity: RunningLoad] = [:]
+    /// Four at a time, so slow answers (volatile stock, recipe fulfillments) don't hold up the others, and a small server
+    /// isn't flooded.
+    @ObservationIgnored private let loadLimiter = LoadLimiter(limit: 4)
+    /// Counts the logins and logouts, so what was asked for before one isn't loaded or reported after it.
+    @ObservationIgnored private var loadGeneration = 0
+    /// Whether the current task reloads because the person asked for it (see `refresh(_:)`).
+    @TaskLocal private static var isUserRefresh = false
     /// The build that last told Siri the product names, so each new build does it once, also when no product changed.
     @ObservationIgnored @AppStorage("appShortcutsBuild") private var appShortcutsBuild: String = ""
     private var didUpdateAppShortcuts: Bool {
@@ -180,6 +197,7 @@ class GrocyViewModel {
         self.profileModelContext = profileModelContext
         self.modelContainers = [modelContext.container, profileModelContext.container]
         self.swiftDataSync = SwiftDataSynchronizer(modelContext: modelContext)
+        self.rememberedLoads = RememberedLoads(storeURL: modelContext.container.configurations.first { !$0.isStoredInMemoryOnly }?.url)
         self.aiCategoryMatcher = nil
         self.jsonEncoder = JSONEncoder()
         self.jsonEncoder.dateEncodingStrategy = .custom({ (date, encoder) in
@@ -335,11 +353,10 @@ class GrocyViewModel {
         api.setTrustedCertificate(fingerprint: isDemoMode ? nil : trustedCertificateFingerprint)
         api.setTimeoutInterval(timeoutInterval: timeoutInterval)
         self.grocyApi = api
-        // The server may have changed, so reload everything and forget errors from the previous server.
-        self.timeStampsObjects.removeAll()
-        self.timeStampsAdditionalObjects.removeAll()
-        self.unsettledObjects.removeAll()
-        self.unsettledAdditionalObjects.removeAll()
+        // The server may have changed, so forget what was loaded and the errors from the previous server. What an earlier
+        // launch loaded from the same server for the same user stays valid.
+        self.resetLoads()
+        self.rememberedLoads.setServer(baseURL: baseURL, apiKey: apiKey ?? "")
         self.failedToLoadObjects.removeAll()
         self.resetServerConnection()
         self.failedToLoadAdditionalObjects.removeAll()
@@ -372,9 +389,15 @@ class GrocyViewModel {
 
         do {
             let requested = ContinuousClock.now
+            let generation = loadGeneration
             let timestamp = try await grocyApi.getSystemDBChangedTime()
             let answered = ContinuousClock.now
             serverAnswered()
+            if !unsettledLoads.knows(timestamp) {
+                await readServerTime(for: timestamp)
+            }
+            // Meanwhile logged out or in to another server, which has its own timestamp.
+            guard generation == loadGeneration else { return }
             // Also what the views asked for while the server couldn't be used.
             let objects = pendingObjects.isEmpty ? objects : Array(pendingObjects.union(objects ?? []))
             let additionalObjects =
@@ -397,8 +420,35 @@ class GrocyViewModel {
         }
     }
 
-    /// Loads the entities whose data may have changed since they were loaded. `requested` and `answered` are when `timeStamp`
-    /// was asked for and when it arrived, to tell whether a write in the same second could still be missing.
+    /// Asks for the server's time once per new `db-changed-time`. If its second is over, no write can hide in it any more, so
+    /// what is loaded from now on is settled at once. Without an answer, the entities are loaded once more later.
+    /// Several views ask for their data at once, so they share the request.
+    private func readServerTime(for timestamp: SystemDBChangedTime) async {
+        if let serverTimeRequest, serverTimeRequest.timeStamp == timestamp {
+            await serverTimeRequest.task.value
+            return
+        }
+        let generation = loadGeneration
+        let task = Task {
+            do {
+                let time = try await grocyApi.getSystemTime()
+                guard generation == loadGeneration else { return }
+                serverClock.update(with: time)
+                unsettledLoads.noteServerTime(time.timeLocal, for: timestamp, answered: .now)
+            } catch {
+                GrocyLogger.warning("Getting the server's time failed. \(error)")
+            }
+            serverTimeRequest = nil
+        }
+        serverTimeRequest = (timestamp, task)
+        await task.value
+    }
+
+    /// Loads the entities whose data may have changed since they were loaded, a few at the same time. `requested` and
+    /// `answered` are when `timeStamp` was asked for and when it arrived, to tell whether a write in the same second could
+    /// still be missing.
+    ///
+    /// Only the requests overlap: an answer is decoded and synced to SwiftData in one go on the main actor.
     func requestDataWithTimeStamp(
         objects: [ObjectEntities]? = nil,
         additionalObjects: [AdditionalEntities]? = nil,
@@ -406,217 +456,440 @@ class GrocyViewModel {
         requested: ContinuousClock.Instant,
         answered: ContinuousClock.Instant
     ) async {
-        if let objects = objects {
-            for object in objects {
-                do {
-                    let previous = self.timeStampsObjects[object]
-                    if unsettledObjects.needsReload(object, cached: previous, current: timeStamp) {
-                        self.loadingObjectEntities.insert(object)
-
-                        switch object {
-                        case .batteries:
-                            self.mdBatteries = try await grocyApi.getObject(object: object)
-                            try swiftDataSync.syncPersistentCollection(self.mdBatteries)
-                        case .battery_charge_cycles:
-                            self.batteryChargeCycles = try await grocyApi.getObject(object: object)
-                            try swiftDataSync.syncPersistentCollection(self.batteryChargeCycles)
-                        case .equipment:
-                            self.mdEquipment = try await grocyApi.getObject(object: object)
-                            try swiftDataSync.syncPersistentCollection(self.mdEquipment)
-                        case .chores:
-                            self.mdChores = try await grocyApi.getObject(object: object)
-                            try swiftDataSync.syncPersistentCollection(self.mdChores)
-                        case .chores_log:
-                            self.choreLog = try await grocyApi.getObject(object: object)
-                            try swiftDataSync.syncPersistentCollection(self.choreLog)
-                        case .meal_plan:
-                            self.mealPlan = try await grocyApi.getObject(object: object)
-                            try swiftDataSync.syncPersistentCollection(self.mealPlan)
-                            self.updateWidgetMealPlan()
-                        case .meal_plan_sections:
-                            self.mdMealPlanSections = try await grocyApi.getObject(object: object)
-                            try swiftDataSync.syncPersistentCollection(self.mdMealPlanSections)
-                            self.updateWidgetMealPlan()
-                        case .locations:
-                            self.mdLocations = try await grocyApi.getObject(object: object)
-                            try swiftDataSync.syncPersistentCollection(self.mdLocations)
-                        case .product_barcodes:
-                            self.mdProductBarcodes = try await grocyApi.getObject(object: object)
-                            try swiftDataSync.syncPersistentCollection(self.mdProductBarcodes)
-                        case .product_groups:
-                            self.mdProductGroups = try await grocyApi.getObject(object: object)
-                            try swiftDataSync.syncPersistentCollection(self.mdProductGroups)
-                        case .products:
-                            self.mdProducts = try await grocyApi.getObject(object: object)
-                            let productsChanged = try swiftDataSync.syncPersistentCollection(self.mdProducts)
-                            // Stock may have been synced before the products (for example on first launch), so link it now.
-                            try swiftDataSync.linkStockElementsToProducts()
-                            self.updateWidgetShoppingList()
-                            // Siri's phrases name the products, so tell the system about the new names.
-                            // That reads all products again, so only when they changed or the app is new.
-                            if productsChanged || !didUpdateAppShortcuts {
-                                didUpdateAppShortcuts = true
-                                GrocyAppShortcuts.updateAppShortcutParameters()
-                            }
-                        case .quantity_unit_conversions:
-                            self.mdQuantityUnitConversions = try await grocyApi.getObject(object: object)
-                            try swiftDataSync.syncPersistentCollection(self.mdQuantityUnitConversions)
-                        case .recipes:
-                            self.recipes = try await grocyApi.getObject(object: object)
-                            try swiftDataSync.syncPersistentCollection(self.recipes)
-                            // The meal plan widget shows the recipes' names.
-                            self.updateWidgetMealPlan()
-                        case .recipes_nestings:
-                            self.recipesNestings = try await grocyApi.getObject(object: object)
-                            try swiftDataSync.syncPersistentCollection(self.recipesNestings)
-                        case .recipes_pos:
-                            self.recipesPos = try await grocyApi.getObject(object: object)
-                            try swiftDataSync.syncPersistentCollection(self.recipesPos)
-                        case .recipes_pos_resolved:
-                            self.recipesPosResolved = try await grocyApi.getObject(object: object)
-                            try swiftDataSync.syncPersistentCollection(self.recipesPosResolved)
-                        case .quantity_units:
-                            self.mdQuantityUnits = try await grocyApi.getObject(object: object)
-                            try swiftDataSync.syncPersistentCollection(self.mdQuantityUnits)
-                            self.updateWidgetShoppingList()
-                        case .shopping_list:
-                            self.shoppingList = try await grocyApi.getObject(object: object)
-                            try swiftDataSync.syncPersistentCollection(self.shoppingList)
-                            self.updateWidgetShoppingList()
-                            ReminderStore.shared.syncAutomaticallyIfEnabled(grocyVM: self, only: .shoppingList)
-                        case .shopping_lists:
-                            self.shoppingListDescriptions = try await grocyApi.getObject(object: object)
-                            try swiftDataSync.syncPersistentCollection(self.shoppingListDescriptions)
-                            self.updateWidgetShoppingList()
-                        case .shopping_locations:
-                            self.mdStores = try await grocyApi.getObject(object: object)
-                            try swiftDataSync.syncPersistentCollection(self.mdStores)
-                        // Userfields and user entities are only kept in memory.
-                        case .userfields:
-                            self.mdUserFields = try await grocyApi.getObject(object: object)
-                        case .userentities:
-                            self.mdUserEntities = try await grocyApi.getObject(object: object)
-                        case .userobjects:
-                            self.mdUserObjects = try await grocyApi.getObject(object: object)
-                        case .stock:
-                            self.stockEntries = try await grocyApi.getObject(object: object)
-                            try swiftDataSync.syncPersistentCollection(self.stockEntries)
-                        case .stock_log:
-                            self.stockJournal = try await grocyApi.getObject(object: object)
-                            try swiftDataSync.syncPersistentCollection(self.stockJournal)
-                        case .stock_current_locations:
-                            self.stockCurrentLocations = try await grocyApi.getObject(object: object)
-                            try swiftDataSync.syncPersistentCollection(self.stockCurrentLocations)
-                        case .products_last_purchased:
-                            let loaded: ProductsLastPurchased = try await grocyApi.getObject(object: object)
-                            // Only when they changed: setting them redraws the whole stock overview.
-                            if self.productsLastPurchased != loaded { self.productsLastPurchased = loaded }
-                        case .products_average_price:
-                            let loaded: ProductsAveragePrice = try await grocyApi.getObject(object: object)
-                            // Only when they changed: setting them redraws the whole stock overview.
-                            if self.productsAveragePrice != loaded { self.productsAveragePrice = loaded }
-                        case .tasks:
-                            self.grocyTasks = try await grocyApi.getObject(object: object)
-                            try swiftDataSync.syncPersistentCollection(self.grocyTasks)
-                            self.updateWidgetTasks()
-                            ReminderStore.shared.syncAutomaticallyIfEnabled(grocyVM: self, only: .tasks)
-                        case .task_categories:
-                            self.mdTaskCategories = try await grocyApi.getObject(object: object)
-                            try swiftDataSync.syncPersistentCollection(self.mdTaskCategories)
-                        }
-
-                        self.timeStampsObjects[object] = timeStamp
-                        unsettledObjects.didLoad(object, current: timeStamp, requested: requested, answered: answered)
-                        self.loadingObjectEntities.remove(object)
-                        // Only when it's in there: any change of the set, even without an effect, redraws the lists that read it.
-                        if self.failedToLoadObjects.contains(object) { self.failedToLoadObjects.remove(object) }
-                    }
-                } catch let error where isCancellation(error) {
-                    // Not a failure: the next request loads it again (#167).
-                    GrocyLogger.info("Data request cancelled for \(object)")
-                    self.loadingObjectEntities.remove(object)
-                } catch {
-                    GrocyLogger.error("Data request failed for \(object). Message: \("\(error)")")
-                    self.failedToLoadObjects.insert(object)
-                    self.failedToLoadErrors.append(error)
-                    self.noteConnectionProblem(error)
-                    self.loadingObjectEntities.remove(object)
-                }
+        var seen = Set<LoadedEntity>()
+        let entities = ((objects ?? []).map(LoadedEntity.object) + (additionalObjects ?? []).map(LoadedEntity.additional))
+            .filter { seen.insert($0).inserted }
+        let request = LoadRequest(timeStamp: timeStamp, requested: requested, answered: answered, generation: loadGeneration)
+        if Self.isUserRefresh {
+            for entity in entities {
+                forgetEarlierLaunch(of: entity)
             }
         }
-
-        if let additionalObjects = additionalObjects {
-            for additionalObject in additionalObjects {
-                do {
-                    let previous = self.timeStampsAdditionalObjects[additionalObject]
-                    if unsettledAdditionalObjects.needsReload(additionalObject, cached: previous, current: timeStamp) {
-                        self.loadingAdditionalEntities.insert(additionalObject)
-
-                        try await self.fetchAndSyncAdditionalObject(additionalObject)
-
-                        self.timeStampsAdditionalObjects[additionalObject] = timeStamp
-                        unsettledAdditionalObjects.didLoad(
-                            additionalObject,
-                            current: timeStamp,
-                            requested: requested,
-                            answered: answered
-                        )
-                        self.loadingAdditionalEntities.remove(additionalObject)
-                        if self.failedToLoadAdditionalObjects.contains(additionalObject) {
-                            self.failedToLoadAdditionalObjects.remove(additionalObject)
-                        }
-                    }
-                } catch let error where isCancellation(error) {
-                    // Not a failure: the next request loads it again (#167).
-                    GrocyLogger.info("Data request cancelled for \(additionalObject)")
-                    self.loadingAdditionalEntities.remove(additionalObject)
-                } catch {
-                    GrocyLogger.error("Data request failed for \(additionalObject). Message: \("\(error)")")
-                    self.failedToLoadAdditionalObjects.insert(additionalObject)
-                    self.failedToLoadErrors.append(error)
-                    self.noteConnectionProblem(error)
-                    self.loadingAdditionalEntities.remove(additionalObject)
+        // Checked first, without a suspension: mostly nothing changed.
+        let outdated = entities.filter { runningLoads[$0] != nil || needsLoad($0, for: request) }
+        guard !outdated.isEmpty else { return }
+        let tasks = outdated.map { entity in
+            Task {
+                // The request for the volatile stock contains the "due soon" days of the user settings.
+                let settings = LoadedEntity.additional(.user_settings)
+                if entity == .additional(.volatileStock), outdated.contains(settings) || self.runningLoads[settings] != nil {
+                    await self.ensureLoaded(settings, for: request)
                 }
+                await self.ensureLoaded(entity, for: request)
             }
+        }
+        await withTaskCancellationHandler {
+            for task in tasks {
+                await task.value
+            }
+        } onCancel: {
+            for task in tasks {
+                task.cancel()
+            }
+        }
+    }
+
+    /// One answer of `db-changed-time` and what it's used for.
+    private struct LoadRequest {
+        let timeStamp: SystemDBChangedTime
+        let requested: ContinuousClock.Instant
+        let answered: ContinuousClock.Instant
+        /// `loadGeneration` when it was asked for.
+        let generation: Int
+    }
+
+    /// A load on its way, shared by everyone who asks for the entity meanwhile.
+    private final class RunningLoad {
+        enum Outcome {
+            case loaded, failed, cancelled
+        }
+
+        let timeStamp: SystemDBChangedTime
+        var task: Task<Outcome, Never>?
+        var waiters = 0
+
+        init(timeStamp: SystemDBChangedTime) {
+            self.timeStamp = timeStamp
+        }
+    }
+
+    /// Whether the entity has to be loaded for `request`. Data that an earlier launch stored and that is still current is
+    /// taken over here.
+    private func needsLoad(_ entity: LoadedEntity, for request: LoadRequest) -> Bool {
+        let today = serverClock.day()
+        // Only if this launch hasn't loaded it yet: after that, a missing timestamp asks for a new load.
+        if timeStamp(of: entity) == nil, loadDays[entity] == nil, let remembered = rememberedLoads.load(of: entity),
+            remembered.changedTime == request.timeStamp.changedTime, !entity.dependsOnDate || remembered.day == today,
+            restoreFromStore(entity)
+        {
+            setTimeStamp(request.timeStamp, of: entity)
+            loadDays[entity] = today
+            loadedByEarlierLaunch.insert(entity)
+            if remembered.day != today {
+                rememberedLoads.remember(RememberedLoad(changedTime: remembered.changedTime, day: today), for: entity)
+                // The widget gets the entries of the coming days only, so it needs new ones although nothing changed.
+                if entity == .object(.meal_plan) { updateWidgetMealPlan() }
+            }
+            return false
+        }
+        guard let cached = timeStamp(of: entity) else { return true }
+        if entity.dependsOnDate, loadDays[entity] != today { return true }
+        // Loaded after this request asked for the timestamp, for example by another view: nothing it knows of is missing.
+        if let start = loadStarts[entity], start >= request.requested { return false }
+        return unsettledLoads.needsReload(entity, cached: cached, current: request.timeStamp)
+    }
+
+    /// Loads the entity unless it's current, or waits for the load that is already running.
+    private func ensureLoaded(_ entity: LoadedEntity, for request: LoadRequest) async {
+        while !Task.isCancelled, request.generation == loadGeneration {
+            let load: RunningLoad
+            if let running = runningLoads[entity] {
+                load = running
+            } else if needsLoad(entity, for: request) {
+                load = startLoad(of: entity, for: request)
+            } else {
+                return
+            }
+            switch await outcome(of: load, entity: entity) {
+            case .loaded:
+                // Its data may be older than what this request asks for, so it's checked again.
+                continue
+            case .failed:
+                if load.timeStamp == request.timeStamp { return }
+            case .cancelled:
+                return
+            }
+        }
+    }
+
+    /// Waits for a load. It's cancelled when nobody waits for it any more, for example because its view disappeared.
+    private func outcome(of load: RunningLoad, entity: LoadedEntity) async -> RunningLoad.Outcome {
+        load.waiters += 1
+        return await withTaskCancellationHandler {
+            await load.task?.value ?? .cancelled
+        } onCancel: {
+            Task { @MainActor in
+                load.waiters -= 1
+                guard load.waiters == 0 else { return }
+                load.task?.cancel()
+                if self.runningLoads[entity] === load { self.runningLoads[entity] = nil }
+            }
+        }
+    }
+
+    private func startLoad(of entity: LoadedEntity, for request: LoadRequest) -> RunningLoad {
+        let load = RunningLoad(timeStamp: request.timeStamp)
+        runningLoads[entity] = load
+        load.task = Task {
+            let outcome = await self.runLoad(of: entity, for: request)
+            if self.runningLoads[entity] === load { self.runningLoads[entity] = nil }
+            return outcome
+        }
+        return load
+    }
+
+    private func runLoad(of entity: LoadedEntity, for request: LoadRequest) async -> RunningLoad.Outcome {
+        setLoading(true, entity)
+        defer { setLoading(false, entity) }
+        do {
+            try await loadLimiter.acquire()
+            defer { loadLimiter.release() }
+            let start = ContinuousClock.now
+            // Taken before the request: around midnight, the data then counts as yesterday's and is loaded again.
+            let day = serverClock.day()
+            switch entity {
+            case .object(let object): try await fetchAndSyncObject(object)
+            case .additional(let additionalObject): try await fetchAndSyncAdditionalObject(additionalObject)
+            }
+
+            // The data is saved now, so its timestamp can be kept.
+            setTimeStamp(request.timeStamp, of: entity)
+            loadStarts[entity] = start
+            loadDays[entity] = day
+            loadedByEarlierLaunch.remove(entity)
+            unsettledLoads.didLoad(entity, current: request.timeStamp, requested: start, answered: request.answered)
+            if unsettledLoads.unsettled.contains(entity) {
+                // A write in the same second may be missing, so the next launch has to load it again as well.
+                rememberedLoads.forget(entity)
+            } else {
+                rememberedLoads.remember(RememberedLoad(changedTime: request.timeStamp.changedTime, day: day), for: entity)
+            }
+            setFailed(false, entity)
+            return .loaded
+        } catch let error where isCancellation(error) {
+            // Not a failure: the next request loads it again (#167).
+            GrocyLogger.info("Data request cancelled for \(entity.storageKey)")
+            return .cancelled
+        } catch {
+            // The logout or another server ended this load.
+            guard request.generation == loadGeneration else { return .cancelled }
+            GrocyLogger.error("Data request failed for \(entity.storageKey). Message: \("\(error)")")
+            setFailed(true, entity)
+            self.failedToLoadErrors.append(error)
+            self.noteConnectionProblem(error)
+            return .failed
+        }
+    }
+
+    /// Runs a reload the person asked for (pull to refresh, the Reload button). It also loads what this launch only took over
+    /// from an earlier one, so the person can always get everything on the screen from the server.
+    func refresh(_ load: () async -> Void) async {
+        await Self.$isUserRefresh.withValue(true) {
+            await load()
+        }
+    }
+
+    private func forgetEarlierLaunch(of entity: LoadedEntity) {
+        if loadedByEarlierLaunch.remove(entity) != nil {
+            setTimeStamp(nil, of: entity)
+        }
+        if timeStamp(of: entity) == nil {
+            rememberedLoads.forget(entity)
+        }
+    }
+
+    /// Fills what is read from memory with the stored data of an earlier launch.
+    /// - Returns: Whether the data is there. If not, the entity has to be loaded.
+    private func restoreFromStore(_ entity: LoadedEntity) -> Bool {
+        switch entity {
+        case .additional(.user_settings):
+            userSettings = try? modelContext.fetch(FetchDescriptor<GrocyUserSettings>()).first
+            return userSettings != nil
+        case .additional(.volatileStock):
+            volatileStock = try? modelContext.fetch(FetchDescriptor<VolatileStock>()).first
+            return volatileStock != nil
+        case .additional(.users):
+            users = (try? modelContext.fetch(FetchDescriptor<GrocyUser>())) ?? []
+            return !users.isEmpty
+        default:
+            return true
+        }
+    }
+
+    /// Ends the running loads and forgets when everything was loaded, because the server or the stored data is another one.
+    private func resetLoads() {
+        loadGeneration += 1
+        for load in runningLoads.values {
+            load.task?.cancel()
+        }
+        runningLoads.removeAll()
+        timeStampsObjects.removeAll()
+        timeStampsAdditionalObjects.removeAll()
+        unsettledLoads.removeAll()
+        loadStarts.removeAll()
+        loadDays.removeAll()
+        loadedByEarlierLaunch.removeAll()
+        serverClock.reset()
+        serverTimeRequest = nil
+    }
+
+    private func timeStamp(of entity: LoadedEntity) -> SystemDBChangedTime? {
+        switch entity {
+        case .object(let object): timeStampsObjects[object]
+        case .additional(let additionalObject): timeStampsAdditionalObjects[additionalObject]
+        }
+    }
+
+    private func setTimeStamp(_ timeStamp: SystemDBChangedTime?, of entity: LoadedEntity) {
+        switch entity {
+        case .object(let object): timeStampsObjects[object] = timeStamp
+        case .additional(let additionalObject): timeStampsAdditionalObjects[additionalObject] = timeStamp
+        }
+    }
+
+    private func setLoading(_ isLoading: Bool, _ entity: LoadedEntity) {
+        switch (entity, isLoading) {
+        case (.object(let object), true): loadingObjectEntities.insert(object)
+        case (.object(let object), false): loadingObjectEntities.remove(object)
+        case (.additional(let additionalObject), true): loadingAdditionalEntities.insert(additionalObject)
+        case (.additional(let additionalObject), false): loadingAdditionalEntities.remove(additionalObject)
+        }
+    }
+
+    private func setFailed(_ failed: Bool, _ entity: LoadedEntity) {
+        // Only when it changes something: any change of the set, even without an effect, redraws the lists that read it.
+        switch entity {
+        case .object(let object):
+            guard failedToLoadObjects.contains(object) != failed else { return }
+            if failed { failedToLoadObjects.insert(object) } else { failedToLoadObjects.remove(object) }
+        case .additional(let additionalObject):
+            guard failedToLoadAdditionalObjects.contains(additionalObject) != failed else { return }
+            if failed { failedToLoadAdditionalObjects.insert(additionalObject) } else { failedToLoadAdditionalObjects.remove(additionalObject) }
         }
     }
 
     // MARK: - SwiftData Synchronization Helpers
 
+    /// Asks the server for all objects of an entity. Throws when the load was cancelled while the answer was on its way, so
+    /// data of the previous server isn't stored after a logout.
+    private func loadObject<T: Codable>(_ object: ObjectEntities) async throws -> T {
+        let loaded: T = try await grocyApi.getObject(object: object)
+        try Task.checkCancellation()
+        return loaded
+    }
+
+    private func fetchAndSyncObject(_ object: ObjectEntities) async throws {
+        switch object {
+        case .batteries:
+            self.mdBatteries = try await loadObject(object)
+            try swiftDataSync.syncPersistentCollection(self.mdBatteries)
+        case .battery_charge_cycles:
+            self.batteryChargeCycles = try await loadObject(object)
+            try swiftDataSync.syncPersistentCollection(self.batteryChargeCycles)
+        case .equipment:
+            self.mdEquipment = try await loadObject(object)
+            try swiftDataSync.syncPersistentCollection(self.mdEquipment)
+        case .chores:
+            self.mdChores = try await loadObject(object)
+            try swiftDataSync.syncPersistentCollection(self.mdChores)
+        case .chores_log:
+            self.choreLog = try await loadObject(object)
+            try swiftDataSync.syncPersistentCollection(self.choreLog)
+        case .meal_plan:
+            self.mealPlan = try await loadObject(object)
+            try swiftDataSync.syncPersistentCollection(self.mealPlan)
+            self.updateWidgetMealPlan()
+        case .meal_plan_sections:
+            self.mdMealPlanSections = try await loadObject(object)
+            try swiftDataSync.syncPersistentCollection(self.mdMealPlanSections)
+            self.updateWidgetMealPlan()
+        case .locations:
+            self.mdLocations = try await loadObject(object)
+            try swiftDataSync.syncPersistentCollection(self.mdLocations)
+        case .product_barcodes:
+            self.mdProductBarcodes = try await loadObject(object)
+            try swiftDataSync.syncPersistentCollection(self.mdProductBarcodes)
+        case .product_groups:
+            self.mdProductGroups = try await loadObject(object)
+            try swiftDataSync.syncPersistentCollection(self.mdProductGroups)
+        case .products:
+            self.mdProducts = try await loadObject(object)
+            let productsChanged = try swiftDataSync.syncPersistentCollection(self.mdProducts)
+            // Stock may have been synced before the products (for example on first launch), so link it now.
+            try swiftDataSync.linkStockElementsToProducts()
+            self.updateWidgetShoppingList()
+            // Siri's phrases name the products, so tell the system about the new names.
+            // That reads all products again, so only when they changed or the app is new.
+            if productsChanged || !didUpdateAppShortcuts {
+                didUpdateAppShortcuts = true
+                GrocyAppShortcuts.updateAppShortcutParameters()
+            }
+        case .quantity_unit_conversions:
+            self.mdQuantityUnitConversions = try await loadObject(object)
+            try swiftDataSync.syncPersistentCollection(self.mdQuantityUnitConversions)
+        case .recipes:
+            self.recipes = try await loadObject(object)
+            try swiftDataSync.syncPersistentCollection(self.recipes)
+            // The meal plan widget shows the recipes' names.
+            self.updateWidgetMealPlan()
+        case .recipes_nestings:
+            self.recipesNestings = try await loadObject(object)
+            try swiftDataSync.syncPersistentCollection(self.recipesNestings)
+        case .recipes_pos:
+            self.recipesPos = try await loadObject(object)
+            try swiftDataSync.syncPersistentCollection(self.recipesPos)
+        case .recipes_pos_resolved:
+            self.recipesPosResolved = try await loadObject(object)
+            try swiftDataSync.syncPersistentCollection(self.recipesPosResolved)
+        case .quantity_units:
+            self.mdQuantityUnits = try await loadObject(object)
+            try swiftDataSync.syncPersistentCollection(self.mdQuantityUnits)
+            self.updateWidgetShoppingList()
+        case .shopping_list:
+            self.shoppingList = try await loadObject(object)
+            try swiftDataSync.syncPersistentCollection(self.shoppingList)
+            self.updateWidgetShoppingList()
+            ReminderStore.shared.syncAutomaticallyIfEnabled(grocyVM: self, only: .shoppingList)
+        case .shopping_lists:
+            self.shoppingListDescriptions = try await loadObject(object)
+            try swiftDataSync.syncPersistentCollection(self.shoppingListDescriptions)
+            self.updateWidgetShoppingList()
+        case .shopping_locations:
+            self.mdStores = try await loadObject(object)
+            try swiftDataSync.syncPersistentCollection(self.mdStores)
+        // Userfields and user entities are only kept in memory.
+        case .userfields:
+            self.mdUserFields = try await loadObject(object)
+        case .userentities:
+            self.mdUserEntities = try await loadObject(object)
+        case .userobjects:
+            self.mdUserObjects = try await loadObject(object)
+        case .stock:
+            self.stockEntries = try await loadObject(object)
+            try swiftDataSync.syncPersistentCollection(self.stockEntries)
+        case .stock_log:
+            self.stockJournal = try await loadObject(object)
+            try swiftDataSync.syncPersistentCollection(self.stockJournal)
+        case .stock_current_locations:
+            self.stockCurrentLocations = try await loadObject(object)
+            try swiftDataSync.syncPersistentCollection(self.stockCurrentLocations)
+        case .products_last_purchased:
+            let loaded: ProductsLastPurchased = try await loadObject(object)
+            // Only when they changed: setting them redraws the whole stock overview.
+            if self.productsLastPurchased != loaded { self.productsLastPurchased = loaded }
+        case .products_average_price:
+            let loaded: ProductsAveragePrice = try await loadObject(object)
+            // Only when they changed: setting them redraws the whole stock overview.
+            if self.productsAveragePrice != loaded { self.productsAveragePrice = loaded }
+        case .tasks:
+            self.grocyTasks = try await loadObject(object)
+            try swiftDataSync.syncPersistentCollection(self.grocyTasks)
+            self.updateWidgetTasks()
+            ReminderStore.shared.syncAutomaticallyIfEnabled(grocyVM: self, only: .tasks)
+        case .task_categories:
+            self.mdTaskCategories = try await loadObject(object)
+            try swiftDataSync.syncPersistentCollection(self.mdTaskCategories)
+        }
+    }
+
     private func fetchAndSyncAdditionalObject(_ additionalObject: AdditionalEntities) async throws {
         switch additionalObject {
         case .current_user:
-            self.currentUser = try await grocyApi.getUser().first
+            let loaded = try await grocyApi.getUser().first
+            try Task.checkCancellation()
+            self.currentUser = loaded
             self.updateWidgetChores()
             self.updateWidgetTasks()
 
         case .batteries:
-            self.batteries = try await grocyApi.getBatteries()
+            let loaded = try await grocyApi.getBatteries()
+            try Task.checkCancellation()
+            self.batteries = loaded
             try swiftDataSync.syncPersistentCollection(self.batteries)
             self.updateWidgetBatteries()
         case .chores:
-            self.chores = try await grocyApi.getChores()
+            let loaded = try await grocyApi.getChores()
+            try Task.checkCancellation()
+            self.chores = loaded
             try swiftDataSync.syncPersistentCollection(self.chores)
             self.updateWidgetChores()
             ReminderStore.shared.syncAutomaticallyIfEnabled(grocyVM: self, only: .chores)
 
         case .stock:
-            self.stock = try await grocyApi.getStock()
+            let loaded = try await grocyApi.getStock()
+            try Task.checkCancellation()
+            self.stock = loaded
             try swiftDataSync.syncStockElements(self.stock)
 
         case .system_config:
             let systemConfig = try await grocyApi.getSystemConfig()
+            try Task.checkCancellation()
             self.systemConfig = try swiftDataSync.syncSingletonModel(SystemConfig.self, with: systemConfig)
             applyServerLanguage()
 
         case .system_db_changed_time:
-            self.systemDBChangedTime = try await grocyApi.getSystemDBChangedTime()
+            let loaded = try await grocyApi.getSystemDBChangedTime()
+            try Task.checkCancellation()
+            self.systemDBChangedTime = loaded
 
         case .system_info:
-            self.systemInfo = try await grocyApi.getSystemInfo()
+            let loaded = try await grocyApi.getSystemInfo()
+            try Task.checkCancellation()
+            self.systemInfo = loaded
 
         case .user_settings:
             let userSettings = try await grocyApi.getUserSettings()
+            try Task.checkCancellation()
             self.userSettings = try swiftDataSync.syncSingletonModel(GrocyUserSettings.self, with: userSettings)
             self.updateWidgetChores()
             self.updateWidgetTasks()
@@ -627,17 +900,22 @@ class GrocyViewModel {
             self.updateWidgetShoppingList()
 
         case .recipeFulfillments:
-            self.recipeFulfillments = try await grocyApi.getRecipeFulfillments()
+            let loaded = try await grocyApi.getRecipeFulfillments()
+            try Task.checkCancellation()
+            self.recipeFulfillments = loaded
             try swiftDataSync.syncPersistentCollection(self.recipeFulfillments)
 
         case .users:
-            self.users = try await grocyApi.getUsers()
+            let loaded = try await grocyApi.getUsers()
+            try Task.checkCancellation()
+            self.users = loaded
             try swiftDataSync.syncPersistentCollection(self.users)
 
         case .volatileStock:
             let userSettingsFetch = FetchDescriptor<GrocyUserSettings>()
             let dueSoonDays = try modelContext.fetch(userSettingsFetch).first?.stockDueSoonDays ?? self.userSettings?.stockDueSoonDays ?? 5
             let volatileStock = try await grocyApi.getVolatileStock(dueSoonDays: dueSoonDays)
+            try Task.checkCancellation()
             self.volatileStock = try swiftDataSync.syncSingletonModel(VolatileStock.self, with: volatileStock)
             self.updateWidgetSummary()
         }
@@ -826,10 +1104,8 @@ class GrocyViewModel {
 
         self.lastStockActions = []
 
-        self.timeStampsObjects.removeAll()
-        self.timeStampsAdditionalObjects.removeAll()
-        self.unsettledObjects.removeAll()
-        self.unsettledAdditionalObjects.removeAll()
+        self.resetLoads()
+        self.rememberedLoads.removeAll()
 
         self.failedToLoadObjects.removeAll()
         self.resetServerConnection()

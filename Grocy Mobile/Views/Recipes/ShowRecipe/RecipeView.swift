@@ -559,7 +559,7 @@ struct RecipeView: View {
                 await updateData()
             }
             .refreshable {
-                await updateData()
+                await grocyVM.refresh { await updateData() }
             }
     }
 }

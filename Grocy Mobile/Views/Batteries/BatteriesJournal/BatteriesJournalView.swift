@@ -261,7 +261,7 @@ struct BatteriesJournalView: View {
             }
         )
         .refreshable {
-            await updateData()
+            await grocyVM.refresh { await updateData() }
         }
         .task {
             if isFirstShown {
