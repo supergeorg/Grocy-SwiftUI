@@ -92,7 +92,7 @@ final class RememberedLoads {
         }
         // A digest, so the API key isn't written to the file.
         let digest = SHA256.hash(data: Data([baseURL, apiKey, store, appBuild].joined(separator: "\n").utf8))
-        let context = digest.map { String(format: "%02x", $0) }.joined()
+        let context = Data(digest).base64EncodedString()
         self.context = context
         if let data = try? Data(contentsOf: fileURL), let contents = try? JSONDecoder().decode(Contents.self, from: data), contents.context == context {
             loads = contents.loads

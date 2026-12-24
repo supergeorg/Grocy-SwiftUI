@@ -42,16 +42,11 @@ final class FakeGrocyServer {
                 self?.receive(on: connection, buffer: Data())
             }
         }
-        let listener = listener
-        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
-            var resumed = false
-            listener.stateUpdateHandler = { state in
-                guard !resumed, state == .ready else { return }
-                resumed = true
-                continuation.resume()
-            }
-            listener.start(queue: .main)
+        let states = AsyncStream { continuation in
+            listener.stateUpdateHandler = { continuation.yield($0) }
         }
+        listener.start(queue: .main)
+        for await state in states where state == .ready { break }
         port = listener.port?.rawValue ?? 0
     }
 
