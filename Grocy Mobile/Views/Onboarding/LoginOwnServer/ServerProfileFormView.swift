@@ -27,6 +27,38 @@ struct ListElementRow: View {
     }
 }
 
+// Sent to the first responder, the field that is being edited, with the length of the text after the cursor. The field's own
+// cursor can't be used for that: a paste reports the new text before it moves the cursor.
+#if os(iOS)
+    extension UITextField {
+        @objc fileprivate func removeWhitespace(_ lengthAfterCursor: NSNumber) {
+            let address = ServerURL.withoutWhitespace(text ?? "")
+            text = address
+            moveCursor(lengthAfterCursor: lengthAfterCursor.intValue)
+            // A paste moves the cursor to the start of the new text after this.
+            Task {
+                if text == address {
+                    moveCursor(lengthAfterCursor: lengthAfterCursor.intValue)
+                }
+            }
+        }
+
+        private func moveCursor(lengthAfterCursor: Int) {
+            if let cursor = position(from: endOfDocument, offset: -lengthAfterCursor) {
+                selectedTextRange = textRange(from: cursor, to: cursor)
+            }
+        }
+    }
+#elseif os(macOS)
+    /// The field editor, which holds the text of the field that is being edited.
+    extension NSTextView {
+        @objc fileprivate func removeWhitespace(_ lengthAfterCursor: NSNumber) {
+            string = ServerURL.withoutWhitespace(string)
+            setSelectedRange(NSRange(location: max(0, string.utf16.count - lengthAfterCursor.intValue), length: 0))
+        }
+    }
+#endif
+
 struct ServerProfileFormView: View {
     @Environment(\.profileModelContext) private var profileModelContext
     @Environment(\.dismiss) private var dismiss
@@ -40,6 +72,31 @@ struct ServerProfileFormView: View {
             isEditing = true
         }
         self.serverProfile = serverProfile ?? ServerProfile()
+    }
+
+    /// The address without spaces. The URL keyboard has no space bar, but pasting, dictation and a hardware keyboard can add them.
+    ///
+    /// They're removed while the address is set and not in `onChange`, which SwiftUI runs only once per frame: it skipped the
+    /// next text after a removed space. The field removes them itself, because SwiftUI doesn't update it when the address
+    /// stays the same.
+    private var serverAddress: Binding<String> {
+        Binding {
+            serverProfile.grocyServerURL
+        } set: { newAddress in
+            let oldAddress = serverProfile.grocyServerURL
+            let address = ServerURL.withoutWhitespace(newAddress)
+            if oldAddress != address {
+                serverProfile.grocyServerURL = address
+            }
+            if address != newAddress {
+                let lengthAfterCursor = NSNumber(value: ServerURL.lengthAfterEdit(from: oldAddress, to: newAddress))
+                #if os(iOS)
+                    UIApplication.shared.sendAction(#selector(UITextField.removeWhitespace), to: nil, from: lengthAfterCursor, for: nil)
+                #elseif os(macOS)
+                    NSApplication.shared.sendAction(#selector(NSTextView.removeWhitespace), to: nil, from: lengthAfterCursor)
+                #endif
+            }
+        }
     }
 
     var selectedServerProfile: ServerProfile? {
@@ -62,7 +119,7 @@ struct ServerProfileFormView: View {
             let apiKey = grocyServerData[1]
 
             if apiKey.count == 50 {
-                serverProfile.grocyServerURL = serverURL
+                serverProfile.grocyServerURL = ServerURL.withoutWhitespace(serverURL)
                 serverProfile.grocyAPIKey = apiKey
             }
         }
@@ -83,7 +140,7 @@ struct ServerProfileFormView: View {
                     leadingIcon: MySymbols.name
                 )
                 MyTextField(
-                    textToEdit: $serverProfile.grocyServerURL,
+                    textToEdit: serverAddress,
                     description: "Server URL",
                     isCorrect: Binding.constant(true),
                     leadingIcon: MySymbols.serverURL,
@@ -96,13 +153,6 @@ struct ServerProfileFormView: View {
                     .textInputAutocapitalization(.never)
                 #endif
                 .autocorrectionDisabled(true)
-                // The URL keyboard has no space bar, but pasting, dictation, a hardware keyboard and the QR scan can add spaces.
-                .onChange(of: serverProfile.grocyServerURL) { _, newAddress in
-                    let address = ServerURL.withoutWhitespace(newAddress)
-                    if address != newAddress {
-                        serverProfile.grocyServerURL = address
-                    }
-                }
 
                 MyTextField(
                     textToEdit: $serverProfile.grocyAPIKey,
