@@ -230,7 +230,14 @@ struct CalendarEvent: Identifiable {
 extension CalendarEventKind {
     /// The order of the kinds within the same time, as Grocy lists them.
     var sortIndex: Int {
-        CalendarEventKind.allCases.firstIndex(of: self) ?? 0
+        // Not searched in `allCases`: sorting the events reads it in every comparison.
+        switch self {
+        case .product: 0
+        case .task: 1
+        case .chore: 2
+        case .battery: 3
+        case .mealPlan: 4
+        }
     }
 }
 

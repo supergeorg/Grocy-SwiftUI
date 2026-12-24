@@ -27,18 +27,12 @@ struct MDBatteriesView: View {
     @State private var showDeleteConfirmation: Bool = false
     @State private var deleteErrorMessage: String? = nil
 
-    var mdBatteries: MDBatteries {
-        let predicate = #Predicate<MDBattery> { battery in
-            searchString.isEmpty || battery.name.localizedStandardContains(searchString) || battery.usedIn.localizedStandardContains(searchString)
-        }
-        let descriptor = FetchDescriptor<MDBattery>(predicate: predicate, sortBy: [SortDescriptor(\.name)])
-        return (try? modelContext.fetch(descriptor)) ?? []
-    }
+    /// All of them, queried, so the list follows every sync.
+    @Query(sort: \MDBattery.name) private var allBatteries: MDBatteries
 
-    var batteriesCount: Int {
-        var descriptor = FetchDescriptor<MDBattery>(sortBy: [])
-        descriptor.fetchLimit = 0
-        return (try? modelContext.fetchCount(descriptor)) ?? 0
+    var mdBatteries: MDBatteries {
+        searchString.isEmpty
+            ? allBatteries : allBatteries.filter { $0.name.localizedStandardContains(searchString) || $0.usedIn.localizedStandardContains(searchString) }
     }
 
     private let dataToUpdate: [ObjectEntities] = [.batteries]
@@ -145,7 +139,7 @@ struct MDBatteriesView: View {
             }
         #endif
         .overlay {
-            if batteriesCount == 0 {
+            if allBatteries.isEmpty {
                 ContentUnavailableView {
                     Label("No batteries", systemImage: MySymbols.batteries)
                 } description: {

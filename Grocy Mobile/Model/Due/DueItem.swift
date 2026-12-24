@@ -311,8 +311,10 @@ struct DueItem: Identifiable {
             }
         }
         guard sorted else { return items }
-        return items.sorted {
-            ($0.urgency, $0.date ?? .distantFuture, $0.name) < ($1.urgency, $1.date ?? .distantFuture, $1.name)
-        }
+        // The names are read once per item, not in every comparison: they're attributes of SwiftData objects, a product's
+        // even of the element's product, and a large household has thousands of due products.
+        return items.map { (urgency: $0.urgency, date: $0.date ?? .distantFuture, name: $0.name, item: $0) }
+            .sorted { ($0.urgency, $0.date, $0.name) < ($1.urgency, $1.date, $1.name) }
+            .map { $0.item }
     }
 }

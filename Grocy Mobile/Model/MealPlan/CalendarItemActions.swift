@@ -65,7 +65,8 @@ final class CalendarItemActions {
         var additional: [AdditionalEntities] = [.recipeFulfillments]
         if stockChanged {
             grocyVM.timeStampsAdditionalObjects[.stock] = nil
-            additional.append(.stock)
+            grocyVM.timeStampsAdditionalObjects[.volatileStock] = nil
+            additional += [.stock, .volatileStock]
         }
         await grocyVM.requestData(objects: [.meal_plan, .recipes], additionalObjects: additional)
     }

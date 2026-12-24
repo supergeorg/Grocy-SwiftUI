@@ -27,29 +27,11 @@ struct MDLocationsView: View {
     @State private var showDeleteConfirmation: Bool = false
     @State private var deleteErrorMessage: String? = nil
 
-    // Fetch the data with a dynamic predicate
+    /// All of them, queried, so the list follows every sync.
+    @Query(sort: \MDLocation.name) private var allLocations: MDLocations
+
     var mdLocations: MDLocations {
-        let sortDescriptor = SortDescriptor<MDLocation>(\.name)
-        let predicate = #Predicate<MDLocation> { location in
-            searchString.isEmpty || location.name.localizedStandardContains(searchString)
-        }
-
-        let descriptor = FetchDescriptor<MDLocation>(
-            predicate: predicate,
-            sortBy: [sortDescriptor]
-        )
-
-        return (try? modelContext.fetch(descriptor)) ?? []
-    }
-
-    // Get the unfiltered count without fetching any data
-    var mdLocationsCount: Int {
-        var descriptor = FetchDescriptor<MDLocation>(
-            sortBy: []
-        )
-        descriptor.fetchLimit = 0
-
-        return (try? modelContext.fetchCount(descriptor)) ?? 0
+        searchString.isEmpty ? allLocations : allLocations.filter { $0.name.localizedStandardContains(searchString) }
     }
 
     private let dataToUpdate: [ObjectEntities] = [.locations]
@@ -154,7 +136,7 @@ struct MDLocationsView: View {
             }
         #endif
         .overlay {
-            if mdLocationsCount == 0 {
+            if allLocations.isEmpty {
                 ContentUnavailableView {
                     Label("No locations", systemImage: MySymbols.location)
                 } description: {

@@ -34,32 +34,11 @@ struct MDTaskCategoriesView: View {
         await grocyVM.requestData(objects: dataToUpdate)
     }
 
-    // Fetch the data with a dynamic predicate
+    /// All of them, queried, so the list follows every sync.
+    @Query(sort: \MDTaskCategory.name) private var allTaskCategories: MDTaskCategories
+
     var mdTaskCategories: MDTaskCategories {
-        let sortDescriptor = SortDescriptor<MDTaskCategory>(\.name)
-        let predicate =
-            searchString.isEmpty
-            ? nil
-            : #Predicate<MDTaskCategory> { category in
-                searchString == "" ? true : category.name.localizedStandardContains(searchString)
-            }
-
-        let descriptor = FetchDescriptor<MDTaskCategory>(
-            predicate: predicate,
-            sortBy: [sortDescriptor]
-        )
-
-        return (try? modelContext.fetch(descriptor)) ?? []
-    }
-
-    // Get the unfiltered count without fetching any data
-    var mdTaskCategoriesCount: Int {
-        var descriptor = FetchDescriptor<MDTaskCategory>(
-            sortBy: []
-        )
-        descriptor.fetchLimit = 0
-
-        return (try? modelContext.fetchCount(descriptor)) ?? 0
+        searchString.isEmpty ? allTaskCategories : allTaskCategories.filter { $0.name.localizedStandardContains(searchString) }
     }
 
     private func deleteItem(itemToDelete: MDTaskCategory) {
@@ -154,7 +133,7 @@ struct MDTaskCategoriesView: View {
         #endif
         .overlay {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 {
-                if mdTaskCategoriesCount == 0 {
+                if allTaskCategories.isEmpty {
                     ContentUnavailableView {
                         Label("No task categories", systemImage: MySymbols.tasks)
                     } description: {

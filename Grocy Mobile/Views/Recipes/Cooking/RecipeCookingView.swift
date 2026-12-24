@@ -144,7 +144,7 @@ struct RecipeCookingView: View {
         do {
             try await grocyVM.consumeRecipe(recipeID: recipe.id)
             GrocyLogger.info("Consume all ingredients of recipe \(recipe.name) successful.")
-            await grocyVM.requestData(objects: [.recipes_pos_resolved], additionalObjects: [.stock, .recipeFulfillments])
+            await grocyVM.requestData(objects: [.recipes_pos_resolved], additionalObjects: [.stock, .volatileStock, .recipeFulfillments])
             errorMessage = nil
             isConsumed = true
         } catch {

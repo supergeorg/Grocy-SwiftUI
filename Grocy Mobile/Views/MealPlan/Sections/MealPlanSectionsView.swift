@@ -12,7 +12,6 @@ import SwiftUI
 /// not of the master data, as in the Grocy web app.
 struct MealPlanSectionsView: View {
     @Environment(GrocyViewModel.self) private var grocyVM
-    @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
 
     @State private var showAddSection: Bool = false
@@ -29,15 +28,12 @@ struct MealPlanSectionsView: View {
         await grocyVM.requestData(objects: dataToUpdate)
     }
 
+    /// Queried, so the list follows every sync.
+    @Query private var allSections: MDMealPlanSections
+
     // Grocy's section without a name can't be edited, so it isn't listed. A household has a few sections, so there's no search.
     var mdMealPlanSections: MDMealPlanSections {
-        let noSectionID = MDMealPlanSection.noSectionID
-        let descriptor = FetchDescriptor<MDMealPlanSection>(
-            predicate: #Predicate<MDMealPlanSection> { section in
-                section.id != noSectionID
-            }
-        )
-        return ((try? modelContext.fetch(descriptor)) ?? []).sortedForMealPlan
+        allSections.filter { $0.id != MDMealPlanSection.noSectionID }.sortedForMealPlan
     }
 
     private func deleteItem(itemToDelete: MDMealPlanSection) {

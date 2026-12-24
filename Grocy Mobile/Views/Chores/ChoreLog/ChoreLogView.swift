@@ -23,6 +23,8 @@ struct ChoreLogView: View {
 
     @Query var chores: Chores
     @Query var users: GrocyUsers
+    /// Tells an empty journal from a search or filters without results.
+    @Query(FetchDescriptor<ChoreLogEntry>.any) private var anyEntry: ChoreLog
 
     /// The journal entries' userfields that are shown in tables, which the list's rows show too.
     @State private var rowUserfields = TableUserfieldColumns(.choresJournal)
@@ -66,19 +68,9 @@ struct ChoreLogView: View {
         }
     }
 
-    /// Whether the filters and the search leave any entry, counted without fetching them.
-    private var hasChoreLogResults: Bool {
-        let descriptor = FetchDescriptor<ChoreLogEntry>(predicate: choreLogPredicate)
-        return ((try? modelContext.fetchCount(descriptor)) ?? 0) > 0
-    }
-
-    // Fetch the data with a dynamic predicate
-    var choreLog: ChoreLog {
-        let descriptor = FetchDescriptor<ChoreLogEntry>(
-            predicate: choreLogPredicate,
-            sortBy: sortDescriptor != nil ? [sortDescriptor!] : []
-        )
-        return sortedByName(fetched: descriptor)
+    /// The entries that match the search and the filters.
+    private var journalDescriptor: FetchDescriptor<ChoreLogEntry> {
+        FetchDescriptor<ChoreLogEntry>(predicate: choreLogPredicate, sortBy: sortDescriptor.map { [$0] } ?? [])
     }
 
     /// The date range, search, chore and user filters combined.
@@ -151,10 +143,8 @@ struct ChoreLogView: View {
         return finalPredicate
     }
 
-    /// Fetches the entries and sorts them by chore or user name in memory, which SwiftData can't do.
-    private func sortedByName(fetched descriptor: FetchDescriptor<ChoreLogEntry>) -> ChoreLog {
-        let fetchedResults = (try? modelContext.fetch(descriptor)) ?? []
-
+    /// Sorts the entries by chore or user name in memory, which SwiftData can't do.
+    private func sortedByName(_ fetchedResults: ChoreLog) -> ChoreLog {
         // Apply user name sorting in-memory
         if sortOption == .byChore {
             // Fetch all users once
@@ -192,18 +182,8 @@ struct ChoreLogView: View {
         return fetchedResults
     }
 
-    // Get the unfiltered count without fetching any data
-    var choreLogCount: Int {
-        var descriptor = FetchDescriptor<ChoreLogEntry>(
-            sortBy: []
-        )
-        descriptor.fetchLimit = 0
-
-        return (try? modelContext.fetchCount(descriptor)) ?? 0
-    }
-
     private let dataToUpdate: [ObjectEntities] = [.chores, .chores_log]
-    private let additionalDataToUpdate: [AdditionalEntities] = [.users]
+    private let additionalDataToUpdate: [AdditionalEntities] = [.chores, .users]
 
     private func updateData() async {
         await grocyVM.requestData(objects: dataToUpdate, additionalObjects: additionalDataToUpdate)
@@ -213,16 +193,15 @@ struct ChoreLogView: View {
         do {
             try await grocyVM.undoChoreWithID(id: choreLogEntry.id)
             GrocyLogger.info("Undo chore execution \(choreLogEntry.id) successful.")
-            await grocyVM.requestData(objects: [.chores_log])
+            await grocyVM.requestData(objects: [.chores_log], additionalObjects: [.chores])
         } catch {
             GrocyLogger.error("Undo chore execution failed. \(error)")
             reportActionFailure("Couldn't undo", error)
         }
     }
 
-    private var journalList: some View {
+    private func journalList(_ choreLog: ChoreLog) -> some View {
         let userfieldFields = rowUserfields.fields(grocyVM: grocyVM)
-        let choreLog = self.choreLog
         let choresByID = Dictionary(chores.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let usersByID = Dictionary(users.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         return List {
@@ -261,10 +240,9 @@ struct ChoreLogView: View {
 
     #if os(macOS)
         /// The journal as a table, with the same filters, search and sort as the list.
-        private var journalTable: some View {
+        private func journalTable(_ choreLog: ChoreLog) -> some View {
             let choresByID = Dictionary(chores.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
             let usersByID = Dictionary(users.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-            let choreLog = self.choreLog
             return ChoreLogTableView(
                 items: choreLog.map { entry in
                     ChoreLogTableItem(entry: entry, chore: choresByID[entry.choreID], user: entry.doneByUserID.flatMap { usersByID[$0] })
@@ -288,29 +266,32 @@ struct ChoreLogView: View {
     #endif
 
     @ViewBuilder
-    private var journalContent: some View {
+    private func journalContent(_ choreLog: ChoreLog) -> some View {
         #if os(macOS)
             if layout == .table {
-                journalTable
+                journalTable(choreLog)
             } else {
-                journalList
+                journalList(choreLog)
             }
         #else
-            journalList
+            journalList(choreLog)
         #endif
     }
 
     var body: some View {
-        // A group, so the list or the table gets the overlay, the toolbar and the sheets.
-        Group {
-            journalContent
-        }
-        .overlay {
-            if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 {
-                if choreLogCount == 0 {
-                    ContentUnavailableView("No chore log entries found.", systemImage: MySymbols.chores)
-                } else if !hasChoreLogResults {
-                    ContentUnavailableView.search
+        // Queried with the current search and filters, so the journal follows every sync.
+        QueryResults(journalDescriptor) { entries in
+            // A group, so the list or the table gets the overlay.
+            Group {
+                journalContent(sortedByName(entries))
+            }
+            .overlay {
+                if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 {
+                    if anyEntry.isEmpty {
+                        ContentUnavailableView("No chore log entries found.", systemImage: MySymbols.chores)
+                    } else if entries.isEmpty {
+                        ContentUnavailableView.search
+                    }
                 }
             }
         }

@@ -27,32 +27,11 @@ struct MDProductGroupsView: View {
     @State private var showDeleteConfirmation: Bool = false
     @State private var deleteErrorMessage: String? = nil
 
-    // Fetch the data with a dynamic predicate
+    /// All of them, queried, so the list follows every sync.
+    @Query(sort: \MDProductGroup.name) private var allProductGroups: MDProductGroups
+
     var mdProductGroups: MDProductGroups {
-        let sortDescriptor = SortDescriptor<MDProductGroup>(\.name)
-        let predicate =
-            searchString.isEmpty
-            ? nil
-            : #Predicate<MDProductGroup> { store in
-                searchString == "" ? true : store.name.localizedStandardContains(searchString)
-            }
-
-        let descriptor = FetchDescriptor<MDProductGroup>(
-            predicate: predicate,
-            sortBy: [sortDescriptor]
-        )
-
-        return (try? modelContext.fetch(descriptor)) ?? []
-    }
-
-    // Get the unfiltered count without fetching any data
-    var mdProductGroupsCount: Int {
-        var descriptor = FetchDescriptor<MDProductGroup>(
-            sortBy: []
-        )
-        descriptor.fetchLimit = 0
-
-        return (try? modelContext.fetchCount(descriptor)) ?? 0
+        searchString.isEmpty ? allProductGroups : allProductGroups.filter { $0.name.localizedStandardContains(searchString) }
     }
 
     private let dataToUpdate: [ObjectEntities] = [.product_groups]
@@ -175,7 +154,7 @@ struct MDProductGroupsView: View {
         #endif
         .overlay {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 {
-                if mdProductGroupsCount == 0 {
+                if allProductGroups.isEmpty {
                     ContentUnavailableView {
                         Label("No product groups", systemImage: MySymbols.productGroup)
                     } description: {

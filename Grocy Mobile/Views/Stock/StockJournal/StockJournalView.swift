@@ -28,6 +28,8 @@ struct StockJournalView: View {
     @Query var mdLocations: MDLocations
     @Query var mdQuantityUnits: MDQuantityUnits
     @Query var grocyUsers: GrocyUsers
+    /// Tells an empty journal from a search or filters without results.
+    @Query(FetchDescriptor<StockJournalEntry>.any) private var anyEntry: StockJournal
 
     @State private var searchString: String = ""
 
@@ -59,8 +61,8 @@ struct StockJournalView: View {
         return filterCount
     }
 
-    // Fetch the data with a dynamic predicate
-    var stockJournal: StockJournal {
+    /// The entries that match the search and the filters.
+    private var journalDescriptor: FetchDescriptor<StockJournalEntry> {
         let sortDescriptor = SortDescriptor<StockJournalEntry>(\.rowCreatedTimestamp, order: .reverse)
 
         var predicates: [Predicate<StockJournalEntry>] = []
@@ -142,25 +144,10 @@ struct StockJournalView: View {
             return predicate
         }
 
-        let descriptor = FetchDescriptor<StockJournalEntry>(
-            predicate: finalPredicate,
-            sortBy: [sortDescriptor]
-        )
-
-        return (try? modelContext.fetch(descriptor)) ?? []
+        return FetchDescriptor<StockJournalEntry>(predicate: finalPredicate, sortBy: [sortDescriptor])
     }
 
-    // Get the unfiltered count without fetching any data
-    var stockJournalCount: Int {
-        var descriptor = FetchDescriptor<StockJournalEntry>(
-            sortBy: []
-        )
-        descriptor.fetchLimit = 0
-
-        return (try? modelContext.fetchCount(descriptor)) ?? 0
-    }
-
-    var stockJournalSorted: StockJournal {
+    private func sorted(_ stockJournal: StockJournal) -> StockJournal {
         switch sortOption {
         case .byProductName:
             let names = Dictionary(mdProducts.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
@@ -215,14 +202,14 @@ struct StockJournalView: View {
         do {
             try await grocyVM.undoBookingWithID(id: stockJournalEntry.id)
             GrocyLogger.info("Undo transaction \(stockJournalEntry.id) successful.")
-            await grocyVM.requestData(objects: [.stock_log])
+            await grocyVM.requestData(objects: [.stock_log], additionalObjects: [.stock, .volatileStock])
         } catch {
             GrocyLogger.error("Undo transaction failed. \(error)")
             reportActionFailure("Couldn't undo", error)
         }
     }
 
-    private var journalList: some View {
+    private func journalList(_ stockJournal: StockJournal) -> some View {
         let productsByID = Dictionary(mdProducts.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let locationsByID = Dictionary(mdLocations.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let quantityUnitsByID = Dictionary(mdQuantityUnits.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
@@ -231,7 +218,7 @@ struct StockJournalView: View {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count > 0 {
                 ServerProblemView()
             }
-            ForEach(stockJournalSorted, id: \.id) { (journalEntry: StockJournalEntry) in
+            ForEach(sorted(stockJournal), id: \.id) { (journalEntry: StockJournalEntry) in
                 StockJournalRowView(
                     journalEntry: journalEntry,
                     product: productsByID[journalEntry.productID],
@@ -262,13 +249,13 @@ struct StockJournalView: View {
 
     #if os(macOS)
         /// The journal as a table, with the same filters, search and sort as the list.
-        private var journalTable: some View {
+        private func journalTable(_ stockJournal: StockJournal) -> some View {
             let productsByID = Dictionary(mdProducts.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
             let locationsByID = Dictionary(mdLocations.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
             let quantityUnitsByID = Dictionary(mdQuantityUnits.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
             let usersByID = Dictionary(grocyUsers.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
             return StockJournalTableView(
-                items: stockJournalSorted.map { entry in
+                items: sorted(stockJournal).map { entry in
                     let product = productsByID[entry.productID]
                     return StockJournalTableItem(
                         entry: entry,
@@ -297,29 +284,32 @@ struct StockJournalView: View {
     #endif
 
     @ViewBuilder
-    private var journalContent: some View {
+    private func journalContent(_ stockJournal: StockJournal) -> some View {
         #if os(macOS)
             if layout == .table {
-                journalTable
+                journalTable(stockJournal)
             } else {
-                journalList
+                journalList(stockJournal)
             }
         #else
-            journalList
+            journalList(stockJournal)
         #endif
     }
 
     var body: some View {
-        // A group, so the list or the table gets the overlay, the toolbar and the sheets.
-        Group {
-            journalContent
-        }
-        .overlay {
-            if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 {
-                if stockJournalCount == 0 {
-                    ContentUnavailableView("No transactions found.", systemImage: MySymbols.stockJournal)
-                } else if stockJournal.isEmpty {
-                    ContentUnavailableView.search
+        // Queried with the current search and filters, so the journal follows every sync.
+        QueryResults(journalDescriptor) { entries in
+            // A group, so the list or the table gets the overlay.
+            Group {
+                journalContent(entries)
+            }
+            .overlay {
+                if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 {
+                    if anyEntry.isEmpty {
+                        ContentUnavailableView("No transactions found.", systemImage: MySymbols.stockJournal)
+                    } else if entries.isEmpty {
+                        ContentUnavailableView.search
+                    }
                 }
             }
         }

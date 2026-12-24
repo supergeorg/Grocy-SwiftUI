@@ -16,6 +16,8 @@ import SwiftUI
 
 /// A calendar item's own page, pushed from the calendar.
 enum DueDestination: Hashable {
+    /// A product's stock entries.
+    case product(productID: Int)
     case chore(choreID: Int)
     case task(GrocyTask)
     case battery(batteryID: Int)
@@ -390,7 +392,6 @@ struct CalendarView: View {
             .toolbar {
                 toolbarContent
             }
-            .stockEntriesDestination()
             .navigationDestination(for: DueDestination.self) { destination in
                 dueDestinationView(destination)
             }
@@ -462,6 +463,8 @@ struct CalendarView: View {
     @ViewBuilder
     private func dueDestinationView(_ destination: DueDestination) -> some View {
         switch destination {
+        case .product(let productID):
+            StockEntriesDestinationView(productID: productID)
         case .chore(let choreID):
             CalendarChoreDetailsView(choreID: choreID)
         case .task(let task):
@@ -707,9 +710,9 @@ struct CalendarView: View {
 
     // MARK: - Rows
 
-    private func destination(for item: DueItem) -> DueDestination? {
+    private func destination(for item: DueItem) -> DueDestination {
         switch item.source {
-        case .product: nil
+        case .product(let stockElement): .product(productID: stockElement.productID)
         case .chore(let chore): .chore(choreID: chore.choreID)
         case .task(let task): .task(task)
         case .battery(let battery): .battery(batteryID: battery.batteryID)
@@ -748,45 +751,44 @@ struct CalendarView: View {
         }
     }
 
-    @ViewBuilder
+    /// A row: a link to the item's page, with its quick actions and its context menu.
+    ///
+    /// It's one view for every kind, without a branch. Otherwise SwiftUI doesn't know that each item is one row, and the
+    /// list builds the rows of all items to count them, not only the visible ones (as in `StockTableRow`).
     private func row(for item: DueItem, lookups: CalendarRowLookups) -> some View {
-        if case .product(let stockElement) = item.source {
-            productRow(for: item, stockElement: stockElement, lookups: lookups)
-        } else if let destination = destination(for: item) {
-            householdRow(for: item, destination: destination, lookups: lookups)
-        }
-    }
-
-    /// The same quick actions as in the stock overview: consume or open the quick consume amount, or consume all.
-    private func productRow(for item: DueItem, stockElement: StockElement, lookups: CalendarRowLookups) -> some View {
-        let quantityUnit = lookups.quantityUnit(for: stockElement.product)
-        return NavigationLink(value: StockEntriesDestination(productID: stockElement.productID)) {
-            DueItemRowView(item: item, color: lookups.colors[item.kind])
+        let quantityUnit = quantityUnit(for: item, lookups: lookups)
+        return NavigationLink(value: destination(for: item)) {
+            DueItemRowView(item: item, user: user(for: item), color: lookups.colors[item.kind])
         }
         .swipeActions(edge: .leading, allowsFullSwipe: true) {
-            if stockElement.amount > 0 {
-                StockTableRowActionsView(stockElement: stockElement, shownActions: [.consumeQA], quantityUnit: quantityUnit)
-            }
-            if features.openedTracking, (stockElement.amount - stockElement.amountOpened) > 0 {
-                StockTableRowActionsView(stockElement: stockElement, shownActions: [.openQA], quantityUnit: quantityUnit)
-            }
+            leadingActions(for: item, quantityUnit: quantityUnit)
         }
-        // No full swipe here: it consumed the whole stock by accident, so "All" needs a deliberate tap (#225).
-        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-            if stockElement.amount > 0 {
-                StockTableRowActionsView(stockElement: stockElement, shownActions: [.consumeAll], quantityUnit: quantityUnit)
-            }
+        // No full swipe for products: it consumed the whole stock by accident, so "All" needs a deliberate tap (#225).
+        .swipeActions(edge: .trailing, allowsFullSwipe: item.kind != .product) {
+            trailingActions(for: item, quantityUnit: quantityUnit)
         }
         .contextMenu {
             menuEntries(for: item, quantityUnit: quantityUnit)
         }
     }
 
-    private func householdRow(for item: DueItem, destination: DueDestination, lookups: CalendarRowLookups) -> some View {
-        NavigationLink(value: destination) {
-            DueItemRowView(item: item, user: user(for: item), color: lookups.colors[item.kind])
-        }
-        .swipeActions(edge: .leading, allowsFullSwipe: true) {
+    private func quantityUnit(for item: DueItem, lookups: CalendarRowLookups) -> MDQuantityUnit? {
+        guard case .product(let stockElement) = item.source else { return nil }
+        return lookups.quantityUnit(for: stockElement.product)
+    }
+
+    /// Products have the same quick actions as in the stock overview: consume or open the quick consume amount, or
+    /// consume all. The others are done.
+    @ViewBuilder
+    private func leadingActions(for item: DueItem, quantityUnit: MDQuantityUnit?) -> some View {
+        if case .product(let stockElement) = item.source {
+            if stockElement.amount > 0 {
+                StockTableRowActionsView(stockElement: stockElement, shownActions: [.consumeQA], quantityUnit: quantityUnit)
+            }
+            if features.openedTracking, (stockElement.amount - stockElement.amountOpened) > 0 {
+                StockTableRowActionsView(stockElement: stockElement, shownActions: [.openQA], quantityUnit: quantityUnit)
+            }
+        } else {
             Button {
                 Task { await markDone(item) }
             } label: {
@@ -796,20 +798,23 @@ struct CalendarView: View {
             // A swipe action is a VoiceOver action, which reads only its name: the short visible title gets a full one.
             .accessibilityLabel(Text(doneTitle(for: item)))
         }
-        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-            if case .chore(let chore) = item.source {
-                Button {
-                    Task { await trackChore(chore, skipped: true) }
-                } label: {
-                    Label("Skip", systemImage: MySymbols.choreSkipNext)
-                }
-                .tint(.gray)
-                // A swipe action is a VoiceOver action, which reads only its name: the short visible title gets a full one.
-                .accessibilityLabel("Skip next chore schedule")
+    }
+
+    @ViewBuilder
+    private func trailingActions(for item: DueItem, quantityUnit: MDQuantityUnit?) -> some View {
+        if case .product(let stockElement) = item.source {
+            if stockElement.amount > 0 {
+                StockTableRowActionsView(stockElement: stockElement, shownActions: [.consumeAll], quantityUnit: quantityUnit)
             }
-        }
-        .contextMenu {
-            menuEntries(for: item)
+        } else if case .chore(let chore) = item.source {
+            Button {
+                Task { await trackChore(chore, skipped: true) }
+            } label: {
+                Label("Skip", systemImage: MySymbols.choreSkipNext)
+            }
+            .tint(.gray)
+            // A swipe action is a VoiceOver action, which reads only its name: the short visible title gets a full one.
+            .accessibilityLabel("Skip next chore schedule")
         }
     }
 

@@ -68,7 +68,86 @@ final class StockUITests: GrocyUITestCase {
         attachScreenshot(of: app, named: "Product form – amounts")
     }
 
+    #if os(iOS)
+        /// The statuses come from another endpoint than the stock, so both have to be loaded again after a booking.
+        @MainActor
+        func testConsumingUpdatesTheStatus() async throws {
+            let productID = try await createProduct()
+            try await addStock(of: productID, dueInDays: 1)
+            try await addStock(of: productID, dueInDays: 300)
+
+            let app = launchApp()
+            openStockOverview(in: app)
+            let row = cell(in: app, containing: productName)
+            XCTAssertTrue(row.waitForExistence(timeout: 15), "The product isn't listed in the stock overview.")
+            let status = row.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Due soon")).firstMatch
+            XCTAssertTrue(status.waitForExistence(timeout: 10), "The product isn't due soon.\n\(row.debugDescription)")
+
+            // The quick action consumes the entry that is due first.
+            row.swipeRight(velocity: .slow)
+            // A long enough swipe already runs it.
+            let consume = app.buttons.matching(NSPredicate(format: "identifier == %@ AND label == %@", "fork.knife", "1")).firstMatch
+            if consume.waitForExistence(timeout: 3) { consume.tap() }
+            XCTAssertTrue(status.waitForNonExistence(timeout: 10), "The product is still due soon after consuming.")
+            attachScreenshot(of: app, named: "Stock overview – consumed")
+        }
+
+        /// Every row of the calendar's "Next up" has its own quick actions and page, whatever its kind.
+        @MainActor
+        func testNextUpRows() async throws {
+            let productID = try await createProduct()
+            try await addStock(of: productID, dueInDays: 1)
+            let taskName = "UITest task \(runID)"
+            try await createObject("tasks", ["name": taskName, "due_date": day(1)])
+
+            let app = launchApp()
+            app.tabBars.buttons["Calendar"].firstMatch.tap()
+            let product = cell(in: app, containing: productName)
+            XCTAssertTrue(product.waitForExistence(timeout: 15), "The product isn't next up.")
+            let task = cell(in: app, containing: taskName)
+            XCTAssertTrue(task.waitForExistence(timeout: 10), "The task isn't next up.")
+            attachScreenshot(of: app, named: "Calendar – next up")
+
+            product.swipeLeft(velocity: .slow)
+            XCTAssertTrue(app.buttons["All"].firstMatch.waitForExistence(timeout: 5), "No action to consume all.")
+            attachScreenshot(of: app, named: "Calendar – product actions")
+            product.swipeRight(velocity: .slow)
+
+            task.swipeRight(velocity: .fast)
+            let done = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "complete")).firstMatch
+            if done.waitForExistence(timeout: 3) { done.tap() }
+            XCTAssertTrue(task.waitForNonExistence(timeout: 10), "The task is still next up after it was done.")
+
+            cell(in: app, containing: productName).tap()
+            XCTAssertTrue(app.navigationBars[productName].waitForExistence(timeout: 10), "The stock entries didn't open.\n\(app.debugDescription)")
+            attachScreenshot(of: app, named: "Calendar – stock entries")
+
+            // Last, as the menu stays open.
+            app.navigationBars.buttons.firstMatch.tap()
+            XCTAssertTrue(product.waitForExistence(timeout: 10), "The calendar didn't come back.")
+            product.press(forDuration: 1.2)
+            XCTAssertTrue(app.buttons["Stock journal summary"].firstMatch.waitForExistence(timeout: 5), "No context menu.")
+            attachScreenshot(of: app, named: "Calendar – product menu")
+        }
+    #endif
+
     // MARK: - Helpers
+
+    private func day(_ daysFromToday: Int) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter.string(from: Calendar.current.date(byAdding: .day, value: daysFromToday, to: Date()) ?? Date())
+    }
+
+    private func addStock(of productID: Int, dueInDays days: Int) async throws {
+        try await callAPI("stock/products/\(productID)/add", ["amount": 1, "best_before_date": day(days)])
+    }
+
+    @MainActor
+    private func cell(in app: XCUIApplication, containing text: String) -> XCUIElement {
+        app.cells.containing(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+    }
 
     @MainActor
     private func openStockOverview(in app: XCUIApplication) {

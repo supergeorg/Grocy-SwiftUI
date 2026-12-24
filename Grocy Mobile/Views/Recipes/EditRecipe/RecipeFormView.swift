@@ -24,6 +24,9 @@ struct RecipeFormView: View {
     @Query var mdQuantityUnits: MDQuantityUnits
     @Query var mdQuantityUnitConversions: MDQuantityUnitConversions
     @Query var recipes: Recipes
+    /// Queried, so an added, changed or deleted ingredient or included recipe shows up after the sync.
+    @Query(sort: \RecipePos.id) private var allIngredients: [RecipePos]
+    @Query(sort: \RecipeNesting.id) private var allNestings: RecipesNesting
 
     @Environment(\.dismiss) var dismiss
 
@@ -59,40 +62,11 @@ struct RecipeFormView: View {
     @State private var userfieldChanges = UserfieldChanges()
 
     var groupedRecipes: [String: [RecipePos]] {
-        let sortDescriptor = SortDescriptor<RecipePos>(\.ingredientGroup)
-        let predicate = #Predicate<RecipePos> { recipePos in
-            recipePos.recipeID == recipe.id
-        }
-
-        let descriptor = FetchDescriptor<RecipePos>(
-            predicate: predicate,
-            sortBy: [sortDescriptor]
-        )
-
-        let matchingRecipes = (try? modelContext.fetch(descriptor)) ?? []
-
-        var groupedRecipes: [String: [RecipePos]] = [:]
-        for recipePos in matchingRecipes {
-            if groupedRecipes[recipePos.ingredientGroup] == nil {
-                groupedRecipes[recipePos.ingredientGroup] = []
-            }
-            groupedRecipes[recipePos.ingredientGroup]?.append(recipePos)
-        }
-        return groupedRecipes
+        Dictionary(grouping: allIngredients.filter { $0.recipeID == recipe.id }, by: \.ingredientGroup)
     }
 
     var nestedRecipes: RecipesNesting {
-        let sortDescriptor = SortDescriptor<RecipeNesting>(\.recipeID)
-        let predicate = #Predicate<RecipeNesting> { nesting in
-            nesting.recipeID == recipe.id
-        }
-
-        let descriptor = FetchDescriptor<RecipeNesting>(
-            predicate: predicate,
-            sortBy: [sortDescriptor]
-        )
-
-        return (try? modelContext.fetch(descriptor)) ?? []
+        allNestings.filter { $0.recipeID == recipe.id }
     }
 
     @State private var isFormCorrect: Bool = false

@@ -135,7 +135,7 @@ struct TransferProductView: View {
             do {
                 try await grocyVM.postStockObject(id: productID, stockModePost: .transfer, content: transferInfo)
                 GrocyLogger.info("Transfer successful.")
-                await grocyVM.requestData(additionalObjects: [.stock])
+                await grocyVM.requestData(additionalObjects: [.stock, .volatileStock])
                 isSuccessful = true
                 if productToTransferID != nil {
                     finishForm()

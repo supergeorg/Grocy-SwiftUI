@@ -20,6 +20,8 @@ struct BatteriesJournalView: View {
     @Environment(\.dismiss) var dismiss
 
     @Query var mdBatteries: MDBatteries
+    /// Tells an empty journal from a search or filters without results.
+    @Query(FetchDescriptor<BatteryChargeCycle>.any) private var anyChargeCycle: BatteryChargeCycles
 
     /// The charge cycles' userfields that are shown in tables, which the list's rows show too.
     @State private var rowUserfields = TableUserfieldColumns(.batteriesJournal)
@@ -46,7 +48,8 @@ struct BatteriesJournalView: View {
         (filteredBatteryID != nil ? 1 : 0) + (filteredDateRangeMonths != nil ? 1 : 0)
     }
 
-    var chargeCycles: BatteryChargeCycles {
+    /// The charge cycles that match the search and the filters.
+    private var journalDescriptor: FetchDescriptor<BatteryChargeCycle> {
         var predicates: [Predicate<BatteryChargeCycle>] = []
 
         if let filteredDateRangeMonths, let cutoffDate = Calendar.current.date(byAdding: .month, value: -filteredDateRangeMonths, to: .now) {
@@ -78,22 +81,17 @@ struct BatteriesJournalView: View {
         }
 
         let sortBy: [SortDescriptor<BatteryChargeCycle>] = sortOption == .byTrackedTime ? [SortDescriptor(\.trackedTime, order: sortOrder)] : []
-        let results = (try? modelContext.fetch(FetchDescriptor<BatteryChargeCycle>(predicate: finalPredicate, sortBy: sortBy))) ?? []
-
-        if sortOption == .byBattery {
-            let names = batteryNames
-            return results.sorted { a, b in
-                let comparison = (names[a.batteryID] ?? "").localizedCaseInsensitiveCompare(names[b.batteryID] ?? "")
-                return sortOrder == .forward ? comparison == .orderedAscending : comparison == .orderedDescending
-            }
-        }
-        return results
+        return FetchDescriptor<BatteryChargeCycle>(predicate: finalPredicate, sortBy: sortBy)
     }
 
-    var chargeCyclesCount: Int {
-        var descriptor = FetchDescriptor<BatteryChargeCycle>(sortBy: [])
-        descriptor.fetchLimit = 0
-        return (try? modelContext.fetchCount(descriptor)) ?? 0
+    /// The name sort needs the batteries, so it's done here; the descriptor sorts by time.
+    private func sorted(_ results: BatteryChargeCycles) -> BatteryChargeCycles {
+        guard sortOption == .byBattery else { return results }
+        let names = batteryNames
+        return results.sorted { a, b in
+            let comparison = (names[a.batteryID] ?? "").localizedCaseInsensitiveCompare(names[b.batteryID] ?? "")
+            return sortOrder == .forward ? comparison == .orderedAscending : comparison == .orderedDescending
+        }
     }
 
     private let dataToUpdate: [ObjectEntities] = [.batteries, .battery_charge_cycles]
@@ -117,7 +115,7 @@ struct BatteriesJournalView: View {
         }
     }
 
-    private var journalList: some View {
+    private func journalList(_ chargeCycles: BatteryChargeCycles) -> some View {
         let userfieldFields = rowUserfields.fields(grocyVM: grocyVM)
         return List {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count > 0 {
@@ -158,9 +156,8 @@ struct BatteriesJournalView: View {
 
     #if os(macOS)
         /// The journal as a table, with the same filters, search and sort as the list.
-        private var journalTable: some View {
+        private func journalTable(_ chargeCycles: BatteryChargeCycles) -> some View {
             let names = batteryNames
-            let chargeCycles = self.chargeCycles
             return BatteriesJournalTableView(
                 items: chargeCycles.map { BatteriesJournalTableItem(chargeCycle: $0, batteryName: names[$0.batteryID]) },
                 sortOption: $sortOption,
@@ -182,33 +179,36 @@ struct BatteriesJournalView: View {
     #endif
 
     @ViewBuilder
-    private var journalContent: some View {
+    private func journalContent(_ chargeCycles: BatteryChargeCycles) -> some View {
         #if os(macOS)
             if layout == .table {
-                journalTable
+                journalTable(chargeCycles)
             } else {
-                journalList
+                journalList(chargeCycles)
             }
         #else
-            journalList
+            journalList(chargeCycles)
         #endif
     }
 
     var body: some View {
-        // A group, so the list or the table gets the overlay, the toolbar and the sheets.
-        Group {
-            journalContent
-        }
-        .overlay {
-            if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 {
-                if chargeCyclesCount == 0 {
-                    ContentUnavailableView {
-                        Label("No charge cycles", systemImage: MySymbols.batteries)
-                    } description: {
-                        Text("Tracked charge cycles are listed here.")
+        // Queried with the current search and filters, so the journal follows every sync.
+        QueryResults(journalDescriptor) { entries in
+            // A group, so the list or the table gets the overlay.
+            Group {
+                journalContent(sorted(entries))
+            }
+            .overlay {
+                if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 {
+                    if anyChargeCycle.isEmpty {
+                        ContentUnavailableView {
+                            Label("No charge cycles", systemImage: MySymbols.batteries)
+                        } description: {
+                            Text("Tracked charge cycles are listed here.")
+                        }
+                    } else if entries.isEmpty {
+                        ContentUnavailableView.search
                     }
-                } else if chargeCycles.isEmpty {
-                    ContentUnavailableView.search
                 }
             }
         }

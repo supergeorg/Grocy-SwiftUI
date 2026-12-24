@@ -27,32 +27,13 @@ struct MDQuantityUnitsView: View {
     @State private var showDeleteConfirmation: Bool = false
     @State private var deleteErrorMessage: String? = nil
 
-    // Fetch the data with a dynamic predicate
+    /// All of them, queried, so the list follows every sync.
+    @Query(sort: \MDQuantityUnit.name) private var allQuantityUnits: MDQuantityUnits
+
     var mdQuantityUnits: MDQuantityUnits {
-        let sortDescriptor = SortDescriptor<MDQuantityUnit>(\.name)
-        let predicate =
-            searchString.isEmpty
-            ? nil
-            : #Predicate<MDQuantityUnit> { store in
-                searchString == "" ? true : (store.name.localizedStandardContains(searchString) || store.namePlural.localizedStandardContains(searchString))
-            }
-
-        let descriptor = FetchDescriptor<MDQuantityUnit>(
-            predicate: predicate,
-            sortBy: [sortDescriptor]
-        )
-
-        return (try? modelContext.fetch(descriptor)) ?? []
-    }
-
-    // Get the unfiltered count without fetching any data
-    var mdQuantityUnitsCount: Int {
-        var descriptor = FetchDescriptor<MDQuantityUnit>(
-            sortBy: []
-        )
-        descriptor.fetchLimit = 0
-
-        return (try? modelContext.fetchCount(descriptor)) ?? 0
+        searchString.isEmpty
+            ? allQuantityUnits
+            : allQuantityUnits.filter { $0.name.localizedStandardContains(searchString) || $0.namePlural.localizedStandardContains(searchString) }
     }
 
     private let dataToUpdate: [ObjectEntities] = [.quantity_units]
@@ -152,7 +133,7 @@ struct MDQuantityUnitsView: View {
         #endif
         .overlay {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 {
-                if mdQuantityUnitsCount == 0 {
+                if allQuantityUnits.isEmpty {
                     ContentUnavailableView {
                         Label("No quantity units", systemImage: MySymbols.quantityUnit)
                     } actions: {

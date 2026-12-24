@@ -85,6 +85,22 @@ struct CalendarEventTests {
         #expect(result.first?.isAllDay == true)
     }
 
+    @Test("Events at the same time are sorted by kind, then by title")
+    func sortedTies() {
+        let day = date(2026, 12, 6)
+        let result = events(
+            tasks: [GrocyTask(id: 1, name: "B task", dueDate: day), GrocyTask(id: 2, name: "A task", dueDate: day)],
+            chores: [Chore(id: 1, choreID: 1, choreName: "A chore", nextEstimatedExecutionTime: day, trackDateOnly: true)],
+            mealPlan: [MealPlanEntry(id: 1, day: day, type: .note, note: "A meal")]
+        )
+        #expect(result.map(\.title) == ["A task", "B task", "A chore", "A meal"])
+    }
+
+    @Test("The kinds are ordered as they're listed")
+    func kindOrder() {
+        #expect(CalendarEventKind.allCases.map(\.sortIndex) == Array(CalendarEventKind.allCases.indices))
+    }
+
     @Test("Section times are read as HH:mm")
     func timeOfDay() {
         let day = date(2026, 12, 5)

@@ -27,27 +27,11 @@ struct MDChoresView: View {
     @State private var showDeleteConfirmation: Bool = false
     @State private var deleteErrorMessage: String? = nil
 
+    /// All of them, queried, so the list follows every sync.
+    @Query(sort: \MDChore.name) private var allChores: MDChores
+
     var mdChores: MDChores {
-        let sortDescriptor = SortDescriptor<MDChore>(\.name)
-        let predicate = #Predicate<MDChore> { chore in
-            searchString.isEmpty || chore.name.localizedStandardContains(searchString)
-        }
-
-        let descriptor = FetchDescriptor<MDChore>(
-            predicate: predicate,
-            sortBy: [sortDescriptor]
-        )
-
-        return (try? modelContext.fetch(descriptor)) ?? []
-    }
-
-    var choresCount: Int {
-        var descriptor = FetchDescriptor<MDChore>(
-            sortBy: []
-        )
-        descriptor.fetchLimit = 0
-
-        return (try? modelContext.fetchCount(descriptor)) ?? 0
+        searchString.isEmpty ? allChores : allChores.filter { $0.name.localizedStandardContains(searchString) }
     }
 
     private let dataToUpdate: [ObjectEntities] = [.chores]
@@ -157,7 +141,7 @@ struct MDChoresView: View {
             }
         #endif
         .overlay {
-            if choresCount == 0 {
+            if allChores.isEmpty {
                 ContentUnavailableView {
                     Label("No chores", systemImage: MySymbols.chores)
                 } description: {
