@@ -23,7 +23,17 @@ private struct StatusRowBackground: ViewModifier {
     let color: Color?
 
     func body(content: Content) -> some View {
-        // Without a branch: with one, a list builds the rows of all its elements to count them (see `StockTableRow`).
-        content.listRowBackground(color.map { Rectangle().fill($0).id(colorScheme) })
+        #if os(iOS)
+            // Without a branch: with one, a list builds the rows of all its elements to count them (see `StockTableRow`).
+            // Never nil: a background that starts as nil and gets its color later keeps it when the color scheme changes.
+            // Without a status, it's the color of the list's own rows.
+            content.listRowBackground(Rectangle().fill(color ?? Color(.secondarySystemGroupedBackground)).id(colorScheme))
+        #else
+            if let color {
+                content.listRowBackground(Rectangle().fill(color).id(colorScheme))
+            } else {
+                content
+            }
+        #endif
     }
 }

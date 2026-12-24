@@ -68,7 +68,7 @@ final class StockRowLookups {
 
 /// A row of the stock overview: its content as a link to the product's stock entries, with the actions.
 ///
-/// The body is one view without a branch, and so is `statusRowBackground`. Otherwise SwiftUI doesn't know that each product
+/// The body is one view without a branch, and so is `statusRowBackground` on iOS. Otherwise SwiftUI doesn't know that each product
 /// is one row, and the list builds the rows of all products to count them, not only the visible ones (#390).
 struct StockTableRow: View {
     @Environment(\.grocyFeatures) private var features
