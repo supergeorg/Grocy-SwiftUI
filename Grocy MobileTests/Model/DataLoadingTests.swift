@@ -243,6 +243,105 @@ final class DataLoadingTests {
         #expect(grocyVM.timeStampsObjects.isEmpty)
     }
 
+    // MARK: - Empty lists
+
+    @Test func aListIsLoadingUntilItsFirstLoadIsDone() async throws {
+        server.responses["/objects/locations"] = "[]"
+        server.delays["/objects/locations"] = .milliseconds(200)
+        let grocyVM = try await launch()
+        // Before anything was asked for, too: the view appears before its task runs.
+        #expect(grocyVM.firstLoadState(objects: [.locations]) == .loading)
+        let request = Task { await grocyVM.requestData(objects: [.locations, .products]) }
+        try await waitUntil { grocyVM.firstLoadState(objects: [.products]) == .loaded }
+        #expect(grocyVM.firstLoadState(objects: [.locations]) == .loading)
+        #expect(grocyVM.firstLoadState(objects: [.locations, .products]) == .loading)
+        await request.value
+        #expect(grocyVM.firstLoadState(objects: [.locations, .products]) == .loaded)
+        #expect(try grocyVM.modelContext.fetchCount(FetchDescriptor<MDLocation>()) == 0)
+    }
+
+    @Test func aReloadDoesNotCountAsTheFirstLoad() async throws {
+        let grocyVM = try await launch()
+        await grocyVM.requestData(objects: [.locations])
+        server.changedTime = "2026-12-21 10:00:00"
+        server.delays["/objects/locations"] = .milliseconds(200)
+        let request = Task { await grocyVM.requestData(objects: [.locations]) }
+        try await waitUntil { self.server.loads.count == 2 }
+        #expect(grocyVM.firstLoadState(objects: [.locations]) == .loaded)
+        await request.value
+    }
+
+    @Test func dataOfAnEarlierLaunchIsThere() async throws {
+        await (try await launch()).requestData(objects: [.locations])
+        let grocyVM = try await launch()
+        await grocyVM.requestData(objects: [.locations])
+        #expect(server.loads.isEmpty)
+        #expect(grocyVM.firstLoadState(objects: [.locations]) == .loaded)
+    }
+
+    @Test func aFailedOrImpossibleFirstLoadIsNotLoading() async throws {
+        let grocyVM = try await launch()
+        server.failingPaths = ["/objects/locations"]
+        await grocyVM.requestData(objects: [.locations])
+        #expect(grocyVM.firstLoadState(objects: [.locations]) == .failed)
+        server.failingPaths = ["/system/db-changed-time"]
+        await grocyVM.requestData(objects: [.products])
+        let problem = try #require(grocyVM.connectionProblem)
+        #expect(grocyVM.firstLoadState(objects: [.products]) == .unreachable(problem))
+        server.failingPaths = []
+        await grocyVM.checkServerConnection()
+        #expect(grocyVM.firstLoadState(objects: [.locations, .products]) == .loaded)
+    }
+
+    @Test func aCancelledFirstLoadIsStillToBeDone() async throws {
+        server.delays["/objects/locations"] = .milliseconds(200)
+        let grocyVM = try await launch()
+        let request = Task { await grocyVM.requestData(objects: [.locations]) }
+        try await waitUntil { self.server.loads.count == 1 }
+        request.cancel()
+        await request.value
+        #expect(grocyVM.firstLoadState(objects: [.locations]) == .loading)
+        await grocyVM.requestData(objects: [.locations])
+        #expect(grocyVM.firstLoadState(objects: [.locations]) == .loaded)
+    }
+
+    // MARK: - Reset cache
+
+    @Test func resettingTheCacheLoadsEverythingAgain() async throws {
+        let grocyVM = try await launch()
+        await grocyVM.requestData(objects: objects, additionalObjects: additionalObjects)
+        let count = try grocyVM.modelContext.fetchCount(FetchDescriptor<MDLocation>())
+        #expect(count > 0)
+        server.resetRequests()
+        // Nobody else asks: the lists behind the Mac's settings window stay open.
+        await grocyVM.resetCache()
+        #expect(server.loads.count == objects.count + additionalObjects.count)
+        #expect(try grocyVM.modelContext.fetchCount(FetchDescriptor<MDLocation>()) == count)
+        #expect(grocyVM.firstLoadState(objects: objects, additionalObjects: additionalObjects) == .loaded)
+        #expect(grocyVM.systemInfo != nil)
+    }
+
+    @Test func resettingTheCacheDuringALoadLoadsItAgain() async throws {
+        server.delays["/objects/locations"] = .milliseconds(200)
+        let grocyVM = try await launch()
+        let request = Task { await grocyVM.requestData(objects: [.locations]) }
+        try await waitUntil { self.server.loads.count == 1 }
+        await grocyVM.resetCache()
+        await request.value
+        #expect(grocyVM.firstLoadState(objects: [.locations]) == .loaded)
+        #expect(try grocyVM.modelContext.fetchCount(FetchDescriptor<MDLocation>()) > 0)
+    }
+
+    @Test func resettingTheCacheWhileTheTimestampIsOnItsWayLosesNoRequest() async throws {
+        let grocyVM = try await launch()
+        server.delays["/system/db-changed-time"] = .milliseconds(200)
+        let request = Task { await grocyVM.requestData(objects: [.locations]) }
+        try await waitUntil { self.server.requests.contains("/system/db-changed-time") }
+        await grocyVM.resetCache()
+        await request.value
+        #expect(grocyVM.firstLoadState(objects: [.locations]) == .loaded)
+    }
+
     private func waitUntil(_ condition: () -> Bool) async throws {
         while !condition() {
             try await Task.sleep(for: .milliseconds(5))

@@ -288,7 +288,9 @@ struct ChoreLogView: View {
             .overlay {
                 if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 {
                     if anyEntry.isEmpty {
-                        ContentUnavailableView("No chore log entries found.", systemImage: MySymbols.chores)
+                        EmptyDataView(objects: [.chores_log]) {
+                            ContentUnavailableView("No chore log entries found.", systemImage: MySymbols.chores)
+                        }
                     } else if entries.isEmpty {
                         ContentUnavailableView.search
                     }

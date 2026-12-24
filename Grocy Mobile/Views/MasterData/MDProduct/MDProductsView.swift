@@ -275,11 +275,13 @@ struct MDProductsView: View {
         .overlay {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 {
                 if allProducts.isEmpty {
-                    ContentUnavailableView {
-                        Label("No products", systemImage: MySymbols.product)
-                    } actions: {
-                        Button("Create product") {
-                            showAddProduct = true
+                    EmptyDataView(objects: [.products]) {
+                        ContentUnavailableView {
+                            Label("No products", systemImage: MySymbols.product)
+                        } actions: {
+                            Button("Create product") {
+                                showAddProduct = true
+                            }
                         }
                     }
                 } else if searchResultCount == 0 {

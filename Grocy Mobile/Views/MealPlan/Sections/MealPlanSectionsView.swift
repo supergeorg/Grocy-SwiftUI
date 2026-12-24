@@ -80,13 +80,15 @@ struct MealPlanSectionsView: View {
         .overlay {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 {
                 if mdMealPlanSections.isEmpty {
-                    ContentUnavailableView {
-                        Label("No meal plan sections", systemImage: MySymbols.mealPlanSection)
-                    } description: {
-                        Text("Sections group the meal plan's days, like breakfast, lunch and dinner.")
-                    } actions: {
-                        Button("Create meal plan section") {
-                            showAddSection = true
+                    EmptyDataView(objects: [.meal_plan_sections]) {
+                        ContentUnavailableView {
+                            Label("No meal plan sections", systemImage: MySymbols.mealPlanSection)
+                        } description: {
+                            Text("Sections group the meal plan's days, like breakfast, lunch and dinner.")
+                        } actions: {
+                            Button("Create meal plan section") {
+                                showAddSection = true
+                            }
                         }
                     }
                 }

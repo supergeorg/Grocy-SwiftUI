@@ -38,7 +38,7 @@ struct SettingsAccountView: View {
 
             Section {
                 Button {
-                    grocyVM.deleteAllCachedData()
+                    Task { await grocyVM.resetCache() }
                 } label: {
                     ListRowLabel("Reset cache", systemImage: MySymbols.delete)
                 }

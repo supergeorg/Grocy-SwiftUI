@@ -142,13 +142,15 @@ struct MDChoresView: View {
         #endif
         .overlay {
             if allChores.isEmpty {
-                ContentUnavailableView {
-                    Label("No chores", systemImage: MySymbols.chores)
-                } description: {
-                    Text("No chore defined. Please create one.")
-                } actions: {
-                    Button("Create chore") {
-                        showAddChore = true
+                EmptyDataView(objects: [.chores]) {
+                    ContentUnavailableView {
+                        Label("No chores", systemImage: MySymbols.chores)
+                    } description: {
+                        Text("No chore defined. Please create one.")
+                    } actions: {
+                        Button("Create chore") {
+                            showAddChore = true
+                        }
                     }
                 }
             } else if mdChores.isEmpty {

@@ -86,6 +86,7 @@ Grocy REST API ──► GrocyApi (URLSession, async/await)
    - **Between launches:** `RememberedLoads` (`Model/System/`, a small file next to the store) keeps the timestamp of each entity whose data was saved, so a launch only loads what changed. It's only valid for the same server, API key, store and app build, and is cleared with the cached data. `LoadedEntity.canBeRemembered` excludes what is only kept in memory and `system/config`, which isn't in Grocy's database. `LoadedEntity.dependsOnDate` lists the answers that change with the date; they load again on the server's next day (`ServerClock`). **When you add an entity, check both**, and restore an in-memory mirror that something reads in `restoreFromStore`.
    - **Several at once:** `requestData` runs up to four loads at a time (`LoadLimiter`), in any order. Only the requests overlap; each answer is decoded and synced on the main actor without a suspension in between. An entity that needs another one first has to wait for it (the volatile stock waits for the user settings). Overlapping `requestData` calls share the load of an entity.
    - **Pull to refresh and the Reload button** go through `grocyVM.refresh { await updateData() }`, which also loads what this launch only took over from an earlier one.
+   - **Reset cache** goes through `grocyVM.resetCache()`, which loads everything again. `deleteAllCachedData()` alone leaves the lists that are open empty, for example behind the Mac's settings window.
    - `ObjectEntities` are the generic `/objects/{entity}` endpoints.
    - `AdditionalEntities` are the special endpoints: stock, volatile stock, system info and config, users, user settings, recipe fulfillments, chores.
 4. **Writes go through the view model.** Use `postMDObject`, `putMDObjectWithID`, `deleteMDObject`, `postStockObject`, `shoppingListAction`, `executeChore`, and similar methods, then call `requestData` to resync. The server picks a new object's ID: `postMDObject` leaves out the `id` and returns it as `createdObjectID`, which the form sets on its object when it needs it afterwards (userfields, barcodes, pictures).
@@ -159,7 +160,7 @@ Grocy REST API ──► GrocyApi (URLSession, async/await)
 - A standard list screen (see `MDLocationsView`) has:
   - `@Environment(GrocyViewModel.self)`
   - a `@Query` of all objects, a computed property that filters them by `searchString`, and `isEmpty` of the query for the empty state
-  - `ContentUnavailableView` for "nothing defined" and `ContentUnavailableView.search` for "no results"
+  - `ContentUnavailableView` for "nothing defined", wrapped in `EmptyDataView(objects:additionalObjects:)` with the entities that decide whether the list is empty, so it says "Loading…" until their first load is done; and `ContentUnavailableView.search` for "no results"
   - swipe-to-delete with a confirmation `.alert`
   - `.task` + `.refreshable` calling `updateData()`, and on the Mac, while the table layout is selected (`isShown: layout == .table`), a Reload button with ⌘R whose arrows turn while it reloads: `MacReloadToolbarItems` (`Views/Additional/MacReload.swift`) in the view's own toolbar, declared right before the primary actions, so it's the first trailing item with a spacer after it (`separated: false` when no actions follow)
   - `.searchable`, and a `ToolbarItemGroup(placement: .primaryAction)` "Create" button

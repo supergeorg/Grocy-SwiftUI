@@ -201,10 +201,12 @@ struct BatteriesJournalView: View {
             .overlay {
                 if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 {
                     if anyChargeCycle.isEmpty {
-                        ContentUnavailableView {
-                            Label("No charge cycles", systemImage: MySymbols.batteries)
-                        } description: {
-                            Text("Tracked charge cycles are listed here.")
+                        EmptyDataView(objects: [.battery_charge_cycles]) {
+                            ContentUnavailableView {
+                                Label("No charge cycles", systemImage: MySymbols.batteries)
+                            } description: {
+                                Text("Tracked charge cycles are listed here.")
+                            }
                         }
                     } else if entries.isEmpty {
                         ContentUnavailableView.search

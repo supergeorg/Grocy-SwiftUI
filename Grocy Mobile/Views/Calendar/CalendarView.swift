@@ -567,10 +567,12 @@ struct CalendarView: View {
             {
                 ServerProblemView()
             } else if items.isEmpty {
-                ContentUnavailableView {
-                    Label("Nothing due", systemImage: MySymbols.done)
-                } description: {
-                    Text("Products, tasks, chores and batteries that are overdue or due soon, and the meals planned for the coming week, show up here.")
+                EmptyDataView(objects: dataToUpdate, additionalObjects: additionalDataToUpdate) {
+                    ContentUnavailableView {
+                        Label("Nothing due", systemImage: MySymbols.done)
+                    } description: {
+                        Text("Products, tasks, chores and batteries that are overdue or due soon, and the meals planned for the coming week, show up here.")
+                    }
                 }
             }
         }

@@ -603,11 +603,13 @@ struct ShoppingListView: View {
         .overlay {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 {
                 if selectedShoppingListItems.isEmpty {
-                    ContentUnavailableView {
-                        Label("Shopping list is empty.", systemImage: MySymbols.shoppingList)
-                    } actions: {
-                        Button("Add item") {
-                            shoppingListInteractionRouter.present(.newShoppingListEntry)
+                    EmptyDataView(objects: [.shopping_list, .shopping_lists]) {
+                        ContentUnavailableView {
+                            Label("Shopping list is empty.", systemImage: MySymbols.shoppingList)
+                        } actions: {
+                            Button("Add item") {
+                                shoppingListInteractionRouter.present(.newShoppingListEntry)
+                            }
                         }
                     }
                 } else if filteredShoppingListItems.isEmpty {

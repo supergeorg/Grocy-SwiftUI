@@ -163,7 +163,9 @@ struct StockEntriesView: View {
         #endif
         .overlay {
             if stockEntries.isEmpty && grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).isEmpty {
-                ContentUnavailableView("No matching records found", systemImage: MySymbols.stockOverview)
+                EmptyDataView(objects: [.stock]) {
+                    ContentUnavailableView("No matching records found", systemImage: MySymbols.stockOverview)
+                }
             }
         }
         .navigationTitle(stockElement.product?.name ?? "Product")

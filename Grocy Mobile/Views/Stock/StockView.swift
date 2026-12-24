@@ -665,11 +665,13 @@ struct StockView: View {
         .overlay {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 {
                 if stock.isEmpty && missingStock.isEmpty {
-                    ContentUnavailableView {
-                        Label("Stock is empty.", systemImage: MySymbols.stockOverview)
-                    } actions: {
-                        Button("Purchase") {
-                            stockInteractionRouter.present(.purchaseProduct)
+                    EmptyDataView(additionalObjects: [.stock, .volatileStock]) {
+                        ContentUnavailableView {
+                            Label("Stock is empty.", systemImage: MySymbols.stockOverview)
+                        } actions: {
+                            Button("Purchase") {
+                                stockInteractionRouter.present(.purchaseProduct)
+                            }
                         }
                     }
                 } else if filteredAndSearchedStock.isEmpty {

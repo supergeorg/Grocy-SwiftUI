@@ -130,6 +130,9 @@ class GrocyViewModel {
 
     var timeStampsObjects: [ObjectEntities: SystemDBChangedTime] = [:]
     var timeStampsAdditionalObjects: [AdditionalEntities: SystemDBChangedTime] = [:]
+    /// The entities whose data is there, loaded by this launch or taken over from an earlier one. It only changes when an
+    /// entity's first load finishes, so the lists that read it aren't redrawn by every reload.
+    private var loadedEntities = Set<LoadedEntity>()
     /// Entities loaded at a `db-changed-time` that may still hide a write in the same second (see `UnsettledDBChangedTimes`).
     @ObservationIgnored private var unsettledLoads = UnsettledDBChangedTimes<LoadedEntity>()
     /// When the last load of an entity asked the server.
@@ -396,8 +399,13 @@ class GrocyViewModel {
             if !unsettledLoads.knows(timestamp) {
                 await readServerTime(for: timestamp)
             }
-            // Meanwhile logged out or in to another server, which has its own timestamp.
-            guard generation == loadGeneration else { return }
+            // Meanwhile logged out, in to another server, which has its own timestamp, or the cache was reset.
+            guard generation == loadGeneration else {
+                if grocyApi.isLoggedIn, !Task.isCancelled {
+                    await requestData(objects: objects, additionalObjects: additionalObjects)
+                }
+                return
+            }
             // Also what the views asked for while the server couldn't be used.
             let objects = pendingObjects.isEmpty ? objects : Array(pendingObjects.union(objects ?? []))
             let additionalObjects =
@@ -513,6 +521,25 @@ class GrocyViewModel {
         }
     }
 
+    /// How far the first load of what a list shows is.
+    enum FirstLoadState: Equatable {
+        case loading, loaded, failed
+        case unreachable(ConnectionProblem)
+    }
+
+    /// Whether the data of all these entities is there. Until then, a list without objects isn't known to be empty.
+    func firstLoadState(objects: [ObjectEntities] = [], additionalObjects: [AdditionalEntities] = []) -> FirstLoadState {
+        if loadedEntities.isSuperset(of: objects.map(LoadedEntity.object) + additionalObjects.map(LoadedEntity.additional)) { return .loaded }
+        if !failedToLoadObjects.isDisjoint(with: objects) || !failedToLoadAdditionalObjects.isDisjoint(with: additionalObjects) { return .failed }
+        if let connectionProblem { return .unreachable(connectionProblem) }
+        return .loading
+    }
+
+    private func noteLoaded(_ entity: LoadedEntity) {
+        // Only when it changes something, as in `setFailed`.
+        if !loadedEntities.contains(entity) { loadedEntities.insert(entity) }
+    }
+
     /// Whether the entity has to be loaded for `request`. Data that an earlier launch stored and that is still current is
     /// taken over here.
     private func needsLoad(_ entity: LoadedEntity, for request: LoadRequest) -> Bool {
@@ -525,6 +552,7 @@ class GrocyViewModel {
             setTimeStamp(request.timeStamp, of: entity)
             loadDays[entity] = today
             loadedByEarlierLaunch.insert(entity)
+            noteLoaded(entity)
             if remembered.day != today {
                 rememberedLoads.remember(RememberedLoad(changedTime: remembered.changedTime, day: today), for: entity)
                 // The widget gets the entries of the coming days only, so it needs new ones although nothing changed.
@@ -607,6 +635,7 @@ class GrocyViewModel {
             loadStarts[entity] = start
             loadDays[entity] = day
             loadedByEarlierLaunch.remove(entity)
+            noteLoaded(entity)
             unsettledLoads.didLoad(entity, current: request.timeStamp, requested: start, answered: request.answered)
             if unsettledLoads.unsettled.contains(entity) {
                 // A write in the same second may be missing, so the next launch has to load it again as well.
@@ -679,6 +708,7 @@ class GrocyViewModel {
         loadStarts.removeAll()
         loadDays.removeAll()
         loadedByEarlierLaunch.removeAll()
+        loadedEntities.removeAll()
         serverClock.reset()
         serverTimeRequest = nil
     }
@@ -1048,6 +1078,20 @@ class GrocyViewModel {
     func updateData() async {
         GrocyLogger.debug("Update triggered")
         await self.requestData(objects: Array(self.timeStampsObjects.keys), additionalObjects: Array(self.timeStampsAdditionalObjects.keys))
+    }
+
+    /// Deletes the stored data and loads it again. The Mac's settings are a window of their own, so the lists behind it stay
+    /// open and wouldn't ask for their data until the next visit.
+    func resetCache() async {
+        let entities = Set(timeStampsObjects.keys.map(LoadedEntity.object) + timeStampsAdditionalObjects.keys.map(LoadedEntity.additional))
+            .union(runningLoads.keys)
+        deleteAllCachedData()
+        // Without it, the features that depend on the server's version are turned off.
+        systemInfo = try? await grocyApi.getSystemInfo()
+        await requestData(
+            objects: entities.compactMap { if case .object(let object) = $0 { object } else { nil } },
+            additionalObjects: entities.compactMap { if case .additional(let additional) = $0 { additional } else { nil } }
+        )
     }
 
     func deleteAllCachedData() {

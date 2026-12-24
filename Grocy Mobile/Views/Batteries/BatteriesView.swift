@@ -279,13 +279,15 @@ struct BatteriesView: View {
             if grocyVM.failedToLoadAdditionalObjects.filter({ additionalDataToUpdate.contains($0) }).count == 0 {
                 if allBatteries.isEmpty {
                     // Like the master data lists: the battery form opens right here.
-                    ContentUnavailableView {
-                        Label("No batteries", systemImage: MySymbols.batteries)
-                    } description: {
-                        Text("No battery defined. Please create one.")
-                    } actions: {
-                        Button("Create battery") {
-                            showAddBattery = true
+                    EmptyDataView(additionalObjects: [.batteries]) {
+                        ContentUnavailableView {
+                            Label("No batteries", systemImage: MySymbols.batteries)
+                        } description: {
+                            Text("No battery defined. Please create one.")
+                        } actions: {
+                            Button("Create battery") {
+                                showAddBattery = true
+                            }
                         }
                     }
                 } else if batteries.isEmpty {

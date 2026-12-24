@@ -252,11 +252,13 @@ struct RecipesView: View {
                     // A failed load isn't "no recipes".
                     ServerProblemView()
                 } else if !recipes.contains(where: { $0.type == .normal }) {
-                    ContentUnavailableView {
-                        Label("No recipe defined. Please create one.", systemImage: MySymbols.recipe)
-                    } actions: {
-                        Button("Create recipe") {
-                            showAddRecipe = true
+                    EmptyDataView(objects: [.recipes]) {
+                        ContentUnavailableView {
+                            Label("No recipe defined. Please create one.", systemImage: MySymbols.recipe)
+                        } actions: {
+                            Button("Create recipe") {
+                                showAddRecipe = true
+                            }
                         }
                     }
                 } else if filteredRecipes.isEmpty {

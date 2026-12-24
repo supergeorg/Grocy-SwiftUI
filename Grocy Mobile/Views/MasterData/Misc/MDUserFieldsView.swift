@@ -211,7 +211,9 @@ struct MDUserFieldsView: View {
         #endif
         .overlay {
             if grocyVM.mdUserFields.isEmpty {
-                ContentUnavailableView("No userfields found.", systemImage: MySymbols.userfields)
+                EmptyDataView(objects: [.userfields]) {
+                    ContentUnavailableView("No userfields found.", systemImage: MySymbols.userfields)
+                }
             } else if filteredUserFields.isEmpty {
                 ContentUnavailableView.search
             }

@@ -351,13 +351,15 @@ struct ChoresView: View {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 {
                 if allChores.isEmpty {
                     // Like the master data lists: the chore form opens right here.
-                    ContentUnavailableView {
-                        Label("No chores", systemImage: MySymbols.chores)
-                    } description: {
-                        Text("No chore defined. Please create one.")
-                    } actions: {
-                        Button("Create chore") {
-                            showAddChore = true
+                    EmptyDataView(additionalObjects: [.chores]) {
+                        ContentUnavailableView {
+                            Label("No chores", systemImage: MySymbols.chores)
+                        } description: {
+                            Text("No chore defined. Please create one.")
+                        } actions: {
+                            Button("Create chore") {
+                                showAddChore = true
+                            }
                         }
                     }
                 } else if chores.isEmpty {
