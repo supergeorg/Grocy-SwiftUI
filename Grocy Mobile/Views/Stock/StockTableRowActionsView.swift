@@ -41,7 +41,7 @@ struct StockTableRowActionsView: View {
             if let shoppingListError = try await grocyVM.consumeProduct(id: stockElement.productID, consume) {
                 reportActionFailure("Consumed, but the products below min. stock couldn't be added to the shopping list", shoppingListError)
             }
-            await grocyVM.requestData(additionalObjects: [.stock])
+            await grocyVM.requestData(additionalObjects: [.stock, .volatileStock])
         } catch {
             GrocyLogger.error("Consume \(stockElement.product?.quickConsumeAmount ?? 1.0) item failed. \(error)")
             reportActionFailure("Couldn't consume", error)
@@ -63,7 +63,7 @@ struct StockTableRowActionsView: View {
             if let shoppingListError = try await grocyVM.consumeProduct(id: stockElement.productID, consume) {
                 reportActionFailure("Consumed, but the products below min. stock couldn't be added to the shopping list", shoppingListError)
             }
-            await grocyVM.requestData(additionalObjects: [.stock])
+            await grocyVM.requestData(additionalObjects: [.stock, .volatileStock])
         } catch {
             GrocyLogger.error("Consume all items failed. \(error)")
             reportActionFailure("Couldn't consume", error)
@@ -91,7 +91,7 @@ struct StockTableRowActionsView: View {
                     allowSubproductSubstitution: nil
                 )
             )
-            await grocyVM.requestData(additionalObjects: [.stock])
+            await grocyVM.requestData(additionalObjects: [.stock, .volatileStock])
         } catch {
             GrocyLogger.error("Open \(quickOpenAmount) item failed. \(error)")
             reportActionFailure("Couldn't open", error)

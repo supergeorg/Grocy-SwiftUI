@@ -48,36 +48,27 @@ struct MDProductsView: View {
         var id: Int { productID }
     }
 
-    // Fetch the data with a dynamic predicate
+    /// All products, queried, so the list follows every sync.
+    @Query(sort: \MDProduct.name) private var allProducts: MDProducts
+
+    /// The search runs in the store, which is faster than filtering thousands of products here.
     var mdProducts: MDProducts {
-        let descriptor = FetchDescriptor<MDProduct>(
-            predicate: searchPredicate,
-            sortBy: [SortDescriptor<MDProduct>(\.name)]
-        )
-        return (try? modelContext.fetch(descriptor)) ?? []
+        guard let searchPredicate else { return allProducts }
+        return (try? modelContext.fetch(FetchDescriptor<MDProduct>(predicate: searchPredicate, sortBy: [SortDescriptor(\.name)]))) ?? []
     }
 
     private var searchPredicate: Predicate<MDProduct>? {
         searchString.isEmpty
             ? nil
             : #Predicate<MDProduct> { store in
-                searchString == "" ? true : store.name.localizedStandardContains(searchString)
+                store.name.localizedStandardContains(searchString)
             }
     }
 
     /// The number of products the search finds, counted without fetching them.
     private var searchResultCount: Int {
-        (try? modelContext.fetchCount(FetchDescriptor<MDProduct>(predicate: searchPredicate))) ?? 0
-    }
-
-    // Get the unfiltered count without fetching any data
-    var mdProductsCount: Int {
-        var descriptor = FetchDescriptor<MDProduct>(
-            sortBy: []
-        )
-        descriptor.fetchLimit = 0
-
-        return (try? modelContext.fetchCount(descriptor)) ?? 0
+        guard let searchPredicate else { return allProducts.count }
+        return (try? modelContext.fetchCount(FetchDescriptor<MDProduct>(predicate: searchPredicate))) ?? 0
     }
 
     private let dataToUpdate: [ObjectEntities] = [.products, .locations, .product_groups, .quantity_units, .shopping_locations]
@@ -283,7 +274,7 @@ struct MDProductsView: View {
         #endif
         .overlay {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 {
-                if mdProductsCount == 0 {
+                if allProducts.isEmpty {
                     ContentUnavailableView {
                         Label("No products", systemImage: MySymbols.product)
                     } actions: {

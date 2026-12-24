@@ -49,27 +49,11 @@ struct TasksView: View {
         return userSettingsList.first
     }
 
+    /// All of them, queried, so the list follows every sync.
+    @Query(sort: \GrocyTask.id) private var allTasks: GrocyTasks
+
     var grocyTasks: GrocyTasks {
-        let sortDescriptor = SortDescriptor<GrocyTask>(\.id)
-        let predicate = #Predicate<GrocyTask> { task in
-            searchString.isEmpty || task.name.localizedStandardContains(searchString)
-        }
-
-        let descriptor = FetchDescriptor<GrocyTask>(
-            predicate: predicate,
-            sortBy: [sortDescriptor]
-        )
-
-        return (try? modelContext.fetch(descriptor)) ?? []
-    }
-
-    var tasksCount: Int {
-        var descriptor = FetchDescriptor<GrocyTask>(
-            sortBy: []
-        )
-        descriptor.fetchLimit = 0
-
-        return (try? modelContext.fetchCount(descriptor)) ?? 0
+        searchString.isEmpty ? allTasks : allTasks.filter { $0.name.localizedStandardContains(searchString) }
     }
 
     private var numFilters: Int {
@@ -396,7 +380,7 @@ struct TasksView: View {
         }
         .overlay {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 {
-                if tasksCount == 0 {
+                if allTasks.isEmpty {
                     ContentUnavailableView {
                         Label("No tasks", systemImage: MySymbols.tasks)
                     } description: {

@@ -76,27 +76,11 @@ struct ChoresView: View {
         return userSettingsList.first
     }
 
+    /// All of them, queried, so the list follows every sync.
+    @Query(sort: \Chore.id) private var allChores: Chores
+
     var chores: Chores {
-        let sortDescriptor = SortDescriptor<Chore>(\.id)
-        let predicate = #Predicate<Chore> { chore in
-            searchString.isEmpty || chore.choreName.localizedStandardContains(searchString)
-        }
-
-        let descriptor = FetchDescriptor<Chore>(
-            predicate: predicate,
-            sortBy: [sortDescriptor]
-        )
-
-        return (try? modelContext.fetch(descriptor)) ?? []
-    }
-
-    var choresCount: Int {
-        var descriptor = FetchDescriptor<Chore>(
-            sortBy: []
-        )
-        descriptor.fetchLimit = 0
-
-        return (try? modelContext.fetchCount(descriptor)) ?? 0
+        searchString.isEmpty ? allChores : allChores.filter { $0.choreName.localizedStandardContains(searchString) }
     }
 
     private var numFilters: Int {
@@ -365,7 +349,7 @@ struct ChoresView: View {
         }
         .overlay {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 {
-                if choresCount == 0 {
+                if allChores.isEmpty {
                     // Like the master data lists: the chore form opens right here.
                     ContentUnavailableView {
                         Label("No chores", systemImage: MySymbols.chores)

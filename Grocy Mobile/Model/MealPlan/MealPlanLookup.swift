@@ -9,7 +9,7 @@ import Foundation
 
 /// Everything the meal plan's rows look up (recipes, their fulfillment, products, stock), indexed once per update
 /// instead of searched for every row.
-struct MealPlanLookup {
+final class MealPlanLookup {
     let recipesByID: [Int: Recipe]
     let fulfillmentsByRecipeID: [Int: RecipeFulfilment]
     let productsByID: [Int: MDProduct]

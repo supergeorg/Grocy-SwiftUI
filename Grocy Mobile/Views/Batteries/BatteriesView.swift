@@ -79,18 +79,12 @@ struct BatteriesView: View {
         userSettings?.batteriesDueSoonDays ?? 5
     }
 
-    var batteries: Batteries {
-        let predicate = #Predicate<Battery> { battery in
-            searchString.isEmpty || battery.batteryName.localizedStandardContains(searchString) || battery.usedIn.localizedStandardContains(searchString)
-        }
-        let descriptor = FetchDescriptor<Battery>(predicate: predicate, sortBy: [SortDescriptor(\.id)])
-        return (try? modelContext.fetch(descriptor)) ?? []
-    }
+    /// All of them, queried, so the list follows every sync.
+    @Query(sort: \Battery.id) private var allBatteries: Batteries
 
-    var batteriesCount: Int {
-        var descriptor = FetchDescriptor<Battery>(sortBy: [])
-        descriptor.fetchLimit = 0
-        return (try? modelContext.fetchCount(descriptor)) ?? 0
+    var batteries: Batteries {
+        searchString.isEmpty
+            ? allBatteries : allBatteries.filter { $0.batteryName.localizedStandardContains(searchString) || $0.usedIn.localizedStandardContains(searchString) }
     }
 
     private let dataToUpdate: [ObjectEntities] = [.batteries]
@@ -283,7 +277,7 @@ struct BatteriesView: View {
         }
         .overlay {
             if grocyVM.failedToLoadAdditionalObjects.filter({ additionalDataToUpdate.contains($0) }).count == 0 {
-                if batteriesCount == 0 {
+                if allBatteries.isEmpty {
                     // Like the master data lists: the battery form opens right here.
                     ContentUnavailableView {
                         Label("No batteries", systemImage: MySymbols.batteries)

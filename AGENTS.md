@@ -75,7 +75,7 @@ Grocy REST API ──► GrocyApi (URLSession, async/await)
                Views mutate via grocyVM.post/put/delete… then requestData()
 ```
 
-1. **SwiftData is the offline cache and the views' source of truth.** Views mostly read through `@Query` or computed properties that call `modelContext.fetch(FetchDescriptor(predicate:sortBy:))`. The latter is used when the predicate depends on `@State`, such as a search string.
+1. **SwiftData is the offline cache and the views' source of truth.** Views read through `@Query` and filter in a computed property when the filter depends on `@State`, such as a search string. For types with many objects (the journals, a product's barcodes), `QueryResults` (`Views/Components/`) queries a `FetchDescriptor` made from the state. Never show the result of `modelContext.fetch` in a view without also querying the type: a fetch isn't observed, so the list stays empty or outdated after a sync. Fetching is fine in actions, and for what is computed again when a queried type changes (`StockView`).
 2. **`GrocyViewModel` is the single façade for server interaction.** It's created in `Grocy_MobileApp.init` and injected with `.environment(grocyVM)`. Views access it with `@Environment(GrocyViewModel.self) private var grocyVM`. It also holds in-memory mirrors of the data (`mdProducts`, `stock`, …), loading and failure sets, and picture caches.
 3. **Refreshes are driven by timestamps.** `requestData(objects:additionalObjects:)` fetches `system/db-changed-time` first and only reloads entities whose stored timestamp differs. Because that timestamp has one-second resolution, an entity loaded within a second after the timestamp was first read is loaded once more at the next request (`UnsettledDBChangedTimes` in `SystemDBChangedTimeModel.swift`); so a write in the same second as a sync isn't missed. Each view declares the entities it needs:
    ```swift
@@ -154,8 +154,8 @@ Grocy REST API ──► GrocyApi (URLSession, async/await)
 
 - One view per file, named `<Feature><Role>View`: `…sView` (list), `…RowView`, `…FormView`, `…FilterView`, `…FilterCapsuleView`, `…FilterActionsView`. Master-data views live in `Views/MasterData/MD<Thing>/`.
 - A standard list screen (see `MDLocationsView`) has:
-  - `@Environment(GrocyViewModel.self)` and `@Environment(\.modelContext)`
-  - a computed fetch filtered by `searchString`, and a separate `fetchCount` for the empty state
+  - `@Environment(GrocyViewModel.self)`
+  - a `@Query` of all objects, a computed property that filters them by `searchString`, and `isEmpty` of the query for the empty state
   - `ContentUnavailableView` for "nothing defined" and `ContentUnavailableView.search` for "no results"
   - swipe-to-delete with a confirmation `.alert`
   - `.task` + `.refreshable` calling `updateData()`, and on the Mac, while the table layout is selected (`isShown: layout == .table`), a Reload button with ⌘R whose arrows turn while it reloads: `MacReloadToolbarItems` (`Views/Additional/MacReload.swift`) in the view's own toolbar, declared right before the primary actions, so it's the first trailing item with a spacer after it (`separated: false` when no actions follow)

@@ -57,6 +57,35 @@ struct DueItemTests {
         #expect(names == ["Overdue", "Also overdue", "Today", "Soon"])
     }
 
+    @Test("Items of the same urgency and date are sorted by name, and items without a date come last")
+    func sortedTies() throws {
+        let today = Calendar.current.startOfDay(for: .now)
+        let tasks = [
+            GrocyTask(id: 1, name: "Water plants", dueDate: today),
+            GrocyTask(id: 2, name: "Bins", dueDate: today),
+            GrocyTask(id: 3, name: "Letters", dueDate: today),
+        ]
+        #expect(items(sorted: true, tasks: tasks, now: today).map(\.name) == ["Bins", "Letters", "Water plants"])
+
+        let json = """
+            {"due_products": [{"amount": 1, "amount_aggregated": 1, "value": 0, "best_before_date": null, "amount_opened": 0,
+              "amount_opened_aggregated": 0, "is_aggregated_amount": 0, "due_type": 1, "product_id": 1}],
+             "overdue_products": [], "expired_products": [], "missing_products": []}
+            """
+        let mixed = DueItem.items(
+            stock: [StockElement(notInStock: MDProduct(id: 1, name: "Apples"))],
+            volatileStock: try JSONDecoder().decode(VolatileStock.self, from: Data(json.utf8)),
+            mdProducts: [],
+            chores: [],
+            tasks: [GrocyTask(id: 4, name: "Zebra", dueDate: today.addingTimeInterval(2 * 24 * 3600))],
+            batteries: [],
+            userSettings: nil,
+            systemConfig: nil
+        )
+        #expect(mixed.map(\.urgency) == [.dueSoon, .dueSoon])
+        #expect(mixed.map(\.name) == ["Zebra", "Apples"])
+    }
+
     @Test("Meals planned for today and the coming week are next up, unless they're done")
     func mealPlan() {
         let calendar = Calendar.current

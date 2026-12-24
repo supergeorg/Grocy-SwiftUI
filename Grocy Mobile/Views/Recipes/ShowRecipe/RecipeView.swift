@@ -144,6 +144,7 @@ struct RecipeView: View {
             try await grocyVM.consumeRecipe(recipeID: recipe.id)
             GrocyLogger.info("Consume all ingredients of recipe \(recipe.name) successful.")
             await updateData()
+            await grocyVM.requestData(additionalObjects: [.stock, .volatileStock])
             errorMessage = nil
         } catch {
             GrocyLogger.error("Consume all ingredients of recipe \(recipe.name) failed. \(error)")

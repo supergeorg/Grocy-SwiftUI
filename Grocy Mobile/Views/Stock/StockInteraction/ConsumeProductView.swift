@@ -286,7 +286,7 @@ struct ConsumeProductView: View {
                     try await grocyVM.postStockObject(id: transactionProductID, stockModePost: .open, content: openInfo)
                 }
                 GrocyLogger.info("Opening successful.")
-                await grocyVM.requestData(additionalObjects: [.stock])
+                await grocyVM.requestData(additionalObjects: [.stock, .volatileStock])
                 isSuccessful = true
                 if quickScan || productToConsumeID != nil {
                     finishForm()
@@ -297,7 +297,7 @@ struct ConsumeProductView: View {
                 GrocyLogger.error("Opening failed: \(error)")
                 if requests.count > 1 {
                     // Some entries may have been opened before the failure.
-                    await grocyVM.requestData(additionalObjects: [.stock])
+                    await grocyVM.requestData(additionalObjects: [.stock, .volatileStock])
                 }
                 isSuccessful = false
                 if let apiError = error as? APIError {
@@ -341,6 +341,8 @@ struct ConsumeProductView: View {
                 }
                 actionPending = false
                 resetForm()
+                // Last, so the form closes right away.
+                await grocyVM.requestData(additionalObjects: [.stock, .volatileStock])
             } catch {
                 GrocyLogger.error("Consume failed: \(error)")
                 isSuccessful = false

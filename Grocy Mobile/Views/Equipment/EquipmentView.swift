@@ -28,18 +28,11 @@ struct EquipmentView: View {
         @State private var equipmentToEdit: MDEquipment?
     #endif
 
-    var equipment: MDEquipments {
-        let predicate = #Predicate<MDEquipment> { item in
-            searchString.isEmpty || item.name.localizedStandardContains(searchString)
-        }
-        let descriptor = FetchDescriptor<MDEquipment>(predicate: predicate, sortBy: [SortDescriptor(\.name)])
-        return (try? modelContext.fetch(descriptor)) ?? []
-    }
+    /// All of them, queried, so the list follows every sync.
+    @Query(sort: \MDEquipment.name) private var allEquipment: MDEquipments
 
-    var equipmentCount: Int {
-        var descriptor = FetchDescriptor<MDEquipment>(sortBy: [])
-        descriptor.fetchLimit = 0
-        return (try? modelContext.fetchCount(descriptor)) ?? 0
+    var equipment: MDEquipments {
+        searchString.isEmpty ? allEquipment : allEquipment.filter { $0.name.localizedStandardContains(searchString) }
     }
 
     private let dataToUpdate: [ObjectEntities] = [.equipment]
@@ -146,7 +139,7 @@ struct EquipmentView: View {
     var content: some View {
         equipmentContent
             .overlay {
-                if equipmentCount == 0 {
+                if allEquipment.isEmpty {
                     ContentUnavailableView {
                         Label("No equipment", systemImage: MySymbols.equipment)
                     } description: {
