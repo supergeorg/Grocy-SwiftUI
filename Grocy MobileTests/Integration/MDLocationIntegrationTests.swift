@@ -57,7 +57,6 @@ struct MDLocationIntegrationTests {
         let knownIDs = Set(serverBefore.map(\.id)).union(serverAfter.map(\.id))
         #expect(stableIDs.isSubset(of: storedIDs), "Missing after sync: \(stableIDs.subtracting(storedIDs).sorted())")
         #expect(storedIDs.isSubset(of: knownIDs), "Not on the server: \(storedIDs.subtracting(knownIDs).sorted())")
-        #expect(grocyVM.mdLocations.map(\.id).sorted() == stored.map(\.id))
         for serverLocation in serverBefore where stableIDs.contains(serverLocation.id) {
             let storedLocation = try #require(stored.first { $0.id == serverLocation.id })
             #expect(storedLocation == serverLocation, "Location \(serverLocation.id) differs after sync")
@@ -89,7 +88,6 @@ struct MDLocationIntegrationTests {
             try await syncLocations()
             let stored = try #require(try storedLocation(id: location.id), "Created location was not synced into SwiftData")
             expectSameContent(stored, location)
-            #expect(grocyVM.mdLocations.contains { $0.id == location.id })
         }
     }
 
@@ -135,7 +133,6 @@ struct MDLocationIntegrationTests {
 
         try await syncLocations()
         #expect(try storedLocation(id: location.id) == nil, "Deleted location is still in SwiftData")
-        #expect(!grocyVM.mdLocations.contains { $0.id == location.id })
     }
 
     @Test("The server rejects a second location with an existing name")

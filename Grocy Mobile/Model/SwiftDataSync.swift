@@ -8,9 +8,8 @@
 import Foundation
 import SwiftData
 
-/// Helper struct for synchronizing SwiftData operations within a MainActor context.
-/// This avoids the overhead and concurrency issues of a separate ModelActor
-/// while maintaining proper transaction semantics.
+/// Writes the server's data to SwiftData on the main actor, where the objects live that views, forms and sheets hold.
+/// Decoding whole answers and comparing them with the store is `BackgroundSynchronizer`'s part; this gets what differs.
 struct SwiftDataSynchronizer {
     private let modelContext: ModelContext
 
@@ -102,23 +101,7 @@ struct SwiftDataSynchronizer {
                 uniquingKeysWith: { first, _ in first }
             )
 
-            for element in stockElements {
-                let product = productsById[element.productID]
-                if let stored = existingByProductID[element.productID] {
-                    stored.update(from: element)
-                    if stored.product?.persistentModelID != product?.persistentModelID {
-                        stored.product = product
-                    }
-                } else {
-                    // Link to existing product if available
-                    if let product {
-                        element.product = product
-                    }
-                    modelContext.insert(element)
-                    existingByProductID[element.productID] = element
-                }
-            }
-
+            write(stockElements, stored: existingByProductID, products: productsById)
             try saveIfChanged()
         } catch {
             modelContext.rollback()
@@ -126,15 +109,97 @@ struct SwiftDataSynchronizer {
         }
     }
 
-    /// Links every stock element to its product. Needed when the stock was synced before the products.
-    func linkStockElementsToProducts() throws {
+    // MARK: - After a comparison in the background
+
+    /// Whether objects of this type have changes that aren't saved, for example in an open form. The background doesn't see
+    /// them, so these types are compared here.
+    func hasUnsavedChanges<T: PersistentModel>(of type: T.Type) -> Bool {
+        guard modelContext.hasChanges else { return false }
+        return modelContext.changedModelsArray.contains { $0 is T } || modelContext.insertedModelsArray.contains { $0 is T }
+            || modelContext.deletedModelsArray.contains { $0 is T }
+    }
+
+    /// Writes the objects that `BackgroundSynchronizer` found to be new or changed, and deletes the removed ones.
+    func apply<T: SyncedModel>(changed: [T], removed: [PersistentIdentifier]) throws {
         do {
+            try delete(T.self, ids: removed)
+            for object in changed {
+                // Updates the stored row with the same id (see `SyncDifference`).
+                modelContext.insert(object)
+            }
+            try saveIfChanged()
+        } catch {
+            modelContext.rollback()
+            throw error
+        }
+    }
+
+    /// The same for the stock, whose stored elements are updated in place (see `syncStockElements`).
+    func applyStock(changed: [StockElement], removed: [PersistentIdentifier]) throws {
+        do {
+            try delete(StockElement.self, ids: removed)
+            let productIDs = changed.map(\.productID)
+            let stored = Dictionary(
+                try modelContext.fetch(FetchDescriptor<StockElement>(predicate: #Predicate { productIDs.contains($0.productID) }))
+                    .filter { !$0.isDeleted }.map { ($0.productID, $0) },
+                uniquingKeysWith: { first, _ in first }
+            )
+            let products = Dictionary(
+                try modelContext.fetch(FetchDescriptor<MDProduct>(predicate: #Predicate { productIDs.contains($0.id) })).map { ($0.id, $0) },
+                uniquingKeysWith: { first, _ in first }
+            )
+            write(changed, stored: stored, products: products)
+            try saveIfChanged()
+        } catch {
+            modelContext.rollback()
+            throw error
+        }
+    }
+
+    private func delete<T: PersistentModel>(_ type: T.Type, ids: [PersistentIdentifier]) throws {
+        guard !ids.isEmpty else { return }
+        for object in try modelContext.fetch(FetchDescriptor<T>(predicate: #Predicate { ids.contains($0.persistentModelID) })) {
+            modelContext.delete(object)
+        }
+    }
+
+    /// Updates the stored elements in place, inserts the others and links them to their products.
+    private func write(_ elements: [StockElement], stored: [Int: StockElement], products: [Int: MDProduct]) {
+        var storedByProductID = stored
+        for element in elements {
+            let product = products[element.productID]
+            if let stored = storedByProductID[element.productID] {
+                stored.update(from: element)
+                if stored.product?.persistentModelID != product?.persistentModelID {
+                    stored.product = product
+                }
+            } else {
+                // Link to existing product if available
+                if let product {
+                    element.product = product
+                }
+                modelContext.insert(element)
+                storedByProductID[element.productID] = element
+            }
+        }
+    }
+
+    /// Links the stock elements of these products (or all) to them. Needed when the stock was synced before the products.
+    func linkStockElementsToProducts(productIDs: [Int]? = nil) throws {
+        do {
+            var productsDescriptor = FetchDescriptor<MDProduct>()
+            var stockDescriptor = FetchDescriptor<StockElement>()
+            if let productIDs {
+                guard !productIDs.isEmpty else { return }
+                productsDescriptor.predicate = #Predicate { productIDs.contains($0.id) }
+                stockDescriptor.predicate = #Predicate { productIDs.contains($0.productID) }
+            }
             let productsById = Dictionary(
-                try modelContext.fetch(FetchDescriptor<MDProduct>()).map { ($0.id, $0) },
+                try modelContext.fetch(productsDescriptor).map { ($0.id, $0) },
                 uniquingKeysWith: { first, _ in first }
             )
             var changed = false
-            for element in try modelContext.fetch(FetchDescriptor<StockElement>()) {
+            for element in try modelContext.fetch(stockDescriptor) {
                 let product = productsById[element.productID]
                 if element.product?.persistentModelID != product?.persistentModelID {
                     element.product = product
@@ -181,40 +246,15 @@ struct SwiftDataSynchronizer {
         existing: [T],
         incoming: [T]
     ) throws -> Bool {
-        // The stored objects that aren't matched with an incoming one yet.
-        var unmatched = Dictionary(grouping: existing, by: \.syncKey)
-        var changed = false
-        var changedObjects: [T] = []
-
-        // Phase 1: Leave the objects that didn't change alone. First, so that of several objects with the same key,
-        // a changed one doesn't take the stored object of an unchanged one.
-        for newObject in incoming {
-            if let index = unmatched[newObject.syncKey]?.firstIndex(where: { $0.hasSameContent(as: newObject) }) {
-                unmatched[newObject.syncKey]?.remove(at: index)
-            } else {
-                changedObjects.append(newObject)
-            }
+        let difference = SyncDifference(existing: existing, incoming: incoming)
+        for index in difference.changed {
+            modelContext.insert(incoming[index])
         }
-
-        // Phase 2: Handle insertions and updates
-        for newObject in changedObjects {
-            if !T.hasGeneratedID, unmatched[newObject.syncKey]?.isEmpty == false {
-                // Inserting an object whose unique id already exists updates the stored row (upsert).
-                // The existing instance keeps its identity, so views and relationships that hold it stay valid.
-                // Deleting and re-inserting would invalidate them and nullify relationships such as StockElement.product.
-                unmatched[newObject.syncKey]?.removeFirst()
-            }
-            modelContext.insert(newObject)
-            changed = true
-        }
-
-        // Phase 3: Delete the objects the server no longer has, and those with a generated ID that were replaced
-        for object in unmatched.values.joined() {
+        for object in difference.removed {
             modelContext.delete(object)
-            changed = true
         }
 
-        // Phase 4: Save all changes atomically
+        // Save all changes atomically
         do {
             try saveIfChanged()
         } catch {
@@ -222,7 +262,7 @@ struct SwiftDataSynchronizer {
             modelContext.rollback()
             throw error
         }
-        return changed
+        return !difference.changed.isEmpty || !difference.removed.isEmpty
     }
 
     /// Saves only when there's something to save, because every save makes the views' queries fetch again.

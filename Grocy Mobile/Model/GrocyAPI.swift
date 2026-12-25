@@ -125,6 +125,10 @@ protocol GrocyAPI {
     func shoppingListAddProduct(content: Data) async throws
     // MARK: - Master Data
     func getObject<T: Codable>(object: ObjectEntities) async throws -> T
+    /// The server's undecoded answer for all objects of an entity, to decode it in the background.
+    func getObjectData(object: ObjectEntities) async throws -> Data
+    /// The same for the other entities that are stored in SwiftData. `dueSoonDays` is only for the volatile stock.
+    func getAdditionalData(_ entity: AdditionalEntities, dueSoonDays: Int?) async throws -> Data
     func postObject<T: Codable>(object: ObjectEntities, content: Data) async throws -> T
     func getObjectWithID<T: Codable>(object: ObjectEntities, id: Int) async throws -> T
     func putObjectWithID(object: ObjectEntities, id: Int, content: Data) async throws
@@ -384,6 +388,32 @@ public class GrocyApi: GrocyAPI {
         queries: [String]? = nil,
         hassIngressToken: String? = nil
     ) async throws -> T {
+        let data = try await callAPIData(
+            endPoint,
+            method: method,
+            object: object,
+            id: id,
+            content: content,
+            queries: queries,
+            hassIngressToken: hassIngressToken
+        )
+        do {
+            return try JSONDecoder().decode(T.self, from: data)
+        } catch {
+            throw APIError.decodingError(error: error)
+        }
+    }
+
+    /// The body of a successful answer. Anything else is thrown as an error.
+    private func callAPIData(
+        _ endPoint: Endpoint,
+        method: Method,
+        object: ObjectEntities? = nil,
+        id: String? = nil,
+        content: Data? = nil,
+        queries: [String]? = nil,
+        hassIngressToken: String? = nil
+    ) async throws -> Data {
         let urlRequest = try request(
             for: endPoint,
             method: method,
@@ -394,25 +424,15 @@ public class GrocyApi: GrocyAPI {
             hassIngressToken: hassIngressToken
         )
         let result = try await session.data(for: urlRequest)
-        if let httpResponse = result.1 as? HTTPURLResponse {
-            if (200...299).contains(httpResponse.statusCode) {
-                do {
-                    let responseDataDecoded = try JSONDecoder().decode(T.self, from: result.0)
-                    return responseDataDecoded
-                } catch {
-                    throw APIError.decodingError(error: error)
-                }
-            } else {
-                try Self.throwIfGatewayError(httpResponse)
-                do {
-                    let responseErrorDecoded = try JSONDecoder().decode(ErrorMessage.self, from: result.0)
-                    throw APIError.errorString(description: responseErrorDecoded.errorMessage)
-                } catch let error as DecodingError {
-                    throw APIError.decodingError(error: error)
-                }
-            }
+        guard let httpResponse = result.1 as? HTTPURLResponse else { throw APIError.internalError }
+        if (200...299).contains(httpResponse.statusCode) { return result.0 }
+        try Self.throwIfGatewayError(httpResponse)
+        do {
+            let responseErrorDecoded = try JSONDecoder().decode(ErrorMessage.self, from: result.0)
+            throw APIError.errorString(description: responseErrorDecoded.errorMessage)
+        } catch let error as DecodingError {
+            throw APIError.decodingError(error: error)
         }
-        throw APIError.internalError
     }
 
     /// A proxy in front of Grocy (Home Assistant, a reverse proxy) answers 502–504 with an HTML page when Grocy
@@ -819,6 +839,35 @@ extension GrocyApi {
 
     func getObject<T: Codable>(object: ObjectEntities) async throws -> T {
         return try await call(.objectsEntity, method: .GET, object: object)
+    }
+
+    func getObjectData(object: ObjectEntities) async throws -> Data {
+        let hassIngressToken = try await currentHassIngressToken()
+        return try await callAPIData(.objectsEntity, method: .GET, object: object, hassIngressToken: hassIngressToken)
+    }
+
+    func getAdditionalData(_ entity: AdditionalEntities, dueSoonDays: Int?) async throws -> Data {
+        let endpoint: Endpoint =
+            switch entity {
+            case .stock: .stock
+            case .volatileStock: .stockVolatile
+            case .users: .users
+            case .current_user: .user
+            case .user_settings: .userSettings
+            case .recipeFulfillments: .recipesFulfillment
+            case .chores: .chores
+            case .batteries: .batteries
+            case .system_info: .systemInfo
+            case .system_db_changed_time: .systemDBChangedTime
+            case .system_config: .systemConfig
+            }
+        let hassIngressToken = try await currentHassIngressToken()
+        return try await callAPIData(
+            endpoint,
+            method: .GET,
+            queries: dueSoonDays.map { ["due_soon_days=\($0)"] },
+            hassIngressToken: hassIngressToken
+        )
     }
 
     func postObject<T: Codable>(object: ObjectEntities, content: Data) async throws -> T {

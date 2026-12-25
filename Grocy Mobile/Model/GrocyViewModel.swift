@@ -26,6 +26,8 @@ class GrocyViewModel {
     @ObservationIgnored private let modelContainers: [ModelContainer]
     let profileModelContext: ModelContext?
     private let swiftDataSync: SwiftDataSynchronizer
+    @ObservationIgnored private let backgroundSync: BackgroundSynchronizer
+    @ObservationIgnored private let storeGate = StoreGate()
 
     var aiCategoryMatcher: AICategoryMatcher?
 
@@ -36,6 +38,7 @@ class GrocyViewModel {
     @ObservationIgnored @AppStorage("isLoggedIn") var isLoggedIn: Bool = false
     /// The pending update of the calendar widget, which combines several syncs (`scheduleWidgetCalendarUpdate`).
     @ObservationIgnored private var widgetCalendarTask: Task<Void, Never>?
+    @ObservationIgnored private var didUpdateShoppingListWidget = false
     @ObservationIgnored @AppStorage("isDemoModus") var isDemoModus: Bool = false
     @ObservationIgnored @AppStorage("demoServerURL") var demoServerURL: String = GrocyAPP.DemoServers.noLanguage.rawValue
     @ObservationIgnored @AppStorage("localizationKey") var localizationKey: String = "en"
@@ -63,43 +66,14 @@ class GrocyViewModel {
     var currentUser: GrocyUser? = nil
     /// Whether the logged-in user has the ADMIN permission, `nil` until `checkCurrentUserIsAdmin()` knows.
     var isCurrentUserAdmin: Bool? = nil
-    var stock: Stock = []
-    var stockEntries: StockEntries = []
-    var stockCurrentLocations: StockLocations = []
     /// Each product's last purchase and average price, for the stock table (kept in memory only).
     var productsLastPurchased: ProductsLastPurchased = []
     var productsAveragePrice: ProductsAveragePrice = []
     var volatileStock: VolatileStock? = nil
-    var stockJournal: StockJournal = []
-    var shoppingListDescriptions: ShoppingListDescriptions = []
-    var shoppingList: [ShoppingListItem] = []
-    var recipes: Recipes = []
-    var recipeFulfillments: RecipeFulfilments = []
-    var recipesNestings: RecipesNesting = []
-    var recipesPos: [RecipePos] = []
-    var recipesPosResolved: [RecipePosResolvedElement] = []
-    var chores: Chores = []
-    var choreLog: ChoreLog = []
-    var batteries: Batteries = []
-    var batteryChargeCycles: BatteryChargeCycles = []
-    var grocyTasks: GrocyTasks = []
-    var mealPlan: MealPlanEntries = []
 
-    var mdProducts: MDProducts = []
-    var mdProductBarcodes: MDProductBarcodes = []
-    var mdLocations: MDLocations = []
-    var mdStores: MDStores = []
-    var mdQuantityUnits: MDQuantityUnits = []
-    var mdQuantityUnitConversions: MDQuantityUnitConversions = []
-    var mdProductGroups: MDProductGroups = []
-    var mdBatteries: MDBatteries = []
-    var mdEquipment: MDEquipments = []
-    var mdTaskCategories: MDTaskCategories = []
     var mdUserFields: MDUserFields = []
     var mdUserEntities: MDUserEntities = []
     var mdUserObjects: MDUserObjects = []
-    var mdChores: MDChores = []
-    var mdMealPlanSections: MDMealPlanSections = []
 
     var stockProductDetails: [Int: StockProductDetails] = [:]
     var stockProductLocations: [Int: StockLocations] = [:]
@@ -200,6 +174,7 @@ class GrocyViewModel {
         self.profileModelContext = profileModelContext
         self.modelContainers = [modelContext.container, profileModelContext.container]
         self.swiftDataSync = SwiftDataSynchronizer(modelContext: modelContext)
+        self.backgroundSync = BackgroundSynchronizer(container: modelContext.container, gate: storeGate)
         self.rememberedLoads = RememberedLoads(storeURL: modelContext.container.configurations.first { !$0.isStoredInMemoryOnly }?.url)
         self.aiCategoryMatcher = nil
         self.jsonEncoder = JSONEncoder()
@@ -456,7 +431,7 @@ class GrocyViewModel {
     /// `answered` are when `timeStamp` was asked for and when it arrived, to tell whether a write in the same second could
     /// still be missing.
     ///
-    /// Only the requests overlap: an answer is decoded and synced to SwiftData in one go on the main actor.
+    /// The answers are decoded and compared with the store in the background; what changed is written on the main actor.
     func requestDataWithTimeStamp(
         objects: [ObjectEntities]? = nil,
         additionalObjects: [AdditionalEntities]? = nil,
@@ -758,85 +733,148 @@ class GrocyViewModel {
         return loaded
     }
 
+    /// Loads an answer and brings the store up to date with it. The answer is decoded and compared in the background, so an
+    /// answer without changes, and the first one, don't hold up the main thread; only what differs is written here.
+    /// - Returns: Whether something changed.
+    @discardableResult
+    private func loadAndSync<T: SyncedModel & SendableMetatype>(_ type: T.Type, _ entity: LoadedEntity) async throws -> Bool {
+        let generation = storeGate.generation
+        let data = try await loadData(entity)
+        let comparison = try await backgroundSync.compare(type, with: data, generation: generation)
+        // Logged out or another server meanwhile: its data must not be stored.
+        try checkIsCurrent(generation)
+        if swiftDataSync.hasUnsavedChanges(of: type) {
+            return try swiftDataSync.syncPersistentCollection(decode([T].self, from: data))
+        }
+        switch comparison {
+        case .unchanged: return false
+        case .filled: return true
+        case .changed(let changed, let removed):
+            try swiftDataSync.apply(changed: decode([T].self, from: changed), removed: removed)
+            return true
+        }
+    }
+
+    /// The same for an object of which there is only one.
+    /// - Returns: The object that is stored now.
+    private func loadAndSyncSingleton<T: ContentComparable & SendableMetatype>(
+        _ type: T.Type,
+        _ entity: AdditionalEntities,
+        dueSoonDays: Int? = nil
+    ) async throws -> T? {
+        let generation = storeGate.generation
+        let data = try await loadData(.additional(entity), dueSoonDays: dueSoonDays)
+        let comparison = try await backgroundSync.compareSingleton(type, with: data, generation: generation)
+        try checkIsCurrent(generation)
+        if comparison == .unchanged || comparison == .filled, !swiftDataSync.hasUnsavedChanges(of: type),
+            let stored = try modelContext.fetch(FetchDescriptor<T>()).first
+        {
+            return stored
+        }
+        return try swiftDataSync.syncSingletonModel(type, with: decode(type, from: data))
+    }
+
+    private func loadAndSyncStock() async throws {
+        let generation = storeGate.generation
+        let data = try await loadData(.additional(.stock))
+        // At the first load, the stock waits for the products, so the overview doesn't list it without names first. Not later:
+        // the new amount after a purchase shouldn't wait for a long list of products.
+        if let products = runningLoads[.object(.products)]?.task, try modelContext.fetchCount(FetchDescriptor<MDProduct>()) == 0 {
+            _ = await products.value
+        }
+        try checkIsCurrent(generation)
+        let comparison = try await backgroundSync.compareStock(with: data, generation: generation)
+        try checkIsCurrent(generation)
+        if swiftDataSync.hasUnsavedChanges(of: StockElement.self) {
+            try swiftDataSync.syncStockElements(decode([StockElement].self, from: data))
+        } else if case .changed(let changed, let removed) = comparison {
+            try swiftDataSync.applyStock(changed: decode([StockElement].self, from: changed), removed: removed)
+        }
+    }
+
+    private func loadData(_ entity: LoadedEntity, dueSoonDays: Int? = nil) async throws -> Data {
+        switch entity {
+        case .object(let object): try await grocyApi.getObjectData(object: object)
+        case .additional(let additional): try await grocyApi.getAdditionalData(additional, dueSoonDays: dueSoonDays)
+        }
+    }
+
+    private func decode<T: Decodable>(_ type: T.Type, from data: Data) throws -> T {
+        do {
+            return try JSONDecoder().decode(type, from: data)
+        } catch {
+            throw APIError.decodingError(error: error)
+        }
+    }
+
+    /// Throws when the load was cancelled or the stored data was deleted meanwhile.
+    private func checkIsCurrent(_ generation: Int) throws {
+        try Task.checkCancellation()
+        guard generation == storeGate.generation else { throw CancellationError() }
+    }
+
     private func fetchAndSyncObject(_ object: ObjectEntities) async throws {
         switch object {
         case .batteries:
-            self.mdBatteries = try await loadObject(object)
-            try swiftDataSync.syncPersistentCollection(self.mdBatteries)
+            try await loadAndSync(MDBattery.self, .object(.batteries))
         case .battery_charge_cycles:
-            self.batteryChargeCycles = try await loadObject(object)
-            try swiftDataSync.syncPersistentCollection(self.batteryChargeCycles)
+            try await loadAndSync(BatteryChargeCycle.self, .object(.battery_charge_cycles))
         case .equipment:
-            self.mdEquipment = try await loadObject(object)
-            try swiftDataSync.syncPersistentCollection(self.mdEquipment)
+            try await loadAndSync(MDEquipment.self, .object(.equipment))
         case .chores:
-            self.mdChores = try await loadObject(object)
-            try swiftDataSync.syncPersistentCollection(self.mdChores)
+            try await loadAndSync(MDChore.self, .object(.chores))
         case .chores_log:
-            self.choreLog = try await loadObject(object)
-            try swiftDataSync.syncPersistentCollection(self.choreLog)
+            try await loadAndSync(ChoreLogEntry.self, .object(.chores_log))
         case .meal_plan:
-            self.mealPlan = try await loadObject(object)
-            try swiftDataSync.syncPersistentCollection(self.mealPlan)
+            try await loadAndSync(MealPlanEntry.self, .object(.meal_plan))
             self.updateWidgetMealPlan()
         case .meal_plan_sections:
-            self.mdMealPlanSections = try await loadObject(object)
-            try swiftDataSync.syncPersistentCollection(self.mdMealPlanSections)
+            try await loadAndSync(MDMealPlanSection.self, .object(.meal_plan_sections))
             self.updateWidgetMealPlan()
         case .locations:
-            self.mdLocations = try await loadObject(object)
-            try swiftDataSync.syncPersistentCollection(self.mdLocations)
+            try await loadAndSync(MDLocation.self, .object(.locations))
         case .product_barcodes:
-            self.mdProductBarcodes = try await loadObject(object)
-            try swiftDataSync.syncPersistentCollection(self.mdProductBarcodes)
+            try await loadAndSync(MDProductBarcode.self, .object(.product_barcodes))
         case .product_groups:
-            self.mdProductGroups = try await loadObject(object)
-            try swiftDataSync.syncPersistentCollection(self.mdProductGroups)
+            try await loadAndSync(MDProductGroup.self, .object(.product_groups))
         case .products:
-            self.mdProducts = try await loadObject(object)
-            let productsChanged = try swiftDataSync.syncPersistentCollection(self.mdProducts)
-            // Stock may have been synced before the products (for example on first launch), so link it now.
-            try swiftDataSync.linkStockElementsToProducts()
-            self.updateWidgetShoppingList()
+            let changed = try await loadAndSync(MDProduct.self, .object(.products))
+            // Stock may have been synced before the products, so link it now.
+            let generation = storeGate.generation
+            let unlinked = try await backgroundSync.productIDsOfUnlinkedStock()
+            try checkIsCurrent(generation)
+            try swiftDataSync.linkStockElementsToProducts(productIDs: unlinked)
+            self.updateWidgetShoppingList(changed: changed)
             // Siri's phrases name the products, so tell the system about the new names.
             // That reads all products again, so only when they changed or the app is new.
-            if productsChanged || !didUpdateAppShortcuts {
+            if changed || !didUpdateAppShortcuts {
                 didUpdateAppShortcuts = true
                 GrocyAppShortcuts.updateAppShortcutParameters()
             }
         case .quantity_unit_conversions:
-            self.mdQuantityUnitConversions = try await loadObject(object)
-            try swiftDataSync.syncPersistentCollection(self.mdQuantityUnitConversions)
+            try await loadAndSync(MDQuantityUnitConversion.self, .object(.quantity_unit_conversions))
         case .recipes:
-            self.recipes = try await loadObject(object)
-            try swiftDataSync.syncPersistentCollection(self.recipes)
+            try await loadAndSync(Recipe.self, .object(.recipes))
             // The meal plan widget shows the recipes' names.
             self.updateWidgetMealPlan()
         case .recipes_nestings:
-            self.recipesNestings = try await loadObject(object)
-            try swiftDataSync.syncPersistentCollection(self.recipesNestings)
+            try await loadAndSync(RecipeNesting.self, .object(.recipes_nestings))
         case .recipes_pos:
-            self.recipesPos = try await loadObject(object)
-            try swiftDataSync.syncPersistentCollection(self.recipesPos)
+            try await loadAndSync(RecipePos.self, .object(.recipes_pos))
         case .recipes_pos_resolved:
-            self.recipesPosResolved = try await loadObject(object)
-            try swiftDataSync.syncPersistentCollection(self.recipesPosResolved)
+            try await loadAndSync(RecipePosResolvedElement.self, .object(.recipes_pos_resolved))
         case .quantity_units:
-            self.mdQuantityUnits = try await loadObject(object)
-            try swiftDataSync.syncPersistentCollection(self.mdQuantityUnits)
-            self.updateWidgetShoppingList()
+            let changed = try await loadAndSync(MDQuantityUnit.self, .object(.quantity_units))
+            self.updateWidgetShoppingList(changed: changed)
         case .shopping_list:
-            self.shoppingList = try await loadObject(object)
-            try swiftDataSync.syncPersistentCollection(self.shoppingList)
-            self.updateWidgetShoppingList()
+            let changed = try await loadAndSync(ShoppingListItem.self, .object(.shopping_list))
+            self.updateWidgetShoppingList(changed: changed)
             ReminderStore.shared.syncAutomaticallyIfEnabled(grocyVM: self, only: .shoppingList)
         case .shopping_lists:
-            self.shoppingListDescriptions = try await loadObject(object)
-            try swiftDataSync.syncPersistentCollection(self.shoppingListDescriptions)
-            self.updateWidgetShoppingList()
+            let changed = try await loadAndSync(ShoppingListDescription.self, .object(.shopping_lists))
+            self.updateWidgetShoppingList(changed: changed)
         case .shopping_locations:
-            self.mdStores = try await loadObject(object)
-            try swiftDataSync.syncPersistentCollection(self.mdStores)
+            try await loadAndSync(MDStore.self, .object(.shopping_locations))
         // Userfields and user entities are only kept in memory.
         case .userfields:
             self.mdUserFields = try await loadObject(object)
@@ -845,14 +883,11 @@ class GrocyViewModel {
         case .userobjects:
             self.mdUserObjects = try await loadObject(object)
         case .stock:
-            self.stockEntries = try await loadObject(object)
-            try swiftDataSync.syncPersistentCollection(self.stockEntries)
+            try await loadAndSync(StockEntry.self, .object(.stock))
         case .stock_log:
-            self.stockJournal = try await loadObject(object)
-            try swiftDataSync.syncPersistentCollection(self.stockJournal)
+            try await loadAndSync(StockJournalEntry.self, .object(.stock_log))
         case .stock_current_locations:
-            self.stockCurrentLocations = try await loadObject(object)
-            try swiftDataSync.syncPersistentCollection(self.stockCurrentLocations)
+            try await loadAndSync(StockLocation.self, .object(.stock_current_locations))
         case .products_last_purchased:
             let loaded: ProductsLastPurchased = try await loadObject(object)
             // Only when they changed: setting them redraws the whole stock overview.
@@ -862,13 +897,11 @@ class GrocyViewModel {
             // Only when they changed: setting them redraws the whole stock overview.
             if self.productsAveragePrice != loaded { self.productsAveragePrice = loaded }
         case .tasks:
-            self.grocyTasks = try await loadObject(object)
-            try swiftDataSync.syncPersistentCollection(self.grocyTasks)
+            try await loadAndSync(GrocyTask.self, .object(.tasks))
             self.updateWidgetTasks()
             ReminderStore.shared.syncAutomaticallyIfEnabled(grocyVM: self, only: .tasks)
         case .task_categories:
-            self.mdTaskCategories = try await loadObject(object)
-            try swiftDataSync.syncPersistentCollection(self.mdTaskCategories)
+            try await loadAndSync(MDTaskCategory.self, .object(.task_categories))
         }
     }
 
@@ -882,29 +915,18 @@ class GrocyViewModel {
             self.updateWidgetTasks()
 
         case .batteries:
-            let loaded = try await grocyApi.getBatteries()
-            try Task.checkCancellation()
-            self.batteries = loaded
-            try swiftDataSync.syncPersistentCollection(self.batteries)
+            try await loadAndSync(Battery.self, .additional(.batteries))
             self.updateWidgetBatteries()
         case .chores:
-            let loaded = try await grocyApi.getChores()
-            try Task.checkCancellation()
-            self.chores = loaded
-            try swiftDataSync.syncPersistentCollection(self.chores)
+            try await loadAndSync(Chore.self, .additional(.chores))
             self.updateWidgetChores()
             ReminderStore.shared.syncAutomaticallyIfEnabled(grocyVM: self, only: .chores)
 
         case .stock:
-            let loaded = try await grocyApi.getStock()
-            try Task.checkCancellation()
-            self.stock = loaded
-            try swiftDataSync.syncStockElements(self.stock)
+            try await loadAndSyncStock()
 
         case .system_config:
-            let systemConfig = try await grocyApi.getSystemConfig()
-            try Task.checkCancellation()
-            self.systemConfig = try swiftDataSync.syncSingletonModel(SystemConfig.self, with: systemConfig)
+            self.systemConfig = try await loadAndSyncSingleton(SystemConfig.self, .system_config)
             applyServerLanguage()
 
         case .system_db_changed_time:
@@ -918,35 +940,27 @@ class GrocyViewModel {
             self.systemInfo = loaded
 
         case .user_settings:
-            let userSettings = try await grocyApi.getUserSettings()
-            try Task.checkCancellation()
-            self.userSettings = try swiftDataSync.syncSingletonModel(GrocyUserSettings.self, with: userSettings)
+            let previousRoundUp = self.userSettings?.shoppingListRoundUp
+            self.userSettings = try await loadAndSyncSingleton(GrocyUserSettings.self, .user_settings)
             self.updateWidgetChores()
             self.updateWidgetTasks()
             self.updateWidgetBatteries()
             // The meal plan widget uses the meal plan's calendar color.
             self.updateWidgetMealPlan()
             // "Round up" changes how the shopping list widget shows its amounts.
-            self.updateWidgetShoppingList()
+            self.updateWidgetShoppingList(changed: previousRoundUp != self.userSettings?.shoppingListRoundUp)
 
         case .recipeFulfillments:
-            let loaded = try await grocyApi.getRecipeFulfillments()
-            try Task.checkCancellation()
-            self.recipeFulfillments = loaded
-            try swiftDataSync.syncPersistentCollection(self.recipeFulfillments)
+            try await loadAndSync(RecipeFulfilment.self, .additional(.recipeFulfillments))
 
         case .users:
-            let loaded = try await grocyApi.getUsers()
-            try Task.checkCancellation()
-            self.users = loaded
-            try swiftDataSync.syncPersistentCollection(self.users)
+            try await loadAndSync(GrocyUser.self, .additional(.users))
+            self.users = try modelContext.fetch(FetchDescriptor<GrocyUser>())
 
         case .volatileStock:
             let userSettingsFetch = FetchDescriptor<GrocyUserSettings>()
             let dueSoonDays = try modelContext.fetch(userSettingsFetch).first?.stockDueSoonDays ?? self.userSettings?.stockDueSoonDays ?? 5
-            let volatileStock = try await grocyApi.getVolatileStock(dueSoonDays: dueSoonDays)
-            try Task.checkCancellation()
-            self.volatileStock = try swiftDataSync.syncSingletonModel(VolatileStock.self, with: volatileStock)
+            self.volatileStock = try await loadAndSyncSingleton(VolatileStock.self, .volatileStock, dueSoonDays: dueSoonDays)
             self.updateWidgetSummary()
         }
     }
@@ -1095,6 +1109,8 @@ class GrocyViewModel {
     }
 
     func deleteAllCachedData() {
+        // First, so a save in the background can't bring data back after the deletion.
+        self.storeGate.startNewGeneration()
         self.quickScanSession.reset()
         self.systemInfo = nil
         self.systemDBChangedTime = nil
@@ -1104,41 +1120,13 @@ class GrocyViewModel {
         self.users = []
         self.currentUser = nil
         self.isCurrentUserAdmin = nil
-        self.stock = []
-        self.stockEntries = []
         self.volatileStock = nil
-        self.stockJournal = []
-        self.shoppingListDescriptions = []
-        self.shoppingList = []
-        self.recipes = []
-        self.recipeFulfillments = []
-        self.recipesNestings = []
-        self.recipesPos = []
-        self.recipesPosResolved = []
-        self.mdChores = []
-        self.chores = []
-        self.choreLog = []
-        self.batteries = []
-        self.batteryChargeCycles = []
-        self.grocyTasks = []
-        self.mealPlan = []
 
-        self.mdProducts = []
-        self.mdProductBarcodes = []
-        self.mdLocations = []
-        self.mdStores = []
-        self.mdQuantityUnits = []
-        self.mdQuantityUnitConversions = []
-        self.mdProductGroups = []
-        self.mdBatteries = []
-        self.mdEquipment = []
-        self.mdTaskCategories = []
         self.mdUserFields = []
         self.mdUserEntities = []
         self.mdUserObjects = []
         self.productsLastPurchased = []
         self.productsAveragePrice = []
-        self.mdMealPlanSections = []
 
         self.stockProductDetails = [:]
         self.stockProductLocations = [:]
@@ -1202,8 +1190,11 @@ class GrocyViewModel {
         scheduleWidgetCalendarUpdate()
     }
 
-    /// Writes the undone shopping list items to the App Group and reloads the shopping list widget.
-    private func updateWidgetShoppingList() {
+    /// Writes the undone shopping list items to the App Group and reloads the shopping list widget. Several entities belong to
+    /// it, so one that didn't change (`changed`) leaves the widget as it is, once this launch has written it.
+    private func updateWidgetShoppingList(changed: Bool) {
+        guard changed || !didUpdateShoppingListWidget else { return }
+        didUpdateShoppingListWidget = true
         do {
             let descriptions = try modelContext.fetch(FetchDescriptor<ShoppingListDescription>(sortBy: [SortDescriptor(\.id)]))
             let items = try modelContext.fetch(FetchDescriptor<ShoppingListItem>(predicate: #Predicate { $0.done == false }))
@@ -1356,15 +1347,20 @@ class GrocyViewModel {
             let today = calendar.startOfDay(for: Date())
             let end = calendar.date(byAdding: .day, value: Self.calendarWidgetDays, to: today) ?? today
             let mealPlan = try modelContext.fetch(FetchDescriptor<MealPlanEntry>(predicate: #Predicate { $0.day >= today && $0.day < end }))
+            let mealPlanProductIDs = mealPlan.compactMap(\.productID)
+            let distantFuture = Date.distantFuture
             let events = CalendarEvent.events(
-                stock: try modelContext.fetch(FetchDescriptor<StockElement>()),
+                // Only what is due in these days: a household can have thousands of products.
+                stock: try modelContext.fetch(
+                    FetchDescriptor<StockElement>(predicate: #Predicate { $0.amount > 0 && ($0.bestBeforeDate ?? distantFuture) < end })
+                ),
                 tasks: try modelContext.fetch(FetchDescriptor<GrocyTask>(predicate: #Predicate { $0.done == false })),
                 chores: try modelContext.fetch(FetchDescriptor<Chore>()),
                 batteries: try modelContext.fetch(FetchDescriptor<Battery>()),
                 mealPlan: mealPlan,
                 mealPlanSections: try modelContext.fetch(FetchDescriptor<MDMealPlanSection>()),
                 recipes: try modelContext.fetch(FetchDescriptor<Recipe>()),
-                mdProducts: try modelContext.fetch(FetchDescriptor<MDProduct>()),
+                mdProducts: try modelContext.fetch(FetchDescriptor<MDProduct>(predicate: #Predicate { mealPlanProductIDs.contains($0.id) })),
                 users: try modelContext.fetch(FetchDescriptor<GrocyUser>()),
                 systemConfig: systemConfig,
                 showsChoreAssignments: GrocyFeatures(systemConfig).choreAssignments,

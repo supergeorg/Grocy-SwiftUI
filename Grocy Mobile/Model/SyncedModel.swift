@@ -10,7 +10,7 @@ import SwiftData
 
 /// A model that `SwiftDataSynchronizer` compares with the server's answer, so it only writes what changed: every save
 /// makes the views' queries fetch again, and writing thousands of unchanged objects blocked the app for seconds (#390).
-protocol ContentComparable: PersistentModel {
+nonisolated protocol ContentComparable: PersistentModel, Codable {
     /// Whether both objects have the same values on the server.
     ///
     /// Not simply `==`: a model that doesn't implement `==` gets SwiftData's, which compares the objects' identity, so a
@@ -20,7 +20,7 @@ protocol ContentComparable: PersistentModel {
 }
 
 /// A model of a collection, which `SwiftDataSynchronizer.syncPersistentCollection` matches with the stored objects.
-protocol SyncedModel: ContentComparable, Codable {
+nonisolated protocol SyncedModel: ContentComparable {
     /// What identifies the object on the server. Several objects can share a key; they're matched by their content then.
     var syncKey: [Int] { get }
     /// Whether the server has no usable ID, so each decoded object gets a new `id`. A changed object then replaces the
@@ -28,100 +28,100 @@ protocol SyncedModel: ContentComparable, Codable {
     static var hasGeneratedID: Bool { get }
 }
 
-extension SyncedModel {
+nonisolated extension SyncedModel {
     static var hasGeneratedID: Bool { false }
 }
 
 // MARK: - Models whose `==` compares their content
 
-extension MDLocation: SyncedModel {
+nonisolated extension MDLocation: SyncedModel {
     var syncKey: [Int] { [id] }
     func hasSameContent(as other: MDLocation) -> Bool { self == other }
 }
 
-extension MDStore: SyncedModel {
+nonisolated extension MDStore: SyncedModel {
     var syncKey: [Int] { [id] }
     func hasSameContent(as other: MDStore) -> Bool { self == other }
 }
 
-extension MDQuantityUnit: SyncedModel {
+nonisolated extension MDQuantityUnit: SyncedModel {
     var syncKey: [Int] { [id] }
     func hasSameContent(as other: MDQuantityUnit) -> Bool { self == other }
 }
 
-extension MDQuantityUnitConversion: SyncedModel {
+nonisolated extension MDQuantityUnitConversion: SyncedModel {
     var syncKey: [Int] { [id] }
     func hasSameContent(as other: MDQuantityUnitConversion) -> Bool { self == other }
 }
 
-extension MDProductGroup: SyncedModel {
+nonisolated extension MDProductGroup: SyncedModel {
     var syncKey: [Int] { [id] }
     func hasSameContent(as other: MDProductGroup) -> Bool { self == other }
 }
 
-extension MDProduct: SyncedModel {
+nonisolated extension MDProduct: SyncedModel {
     var syncKey: [Int] { [id] }
     func hasSameContent(as other: MDProduct) -> Bool { self == other }
 }
 
-extension MDProductBarcode: SyncedModel {
+nonisolated extension MDProductBarcode: SyncedModel {
     var syncKey: [Int] { [id] }
     func hasSameContent(as other: MDProductBarcode) -> Bool { self == other }
 }
 
-extension MDBattery: SyncedModel {
+nonisolated extension MDBattery: SyncedModel {
     var syncKey: [Int] { [id] }
     func hasSameContent(as other: MDBattery) -> Bool { self == other }
 }
 
-extension MDEquipment: SyncedModel {
+nonisolated extension MDEquipment: SyncedModel {
     var syncKey: [Int] { [id] }
     func hasSameContent(as other: MDEquipment) -> Bool { self == other }
 }
 
-extension MDMealPlanSection: SyncedModel {
+nonisolated extension MDMealPlanSection: SyncedModel {
     var syncKey: [Int] { [id] }
     func hasSameContent(as other: MDMealPlanSection) -> Bool { self == other }
 }
 
-extension MealPlanEntry: SyncedModel {
+nonisolated extension MealPlanEntry: SyncedModel {
     var syncKey: [Int] { [id] }
     func hasSameContent(as other: MealPlanEntry) -> Bool { self == other }
 }
 
-extension Battery: SyncedModel {
+nonisolated extension Battery: SyncedModel {
     var syncKey: [Int] { [id] }
     func hasSameContent(as other: Battery) -> Bool { self == other }
 }
 
-extension BatteryChargeCycle: SyncedModel {
+nonisolated extension BatteryChargeCycle: SyncedModel {
     var syncKey: [Int] { [id] }
     func hasSameContent(as other: BatteryChargeCycle) -> Bool { self == other }
 }
 
-extension ShoppingListItem: SyncedModel {
+nonisolated extension ShoppingListItem: SyncedModel {
     var syncKey: [Int] { [id] }
     func hasSameContent(as other: ShoppingListItem) -> Bool { self == other }
 }
 
-extension ShoppingListDescription: SyncedModel {
+nonisolated extension ShoppingListDescription: SyncedModel {
     var syncKey: [Int] { [id] }
     func hasSameContent(as other: ShoppingListDescription) -> Bool { self == other }
 }
 
-extension StockJournalEntry: SyncedModel {
+nonisolated extension StockJournalEntry: SyncedModel {
     var syncKey: [Int] { [id] }
     func hasSameContent(as other: StockJournalEntry) -> Bool { self == other }
 }
 
-extension GrocyUser: SyncedModel {
+nonisolated extension GrocyUser: SyncedModel {
     var syncKey: [Int] { [id] }
     func hasSameContent(as other: GrocyUser) -> Bool { self == other }
 }
 
 // MARK: - Models without their own `==`
 
-extension StockEntry: SyncedModel {
+nonisolated extension StockEntry: SyncedModel {
     var syncKey: [Int] { [id] }
 
     func hasSameContent(as other: StockEntry) -> Bool {
@@ -132,7 +132,7 @@ extension StockEntry: SyncedModel {
     }
 }
 
-extension MDTaskCategory: SyncedModel {
+nonisolated extension MDTaskCategory: SyncedModel {
     var syncKey: [Int] { [id] }
 
     func hasSameContent(as other: MDTaskCategory) -> Bool {
@@ -141,7 +141,7 @@ extension MDTaskCategory: SyncedModel {
     }
 }
 
-extension GrocyTask: SyncedModel {
+nonisolated extension GrocyTask: SyncedModel {
     var syncKey: [Int] { [id] }
 
     func hasSameContent(as other: GrocyTask) -> Bool {
@@ -151,7 +151,7 @@ extension GrocyTask: SyncedModel {
     }
 }
 
-extension MDChore: SyncedModel {
+nonisolated extension MDChore: SyncedModel {
     var syncKey: [Int] { [id] }
 
     func hasSameContent(as other: MDChore) -> Bool {
@@ -171,7 +171,7 @@ extension MDChore: SyncedModel {
     }
 }
 
-extension Chore: SyncedModel {
+nonisolated extension Chore: SyncedModel {
     var syncKey: [Int] { [id] }
 
     func hasSameContent(as other: Chore) -> Bool {
@@ -182,7 +182,7 @@ extension Chore: SyncedModel {
     }
 }
 
-extension ChoreLogEntry: SyncedModel {
+nonisolated extension ChoreLogEntry: SyncedModel {
     var syncKey: [Int] { [id] }
 
     func hasSameContent(as other: ChoreLogEntry) -> Bool {
@@ -192,7 +192,7 @@ extension ChoreLogEntry: SyncedModel {
     }
 }
 
-extension Recipe: SyncedModel {
+nonisolated extension Recipe: SyncedModel {
     var syncKey: [Int] { [id] }
 
     func hasSameContent(as other: Recipe) -> Bool {
@@ -203,7 +203,7 @@ extension Recipe: SyncedModel {
     }
 }
 
-extension RecipeNesting: SyncedModel {
+nonisolated extension RecipeNesting: SyncedModel {
     var syncKey: [Int] { [id] }
 
     func hasSameContent(as other: RecipeNesting) -> Bool {
@@ -212,7 +212,7 @@ extension RecipeNesting: SyncedModel {
     }
 }
 
-extension RecipePos: SyncedModel {
+nonisolated extension RecipePos: SyncedModel {
     var syncKey: [Int] { [id] }
 
     func hasSameContent(as other: RecipePos) -> Bool {
@@ -227,14 +227,14 @@ extension RecipePos: SyncedModel {
 
 // MARK: - Models with a generated ID
 
-extension StockLocation: SyncedModel {
+nonisolated extension StockLocation: SyncedModel {
     static var hasGeneratedID: Bool { true }
     // The view's own `id` is the same dummy for every row.
     var syncKey: [Int] { [productID, locationID] }
     func hasSameContent(as other: StockLocation) -> Bool { self == other }
 }
 
-extension RecipeFulfilment: SyncedModel {
+nonisolated extension RecipeFulfilment: SyncedModel {
     static var hasGeneratedID: Bool { true }
     var syncKey: [Int] { [recipeID] }
 
@@ -246,7 +246,7 @@ extension RecipeFulfilment: SyncedModel {
     }
 }
 
-extension RecipePosResolvedElement: SyncedModel {
+nonisolated extension RecipePosResolvedElement: SyncedModel {
     static var hasGeneratedID: Bool { true }
     // A nested recipe's ingredients appear once per recipe that includes it.
     var syncKey: [Int] { [recipeID, recipePosID, childRecipeID, productID] }
@@ -272,7 +272,7 @@ extension RecipePosResolvedElement: SyncedModel {
 
 // MARK: - Single objects
 
-extension VolatileStock: ContentComparable {
+nonisolated extension VolatileStock: ContentComparable {
     func hasSameContent(as other: VolatileStock) -> Bool {
         Self.sameProducts(dueProducts, other.dueProducts)
             && Self.sameProducts(overdueProducts, other.overdueProducts)
@@ -295,16 +295,16 @@ extension VolatileStock: ContentComparable {
     }
 }
 
-extension SystemConfig: ContentComparable {
+nonisolated extension SystemConfig: ContentComparable {
     func hasSameContent(as other: SystemConfig) -> Bool { hasSameJSON(self, other) }
 }
 
-extension GrocyUserSettings: ContentComparable {
+nonisolated extension GrocyUserSettings: ContentComparable {
     func hasSameContent(as other: GrocyUserSettings) -> Bool { hasSameJSON(self, other) }
 }
 
 /// Compares the encoded values: these two have over fifty settings each, and there's only one object of each.
-private func hasSameJSON<T: Encodable>(_ lhs: T, _ rhs: T) -> Bool {
+nonisolated private func hasSameJSON<T: Encodable>(_ lhs: T, _ rhs: T) -> Bool {
     let encoder = JSONEncoder()
     encoder.outputFormatting = .sortedKeys
     guard let lhsData = try? encoder.encode(lhs), let rhsData = try? encoder.encode(rhs) else { return false }
