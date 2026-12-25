@@ -38,7 +38,8 @@ class GrocyViewModel {
     @ObservationIgnored @AppStorage("isLoggedIn") var isLoggedIn: Bool = false
     /// The pending update of the calendar widget, which combines several syncs (`scheduleWidgetCalendarUpdate`).
     @ObservationIgnored private var widgetCalendarTask: Task<Void, Never>?
-    @ObservationIgnored private var didUpdateShoppingListWidget = false
+    /// What this launch last wrote to the shopping list widget.
+    @ObservationIgnored private var widgetShoppingLists: [WidgetShoppingListSummary.List]?
     /// How far loading is, for the status view. An object of its own, so nothing else is redrawn while it counts.
     @ObservationIgnored let loadProgress = LoadProgress()
     @ObservationIgnored @AppStorage("isDemoModus") var isDemoModus: Bool = false
@@ -851,7 +852,7 @@ class GrocyViewModel {
             let unlinked = try await backgroundSync.productIDsOfUnlinkedStock()
             try checkIsCurrent(generation)
             try swiftDataSync.linkStockElementsToProducts(productIDs: unlinked)
-            self.updateWidgetShoppingList(changed: changed)
+            self.updateWidgetShoppingList()
             // Siri's phrases name the products, so tell the system about the new names.
             // That reads all products again, so only when they changed or the app is new.
             if changed || !didUpdateAppShortcuts {
@@ -871,15 +872,15 @@ class GrocyViewModel {
         case .recipes_pos_resolved:
             try await loadAndSync(RecipePosResolvedElement.self, .object(.recipes_pos_resolved))
         case .quantity_units:
-            let changed = try await loadAndSync(MDQuantityUnit.self, .object(.quantity_units))
-            self.updateWidgetShoppingList(changed: changed)
+            try await loadAndSync(MDQuantityUnit.self, .object(.quantity_units))
+            self.updateWidgetShoppingList()
         case .shopping_list:
-            let changed = try await loadAndSync(ShoppingListItem.self, .object(.shopping_list))
-            self.updateWidgetShoppingList(changed: changed)
+            try await loadAndSync(ShoppingListItem.self, .object(.shopping_list))
+            self.updateWidgetShoppingList()
             ReminderStore.shared.syncAutomaticallyIfEnabled(grocyVM: self, only: .shoppingList)
         case .shopping_lists:
-            let changed = try await loadAndSync(ShoppingListDescription.self, .object(.shopping_lists))
-            self.updateWidgetShoppingList(changed: changed)
+            try await loadAndSync(ShoppingListDescription.self, .object(.shopping_lists))
+            self.updateWidgetShoppingList()
         case .shopping_locations:
             try await loadAndSync(MDStore.self, .object(.shopping_locations))
         // Userfields and user entities are only kept in memory.
@@ -947,7 +948,6 @@ class GrocyViewModel {
             self.systemInfo = loaded
 
         case .user_settings:
-            let previousRoundUp = self.userSettings?.shoppingListRoundUp
             self.userSettings = try await loadAndSyncSingleton(GrocyUserSettings.self, .user_settings)
             self.updateWidgetChores()
             self.updateWidgetTasks()
@@ -955,7 +955,7 @@ class GrocyViewModel {
             // The meal plan widget uses the meal plan's calendar color.
             self.updateWidgetMealPlan()
             // "Round up" changes how the shopping list widget shows its amounts.
-            self.updateWidgetShoppingList(changed: previousRoundUp != self.userSettings?.shoppingListRoundUp)
+            self.updateWidgetShoppingList()
 
         case .recipeFulfillments:
             try await loadAndSync(RecipeFulfilment.self, .additional(.recipeFulfillments))
@@ -1166,6 +1166,7 @@ class GrocyViewModel {
 
         WidgetStockSummary.clear()
         WidgetSharedStore.remove(forKey: WidgetSharedStore.shoppingListKey)
+        widgetShoppingLists = nil
         WidgetSharedStore.remove(forKey: WidgetSharedStore.choresKey)
         WidgetSharedStore.remove(forKey: WidgetSharedStore.tasksKey)
         WidgetSharedStore.remove(forKey: WidgetSharedStore.batteriesKey)
@@ -1198,10 +1199,8 @@ class GrocyViewModel {
     }
 
     /// Writes the undone shopping list items to the App Group and reloads the shopping list widget. Several entities belong to
-    /// it, so one that didn't change (`changed`) leaves the widget as it is, once this launch has written it.
-    private func updateWidgetShoppingList(changed: Bool) {
-        guard changed || !didUpdateShoppingListWidget else { return }
-        didUpdateShoppingListWidget = true
+    /// it, so it's called several times per sync, and only writes when the items are different.
+    private func updateWidgetShoppingList() {
         do {
             let descriptions = try modelContext.fetch(FetchDescriptor<ShoppingListDescription>(sortBy: [SortDescriptor(\.id)]))
             let items = try modelContext.fetch(FetchDescriptor<ShoppingListItem>(predicate: #Predicate { $0.done == false }))
@@ -1236,6 +1235,10 @@ class GrocyViewModel {
                 return WidgetShoppingListSummary.List(id: description.id, name: description.name, items: listItems)
             }
 
+            // Compared with what the widget has, not with what the sync changed: an item ticked off in the app is already
+            // ticked off in the store when the server's answer arrives.
+            guard lists != widgetShoppingLists else { return }
+            widgetShoppingLists = lists
             WidgetSharedStore.save(WidgetShoppingListSummary(lists: lists, updated: Date()), forKey: WidgetSharedStore.shoppingListKey)
             WidgetSharedStore.saveLocalization(localizationKey)
             WidgetCenter.shared.reloadTimelines(ofKind: WidgetSharedStore.shoppingListKind)
