@@ -131,6 +131,7 @@ jobs:
           SIMULATOR_ID=$(python3 .github/scripts/pick-simulator.py watchOS)
           echo "id=$SIMULATOR_ID" >> "$GITHUB_OUTPUT"
       - name: Build the Watch app and its tests
+        id: build
         run: |
           set -o pipefail
           xcodebuild build-for-testing \
@@ -144,8 +145,22 @@ jobs:
             DEVELOPMENT_TEAM= \
             PROVISIONING_PROFILE_SPECIFIER= \
             2>&1 | tee xcodebuild-watch-build.log | grep --line-buffered -E 'error:|\*\* (BUILD|TEST)'
-      - name: Run the Watch unit and UI tests
-        # The UI tests start the app from a fixed snapshot (WatchUITestConfiguration), so they need neither an iPhone nor a server.
+      - name: Start the Apple Watch and iPhone simulators
+        id: boot
+        # Both take minutes to start on the runner. When xcodebuild starts them itself, a test bundle can lose its
+        # connection to a simulator that isn't ready yet, and then none of its tests run.
+        timeout-minutes: 25
+        run: |
+          WATCH="${{ steps.simulator.outputs.id }}"
+          PHONE=$(xcrun simctl list pairs --json | jq -r --arg watch "$WATCH" '[.pairs[] | select(.watch.udid == $watch) | .phone.udid][0] // empty')
+          for DEVICE in $PHONE $WATCH; do
+            # bootstatus has no timeout of its own.
+            if ! perl -e 'alarm 600; exec @ARGV' xcrun simctl bootstatus "$DEVICE" -b; then
+              echo "::error::The simulator $DEVICE didn't boot (waited up to 10 minutes), so the Watch tests can't run."
+              exit 1
+            fi
+          done
+      - name: Run the Watch unit tests
         run: |
           set -o pipefail
           xcodebuild test-without-building \
@@ -154,15 +169,35 @@ jobs:
             -destination "platform=watchOS Simulator,id=${{ steps.simulator.outputs.id }}" \
             -derivedDataPath DerivedData \
             -parallel-testing-enabled NO \
-            -resultBundlePath WatchTestResults.xcresult \
-            2>&1 | tee xcodebuild-watch.log | grep --line-buffered -E 'error:|✘|✔|Test Suite|Test Case|\*\* (BUILD|TEST)'
+            -only-testing:"Grocy Watch Watch AppTests" \
+            -resultBundlePath WatchTestResults-unit.xcresult \
+            2>&1 | tee xcodebuild-watch-unit.log | grep --line-buffered -E 'error:|✘|✔|Test Suite|Test Case|\*\* (BUILD|TEST)'
+      - name: Run the Watch UI tests
+        # Also after failed unit tests: the job fails if either step fails.
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.boot.outcome == 'success' }}
+        # The UI tests start the app from a fixed snapshot (WatchUITestConfiguration), so they need neither an iPhone nor a server.
+        run: |
+          if ! perl -e 'alarm 600; exec @ARGV' xcrun simctl bootstatus "${{ steps.simulator.outputs.id }}" -b; then
+            echo "::error::The Watch simulator wasn't ready (waited up to 10 minutes), so the UI tests can't run."
+            exit 1
+          fi
+          set -o pipefail
+          xcodebuild test-without-building \
+            -project "Grocy Mobile.xcodeproj" \
+            -scheme "Grocy Watch Watch App" \
+            -destination "platform=watchOS Simulator,id=${{ steps.simulator.outputs.id }}" \
+            -derivedDataPath DerivedData \
+            -parallel-testing-enabled NO \
+            -only-testing:"Grocy Watch Watch AppUITests" \
+            -resultBundlePath WatchTestResults-ui.xcresult \
+            2>&1 | tee xcodebuild-watch-ui.log | grep --line-buffered -E 'error:|✘|✔|Test Suite|Test Case|\*\* (BUILD|TEST)'
       - name: Upload the test results
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: WatchTestResults
           path: |
-            WatchTestResults.xcresult
+            WatchTestResults-*.xcresult
             xcodebuild-watch-build.log
-            xcodebuild-watch.log
+            xcodebuild-watch-*.log
           retention-days: 7
