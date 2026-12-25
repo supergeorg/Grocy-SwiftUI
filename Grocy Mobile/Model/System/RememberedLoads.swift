@@ -37,6 +37,23 @@ enum LoadedEntity: Hashable {
         }
     }
 
+    /// The order in which a request loads its entities, lowest first. Only a few are loaded at a time, so with many outdated
+    /// ones (a launch), the lists fill first and what only adds details to them comes last.
+    var loadRank: Int {
+        switch self {
+        // The volatile stock waits for the settings, and they are small.
+        case .additional(.user_settings), .additional(.system_config):
+            0
+        case .object(.stock), .object(.stock_current_locations), .object(.products_last_purchased), .object(.products_average_price),
+            .object(.quantity_unit_conversions), .object(.recipes_pos_resolved), .object(.shopping_locations):
+            2
+        case .additional(.stock), .additional(.volatileStock), .object:
+            1
+        case .additional:
+            1
+        }
+    }
+
     /// Whether the server's answer depends on the date (what is due, overdue or expired), so it's outdated on the next day
     /// even if nothing was written.
     var dependsOnDate: Bool {

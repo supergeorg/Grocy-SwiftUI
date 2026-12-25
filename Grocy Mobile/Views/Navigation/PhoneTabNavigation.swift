@@ -126,8 +126,8 @@ import SwiftUI
             }
             // Selecting the search tab puts the cursor straight into the field.
             .tabViewSearchActivation(.searchTabSelection)
-            // Only while the server can't be used: says so on every tab, without covering anything.
-            .serverStatusAccessory(isShown: grocyVM.connectionProblem != nil)
+            // Only while the server can't be used or loading takes a while: says so on every tab, without covering anything.
+            .serverStatusAccessory()
             .quickScanSheet(isPresented: $showQuickScan, zoomSource: (QuickScanSearchButton.transitionID, quickScanTransition))
             .task {
                 await grocyVM.requestData(additionalObjects: [.system_config])

@@ -39,6 +39,8 @@ class GrocyViewModel {
     /// The pending update of the calendar widget, which combines several syncs (`scheduleWidgetCalendarUpdate`).
     @ObservationIgnored private var widgetCalendarTask: Task<Void, Never>?
     @ObservationIgnored private var didUpdateShoppingListWidget = false
+    /// How far loading is, for the status view. An object of its own, so nothing else is redrawn while it counts.
+    @ObservationIgnored let loadProgress = LoadProgress()
     @ObservationIgnored @AppStorage("isDemoModus") var isDemoModus: Bool = false
     @ObservationIgnored @AppStorage("demoServerURL") var demoServerURL: String = GrocyAPP.DemoServers.noLanguage.rawValue
     @ObservationIgnored @AppStorage("localizationKey") var localizationKey: String = "en"
@@ -450,9 +452,14 @@ class GrocyViewModel {
         }
         // Checked first, without a suspension: mostly nothing changed.
         let outdated = entities.filter { runningLoads[$0] != nil || needsLoad($0, for: request) }
+            .enumerated()
+            .sorted { ($0.element.loadRank, $0.offset) < ($1.element.loadRank, $1.offset) }
+            .map(\.element)
         guard !outdated.isEmpty else { return }
+        loadProgress.begin(outdated)
         let tasks = outdated.map { entity in
             Task {
+                defer { loadProgress.finish(entity) }
                 // The request for the volatile stock contains the "due soon" days of the user settings.
                 let settings = LoadedEntity.additional(.user_settings)
                 if entity == .additional(.volatileStock), outdated.contains(settings) || self.runningLoads[settings] != nil {

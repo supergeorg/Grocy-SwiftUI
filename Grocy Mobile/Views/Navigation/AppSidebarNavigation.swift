@@ -31,8 +31,8 @@ struct AppSidebarNavigation: View {
         NavigationSplitView(
             sidebar: {
                 sidebar
-                    // Only while the server can't be used, at the bottom of the sidebar, like Mail's offline status.
-                    .serverStatusBar(isShown: grocyVM.connectionProblem != nil)
+                    // Only while the server can't be used or loading takes a while, at the bottom of the sidebar, like Mail's offline status.
+                    .serverStatusBar()
             },
             detail: {
                 NavigationStack(path: $detailPath) {
@@ -44,7 +44,7 @@ struct AppSidebarNavigation: View {
                 }
                 #if os(iOS)
                     // Collapsed (iPhone), the sidebar isn't visible on the screens opened from it, so they show it too.
-                    .serverStatusBar(isShown: grocyVM.connectionProblem != nil && horizontalSizeClass == .compact)
+                    .serverStatusBar(isEnabled: horizontalSizeClass == .compact)
                 #endif
             }
         )
