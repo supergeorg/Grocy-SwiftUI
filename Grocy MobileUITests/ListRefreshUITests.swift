@@ -120,9 +120,9 @@ final class ListRefreshUITests: GrocyUITestCase {
             XCTAssertTrue(isShown, "\(journal ?? title) doesn't show the loaded entry on the first visit.", file: file, line: line)
 
             try await create(secondName)
-            // A long, slow drag: a plain swipe is too short to refresh.
+            // A long, slow drag: a plain swipe is too short to refresh. It starts below the filter capsules, which would take the touch.
             let list = app.collectionViews.firstMatch
-            list.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
+            list.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45))
                 .press(
                     forDuration: 0.1,
                     thenDragTo: list.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)),

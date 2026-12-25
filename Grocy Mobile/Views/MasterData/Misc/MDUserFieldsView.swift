@@ -211,7 +211,9 @@ struct MDUserFieldsView: View {
         #endif
         .overlay {
             if grocyVM.mdUserFields.isEmpty {
-                ContentUnavailableView("No userfields found.", systemImage: MySymbols.userfields)
+                EmptyDataView(objects: [.userfields]) {
+                    ContentUnavailableView("No userfields found.", systemImage: MySymbols.userfields)
+                }
             } else if filteredUserFields.isEmpty {
                 ContentUnavailableView.search
             }
@@ -221,7 +223,7 @@ struct MDUserFieldsView: View {
         }
         .searchable(text: $searchString)
         .refreshable {
-            await updateData()
+            await grocyVM.refresh { await updateData() }
         }
         .animation(.default, value: filteredUserFields.count)
         .alert(

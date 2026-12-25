@@ -155,13 +155,15 @@ struct MDProductGroupsView: View {
         .overlay {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 {
                 if allProductGroups.isEmpty {
-                    ContentUnavailableView {
-                        Label("No product groups", systemImage: MySymbols.productGroup)
-                    } description: {
-                        Text("No product group defined. Please create one.")
-                    } actions: {
-                        Button("Create product group") {
-                            showAddProductGroup = true
+                    EmptyDataView(objects: [.product_groups]) {
+                        ContentUnavailableView {
+                            Label("No product groups", systemImage: MySymbols.productGroup)
+                        } description: {
+                            Text("No product group defined. Please create one.")
+                        } actions: {
+                            Button("Create product group") {
+                                showAddProductGroup = true
+                            }
                         }
                     }
                 } else if mdProductGroups.isEmpty {
@@ -193,7 +195,7 @@ struct MDProductGroupsView: View {
             await updateData()
         }
         .refreshable {
-            await updateData()
+            await grocyVM.refresh { await updateData() }
         }
         .searchable(text: $searchString)
         .animation(

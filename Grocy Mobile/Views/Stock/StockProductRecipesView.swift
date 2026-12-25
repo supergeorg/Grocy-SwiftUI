@@ -43,11 +43,13 @@ struct StockProductRecipesView: View {
             if grocyVM.failedToLoadObjects.contains(where: dataToUpdate.contains) {
                 ServerProblemView()
             } else if recipesWithProduct.isEmpty {
-                ContentUnavailableView(
-                    "No recipes found",
-                    systemImage: MySymbols.recipe,
-                    description: Text("No recipe uses \(stockElement.product?.name ?? "this product").")
-                )
+                EmptyDataView(objects: [.recipes, .recipes_pos]) {
+                    ContentUnavailableView(
+                        "No recipes found",
+                        systemImage: MySymbols.recipe,
+                        description: Text("No recipe uses \(stockElement.product?.name ?? "this product").")
+                    )
+                }
             }
         }
         .navigationTitle("Recipes with \(stockElement.product?.name ?? "")")
@@ -58,7 +60,7 @@ struct StockProductRecipesView: View {
             await updateData()
         }
         .refreshable {
-            await updateData()
+            await grocyVM.refresh { await updateData() }
         }
     }
 }

@@ -133,13 +133,15 @@ struct MDStoresView: View {
         .overlay {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 {
                 if allStores.isEmpty {
-                    ContentUnavailableView {
-                        Label("No stores", systemImage: MySymbols.store)
-                    } description: {
-                        Text("No store defined. Please create one.")
-                    } actions: {
-                        Button("Create store") {
-                            showAddStore = true
+                    EmptyDataView(objects: [.shopping_locations]) {
+                        ContentUnavailableView {
+                            Label("No stores", systemImage: MySymbols.store)
+                        } description: {
+                            Text("No store defined. Please create one.")
+                        } actions: {
+                            Button("Create store") {
+                                showAddStore = true
+                            }
                         }
                     }
                 } else if mdStores.isEmpty {
@@ -170,7 +172,7 @@ struct MDStoresView: View {
             await updateData()
         }
         .refreshable {
-            await updateData()
+            await grocyVM.refresh { await updateData() }
         }
         .searchable(text: $searchString)
         .animation(

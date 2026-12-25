@@ -306,7 +306,9 @@ struct StockJournalView: View {
             .overlay {
                 if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 {
                     if anyEntry.isEmpty {
-                        ContentUnavailableView("No transactions found.", systemImage: MySymbols.stockJournal)
+                        EmptyDataView(objects: [.stock_log]) {
+                            ContentUnavailableView("No transactions found.", systemImage: MySymbols.stockJournal)
+                        }
                     } else if entries.isEmpty {
                         ContentUnavailableView.search
                     }
@@ -369,7 +371,7 @@ struct StockJournalView: View {
             filteredDateRangeMonths = 12
         }
         .refreshable {
-            await updateData()
+            await grocyVM.refresh { await updateData() }
         }
         .task {
             await updateData()

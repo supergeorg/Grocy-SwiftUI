@@ -140,13 +140,15 @@ struct MDBatteriesView: View {
         #endif
         .overlay {
             if allBatteries.isEmpty {
-                ContentUnavailableView {
-                    Label("No batteries", systemImage: MySymbols.batteries)
-                } description: {
-                    Text("No battery defined. Please create one.")
-                } actions: {
-                    Button("Create battery") {
-                        showAddBattery = true
+                EmptyDataView(objects: [.batteries]) {
+                    ContentUnavailableView {
+                        Label("No batteries", systemImage: MySymbols.batteries)
+                    } description: {
+                        Text("No battery defined. Please create one.")
+                    } actions: {
+                        Button("Create battery") {
+                            showAddBattery = true
+                        }
                     }
                 }
             } else if mdBatteries.isEmpty {
@@ -170,7 +172,7 @@ struct MDBatteriesView: View {
             await updateData()
         }
         .refreshable {
-            await updateData()
+            await grocyVM.refresh { await updateData() }
         }
         .searchable(text: $searchString)
         .alert(

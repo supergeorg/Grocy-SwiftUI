@@ -53,4 +53,12 @@ struct ServerURLTests {
     func connectionProblem() {
         #expect(ConnectionProblem(error: APIError.invalidServerURL) == .serverUnreachable)
     }
+
+    @Test(arguments: [
+        ("", " http://grocy ", 0), ("http://grocy", "http://grocy ", 0), ("http://grocy", "http://my grocy", 5), ("55", "55 5", 0),
+        ("http://old:80", "http://new host:80", 3), ("grocy", " grocy", 5),
+    ])
+    func lengthAfterEdit(oldText: String, newText: String, length: Int) {
+        #expect(ServerURL.lengthAfterEdit(from: oldText, to: newText) == length)
+    }
 }

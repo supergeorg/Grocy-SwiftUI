@@ -129,7 +129,9 @@ struct UserManagementView: View {
         }
         .overlay {
             if users.isEmpty {
-                ContentUnavailableView("No users found", systemImage: MySymbols.user)
+                EmptyDataView(additionalObjects: [.users]) {
+                    ContentUnavailableView("No users found", systemImage: MySymbols.user)
+                }
             } else if filteredUsers.isEmpty {
                 ContentUnavailableView.search
             }
@@ -199,7 +201,7 @@ struct UserManagementView: View {
             await updateData()
         }
         .refreshable {
-            await updateData()
+            await grocyVM.refresh { await updateData() }
         }
         .searchable(text: $searchString)
     }

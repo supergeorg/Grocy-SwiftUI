@@ -202,7 +202,9 @@ struct MDUserEntitiesView: View {
         #endif
         .overlay {
             if grocyVM.mdUserEntities.isEmpty {
-                ContentUnavailableView("No userentities found.", systemImage: MySymbols.userEntities)
+                EmptyDataView(objects: [.userentities]) {
+                    ContentUnavailableView("No userentities found.", systemImage: MySymbols.userEntities)
+                }
             } else if filteredUserEntities.isEmpty {
                 ContentUnavailableView.search
             }
@@ -212,7 +214,7 @@ struct MDUserEntitiesView: View {
         }
         .searchable(text: $searchString)
         .refreshable {
-            await updateData()
+            await grocyVM.refresh { await updateData() }
         }
         .animation(.default, value: filteredUserEntities.count)
         .alert(

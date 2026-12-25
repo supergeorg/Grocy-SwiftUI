@@ -182,13 +182,17 @@ struct UserObjectsView: View {
         #endif
         .overlay {
             if fields.isEmpty {
-                ContentUnavailableView(
-                    "No userfields found.",
-                    systemImage: MySymbols.userfields,
-                    description: Text("The records of a user entity consist of its userfields. Add them in the userfields.")
-                )
+                EmptyDataView(objects: [.userfields]) {
+                    ContentUnavailableView(
+                        "No userfields found.",
+                        systemImage: MySymbols.userfields,
+                        description: Text("The records of a user entity consist of its userfields. Add them in the userfields.")
+                    )
+                }
             } else if userObjects.isEmpty {
-                ContentUnavailableView("No records found.", systemImage: MySymbols.userEntities)
+                EmptyDataView(objects: [.userobjects]) {
+                    ContentUnavailableView("No records found.", systemImage: MySymbols.userEntities)
+                }
             } else if filteredUserObjects.isEmpty {
                 ContentUnavailableView.search
             }
@@ -226,7 +230,7 @@ struct UserObjectsView: View {
             await updateData()
         }
         .refreshable {
-            await updateData()
+            await grocyVM.refresh { await updateData() }
         }
         .searchable(text: $searchString)
         .animation(.default, value: filteredUserObjects.count)

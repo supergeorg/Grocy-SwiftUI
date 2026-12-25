@@ -137,13 +137,15 @@ struct MDLocationsView: View {
         #endif
         .overlay {
             if allLocations.isEmpty {
-                ContentUnavailableView {
-                    Label("No locations", systemImage: MySymbols.location)
-                } description: {
-                    Text("No location defined. Please create one.")
-                } actions: {
-                    Button("Create location") {
-                        showAddLocation = true
+                EmptyDataView(objects: [.locations]) {
+                    ContentUnavailableView {
+                        Label("No locations", systemImage: MySymbols.location)
+                    } description: {
+                        Text("No location defined. Please create one.")
+                    } actions: {
+                        Button("Create location") {
+                            showAddLocation = true
+                        }
                     }
                 }
             } else if mdLocations.isEmpty {
@@ -173,7 +175,7 @@ struct MDLocationsView: View {
             await updateData()
         }
         .refreshable {
-            await updateData()
+            await grocyVM.refresh { await updateData() }
         }
         .searchable(text: $searchString)
         .animation(

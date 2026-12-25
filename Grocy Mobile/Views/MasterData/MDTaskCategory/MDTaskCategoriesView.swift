@@ -134,13 +134,15 @@ struct MDTaskCategoriesView: View {
         .overlay {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 {
                 if allTaskCategories.isEmpty {
-                    ContentUnavailableView {
-                        Label("No task categories", systemImage: MySymbols.tasks)
-                    } description: {
-                        Text("No task category defined. Please create one.")
-                    } actions: {
-                        Button("Create task category") {
-                            showAddTaskCategory = true
+                    EmptyDataView(objects: [.task_categories]) {
+                        ContentUnavailableView {
+                            Label("No task categories", systemImage: MySymbols.tasks)
+                        } description: {
+                            Text("No task category defined. Please create one.")
+                        } actions: {
+                            Button("Create task category") {
+                                showAddTaskCategory = true
+                            }
                         }
                     }
                 } else if mdTaskCategories.isEmpty {
@@ -172,7 +174,7 @@ struct MDTaskCategoriesView: View {
             await updateData()
         }
         .refreshable {
-            await updateData()
+            await grocyVM.refresh { await updateData() }
         }
         .searchable(text: $searchString)
         .toolbar(content: {

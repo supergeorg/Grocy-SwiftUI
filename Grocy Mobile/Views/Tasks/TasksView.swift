@@ -381,13 +381,15 @@ struct TasksView: View {
         .overlay {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 {
                 if allTasks.isEmpty {
-                    ContentUnavailableView {
-                        Label("No tasks", systemImage: MySymbols.tasks)
-                    } description: {
-                        Text("No task defined. Please create one.")
-                    } actions: {
-                        Button("Create task") {
-                            showCreateTask = true
+                    EmptyDataView(objects: [.tasks]) {
+                        ContentUnavailableView {
+                            Label("No tasks", systemImage: MySymbols.tasks)
+                        } description: {
+                            Text("No task defined. Please create one.")
+                        } actions: {
+                            Button("Create task") {
+                                showCreateTask = true
+                            }
                         }
                     }
                 } else if grocyTasks.isEmpty {
@@ -396,7 +398,7 @@ struct TasksView: View {
             }
         }
         .refreshable {
-            await updateData()
+            await grocyVM.refresh { await updateData() }
         }
         .floatingTopBar {
             filterCapsules

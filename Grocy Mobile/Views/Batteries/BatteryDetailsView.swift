@@ -129,7 +129,7 @@ struct BatteryDetailsView: View {
             await updateData()
         }
         .refreshable {
-            await updateData()
+            await grocyVM.refresh { await updateData() }
         }
         .toolbar {
             if isPopup {

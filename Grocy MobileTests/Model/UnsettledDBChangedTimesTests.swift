@@ -66,4 +66,19 @@ struct UnsettledDBChangedTimesTests {
         tracker.didLoad("locations", current: t1, requested: start, answered: start)
         #expect(!tracker.needsReload("products", cached: t1, current: t1))
     }
+
+    @Test func aServerClockPastTheSecondSettlesTheFirstLoad() {
+        var tracker = UnsettledDBChangedTimes<String>()
+        tracker.noteServerTime("2026-12-19 11:20:06", for: t1, answered: start)
+        tracker.didLoad("locations", current: t1, requested: start, answered: start)
+        #expect(!tracker.needsReload("locations", cached: t1, current: t1))
+    }
+
+    @Test(arguments: ["2026-12-19 11:20:05", "2026-12-19 11:20:04", "", "x"])
+    func aServerClockInTheSameSecondOrUnreadableDoesNotSettle(serverTime: String) {
+        var tracker = UnsettledDBChangedTimes<String>()
+        tracker.noteServerTime(serverTime, for: t1, answered: start)
+        tracker.didLoad("locations", current: t1, requested: start + .milliseconds(20), answered: start)
+        #expect(tracker.needsReload("locations", cached: t1, current: t1))
+    }
 }

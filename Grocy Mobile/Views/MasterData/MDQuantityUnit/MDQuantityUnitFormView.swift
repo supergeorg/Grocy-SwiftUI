@@ -213,7 +213,7 @@ struct MDQuantityUnitFormView: View {
             self.isNameCorrect = checkNameCorrect()
         }
         .refreshable {
-            await updateData()
+            await grocyVM.refresh { await updateData() }
         }
         .toolbar(content: {
             if existingQuantityUnit == nil {

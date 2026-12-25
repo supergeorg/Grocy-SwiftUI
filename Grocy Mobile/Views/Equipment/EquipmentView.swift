@@ -140,13 +140,15 @@ struct EquipmentView: View {
         equipmentContent
             .overlay {
                 if allEquipment.isEmpty {
-                    ContentUnavailableView {
-                        Label("No equipment", systemImage: MySymbols.equipment)
-                    } description: {
-                        Text("No equipment defined. Please create one.")
-                    } actions: {
-                        Button("Create equipment") {
-                            showAddEquipment = true
+                    EmptyDataView(objects: [.equipment]) {
+                        ContentUnavailableView {
+                            Label("No equipment", systemImage: MySymbols.equipment)
+                        } description: {
+                            Text("No equipment defined. Please create one.")
+                        } actions: {
+                            Button("Create equipment") {
+                                showAddEquipment = true
+                            }
                         }
                     }
                 } else if equipment.isEmpty {
@@ -182,7 +184,7 @@ struct EquipmentView: View {
                 await updateData()
             }
             .refreshable {
-                await updateData()
+                await grocyVM.refresh { await updateData() }
             }
             .searchable(text: $searchString)
             .alert(

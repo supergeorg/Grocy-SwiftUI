@@ -88,7 +88,9 @@ struct MDBarcodesView: View {
             .overlay {
                 if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 {
                     if allBarcodes.isEmpty {
-                        ContentUnavailableView("No barcodes found.", systemImage: MySymbols.barcode)
+                        EmptyDataView(objects: [.product_barcodes]) {
+                            ContentUnavailableView("No barcodes found.", systemImage: MySymbols.barcode)
+                        }
                     } else if mdProductBarcodes.isEmpty {
                         ContentUnavailableView.search
                     }
@@ -102,7 +104,7 @@ struct MDBarcodesView: View {
             await updateData()
         }
         .refreshable {
-            await updateData()
+            await grocyVM.refresh { await updateData() }
         }
         .searchable(text: $searchString)
         .toolbar(content: {

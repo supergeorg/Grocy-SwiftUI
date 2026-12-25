@@ -73,6 +73,7 @@ protocol GrocyAPI {
     // MARK: - System
     func getSystemInfo() async throws -> SystemInfo
     func getSystemDBChangedTime() async throws -> SystemDBChangedTime
+    func getSystemTime() async throws -> SystemTime
     func getSystemConfig() async throws -> SystemConfig
     // MARK: - Calendar
     func getCalendarSharingLink() async throws -> CalendarSharingLink
@@ -600,6 +601,10 @@ extension GrocyApi {
 
     func getSystemDBChangedTime() async throws -> SystemDBChangedTime {
         return try await call(.systemDBChangedTime, method: .GET)
+    }
+
+    func getSystemTime() async throws -> SystemTime {
+        return try await call(.systemTime, method: .GET)
     }
 
     func getSystemConfig() async throws -> SystemConfig {

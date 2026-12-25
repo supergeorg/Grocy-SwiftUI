@@ -134,11 +134,13 @@ struct MDQuantityUnitsView: View {
         .overlay {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 {
                 if allQuantityUnits.isEmpty {
-                    ContentUnavailableView {
-                        Label("No quantity units", systemImage: MySymbols.quantityUnit)
-                    } actions: {
-                        Button("Create quantity unit") {
-                            showAddQuantityUnit = true
+                    EmptyDataView(objects: [.quantity_units]) {
+                        ContentUnavailableView {
+                            Label("No quantity units", systemImage: MySymbols.quantityUnit)
+                        } actions: {
+                            Button("Create quantity unit") {
+                                showAddQuantityUnit = true
+                            }
                         }
                     }
                 } else if mdQuantityUnits.isEmpty {
@@ -170,7 +172,7 @@ struct MDQuantityUnitsView: View {
             await updateData()
         }
         .refreshable {
-            await updateData()
+            await grocyVM.refresh { await updateData() }
         }
         .searchable(text: $searchString)
         .toolbar {
