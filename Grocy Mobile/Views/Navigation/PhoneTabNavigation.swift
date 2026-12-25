@@ -309,7 +309,6 @@ private struct UrgentDueCounter: View {
     var body: some View {
         Color.clear
             .accessibilityHidden(true)
-            .onAppear(perform: updateCount)
             .onChange(of: hiddenDueKinds, updateCount)
             .onStoreChange(of: Self.countedTypes, perform: updateCount)
     }
