@@ -245,8 +245,8 @@ struct StockView: View {
     /// What the overview shows, read from the store at once. The body only reads this: when it read thousands of elements and
     /// products itself, each of a sync's saves made it read all of them again, and SwiftUI observe every one (#390).
     ///
-    /// Not `Equatable` on purpose, like `StockListCache`.
-    private struct StockData {
+    /// A class like `StockListCache`.
+    private final class StockData {
         var stock: Stock = []
         /// The products that aren't in stock but belong in the overview, as empty stock elements.
         var missingStock: Stock = []
@@ -273,12 +273,19 @@ struct StockView: View {
         ShoppingListItem.self, VolatileStock.self, GrocyUserSettings.self, StockLocation.self,
     ]
 
-    /// The filtered and grouped stock. Not `Equatable` on purpose: `@State` compares a new `Equatable` value with the
-    /// old one, and the old one can hold elements a sync has deleted. `StockElement.==` reads their attributes, which
-    /// crashes SwiftData ("backing data was detached from a context").
-    private struct StockListCache {
-        var filtered: [StockElement] = []
-        var grouped: [AnyHashable: [StockListItem]] = [:]
+    /// The filtered and grouped stock.
+    ///
+    /// A class, and replaced rather than changed: SwiftUI compares the values of a view's state at every update, a struct field
+    /// by field. That compared all attributes of thousands of elements, and read elements a sync had deleted, which crashes
+    /// SwiftData ("backing data was detached from a context"). Objects of a class are only compared by reference.
+    private final class StockListCache {
+        let filtered: [StockElement]
+        let grouped: [AnyHashable: [StockListItem]]
+
+        init(filtered: [StockElement] = [], grouped: [AnyHashable: [StockListItem]] = [:]) {
+            self.filtered = filtered
+            self.grouped = grouped
+        }
     }
 
     /// An element with the ID of its row. With the ID read from the element, SwiftUI observed every product of the list, not
@@ -355,7 +362,7 @@ struct StockView: View {
         )
         lookups.quantityUnitConversions = fetch()
 
-        var data = StockData()
+        let data = StockData()
         data.lookups = lookups
         data.stock = stock
         data.productIDs = stock.map(\.productID)
@@ -381,7 +388,8 @@ struct StockView: View {
         computeFilteredAndGroupedStock()
     }
 
-    /// The last purchases and average prices, which are only kept in memory.
+    /// The last purchases and average prices, which are only kept in memory. Followed by `computeFilteredAndGroupedStock()`,
+    /// which redraws the rows.
     private func updatePrices() {
         data.lookups.lastPurchasedByProductID = Dictionary(
             grocyVM.productsLastPurchased.map { ($0.productID, $0) },
@@ -463,7 +471,8 @@ struct StockView: View {
     }
 
     private func computeFilteredAndGroupedStock() {
-        let result = stockOverviewFilter.apply(to: data.stock + data.missingStock)
+        // A sync can have removed elements since they were read.
+        let result = stockOverviewFilter.apply(to: (data.stock + data.missingStock).filter { !$0.isRemoved })
         cachedStockList = StockListCache(
             filtered: result.filtered,
             grouped: result.grouped.mapValues { $0.map { StockListItem(id: $0.productID, element: $0) } }
@@ -769,10 +778,12 @@ struct StockView: View {
                 reloadData()
             }
             .onChange(of: grocyVM.productsLastPurchased) { _, _ in
-                reloadData()
+                updatePrices()
+                computeFilteredAndGroupedStock()
             }
             .onChange(of: grocyVM.productsAveragePrice) { _, _ in
-                reloadData()
+                updatePrices()
+                computeFilteredAndGroupedStock()
             }
     }
 
