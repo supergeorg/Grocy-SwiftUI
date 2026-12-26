@@ -131,7 +131,8 @@ struct StockEntryRowView: View {
         }
     }
 
-    /// The further columns of Grocy's stock entries page. Only what's set is shown.
+    /// The further columns of Grocy's stock entries page, without the timestamp, which is hidden there by default. Only
+    /// what's set is shown.
     private var details: some View {
         RowDetailsLine {
             if features.locationTracking, let location {
@@ -146,15 +147,6 @@ struct StockEntryRowView: View {
             }
             if let purchasedDate = stockEntry.purchasedDate {
                 RowDetail("Purchased date", systemImage: MySymbols.purchase, value: dateWithRelativeText(purchasedDate))
-            }
-            // `.distantPast` stands for a timestamp that couldn't be read.
-            if stockEntry.rowCreatedTimestamp != .distantPast {
-                RowDetail(
-                    "Timestamp",
-                    systemImage: MySymbols.timestamp,
-                    value: formatDateTimeAsString(stockEntry.rowCreatedTimestamp, localizationKey: localizationKey) ?? "",
-                    showsTitle: true
-                )
             }
         }
     }

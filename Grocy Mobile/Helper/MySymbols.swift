@@ -314,8 +314,6 @@ nonisolated struct MySymbols {
     static let note = "square.and.pencil"
     static let syncWithReminders = "list.bullet.circle"
     static let lastSync = "clock"
-    /// When an object was created on the server (Grocy's "Timestamp" columns).
-    static let timestamp = "clock"
     static let syncNow = "arrow.triangle.2.circlepath"
 
     // MARK: - Scanner

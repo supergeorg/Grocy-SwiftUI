@@ -183,16 +183,24 @@ struct StockEntryFormView: View {
                 )
                 // Like Grocy web: the store belongs to the price tracking.
                 if features.stockPriceTracking {
+                    // The unit goes below the field, where a long name wraps instead of being squeezed beside the stepper.
                     // Grocy keeps the price per stock quantity unit, also when the entries show it for another unit.
-                    MyDoubleStepperOptional(
-                        amount: $stockEntry.price,
-                        description: "Price",
-                        minAmount: 0,
-                        amountStep: 1.0,
-                        amountName: quantityUnit.map { "/ \($0.name)" } ?? "",
-                        systemImage: MySymbols.price,
-                        currencySymbol: grocyVM.getCurrencySymbol()
-                    )
+                    VStack(alignment: .leading, spacing: Spacing.xxSmall) {
+                        MyDoubleStepperOptional(
+                            amount: $stockEntry.price,
+                            description: "Price",
+                            minAmount: 0,
+                            amountStep: 1.0,
+                            systemImage: MySymbols.price,
+                            currencySymbol: grocyVM.getCurrencySymbol()
+                        )
+                        if let price = stockEntry.price, let quantityUnit {
+                            Text("\(grocyVM.getFormattedCurrency(amount: price)) per \(quantityUnit.name)")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
                     Picker(
                         selection: $stockEntry.storeID,
                         label: Label("Store", systemImage: MySymbols.store).foregroundStyle(.primary),
