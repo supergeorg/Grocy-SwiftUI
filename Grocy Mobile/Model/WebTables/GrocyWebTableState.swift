@@ -42,6 +42,17 @@ extension GrocyWebTable {
         defaultOrder: (5, true)
     )
 
+    /// `views/stockentries.blade.php`: actions, product (ID and name), amount, due date, location, store, price, purchased
+    /// date (shown and hidden), timestamp and note. The web page also shows the product's userfields; the app's list is
+    /// always of one product, so it leaves out what's the same in every row.
+    static let stockEntries = GrocyWebTable(
+        id: "stockentries-table",
+        fixedColumnCount: 12,
+        userfieldEntities: ["stock"],
+        hiddenColumns: [10],
+        defaultOrder: (2, true)
+    )
+
     /// `views/shoppinglist.blade.php`: actions, product / note, amount, product group, status, last price (unit and
     /// total), default store and barcodes.
     static let shoppingList = GrocyWebTable(
