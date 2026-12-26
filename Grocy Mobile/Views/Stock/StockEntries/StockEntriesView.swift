@@ -174,7 +174,8 @@ struct StockEntriesView: View {
                 }
             }
         }
-        .navigationTitle(stockElement.product?.name ?? "Product")
+        .navigationTitle("Stock entries")
+        .navigationSubtitle(stockElement.product?.name ?? product?.name ?? "")
         .actionFailureAlert()
         .refreshable {
             await grocyVM.refresh { await updateData() }

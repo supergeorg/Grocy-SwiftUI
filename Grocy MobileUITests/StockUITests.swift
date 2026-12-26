@@ -119,7 +119,7 @@ final class StockUITests: GrocyUITestCase {
             XCTAssertTrue(task.waitForNonExistence(timeout: 10), "The task is still next up after it was done.")
 
             cell(in: app, containing: productName).tap()
-            XCTAssertTrue(app.navigationBars[productName].waitForExistence(timeout: 10), "The stock entries didn't open.\n\(app.debugDescription)")
+            XCTAssertTrue(app.navigationBars["Stock entries"].waitForExistence(timeout: 10), "The stock entries didn't open.\n\(app.debugDescription)")
             attachScreenshot(of: app, named: "Calendar – stock entries")
 
             // Last, as the menu stays open.

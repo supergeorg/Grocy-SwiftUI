@@ -9,7 +9,7 @@ import SwiftData
 import SwiftUI
 
 /// A stock entry of a product, in the look of the stock overview's rows (`StockTableRowContent`): the amount as the
-/// headline, the status, the due date, then the further facts with their symbols. The product's name is the page's title.
+/// headline, the status, the due date, then the further facts with their symbols. The product's name is the page's subtitle.
 struct StockEntryRowView: View {
     @AppStorage("localizationKey") var localizationKey: String = "en"
     @Environment(\.grocyFeatures) private var features
