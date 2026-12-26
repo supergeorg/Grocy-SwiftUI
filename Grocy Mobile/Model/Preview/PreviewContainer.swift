@@ -14,7 +14,12 @@ struct PreviewDataTrait: PreviewModifier {
         return PreviewContainer.shared
     }
 
-    let grocyVM = GrocyViewModel(modelContext: PreviewContainer.shared.mainContext, profileModelContext: PreviewContainer.shared.mainContext)
+    let grocyVM: GrocyViewModel = {
+        let grocyVM = GrocyViewModel(modelContext: PreviewContainer.shared.mainContext, profileModelContext: PreviewContainer.shared.mainContext)
+        // For the currency: without a config, prices show the placeholder "¤".
+        grocyVM.systemConfig = PreviewContainer.systemConfig
+        return grocyVM
+    }()
 
     func body(content: Content, context: ModelContainer) -> some View {
         content
@@ -80,6 +85,17 @@ struct PreviewContainer {
         #else
             fatalError("Failed to create preview container.")
         #endif
+    }()
+
+    /// The view model's config. Not in the store, so the previews keep showing every feature.
+    static let systemConfig: SystemConfig? = {
+        guard let fileURL = Bundle.main.url(forResource: "system__config", withExtension: "json") else { return nil }
+        do {
+            return try JSONDecoder().decode(SystemConfig.self, from: Data(contentsOf: fileURL))
+        } catch {
+            print("⚠️ Failed to decode system__config.json: \(error)")
+            return nil
+        }
     }()
 
     private static func seedData(container: ModelContainer) {

@@ -83,9 +83,11 @@ nonisolated enum CachedFormatter {
         cached("currency.\(currencyCode ?? "").\(localizationKey)") {
             let formatter = NumberFormatter()
             formatter.numberStyle = .currency
-            formatter.currencyCode = currencyCode
-            formatter.maximumFractionDigits = 2
             formatter.locale = Locale(identifier: localizationKey)
+            formatter.currencyCode = currencyCode
+            // Always two decimals ("2.50", "3.00"), except for currencies without any, like the yen.
+            formatter.minimumFractionDigits = formatter.maximumFractionDigits == 0 ? 0 : 2
+            formatter.maximumFractionDigits = 2
             return formatter
         }
     }

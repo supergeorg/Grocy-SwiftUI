@@ -18,7 +18,7 @@ struct RowDetailsLine<Content: View>: View {
             content
         }
         .font(.caption)
-        .foregroundStyle(.secondary)
+        .rowDetailForeground()
     }
 }
 
@@ -44,7 +44,7 @@ struct RowDetail: View {
 
     var body: some View {
         // An HStack instead of a Label: in a List row, a Label gets the wide icon column of the row.
-        HStack(spacing: Spacing.xxSmall) {
+        HStack(alignment: .firstTextBaseline, spacing: Spacing.xxSmall) {
             Image(systemName: systemImage)
             if showsTitle {
                 Text("\(title): \(value)")
@@ -52,7 +52,6 @@ struct RowDetail: View {
                 value
             }
         }
-        .lineLimit(1)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
         .accessibilityValue(value)
@@ -98,7 +97,7 @@ struct RowUserfieldsLine: View {
                 }
             }
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .rowDetailForeground()
         }
     }
 }

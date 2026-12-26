@@ -276,10 +276,10 @@ func amountInputFormatter(currencySymbol: String?, userSettings: GrocyUserSettin
             f.numberStyle = .currency
             f.isLenient = true
             f.currencySymbol = currencySymbol
-            f.maximumFractionDigits = decimalPlaces
-            if autoDecimalSeparator {
-                f.minimumFractionDigits = f.maximumFractionDigits
-            }
+            // At least two decimals, also for whole prices, and more only with a higher setting. The automatic separator goes
+            // before the setting's number of places, so there it's exactly that many.
+            f.maximumFractionDigits = autoDecimalSeparator ? decimalPlaces : max(2, decimalPlaces)
+            f.minimumFractionDigits = autoDecimalSeparator ? decimalPlaces : 2
         } else {
             f.numberStyle = .decimal
             f.maximumFractionDigits = decimalPlaces

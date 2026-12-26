@@ -130,4 +130,16 @@ struct QuantityUnitConversionResolverTests {
             #expect(factor.map { abs($0 - row.factor) < 1e-9 } == true, "\(row.from) → \(row.to)")
         }
     }
+
+    @MainActor
+    @Test("A price is shown for the product's price unit, which can be several stock units")
+    func priceFactor() {
+        let conversions = [MDQuantityUnitConversion(id: 1, fromQuID: 3, toQuID: 2, factor: 4, productID: 3)]
+        let perPack = MDProduct(id: 3, quIDStock: 2, quIDPrice: 3)
+        let perPiece = MDProduct(id: 3, quIDStock: 2, quIDPrice: 2)
+        let withoutConversion = MDProduct(id: 3, quIDStock: 2, quIDPrice: 9)
+        #expect(QuantityUnitConversionResolver.priceFactor(product: perPack, conversions: conversions) == 4)
+        #expect(QuantityUnitConversionResolver.priceFactor(product: perPiece, conversions: conversions) == 1)
+        #expect(QuantityUnitConversionResolver.priceFactor(product: withoutConversion, conversions: conversions) == 1)
+    }
 }

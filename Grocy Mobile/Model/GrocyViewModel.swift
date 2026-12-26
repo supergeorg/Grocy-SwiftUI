@@ -1830,8 +1830,10 @@ class GrocyViewModel {
             .sorted { ($0.sortNumber ?? .max, $0.name.localizedLowercase) < ($1.sortNumber ?? .max, $1.name.localizedLowercase) }
     }
 
-    func getUserfieldValues(entity: String, objectID: Int) async throws -> UserfieldValues {
-        try await grocyApi.getUserfieldValues(entity: entity, objectID: objectID)
+    /// The userfield values of an object. Those of a stock entry (entity `stock`) are read by its `stock_id`, a text, those
+    /// of all other objects by their ID.
+    func getUserfieldValues(entity: String, objectID: some LosslessStringConvertible) async throws -> UserfieldValues {
+        try await grocyApi.getUserfieldValues(entity: entity, objectID: String(objectID))
     }
 
     /// The userfield values of every object of an entity, by object ID, from one request (`/objects/{entity}` includes
@@ -1848,16 +1850,16 @@ class GrocyViewModel {
     }
 
     /// Saves changed userfield values. Only the given fields change, the others keep their values.
-    func putUserfieldValues(entity: String, objectID: Int, values: [String: String]) async throws {
+    func putUserfieldValues(entity: String, objectID: some LosslessStringConvertible, values: [String: String]) async throws {
         guard !values.isEmpty else { return }
         let jsonContent = try jsonEncoder.encode(UserfieldValues(values))
-        try await grocyApi.putUserfieldValues(entity: entity, objectID: objectID, content: jsonContent)
-        GrocyLogger.info("Saving userfields of \(entity) \(objectID) was successful.")
+        try await grocyApi.putUserfieldValues(entity: entity, objectID: String(objectID), content: jsonContent)
+        GrocyLogger.info("Saving userfields of \(entity) \(String(objectID)) was successful.")
     }
 
     /// Saves what a form changed in the userfields of an object: uploads new files, saves the values,
     /// then deletes the files that were replaced or removed.
-    func saveUserfields(entity: String, objectID: Int, changes: UserfieldChanges) async throws {
+    func saveUserfields(entity: String, objectID: some LosslessStringConvertible, changes: UserfieldChanges) async throws {
         for (encodedStoredName, data) in changes.uploads {
             try await grocyApi.putFileData(fileData: data, fileName: encodedStoredName, groupName: MDUserField.fileGroup)
         }
@@ -1869,6 +1871,17 @@ class GrocyViewModel {
                 GrocyLogger.warning("Deleting a replaced userfield file failed. \(error)")
             }
         }
+    }
+
+    /// Saves the userfields of an edited stock entry. Unlike all others, they're sent under the ID of the edit's transaction,
+    /// like Grocy's web form does: the server moves them to the entry's `stock_id`. It drops new values sent there directly,
+    /// without an error.
+    func saveStockEntryUserfields(bookings: StockJournal, changes: UserfieldChanges) async throws {
+        guard changes != UserfieldChanges() else { return }
+        guard let transactionID = bookings.first?.transactionID, !transactionID.isEmpty else {
+            throw APIError.invalidResponse
+        }
+        try await saveUserfields(entity: ObjectEntities.stock.rawValue, objectID: transactionID, changes: changes)
     }
 
     /// A file of a file or picture userfield. Pictures are scaled to fit `bestFitWidth`.
@@ -1981,7 +1994,7 @@ class GrocyViewModel {
     private func copyUserfieldValuesIfNeeded(entity: String, from originalID: Int, to copyID: Int) async {
         guard !serverSupports(.copyUserfieldsOnCopy) else { return }
         do {
-            let values = try await grocyApi.getUserfieldValues(entity: entity, objectID: originalID).values
+            let values = try await grocyApi.getUserfieldValues(entity: entity, objectID: String(originalID)).values
             try await putUserfieldValues(entity: entity, objectID: copyID, values: values)
         } catch {
             GrocyLogger.warning("Copying the userfields of \(entity) \(originalID) to the copy \(copyID) failed. \(error)")
