@@ -312,7 +312,7 @@ struct StockTableRowContent: View {
             if shows(.productDescription), !item.productDescription.isEmpty {
                 Text(item.productDescription)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .rowDetailForeground()
                     .lineLimit(2)
             }
             if shows(.userfields) {

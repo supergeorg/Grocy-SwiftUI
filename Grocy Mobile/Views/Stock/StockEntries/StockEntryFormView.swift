@@ -28,6 +28,9 @@ struct StockEntryFormView: View {
     @State private var errorMessage: String? = nil
 
     @State private var productDoesntSpoil: Bool = false
+    @State private var userfieldChanges = UserfieldChanges()
+    /// Prints a new label after saving; preset by the product's "auto reprint" setting.
+    @State private var printsLabel: Bool = false
 
     private var product: MDProduct? {
         mdProducts.first(where: { $0.id == stockEntry.productID })
@@ -48,6 +51,9 @@ struct StockEntryFormView: View {
 
     }
 
+    /// What the form shows besides the entry, as it can be opened before another page loaded it.
+    private let dataToUpdate: [ObjectEntities] = [.products, .quantity_units, .shopping_locations, .locations, .userfields]
+
     private func updateData() async {
         await grocyVM.requestStockInfo(stockModeGet: .entries, productID: stockEntry.productID)
     }
@@ -64,7 +70,11 @@ struct StockEntryFormView: View {
         do {
             stockEntry.bestBeforeDate = Calendar.current.startOfDay(for: self.stockEntry.bestBeforeDate)
             try stockEntry.modelContext?.save()
-            _ = try await grocyVM.putStockProductEntry(id: stockEntry.id, content: stockEntry)
+            let bookings = try await grocyVM.putStockProductEntry(id: stockEntry.id, content: stockEntry)
+            try await grocyVM.saveStockEntryUserfields(bookings: bookings, changes: userfieldChanges)
+            if features.labelPrinter, printsLabel {
+                try await grocyVM.printStockEntryLabel(entryID: stockEntry.id)
+            }
             GrocyLogger.info("Stock entry edit successful.")
             await updateData()
             isSuccessful = true
@@ -97,107 +107,121 @@ struct StockEntryFormView: View {
             if isSuccessful == false, let errorMessage {
                 ErrorMessageView(errorMessage: errorMessage)
             }
-            if features.dueDateTracking {
-                VStack(alignment: .trailing, spacing: Spacing.xxSmall) {
+            // The same order as the entry's row: what's there, then the purchase, then the note.
+            Section {
+                MyDoubleStepper(
+                    amount: $stockEntry.amount,
+                    description: "Amount",
+                    minAmount: 0.0001,
+                    amountStep: 1.0,
+                    amountName: quantityUnit?.getName(amount: stockEntry.amount),
+                    systemImage: MySymbols.amount
+                )
+                if features.dueDateTracking {
                     if !productDoesntSpoil {
-                        HStack {
-                            DatePicker(
-                                selection: $stockEntry.bestBeforeDate,
-                                displayedComponents: .date,
-                                label: {
-                                    Label("Due date", systemImage: MySymbols.date)
-                                        .foregroundStyle(.primary)
-                                }
-                            )
-                            DueDateScanner(dueDate: $stockEntry.bestBeforeDate)
+                        VStack(alignment: .trailing, spacing: Spacing.xxSmall) {
+                            HStack {
+                                DatePicker(
+                                    selection: $stockEntry.bestBeforeDate,
+                                    displayedComponents: .date,
+                                    label: {
+                                        Label("Due date", systemImage: MySymbols.date)
+                                            .foregroundStyle(.primary)
+                                    }
+                                )
+                                DueDateScanner(dueDate: $stockEntry.bestBeforeDate)
+                            }
+                            Text(getRelativeDateAsText(stockEntry.bestBeforeDate, localizationKey: localizationKey) ?? "")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .italic()
                         }
-                        Text(getRelativeDateAsText(stockEntry.bestBeforeDate, localizationKey: localizationKey) ?? "")
-                            .foregroundStyle(.secondary)
-                            .italic()
                     }
                     MyToggle(isOn: $productDoesntSpoil, description: "Never overdue", descriptionInfo: nil, icon: MySymbols.doesntSpoil)
-                        .onChange(
-                            of: productDoesntSpoil,
-                            {
-                                if productDoesntSpoil == true {
-                                    self.stockEntry.bestBeforeDate = Date.neverOverdue
-                                } else if productDoesntSpoil == false && self.stockEntry.bestBeforeDate == Date.neverOverdue {
-                                    self.stockEntry.bestBeforeDate = Date()
-                                }
-                            }
-                        )
-                }
-            }
-
-            MyDoubleStepper(
-                amount: $stockEntry.amount,
-                description: "Amount",
-                minAmount: 0.0001,
-                amountStep: 1.0,
-                amountName: quantityUnit?.getName(amount: stockEntry.amount),
-                systemImage: MySymbols.amount
-            )
-
-            // Like Grocy's web stock entry form. Grocy stores the date only.
-            DatePicker(
-                selection: Binding(
-                    get: { stockEntry.purchasedDate ?? Calendar.current.startOfDay(for: Date()) },
-                    set: { stockEntry.purchasedDate = Calendar.current.startOfDay(for: $0) }
-                ),
-                displayedComponents: .date,
-                label: {
-                    Label("Purchased date", systemImage: MySymbols.purchase)
-                        .foregroundStyle(.primary)
-                }
-            )
-
-            if features.openedTracking {
-                MyToggle(isOn: $stockEntry.stockEntryOpen, description: "Opened", icon: MySymbols.open)
-            }
-
-            MyDoubleStepperOptional(
-                amount: $stockEntry.price,
-                description: "Price",
-                minAmount: 0,
-                amountStep: 1.0,
-                amountName: "",
-                systemImage: MySymbols.price,
-                currencySymbol: grocyVM.getCurrencySymbol()
-            )
-
-            Picker(
-                selection: $stockEntry.storeID,
-                label: Label("Store", systemImage: MySymbols.store).foregroundStyle(.primary),
-                content: {
-                    Text("").tag(nil as Int?)
-                    ForEach(mdStores, id: \.id) { store in
-                        Text(store.name).tag(store.id as Int?)
-                    }
-                }
-            )
-
-            if features.locationTracking {
-                Picker(
-                    selection: $stockEntry.locationID,
-                    label: Label("Location", systemImage: MySymbols.location).foregroundStyle(.primary),
-                    content: {
-                        Text("").tag(nil as Int?)
-                        ForEach(mdLocations, id: \.id) { location in
-                            if location.id == product?.locationID {
-                                Text("\(location.name) (\(Text("Default location")))")
-                                    .tag(location.id as Int?)
-                            } else {
-                                Text(location.name)
-                                    .tag(location.id as Int?)
+                        .onChange(of: productDoesntSpoil) {
+                            if productDoesntSpoil {
+                                stockEntry.bestBeforeDate = Date.neverOverdue
+                            } else if stockEntry.bestBeforeDate == Date.neverOverdue {
+                                stockEntry.bestBeforeDate = Date()
                             }
                         }
+                }
+                if features.openedTracking {
+                    MyToggle(isOn: $stockEntry.stockEntryOpen, description: "Opened", icon: MySymbols.open)
+                }
+                if features.locationTracking {
+                    Picker(
+                        selection: $stockEntry.locationID,
+                        label: Label("Location", systemImage: MySymbols.location).foregroundStyle(.primary),
+                        content: {
+                            Text("").tag(nil as Int?)
+                            ForEach(mdLocations, id: \.id) { location in
+                                if location.id == product?.locationID {
+                                    Text("\(location.name) (\(Text("Default location")))")
+                                        .tag(location.id as Int?)
+                                } else {
+                                    Text(location.name)
+                                        .tag(location.id as Int?)
+                                }
+                            }
+                        }
+                    )
+                }
+            }
+            Section {
+                // Like Grocy's web stock entry form. Grocy stores the date only.
+                DatePicker(
+                    selection: Binding(
+                        get: { stockEntry.purchasedDate ?? Calendar.current.startOfDay(for: Date()) },
+                        set: { stockEntry.purchasedDate = Calendar.current.startOfDay(for: $0) }
+                    ),
+                    displayedComponents: .date,
+                    label: {
+                        Label("Purchased date", systemImage: MySymbols.purchase)
+                            .foregroundStyle(.primary)
                     }
                 )
+                // Like Grocy web: the store belongs to the price tracking.
+                if features.stockPriceTracking {
+                    // Grocy keeps the price per stock quantity unit, also when the entries show it for another unit.
+                    MyDoubleStepperOptional(
+                        amount: $stockEntry.price,
+                        description: "Price",
+                        minAmount: 0,
+                        amountStep: 1.0,
+                        amountName: quantityUnit.map { "/ \($0.name)" } ?? "",
+                        systemImage: MySymbols.price,
+                        currencySymbol: grocyVM.getCurrencySymbol()
+                    )
+                    Picker(
+                        selection: $stockEntry.storeID,
+                        label: Label("Store", systemImage: MySymbols.store).foregroundStyle(.primary),
+                        content: {
+                            Text("").tag(nil as Int?)
+                            ForEach(mdStores, id: \.id) { store in
+                                Text(store.name).tag(store.id as Int?)
+                            }
+                        }
+                    )
+                }
             }
-
-            MyTextEditor(textToEdit: $stockEntry.note, description: "Note", leadingIcon: MySymbols.description)
+            Section {
+                MyTextEditor(textToEdit: $stockEntry.note, description: "Note", leadingIcon: MySymbols.description)
+            }
+            UserfieldsSection(stockID: stockEntry.stockID, changes: $userfieldChanges)
+            if features.labelPrinter {
+                Section {
+                    MyToggle(isOn: $printsLabel, description: "Print stock entry label", icon: MySymbols.printLabel)
+                }
+            }
         }
         .formStyle(.grouped)
+        .task {
+            await grocyVM.requestData(objects: dataToUpdate)
+        }
+        .onChange(of: product?.autoReprintStockLabel, initial: true) { _, autoReprint in
+            printsLabel = autoReprint ?? false
+        }
         .toolbar(content: {
             ToolbarItem(
                 placement: .confirmationAction,
@@ -226,11 +250,12 @@ struct StockEntryFormView: View {
         .sensoryFeedback(.success, trigger: isSuccessful == true)
         .sensoryFeedback(.error, trigger: isSuccessful == false)
         .navigationTitle("Edit entry")
+        .navigationSubtitle(product?.name ?? "")
     }
 }
 
 #Preview(traits: .previewData) {
     NavigationStack {
-        StockEntryFormView(existingStockEntry: StockEntry())
+        StockEntryFormView(existingStockEntry: StockEntry(productID: 3, amount: 2, purchasedDate: Date(), price: 2.85, note: "From the farmers market"))
     }
 }

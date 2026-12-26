@@ -18,7 +18,7 @@ struct RowDetailsLine<Content: View>: View {
             content
         }
         .font(.caption)
-        .foregroundStyle(.secondary)
+        .rowDetailForeground()
     }
 }
 
@@ -97,7 +97,7 @@ struct RowUserfieldsLine: View {
                 }
             }
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .rowDetailForeground()
         }
     }
 }

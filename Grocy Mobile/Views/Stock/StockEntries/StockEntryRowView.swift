@@ -166,7 +166,7 @@ struct StockEntryRowView: View {
             Text(stockEntry.note)
         }
         .font(.caption)
-        .foregroundStyle(.secondary)
+        .rowDetailForeground()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Note"))
         .accessibilityValue(Text(stockEntry.note))

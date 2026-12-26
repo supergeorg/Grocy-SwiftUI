@@ -107,6 +107,31 @@ struct Grocy48IntegrationTests {
 
     private var isGrocy48: Bool { grocyVM.serverSupports(.copyShoppingList) }
 
+    // MARK: - Stock entry userfields
+
+    /// They're saved under the edit's transaction ID and read by the `stock_id`. The first value matters: Grocy silently drops
+    /// one that's sent under the `stock_id`.
+    @Test("Userfield values of a stock entry are saved and come with the entries")
+    func stockEntryUserfields() async throws {
+        try await withCleanup { cleanup in
+            let field = try await createUserfield(entity: "stock", cleanup)
+            let locationID = try await createLocation(cleanup)
+            let productID = try await createProduct(locationID: locationID, cleanup)
+            try await purchase(productID: productID, locationID: locationID)
+            await grocyVM.requestData(objects: [.stock])
+            let entry = try #require(try container.mainContext.fetch(FetchDescriptor<StockEntry>()).first { $0.productID == productID })
+
+            for value in ["First", "Kept"] {
+                var changes = UserfieldChanges()
+                changes.values[field] = value
+                let bookings = try await grocyVM.putStockProductEntry(id: entry.id, content: entry)
+                try await grocyVM.saveStockEntryUserfields(bookings: bookings, changes: changes)
+                #expect(try await grocyVM.getUserfieldValues(entity: "stock", objectID: entry.stockID).values[field] == value)
+            }
+            #expect(try await grocyVM.getUserfieldValuesOfObjects(.stock)[entry.id]?[field] == "Kept")
+        }
+    }
+
     // MARK: - Shopping list copy
 
     @Test("Copying a shopping list copies its items (4.8.0); 4.7.1 doesn't have it")
