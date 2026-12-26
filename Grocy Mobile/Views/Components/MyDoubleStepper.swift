@@ -277,9 +277,8 @@ func amountInputFormatter(currencySymbol: String?, userSettings: GrocyUserSettin
             f.isLenient = true
             f.currencySymbol = currencySymbol
             f.maximumFractionDigits = decimalPlaces
-            if autoDecimalSeparator {
-                f.minimumFractionDigits = f.maximumFractionDigits
-            }
+            // Two decimals also for whole prices, and more only up to the setting's number of places.
+            f.minimumFractionDigits = autoDecimalSeparator ? decimalPlaces : min(2, decimalPlaces)
         } else {
             f.numberStyle = .decimal
             f.maximumFractionDigits = decimalPlaces
