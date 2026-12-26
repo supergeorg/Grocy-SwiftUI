@@ -241,7 +241,7 @@ typealias StockTableGroup = TableItemGroup<StockTableItem>
             if features.stockPriceTracking {
                 TableColumn("Value", value: \.value) { item in
                     if item.value > 0 {
-                        Text("\(item.value.formatted(.number.precision(.fractionLength(0...2)))) \(grocyVM.getCurrencySymbol())")
+                        Text(grocyVM.getFormattedCurrency(amount: item.value))
                     }
                 }
                 .customizationID("value")
