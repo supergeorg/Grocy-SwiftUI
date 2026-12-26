@@ -87,6 +87,7 @@ enum WhatsNew {
         ],
         // 3.5 was never released, so 4.0 shows everything new since 3.4.0.
         "4.0": version4Highlights,
+        "4.1": version41Highlights,
     ]
 
     /// The highlights of 4.0, in the order of the App Store notes. The Apple Watch shows only on iOS, the Mac only on macOS.
@@ -159,6 +160,49 @@ enum WhatsNew {
                 text: "This version supports Grocy 4.8.1 and 4.7.1, and can trust a self-signed server certificate you confirm."
             )
         )
+        return features
+    }
+
+    /// The highlights of 4.1. Scanning a new product's barcode shows only on iOS, because the Mac has no scanner.
+    private static var version41Highlights: [IntroductionFeature] {
+        var features = [
+            IntroductionFeature(
+                symbol: MySymbols.fasterStart,
+                tint: .orange,
+                title: "Faster start",
+                text: "The app only loads what changed on your server, and stays responsive with thousands of products. A small bar shows what's loading."
+            )
+        ]
+        #if os(iOS)
+            features.append(
+                IntroductionFeature(
+                    symbol: MySymbols.barcodeScan,
+                    tint: Color(.GrocyColors.grocyGreen),
+                    title: "Create products by scanning",
+                    text: "Scan an unknown barcode in the purchase form to create its product, with the barcode already filled in."
+                )
+            )
+        #endif
+        features += [
+            IntroductionFeature(
+                symbol: MySymbols.stockEntries,
+                tint: Color(.GrocyColors.grocyBlue),
+                title: "Stock entries",
+                text: "See the opened date, price per unit and userfields of each entry, and edit the userfields too."
+            ),
+            IntroductionFeature(
+                symbol: MySymbols.login,
+                tint: Color(.GrocyColors.grocyTurquoise),
+                title: "More reliable login",
+                text: "Fixed crashes at the login and at launch, and clearer help when the app can't reach your server."
+            ),
+            IntroductionFeature(
+                symbol: MySymbols.serverOS,
+                tint: Color(.GrocyColors.grocyGray),
+                title: "For Grocy 4.8.1",
+                text: "This version supports Grocy 4.8.1, 4.8.0 and 4.7.1."
+            ),
+        ]
         return features
     }
 

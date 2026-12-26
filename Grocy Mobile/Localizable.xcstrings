@@ -67570,6 +67570,190 @@
         }
       }
     },
+    "Create products by scanning" : {
+      "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crea productes escanejant"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vytváření produktů skenováním"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opret varer ved at scanne"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Produkte per Scan erstellen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δημιουργία προϊόντων με σάρωση"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create products by scanning"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crear productos escaneando"
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loo tooteid skannides"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luo tuotteita skannaamalla"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créer des produits en scannant"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יצירת מוצרים בסריקה"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termékek létrehozása beolvasással"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crea prodotti con la scansione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スキャンで製品を作成"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "스캔으로 제품 생성"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurkite produktus nuskaitydami"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opprett produkter ved å skanne"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Producten maken door te scannen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodawanie produktów przez skanowanie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Criar produtos escaneando"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Criar produtos com a leitura de códigos"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creați produse prin scanare"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vytváranie výrobkov skenovaním"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustvarjanje izdelkov s skeniranjem"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skapa produkter genom att skanna"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ஸ்கேன் செய்து பொருட்களை உருவாக்குதல்"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarayarak ürün oluşturma"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Створення продуктів скануванням"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "扫码新建产品"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "掃描新增物品"
+          }
+        }
+      }
+    },
     "Create QU conversion" : {
       "localizations" : {
         "ca" : {
@@ -92781,6 +92965,190 @@
         }
       }
     },
+    "Faster start" : {
+      "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inici més ràpid"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rychlejší spuštění"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hurtigere start"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schnellerer Start"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ταχύτερη εκκίνηση"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faster start"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicio más rápido"
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiirem käivitumine"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nopeampi käynnistys"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Démarrage plus rapide"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הפעלה מהירה יותר"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gyorsabb indulás"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avvio più veloce"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "より速い起動"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더 빠른 시작"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Greitesnis paleidimas"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raskere oppstart"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sneller starten"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szybszy start"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Início mais rápido"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arranque mais rápido"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pornire mai rapidă"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rýchlejšie spustenie"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hitrejši zagon"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snabbare start"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "வேகமான தொடக்கம்"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha hızlı açılış"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Швидший запуск"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启动更快"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "啟動更快"
+          }
+        }
+      }
+    },
     "Fill in with Apple Intelligence" : {
       "localizations" : {
         "ca" : {
@@ -94801,6 +95169,190 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "名"
+          }
+        }
+      }
+    },
+    "Fixed crashes at the login and at launch, and clearer help when the app can't reach your server." : {
+      "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S'han corregit bloquejos en iniciar la sessió i en obrir l'app, i l'ajuda és més clara quan l'app no pot connectar amb el servidor."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opravené pády při přihlášení a spuštění a srozumitelnější pomoc, když se aplikace nemůže připojit k serveru."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rettede nedbrud ved login og start, og tydeligere hjælp, når appen ikke kan nå din server."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abstürze bei der Anmeldung und beim Start sind behoben, und die App hilft besser weiter, wenn sie deinen Server nicht erreicht."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Διορθώθηκαν καταρρεύσεις κατά τη σύνδεση και την εκκίνηση, με σαφέστερη βοήθεια όταν η εφαρμογή δεν μπορεί να συνδεθεί στον διακομιστή σας."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fixed crashes at the login and at launch, and clearer help when the app can't reach your server."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se han corregido cierres inesperados al iniciar sesión y al abrir la app, y la ayuda es más clara cuando la app no puede conectar con tu servidor."
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parandatud on krahhid sisselogimisel ja käivitamisel ning abi on selgem, kui rakendus ei saa serveriga ühendust."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korjattu kaatumisia kirjautumisessa ja käynnistyksessä, ja ohjeet ovat selkeämmät, kun appi ei saa yhteyttä palvelimeesi."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correction de plantages à la connexion et au lancement, et une aide plus claire lorsque l’app ne parvient pas à joindre votre serveur."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "תוקנו קריסות בהתחברות ובהפעלה, והעזרה ברורה יותר כשהאפליקציה לא מצליחה להגיע לשרת שלך."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Javítottuk a bejelentkezéskor és indításkor előforduló összeomlásokat, és érthetőbb a segítség, ha az app nem éri el a szervert."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Risolti arresti anomali all'accesso e all'avvio, e indicazioni più chiare quando l'app non riesce a raggiungere il tuo server."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログイン時と起動時のクラッシュを修正し、サーバに接続できないときの案内をわかりやすくしました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그인 및 실행 시 발생하던 충돌을 수정했으며, 앱이 서버에 연결할 수 없을 때 더 명확하게 안내합니다."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ištaisytos strigtys prisijungiant ir paleidžiant, o pagalba aiškesnė, kai programa negali pasiekti serverio."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rettet krasj ved innlogging og oppstart, og tydeligere hjelp når appen ikke når serveren din."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crashes bij het inloggen en starten zijn opgelost, en de hulp is duidelijker als de app je server niet kan bereiken."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naprawiono awarie przy logowaniu i uruchamianiu, a pomoc jest czytelniejsza, gdy aplikacja nie może połączyć się z serwerem."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corrigidas falhas no login e na abertura do app, com ajuda mais clara quando o app não consegue acessar o seu servidor."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corrigidas falhas no início de sessão e no arranque, com ajuda mais clara quando a app não consegue aceder ao seu servidor."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Am remediat blocări la autentificare și la pornire, iar ajutorul este mai clar când aplicația nu poate contacta serverul."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opravené pády pri prihlásení a spustení a zrozumiteľnejšia pomoc, keď sa aplikácia nemôže pripojiť k serveru."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odpravljene so zrušitve ob prijavi in zagonu, pomoč pa je jasnejša, kadar aplikacija ne more doseči strežnika."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åtgärdade krascher vid inloggning och start, och tydligare hjälp när appen inte når din server."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "உள்நுழைவிலும் தொடக்கத்திலும் ஏற்பட்ட செயலிழப்புகள் சரிசெய்யப்பட்டன, செயலி உங்கள் சேவையகத்தை அடைய முடியாதபோது தெளிவான உதவி கிடைக்கும்."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oturum açarken ve açılışta yaşanan çökmeler giderildi, uygulama sunucunuza ulaşamadığında yardım artık daha açık."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виправлено збої під час входу та запуску, а підказки зрозуміліші, коли застосунок не може зв’язатися із сервером."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "修复了登录和启动时的崩溃，并在 App 无法连接服务器时提供更清晰的帮助。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "修正了登入和啟動時的當機，並在 App 無法連線到伺服器時提供更清楚的說明。"
           }
         }
       }
@@ -123209,6 +123761,190 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "更多 Grocy 功能"
+          }
+        }
+      }
+    },
+    "More reliable login" : {
+      "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inici de sessió més fiable"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spolehlivější přihlášení"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mere pålideligt login"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuverlässigere Anmeldung"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πιο αξιόπιστη σύνδεση"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More reliable login"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicio de sesión más fiable"
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Töökindlam sisselogimine"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luotettavampi kirjautuminen"
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connexion plus fiable"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "התחברות אמינה יותר"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Megbízhatóbb bejelentkezés"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accesso più affidabile"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "より確実なログイン"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더 안정적인 로그인"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patikimesnis prisijungimas"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mer pålitelig innlogging"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Betrouwbaarder inloggen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bardziej niezawodne logowanie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Login mais confiável"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Início de sessão mais fiável"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autentificare mai fiabilă"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spoľahlivejšie prihlásenie"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zanesljivejša prijava"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pålitligare inloggning"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "மேலும் நம்பகமான உள்நுழைவு"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha güvenilir oturum açma"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Надійніший вхід"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登录更可靠"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登入更可靠"
           }
         }
       }
@@ -172412,6 +173148,190 @@
         }
       }
     },
+    "Scan an unknown barcode in the purchase form to create its product, with the barcode already filled in." : {
+      "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escaneja un codi de barres desconegut al formulari de compra per crear-ne el producte, amb el codi de barres ja emplenat."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naskenujte ve formuláři nákupu neznámý čárový kód a vytvořte k němu produkt, čárový kód už bude vyplněný."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan en ukendt stregkode i købsformularen for at oprette varen med stregkoden allerede udfyldt."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scanne im Einkauf einen unbekannten Barcode und erstelle direkt das Produkt dazu. Der Barcode ist schon eingetragen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Σαρώστε έναν άγνωστο γραμμωτό κώδικα στη φόρμα αγοράς για να δημιουργήσετε το προϊόν του, με τον κώδικα ήδη συμπληρωμένο."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan an unknown barcode in the purchase form to create its product, with the barcode already filled in."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escanea un código de barras desconocido en el formulario de compra para crear su producto, con el código ya rellenado."
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skanni ostuvormis tundmatu vöötkood, et luua selle toode. Vöötkood on juba täidetud."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skannaa tuntematon viivakoodi ostolomakkeella ja luo sille tuote. Viivakoodi on jo täytetty."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scannez un code-barres inconnu dans le formulaire d’achat pour créer son produit, avec le code-barres déjà renseigné."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אפשר לסרוק ברקוד לא מוכר בטופס הרכישה וליצור את המוצר שלו, כשהברקוד כבר מולא."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olvass be egy ismeretlen vonalkódot a vásárlási űrlapon, és hozd létre a termékét, a vonalkód már ki lesz töltve."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scansiona un codice a barre sconosciuto nel modulo di acquisto per creare il prodotto, con il codice già inserito."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購入フォームで未登録のバーコードをスキャンすると、バーコードが入力された状態で製品を作成できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "구매 양식에서 알 수 없는 바코드를 스캔하면 바코드가 입력된 상태로 제품을 생성할 수 있습니다."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pirkimo formoje nuskaitykite nežinomą brūkšninį kodą ir sukurkite jo produktą. Brūkšninis kodas jau bus įrašytas."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skann en ukjent strekkode i kjøpsskjemaet for å opprette produktet, med strekkoden allerede fylt ut."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan een onbekende barcode in het aankoopformulier om het product aan te maken, met de barcode al ingevuld."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeskanuj nieznany kod kreskowy w formularzu zakupu, aby dodać jego produkt z już wpisanym kodem."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escaneie um código de barras desconhecido no formulário de compra para criar o produto, com o código já preenchido."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leia um código de barras desconhecido no formulário de compra para criar o produto, com o código já preenchido."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scanați un cod de bare necunoscut în formularul de cumpărare pentru a crea produsul, cu codul de bare deja completat."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naskenujte vo formulári nákupu neznámy čiarový kód a vytvorte k nemu výrobok, čiarový kód už bude vyplnený."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V obrazcu za nakup skenirajte neznano črtno kodo in ustvarite njen izdelek, črtna koda bo že izpolnjena."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skanna en okänd streckkod i inköpsformuläret för att skapa produkten, med streckkoden redan ifylld."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "வாங்கும் படிவத்தில் அறியப்படாத பட்டைக் குறியீட்டை ஸ்கேன் செய்து அதன் பொருளை உருவாக்கலாம், குறியீடு ஏற்கனவே நிரப்பப்பட்டிருக்கும்."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satın alma formunda bilinmeyen bir barkodu tarayarak ürününü oluşturun, barkod önceden doldurulmuş olur."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відскануйте невідомий штрихкод у формі придбання, щоб створити його продукт із уже заповненим штрихкодом."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在采购表单中扫描未知条形码即可新建对应产品，条形码会自动填入。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在購買表單中掃描未知條碼即可新增對應物品，條碼會自動填入。"
+          }
+        }
+      }
+    },
     "Scan barcode" : {
       "localizations" : {
         "ca" : {
@@ -174064,6 +174984,190 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "區段會將菜單的每一天分組，例如早餐、午餐和晚餐。"
+          }
+        }
+      }
+    },
+    "See the opened date, price per unit and userfields of each entry, and edit the userfields too." : {
+      "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consulta la data d'obertura, el preu per unitat i els camps d'usuari de cada entrada, i edita també els camps d'usuari."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "U každé položky vidíte datum otevření, cenu za jednotku a uživatelská pole, která můžete také upravit."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se åbningsdato, pris pr. enhed og brugerfelter for hver postering, og rediger også brugerfelterne."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sieh bei jedem Eintrag das Öffnungsdatum, den Preis pro Einheit und die Benutzerfelder, die du jetzt auch bearbeiten kannst."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δείτε την ημερομηνία ανοίγματος, την τιμή ανά μονάδα και τα πεδία χρηστών κάθε καταχώρισης και επεξεργαστείτε και τα πεδία χρηστών."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See the opened date, price per unit and userfields of each entry, and edit the userfields too."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consulta la fecha de apertura, el precio por unidad y los campos personalizados de cada entrada, y edita también los campos personalizados."
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaata iga kirje avamiskuupäeva, ühikuhinda ja kasutajavälju ning muuda ka kasutajavälju."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Näe jokaisen merkinnän avauspäivä, yksikköhinta ja käyttäjäkentät, ja muokkaa myös käyttäjäkenttiä."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consultez la date d’ouverture, le prix par unité et les attributs personnalisés de chaque entrée, et modifiez aussi ces attributs."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אפשר לראות את תאריך הפתיחה, המחיר ליחידה ושדות המשתמשים של כל רשומה, וגם לערוך את שדות המשתמשים."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nézd meg minden bejegyzés felbontási dátumát, egységárát és egyéni mezőit, és szerkeszd az egyéni mezőket is."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vedi la data di apertura, il prezzo per unità e i campi definiti dall'utente di ogni voce, e modifica anche questi campi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "各在庫エントリーの開封日、単位あたりの価格、ユーザーフィールドを確認でき、ユーザーフィールドは編集もできます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "각 재고 항목의 개봉일, 단위당 가격, 사용자 필드를 확인하고 사용자 필드도 편집할 수 있습니다."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Matykite kiekvieno įrašo atidarymo datą, vieneto kainą ir naudotojo laukus, kuriuos taip pat galite redaguoti."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se åpningsdato, pris per enhet og brukerfelt for hver oppføring, og rediger også brukerfeltene."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bekijk de openingsdatum, prijs per eenheid en gebruikersvelden van elk item, en bewerk ook de gebruikersvelden."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zobacz datę otwarcia, cenę za jednostkę i pola użytkownika każdej pozycji, a pola użytkownika także edytuj."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veja a data de abertura, o preço por unidade e os campos de usuário de cada item, e edite também os campos de usuário."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veja a data de abertura, o preço por unidade e os campos de utilizador de cada entrada, e edite também os campos de utilizador."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vedeți data deschiderii, prețul pe unitate și câmpurile de utilizator ale fiecărei intrări și editați și câmpurile de utilizator."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pri každej položke vidíte dátum otvorenia, cenu za jednotku a používateľské polia, ktoré môžete aj upraviť."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oglejte si datum odprtja, ceno na enoto in uporabniška polja vsakega zapisa ter uredite tudi uporabniška polja."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se öppningsdatum, pris per enhet och användarfält för varje lagerpost, och redigera även användarfälten."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ஒவ்வொரு பதிவின் திறந்த தேதி, அலகு விலை மற்றும் பயனர் புலங்களைக் காணலாம், பயனர் புலங்களைத் திருத்தவும் முடியும்."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her girişin açılış tarihini, birim fiyatını ve kullanıcı alanlarını görün, kullanıcı alanlarını da düzenleyin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переглядайте дату відкриття, ціну за одиницю та поля користувача кожного запису, а поля користувача ще й редагуйте."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看每个库存条目的开封日期、单价和自定义字段，还可以编辑自定义字段。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看每個庫存條目的開封日期、單價和自訂欄位，也可以編輯自訂欄位。"
           }
         }
       }
@@ -200604,6 +201708,190 @@
         }
       }
     },
+    "The app only loads what changed on your server, and stays responsive with thousands of products. A small bar shows what's loading." : {
+      "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'app només carrega el que ha canviat al servidor i continua responent bé amb milers de productes. Una petita barra mostra què s'està carregant."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikace načítá jen to, co se na serveru změnilo, a reaguje svižně i s tisíci produktů. Malý panel ukazuje, co se načítá."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen indlæser kun det, der er ændret på din server, og reagerer hurtigt selv med tusindvis af varer. En lille bjælke viser, hvad der indlæses."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die App lädt nur, was sich auf deinem Server geändert hat, und reagiert auch mit Tausenden Produkten flüssig. Eine kleine Leiste zeigt, was gerade lädt."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η εφαρμογή φορτώνει μόνο ό,τι άλλαξε στον διακομιστή σας και ανταποκρίνεται γρήγορα ακόμη και με χιλιάδες προϊόντα. Μια μικρή γραμμή δείχνει τι φορτώνεται."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app only loads what changed on your server, and stays responsive with thousands of products. A small bar shows what's loading."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La app solo carga lo que ha cambiado en tu servidor y sigue respondiendo con fluidez con miles de productos. Una pequeña barra muestra qué se está cargando."
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rakendus laadib ainult selle, mis sinu serveris muutus, ja reageerib kiiresti ka tuhandete toodetega. Väike riba näitab, mida laaditakse."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appi lataa vain sen, mikä palvelimellasi on muuttunut, ja toimii sujuvasti tuhansienkin tuotteiden kanssa. Pieni palkki näyttää, mitä ladataan."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app ne charge que ce qui a changé sur votre serveur et reste réactive avec des milliers de produits. Une petite barre indique ce qui est en cours de chargement."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "האפליקציה טוענת רק את מה שהשתנה בשרת שלך ונשארת מהירה גם עם אלפי מוצרים. סרגל קטן מציג מה נטען."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az app csak azt tölti be, ami megváltozott a szerveren, és több ezer termékkel is gyorsan reagál. Egy kis sáv mutatja, mi töltődik be."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'app carica solo ciò che è cambiato sul tuo server e resta reattiva anche con migliaia di prodotti. Una piccola barra mostra cosa si sta caricando."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバで変更されたものだけを読み込み、数千の製品があっても快適に動作します。小さなバーに読み込み中の内容が表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버에서 변경된 항목만 불러오며, 제품이 수천 개여도 빠르게 반응합니다. 작은 막대에 불러오는 항목이 표시됩니다."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programa įkelia tik tai, kas pasikeitė serveryje, ir greitai reaguoja net su tūkstančiais produktų. Maža juosta rodo, kas įkeliama."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen laster bare inn det som er endret på serveren din, og reagerer raskt selv med tusenvis av produkter. En liten linje viser hva som lastes inn."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De app laadt alleen wat er op je server is gewijzigd en blijft vlot reageren met duizenden producten. Een kleine balk toont wat er wordt geladen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikacja wczytuje tylko to, co zmieniło się na serwerze, i działa płynnie nawet przy tysiącach produktów. Mały pasek pokazuje, co się wczytuje."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O app carrega apenas o que mudou no seu servidor e continua respondendo bem com milhares de produtos. Uma pequena barra mostra o que está sendo carregado."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A app carrega apenas o que mudou no seu servidor e continua a responder bem com milhares de produtos. Uma pequena barra mostra o que está a ser carregado."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplicația încarcă doar ce s-a schimbat pe server și răspunde rapid chiar și cu mii de produse. O bară mică arată ce se încarcă."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikácia načítava len to, čo sa na serveri zmenilo, a reaguje svižne aj s tisíckami výrobkov. Malý panel ukazuje, čo sa načítava."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikacija naloži samo to, kar se je spremenilo na strežniku, in ostane odzivna tudi s tisoči izdelkov. Majhna vrstica prikazuje, kaj se nalaga."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen läser bara in det som har ändrats på din server och reagerar snabbt även med tusentals produkter. En liten rad visar vad som läses in."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "உங்கள் சேவையகத்தில் மாறியதை மட்டுமே செயலி ஏற்றுகிறது, ஆயிரக்கணக்கான பொருட்களுடனும் விரைவாக இயங்குகிறது. என்ன ஏற்றப்படுகிறது என்பதை ஒரு சிறிய பட்டை காட்டுகிறது."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uygulama yalnızca sunucunuzda değişenleri yükler ve binlerce ürünle bile hızlı yanıt verir. Küçük bir çubuk nelerin yüklendiğini gösterir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Застосунок завантажує лише те, що змінилося на сервері, і швидко реагує навіть із тисячами продуктів. Невелика панель показує, що завантажується."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App 只加载服务器上有变化的内容，即使有数千个产品也能流畅响应。小进度条会显示正在加载的内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App 只會載入伺服器上有變更的內容，即使有數千個物品也能流暢回應。小型列會顯示正在載入的內容。"
+          }
+        }
+      }
+    },
     "The barcode is invalid or already in use." : {
       "localizations" : {
         "ca" : {
@@ -219222,6 +220510,190 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此版本支援 Grocy 4.8.1 和 4.7.1，並可信任你確認過的自簽伺服器憑證。"
+          }
+        }
+      }
+    },
+    "This version supports Grocy 4.8.1, 4.8.0 and 4.7.1." : {
+      "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquesta versió admet el Grocy 4.8.1, 4.8.0 i 4.7.1."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tato verze podporuje Grocy 4.8.1, 4.8.0 a 4.7.1."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne version understøtter Grocy 4.8.1, 4.8.0 og 4.7.1."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Version unterstützt Grocy 4.8.1, 4.8.0 und 4.7.1."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτή η έκδοση υποστηρίζει το Grocy 4.8.1, 4.8.0 και 4.7.1."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This version supports Grocy 4.8.1, 4.8.0 and 4.7.1."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versión es compatible con Grocy 4.8.1, 4.8.0 y 4.7.1."
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See versioon toetab Grocy 4.8.1, 4.8.0 ja 4.7.1."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tämä versio tukee Grocyn versioita 4.8.1, 4.8.0 ja 4.7.1."
+          }
+        },
+        "fr-FR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette version prend en charge Grocy 4.8.1, 4.8.0 et 4.7.1."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הגרסה הזו תומכת ב־Grocy 4.8.1, 4.8.0 ו־4.7.1."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez a verzió a Grocy 4.8.1, 4.8.0 és 4.7.1 verzióját támogatja."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa versione supporta Grocy 4.8.1, 4.8.0 e 4.7.1."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このバージョンはGrocy 4.8.1、4.8.0、4.7.1に対応しています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 버전은 Grocy 4.8.1, 4.8.0, 4.7.1을 지원합니다."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ši versija palaiko Grocy 4.8.1, 4.8.0 ir 4.7.1."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne versjonen støtter Grocy 4.8.1, 4.8.0 og 4.7.1."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze versie ondersteunt Grocy 4.8.1, 4.8.0 en 4.7.1."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta wersja obsługuje Grocy 4.8.1, 4.8.0 i 4.7.1."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versão é compatível com o Grocy 4.8.1, 4.8.0 e 4.7.1."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versão é compatível com o Grocy 4.8.1, 4.8.0 e 4.7.1."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Această versiune acceptă Grocy 4.8.1, 4.8.0 și 4.7.1."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Táto verzia podporuje Grocy 4.8.1, 4.8.0 a 4.7.1."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta različica podpira Grocy 4.8.1, 4.8.0 in 4.7.1."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här versionen stöder Grocy 4.8.1, 4.8.0 och 4.7.1."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "இந்தப் பதிப்பு Grocy 4.8.1, 4.8.0 மற்றும் 4.7.1 ஐ ஆதரிக்கிறது."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu sürüm Grocy 4.8.1, 4.8.0 ve 4.7.1'i destekler."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ця версія підтримує Grocy 4.8.1, 4.8.0 і 4.7.1."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此版本支持 Grocy 4.8.1、4.8.0 和 4.7.1。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此版本支援 Grocy 4.8.1、4.8.0 和 4.7.1。"
           }
         }
       }
