@@ -99,7 +99,7 @@ struct StockEntryRowView: View {
 
     /// Grocy sets the date when an entry is opened, but entries can be without one.
     private var openedLabel: some View {
-        HStack(spacing: Spacing.xxSmall) {
+        HStack(alignment: .firstTextBaseline, spacing: Spacing.xxSmall) {
             Image(systemName: MySymbols.open)
                 .accessibilityHidden(true)
             if let openedDate = stockEntry.openedDate {
@@ -113,7 +113,7 @@ struct StockEntryRowView: View {
 
     private var dueDate: some View {
         FlowLayout(spacing: Spacing.small) {
-            HStack(spacing: Spacing.xxSmall) {
+            HStack(alignment: .firstTextBaseline, spacing: Spacing.xxSmall) {
                 Image(systemName: MySymbols.date)
                     .accessibilityHidden(true)
                 if stockEntry.bestBeforeDate == Date.neverOverdue {

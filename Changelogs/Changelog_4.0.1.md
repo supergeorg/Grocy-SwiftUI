@@ -8,6 +8,8 @@ Grocy Mobile 4.0.1 supports Grocy 4.8.1 and 4.8.0. Grocy 4.7.1 is still supporte
 - Fixed a hang after copying a product
 - Changes made in the same second as the last sync are no longer missed
 - Text colors in recipe preparations follow light and dark mode, and the editor can set automatic or black text
+- Stock entries look like the stock overview's rows and also show the opened date, the timestamp and userfields
+- Large text no longer runs out of the rows of the stock lists
 - Requires iOS, iPadOS, macOS and watchOS 26.6 or later
 
 Grocy Mobile 4.0.1 unterstützt Grocy 4.8.1 und 4.8.0. Grocy 4.7.1 wird weiterhin unterstützt.
@@ -20,4 +22,6 @@ Grocy Mobile 4.0.1 unterstützt Grocy 4.8.1 und 4.8.0. Grocy 4.7.1 wird weiterhi
 - Ein Hänger nach dem Kopieren eines Produkts wurde behoben
 - Änderungen in derselben Sekunde wie die letzte Synchronisierung gehen nicht mehr verloren
 - Textfarben in Rezept-Zubereitungen passen sich dem hellen und dunklen Modus an, und der Editor kann automatische oder schwarze Textfarbe setzen
+- Bestandseinträge sehen aus wie die Zeilen der Bestandsübersicht und zeigen auch das Öffnungsdatum, den Zeitstempel und Benutzerfelder
+- Großer Text läuft in den Bestandslisten nicht mehr aus den Zeilen
 - Erfordert iOS, iPadOS, macOS und watchOS 26.6 oder neuer
