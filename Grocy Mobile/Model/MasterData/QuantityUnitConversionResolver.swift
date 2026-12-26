@@ -108,4 +108,12 @@ nonisolated extension QuantityUnitConversionResolver {
             conversions: conversions.map { Conversion(fromQuID: $0.fromQuID, toQuID: $0.toQuID, factor: $0.factor, productID: $0.productID) }
         )
     }
+
+    /// Grocy keeps prices per stock quantity unit; one price quantity unit is this many stock quantity units.
+    /// 1 without a conversion, like Grocy's `qu_factor_price_to_stock`.
+    static func priceFactor(product: MDProduct, conversions: MDQuantityUnitConversions) -> Double {
+        // Most products have one unit for both: no need to go through all conversions.
+        guard product.quIDPrice != product.quIDStock else { return 1 }
+        return QuantityUnitConversionResolver(product: product, conversions: conversions).factorToStock(from: product.quIDPrice) ?? 1
+    }
 }

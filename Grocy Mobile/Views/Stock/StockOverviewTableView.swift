@@ -83,13 +83,7 @@ nonisolated struct StockTableItem: UserfieldTableRow {
         defaultStore = product?.storeID.flatMap { lookups.storeNamesByID[$0] } ?? ""
         let lastPurchase = lookups.lastPurchasedByProductID[stockElement.productID]
         lastPurchased = lastPurchase?.purchasedDate
-        // Grocy keeps prices per stock quantity unit; one price quantity unit is `priceFactor` stock quantity units.
-        let priceFactor =
-            product.flatMap { product -> Double? in
-                // Most products have one unit for both: no need to go through all conversions for each row.
-                guard product.quIDPrice != product.quIDStock else { return 1 }
-                return QuantityUnitConversionResolver(product: product, conversions: lookups.quantityUnitConversions).factorToStock(from: product.quIDPrice)
-            } ?? 1
+        let priceFactor = product.map { QuantityUnitConversionResolver.priceFactor(product: $0, conversions: lookups.quantityUnitConversions) } ?? 1
         lastPrice = lastPurchase?.price.map { $0 * priceFactor }
         averagePrice = lookups.averagePriceByProductID[stockElement.productID].map { $0 * priceFactor }
         priceQuantityUnit = product.flatMap { lookups.quantityUnitsByID[$0.quIDPrice]?.name } ?? ""
@@ -247,7 +241,7 @@ typealias StockTableGroup = TableItemGroup<StockTableItem>
             if features.stockPriceTracking {
                 TableColumn("Value", value: \.value) { item in
                     if item.value > 0 {
-                        Text("\(item.value.formatted(.number.precision(.fractionLength(0...2)))) \(grocyVM.getCurrencySymbol())")
+                        Text(grocyVM.getFormattedCurrency(amount: item.value))
                     }
                 }
                 .customizationID("value")

@@ -134,8 +134,10 @@ protocol GrocyAPI {
     func putObjectWithID(object: ObjectEntities, id: Int, content: Data) async throws
     func deleteObjectWithID(object: ObjectEntities, id: Int) async throws
     // MARK: - Userfields
-    func getUserfieldValues(entity: String, objectID: Int) async throws -> UserfieldValues
-    func putUserfieldValues(entity: String, objectID: Int, content: Data) async throws
+    /// `objectID` is the object's ID. For stock entries (entity `stock`), it's the `stock_id` to read the values and the ID of
+    /// a purchase or edit transaction to save them.
+    func getUserfieldValues(entity: String, objectID: String) async throws -> UserfieldValues
+    func putUserfieldValues(entity: String, objectID: String, content: Data) async throws
     // MARK: - Files
     func getFile(fileName: String, groupName: String, bestFitHeight: Int?, bestFitWidth: Int?) async throws -> Data
     func getFileUnmodified(fileName: String, groupName: String) async throws -> Data
@@ -888,11 +890,11 @@ extension GrocyApi {
 
     // MARK: - Userfields
 
-    func getUserfieldValues(entity: String, objectID: Int) async throws -> UserfieldValues {
+    func getUserfieldValues(entity: String, objectID: String) async throws -> UserfieldValues {
         return try await call(.userfieldsEntity, method: .GET, id: "\(entity)/\(objectID)")
     }
 
-    func putUserfieldValues(entity: String, objectID: Int, content: Data) async throws {
+    func putUserfieldValues(entity: String, objectID: String, content: Data) async throws {
         return try await callEmptyResponse(.userfieldsEntity, method: .PUT, id: "\(entity)/\(objectID)", content: content)
     }
 

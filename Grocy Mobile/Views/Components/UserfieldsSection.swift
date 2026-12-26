@@ -18,11 +18,24 @@ struct UserfieldsSection: View {
 
     /// The userfield entity, e.g. `products` or `userentity-<name>`.
     let entity: String
-    /// The object's ID, `nil` for a new object.
-    var objectID: Int?
+    /// The ID the object's values are kept under, `nil` for a new object.
+    let objectID: String?
     @Binding var changes: UserfieldChanges
 
     @State private var savedValues: [String: String] = [:]
+
+    init(entity: String, objectID: Int? = nil, changes: Binding<UserfieldChanges>) {
+        self.entity = entity
+        self.objectID = objectID.map { String($0) }
+        _changes = changes
+    }
+
+    /// The userfields of a stock entry, whose values Grocy keeps under its `stock_id`, not its ID.
+    init(stockID: String, changes: Binding<UserfieldChanges>) {
+        entity = ObjectEntities.stock.rawValue
+        objectID = stockID
+        _changes = changes
+    }
 
     private var fields: MDUserFields {
         grocyVM.userfields(for: entity)

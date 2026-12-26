@@ -28,14 +28,15 @@ struct StockEntriesView: View {
     @Query var mdQuantityUnits: MDQuantityUnits
     @Query var mdStores: MDStores
     @Query var mdLocations: MDLocations
-    @Query var systemConfigList: [SystemConfig]
-    var systemConfig: SystemConfig? {
-        systemConfigList.first
-    }
+    /// For the prices, which are shown per price quantity unit like on Grocy web.
+    @Query var mdQuantityUnitConversions: MDQuantityUnitConversions
     @Query var userSettingsList: GrocyUserSettingsList
     var userSettings: GrocyUserSettings? {
         userSettingsList.first
     }
+
+    /// The entries' userfields that are set to be shown in tables.
+    @State private var rowUserfields = TableUserfieldColumns(.stockEntries)
 
     init(stockElement: StockElement) {
         self.stockElement = stockElement
@@ -50,7 +51,8 @@ struct StockEntriesView: View {
         )
     }
 
-    private let dataToUpdate: [ObjectEntities] = [.stock]
+    /// With the master data the rows show, as the page can be the first one that needs it (opened from the calendar).
+    private let dataToUpdate: [ObjectEntities] = [.stock, .products, .quantity_units, .quantity_unit_conversions, .locations, .shopping_locations]
     private func updateData() async {
         await grocyVM.requestData(objects: dataToUpdate)
     }
@@ -96,6 +98,9 @@ struct StockEntriesView: View {
         // Looked up once for all entries, not per entry.
         let product = self.product
         let quantityUnit = product.flatMap { product in mdQuantityUnits.first(where: { $0.id == product.quIDStock }) }
+        let priceQuantityUnit = product.flatMap { product in mdQuantityUnits.first(where: { $0.id == product.quIDPrice }) }
+        let priceFactor = product.map { QuantityUnitConversionResolver.priceFactor(product: $0, conversions: mdQuantityUnitConversions) } ?? 1
+        let userfieldFields = rowUserfields.fields(grocyVM: grocyVM)
         let locationsByID = Dictionary(mdLocations.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let storesByID = Dictionary(mdStores.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         List {
@@ -106,12 +111,13 @@ struct StockEntriesView: View {
                 StockEntryRowView(
                     stockEntry: stockEntry,
                     stockElement: stockElement,
-                    product: product,
                     quantityUnit: quantityUnit,
+                    priceQuantityUnit: priceQuantityUnit,
+                    priceFactor: priceFactor,
                     location: stockEntry.locationID.flatMap { locationsByID[$0] },
                     store: stockEntry.storeID.flatMap { storesByID[$0] },
-                    currency: systemConfig?.currency,
-                    userSettings: userSettings
+                    userSettings: userSettings,
+                    userfields: rowUserfields.rowValues(fields: userfieldFields, objectID: stockEntry.id)
                 )
                 .contextMenu {
                     StockEntryMenuEntriesView(stockEntry: stockEntry, stockElement: stockElement, product: product)
@@ -168,12 +174,14 @@ struct StockEntriesView: View {
                 }
             }
         }
-        .navigationTitle(stockElement.product?.name ?? "Product")
+        .navigationTitle("Stock entries")
+        .navigationSubtitle(stockElement.product?.name ?? product?.name ?? "")
         .actionFailureAlert()
         .refreshable {
             await grocyVM.refresh { await updateData() }
         }
         .animation(.default, value: stockEntries.count)
+        .tableUserfieldValues($rowUserfields, objectIDs: stockEntries.map(\.id))
         .task {
             await updateData()
         }
