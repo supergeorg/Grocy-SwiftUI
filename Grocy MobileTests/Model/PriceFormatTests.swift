@@ -27,7 +27,10 @@ struct PriceFormatTests {
 
     @Test("A price field shows two decimals, also for a whole price", arguments: [3.0, 2.5], [0, 2, 4])
     func input(price: Double, decimalPlacesSetting: Int) throws {
-        let userSettings = try JSONDecoder().decode(GrocyUserSettings.self, from: Data(#"{"stock_decimal_places_prices_input": \#(decimalPlacesSetting)}"#.utf8))
+        let userSettings = try JSONDecoder().decode(
+            GrocyUserSettings.self,
+            from: Data(#"{"stock_decimal_places_prices_input": \#(decimalPlacesSetting)}"#.utf8)
+        )
         let formatter = amountInputFormatter(currencySymbol: "$", userSettings: userSettings)
         let text = try #require(formatter.string(from: NSNumber(value: price)))
         let separator = try #require(formatter.currencyDecimalSeparator)
