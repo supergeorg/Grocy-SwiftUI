@@ -7,6 +7,7 @@
 
 import CryptoKit
 import Foundation
+import SwiftData
 import Testing
 
 @testable import Grocy_Mobile
@@ -99,7 +100,7 @@ struct RecipeImportExploration {
                     desiredServings: draft.baseServings
                 )
                 let recipeID = try await grocyVM.postMDObject(object: .recipes, content: recipe).createdObjectID
-                var usedIDs = Set(grocyVM.recipesPos.map(\.id))
+                var usedIDs = Set(try grocyVM.modelContext.fetch(FetchDescriptor<RecipePos>()).map(\.id))
                 for ingredient in draft.ingredientsToSave {
                     var id = 1
                     while usedIDs.contains(id) { id += 1 }

@@ -19,7 +19,9 @@ struct StockOverviewFilter {
     var productIDsOnShoppingList: Set<Int> = []
     var status: ProductStatus = .all
     var grouping: StockGrouping = .none
-    var sort: [KeyPathComparator<StockElement>] = []
+    /// `nil` keeps the order of the elements.
+    var sortCategory: StockSortCategory? = nil
+    var sortOrder: SortOrder = .forward
 
     /// For the search, which also matches the parent product's name.
     var productNamesByID: [Int: String] = [:]
@@ -91,8 +93,29 @@ struct StockOverviewFilter {
             grouped[groupKey(of: element), default: []].append(element)
         }
         for key in grouped.keys {
-            grouped[key]?.sort(using: sort)
+            grouped[key] = grouped[key].map(sorted)
         }
         return Result(filtered: grouped.values.flatMap { $0 }, grouped: grouped)
+    }
+
+    private func sorted(_ elements: [StockElement]) -> [StockElement] {
+        switch sortCategory {
+        case .name: sorted(elements) { $0.product?.name }
+        case .dueDate: sorted(elements) { $0.bestBeforeDate }
+        case .amount: sorted(elements) { $0.amount }
+        case nil: elements
+        }
+    }
+
+    /// Reads each value once, not in every comparison: reading the attributes of a stored object is slow, and thousands of
+    /// products take more than ten comparisons each. Elements without a value come first, or last in the reverse order.
+    private func sorted<Value: Comparable>(_ elements: [StockElement], by value: (StockElement) -> Value?) -> [StockElement] {
+        let isBefore: (Value?, Value?) -> Bool = { lhs, rhs in
+            guard let rhs else { return false }
+            return lhs.map { $0 < rhs } ?? true
+        }
+        return elements.map { (element: $0, value: value($0)) }
+            .sorted { sortOrder == .forward ? isBefore($0.value, $1.value) : isBefore($1.value, $0.value) }
+            .map(\.element)
     }
 }

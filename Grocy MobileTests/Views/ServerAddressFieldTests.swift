@@ -37,6 +37,13 @@
             try await test(field, profile)
         }
 
+        private func wait(until isDone: () -> Bool) async throws {
+            let deadline = ContinuousClock.now + .seconds(10)
+            while !isDone(), ContinuousClock.now < deadline {
+                try await Task.sleep(for: .milliseconds(1))
+            }
+        }
+
         /// The next text comes as soon as the field shows the last one without spaces, often in the same frame. With 1 ms, every
         /// run failed while the form removed the spaces in `onChange`; with 50 ms, a few did.
         @Test("The field uses the URL keyboard and removes spaces while typing and pasting", arguments: [1, 50])
@@ -75,7 +82,8 @@
             }
         }
 
-        /// A paste reports the new text before it moves the cursor.
+        /// A paste reports the new text before it moves the cursor. UIKit inserts the text some time after `paste` returned, and
+        /// what is typed before that belongs in front of it, so the test types once the cursor is where it's expected.
         @Test("The cursor is after the pasted text")
         func movesCursorAfterPaste() async throws {
             try await withAddressField { field, profile in
@@ -83,9 +91,10 @@
                 pasteboard.string = " http://192. 168.1.5 :9283 "
                 defer { pasteboard.items = [] }
                 field.paste(nil)
-                try await Task.sleep(for: .milliseconds(300))
+                // The form can take a while to update on a busy CI runner.
+                try await wait(until: { field.text == "http://192.168.1.5:9283" && field.selectedTextRange?.start == field.endOfDocument })
                 field.insertText("/grocy")
-                try await Task.sleep(for: .milliseconds(300))
+                try await wait(until: { field.text == "http://192.168.1.5:9283/grocy" })
                 #expect(field.text == "http://192.168.1.5:9283/grocy")
                 #expect(profile.grocyServerURL == "http://192.168.1.5:9283/grocy")
             }

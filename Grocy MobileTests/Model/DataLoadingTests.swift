@@ -243,6 +243,44 @@ final class DataLoadingTests {
         #expect(grocyVM.timeStampsObjects.isEmpty)
     }
 
+    // MARK: - Widgets
+
+    private var widgetItemIDs: Set<Int> {
+        let summary = WidgetSharedStore.load(WidgetShoppingListSummary.self, forKey: WidgetSharedStore.shoppingListKey)
+        return Set(summary?.lists.flatMap(\.items).map(\.id) ?? [])
+    }
+
+    @Test func anItemTickedOffInTheAppLeavesTheWidget() async throws {
+        let list = try String(contentsOf: #require(Bundle.main.url(forResource: "objects__shopping_list", withExtension: "json")), encoding: .utf8)
+        var items = try #require(JSONSerialization.jsonObject(with: Data(list.utf8)) as? [[String: Any]])
+        let grocyVM = try await launch()
+        await grocyVM.requestData(objects: [.shopping_list, .shopping_lists])
+        #expect(widgetItemIDs.contains(1))
+
+        // Like the shopping list: the item is ticked off here first, then on the server, so its answer has nothing new.
+        let item = try #require(grocyVM.modelContext.fetch(FetchDescriptor<ShoppingListItem>()).first { $0.id == 1 })
+        item.done = true
+        try grocyVM.modelContext.save()
+        let index = try #require(items.firstIndex { $0["id"] as? Int == 1 })
+        items[index]["done"] = 1
+        server.responses["/objects/shopping_list"] = String(decoding: try JSONSerialization.data(withJSONObject: items), as: UTF8.self)
+        server.changedTime = "2026-12-24 11:00:00"
+        await grocyVM.requestData(objects: [.shopping_list])
+        #expect(!widgetItemIDs.isEmpty)
+        #expect(!widgetItemIDs.contains(1))
+    }
+
+    @Test func theWidgetIsWrittenAgainAfterTheCacheWasDeleted() async throws {
+        let grocyVM = try await launch()
+        await grocyVM.requestData(objects: [.shopping_list, .shopping_lists])
+        let before = widgetItemIDs
+        #expect(!before.isEmpty)
+        grocyVM.deleteAllCachedData()
+        #expect(widgetItemIDs.isEmpty)
+        await grocyVM.requestData(objects: [.shopping_list, .shopping_lists])
+        #expect(widgetItemIDs == before)
+    }
+
     // MARK: - Empty lists
 
     @Test func aListIsLoadingUntilItsFirstLoadIsDone() async throws {

@@ -346,8 +346,8 @@ struct AppTabNavigation: View {
         })
         #if os(iOS)
             .tabBarMinimizeBehavior(.onScrollDown)
-            // Only while the server can't be used: says so on every tab, without covering anything.
-            .serverStatusAccessory(isShown: grocyVM.connectionProblem != nil)
+            // Only while the server can't be used or loading takes a while: says so on every tab, without covering anything.
+            .serverStatusAccessory()
         #endif
         .onAppear {
             Task {

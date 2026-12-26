@@ -174,19 +174,7 @@ struct StockView: View {
     @Environment(GrocyViewModel.self) private var grocyVM
     @Environment(\.modelContext) private var modelContext
 
-    @Query(filter: #Predicate<StockElement> { $0.amountAggregated > 0 }) var stock: [StockElement]
-    @Query(sort: \MDProduct.name, order: .forward) var mdProducts: MDProducts
-    @Query(sort: \MDProductGroup.id, order: .forward) var mdProductGroups: MDProductGroups
-    @Query(sort: \MDLocation.name, order: .forward) var mdLocations: MDLocations
-    @Query(sort: \MDStore.name, order: .forward) var mdStores: MDStores
-    @Query(sort: \MDQuantityUnit.id, order: .forward) var mdQuantityUnits: MDQuantityUnits
-    @Query var mdQuantityUnitConversions: MDQuantityUnitConversions
     @Query private var systemConfigList: [SystemConfig]
-    @Query(sort: \ShoppingListItem.id, order: .forward) var shoppingList: [ShoppingListItem]
-    @Query var volatileStockList: [VolatileStock]
-    var volatileStock: VolatileStock? {
-        return volatileStockList.first
-    }
     @Query var userSettingsList: GrocyUserSettingsList
     var userSettings: GrocyUserSettings? {
         return userSettingsList.first
@@ -252,53 +240,63 @@ struct StockView: View {
         return filterCount
     }
 
-    var sortSetting: [KeyPathComparator<StockElement>] {
-        let order = sortOrder
-        switch sortCategory {
-        case .name:
-            return [KeyPathComparator(\StockElement.product?.name, order: order)]
-        case .dueDate:
-            return [KeyPathComparator(\StockElement.bestBeforeDate, order: order)]
-        case .amount:
-            return [KeyPathComparator(\StockElement.amount, order: order)]
-        }
-    }
-
     @State private var stockInteractionRouter = StockInteractionNavigationRouter()
 
-    /// The fields of a stock entry that `StockElement.==` compares, as a value, so `onChange` can keep it safely.
-    private struct StockSnapshot: Equatable {
-        var id: PersistentIdentifier
-        var amount: Double
-        var amountAggregated: Double
-        var value: Double
-        var bestBeforeDate: Date?
-        var amountOpened: Double
-        var amountOpenedAggregated: Double
-        var isAggregatedAmount: Bool
-        var dueType: DueType
-        var productID: Int
+    /// What the overview shows, read from the store at once. The body only reads this: when it read thousands of elements and
+    /// products itself, each of a sync's saves made it read all of them again, and SwiftUI observe every one (#390).
+    ///
+    /// A class like `StockListCache`.
+    private final class StockData {
+        var stock: Stock = []
+        /// The products that aren't in stock but belong in the overview, as empty stock elements.
+        var missingStock: Stock = []
+        var productIDs: [Int] = []
+        var totalValue: Double = 0
+        var productNamesByID: [Int: String] = [:]
+        var productGroupNamesByID: [Int: String] = [:]
+        var locationNamesByID: [Int: String] = [:]
+        var productIDsOnShoppingList: Set<Int> = []
+        var dueProductIDs: Set<Int> = []
+        var overdueProductIDs: Set<Int> = []
+        var expiredProductIDs: Set<Int> = []
+        var missingProductIDs: Set<Int> = []
+        /// The numbers of the filter capsules, `nil` before the first load.
+        var statusCounts: (expiringSoon: Int, overdue: Int, expired: Int, belowMinStock: Int)?
+        var lookups = StockRowLookups()
+    }
 
-        init(_ element: StockElement) {
-            id = element.persistentModelID
-            amount = element.amount
-            amountAggregated = element.amountAggregated
-            value = element.value
-            bestBeforeDate = element.bestBeforeDate
-            amountOpened = element.amountOpened
-            amountOpenedAggregated = element.amountOpenedAggregated
-            isAggregatedAmount = element.isAggregatedAmount
-            dueType = element.dueType
-            productID = element.productID
+    @State private var data = StockData()
+
+    /// The types `StockData` is read from.
+    private static let dataTypes: [any PersistentModel.Type] = [
+        StockElement.self, MDProduct.self, MDProductGroup.self, MDLocation.self, MDStore.self, MDQuantityUnit.self, MDQuantityUnitConversion.self,
+        ShoppingListItem.self, VolatileStock.self, GrocyUserSettings.self, StockLocation.self,
+    ]
+
+    /// The filtered and grouped stock.
+    ///
+    /// A class, and replaced rather than changed: SwiftUI compares the values of a view's state at every update, a struct field
+    /// by field. That compared all attributes of thousands of elements, and read elements a sync had deleted, which crashes
+    /// SwiftData ("backing data was detached from a context"). Objects of a class are only compared by reference.
+    private final class StockListCache {
+        let filtered: [StockElement]
+        let grouped: [AnyHashable: [StockListItem]]
+
+        init(filtered: [StockElement] = [], grouped: [AnyHashable: [StockListItem]] = [:]) {
+            self.filtered = filtered
+            self.grouped = grouped
         }
     }
 
-    /// The filtered and grouped stock. Not `Equatable` on purpose: `@State` compares a new `Equatable` value with the
-    /// old one, and the old one can hold elements a sync has deleted. `StockElement.==` reads their attributes, which
-    /// crashes SwiftData ("backing data was detached from a context").
-    private struct StockListCache {
-        var filtered: [StockElement] = []
-        var grouped: [AnyHashable: [StockElement]] = [:]
+    /// An element with the ID of its row. With the ID read from the element, SwiftUI observed every product of the list, not
+    /// only the visible ones, and compared all their attributes at each update.
+    private struct StockListItem: Identifiable, Equatable {
+        let id: Int
+        let element: StockElement
+
+        static func == (lhs: StockListItem, rhs: StockListItem) -> Bool {
+            lhs.id == rhs.id && lhs.element === rhs.element
+        }
     }
 
     // Cached filtered/grouped results to prevent blocking during filter changes
@@ -319,25 +317,19 @@ struct StockView: View {
     }
 
     var numExpiringSoon: Int? {
-        volatileStock?.dueProducts.count
+        data.statusCounts?.expiringSoon
     }
 
     var numOverdue: Int? {
-        volatileStock?.overdueProducts.count
+        data.statusCounts?.overdue
     }
 
     var numExpired: Int? {
-        volatileStock?.expiredProducts.count
+        data.statusCounts?.expired
     }
 
     var numBelowStock: Int? {
-        volatileStock?.missingProducts.count
-    }
-
-    @State private var cachedMissingStock: Stock = []
-
-    var missingStock: Stock {
-        cachedMissingStock
+        data.statusCounts?.belowMinStock
     }
 
     /// Grocy's "stock_overview_show_all_out_of_stock_products": list every active product, not only those in stock
@@ -346,23 +338,81 @@ struct StockView: View {
         userSettings?.stockOverviewShowAllOutOfStockProducts ?? false
     }
 
+    /// Reads everything the overview shows from the store. Synchronous, so the rows are there in the first layout.
+    private func reloadData() {
+        func fetch<T: PersistentModel>(_ descriptor: FetchDescriptor<T> = FetchDescriptor()) -> [T] {
+            (try? modelContext.fetch(descriptor)) ?? []
+        }
+        let stock = fetch(FetchDescriptor<StockElement>(predicate: #Predicate { $0.amountAggregated > 0 }))
+        let products: MDProducts = fetch()
+        let productGroups: MDProductGroups = fetch()
+        let locations: MDLocations = fetch()
+        let shoppingList: [ShoppingListItem] = fetch()
+        let volatileStock = fetch(FetchDescriptor<VolatileStock>()).first
+
+        let lookups = StockRowLookups(
+            quantityUnits: fetch(),
+            productGroups: productGroups,
+            products: products,
+            shoppingList: shoppingList,
+            volatileStock: volatileStock,
+            dueDateTracking: features.dueDateTracking,
+            locations: locations,
+            stores: fetch()
+        )
+        lookups.quantityUnitConversions = fetch()
+
+        let data = StockData()
+        data.lookups = lookups
+        data.stock = stock
+        data.productIDs = stock.map(\.productID)
+        data.totalValue = stock.reduce(0) { $0 + $1.value }
+        data.missingStock = missingStock(products: products, lookups: lookups, volatileStock: volatileStock, stockProductIDs: Set(data.productIDs))
+        data.productNamesByID = lookups.productsByID.mapValues(\.name)
+        data.productGroupNamesByID = lookups.productGroupsByID.mapValues(\.name)
+        data.locationNamesByID = lookups.locationNamesByID
+        data.productIDsOnShoppingList = lookups.productIDsOnShoppingList
+        if let volatileStock {
+            let due = volatileStock.dueProducts.map(\.productID)
+            let overdue = volatileStock.overdueProducts.map(\.productID)
+            let expired = volatileStock.expiredProducts.map(\.productID)
+            let missing = volatileStock.missingProducts.map(\.productID)
+            data.statusCounts = (due.count, overdue.count, expired.count, missing.count)
+            data.dueProductIDs = Set(due)
+            data.overdueProductIDs = Set(overdue)
+            data.expiredProductIDs = Set(expired)
+            data.missingProductIDs = Set(missing)
+        }
+        self.data = data
+        updatePrices()
+        computeFilteredAndGroupedStock()
+    }
+
+    /// The last purchases and average prices, which are only kept in memory. Followed by `computeFilteredAndGroupedStock()`,
+    /// which redraws the rows.
+    private func updatePrices() {
+        data.lookups.lastPurchasedByProductID = Dictionary(
+            grocyVM.productsLastPurchased.map { ($0.productID, $0) },
+            uniquingKeysWith: { first, _ in first }
+        )
+        data.lookups.averagePriceByProductID = Dictionary(
+            grocyVM.productsAveragePrice.compactMap { average in average.price.map { (average.productID, $0) } },
+            uniquingKeysWith: { first, _ in first }
+        )
+    }
+
     /// The products that aren't in stock but belong in the overview, as empty stock elements: those below their minimum
     /// stock amount and, with `showsAllOutOfStockProducts`, every other active product.
-    ///
-    /// Synchronous, so `computeFilteredAndGroupedStock()` right after it sees the new elements.
-    private func updateMissingStock() {
-        let productsByID = Dictionary(mdProducts.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+    private func missingStock(products: MDProducts, lookups: StockRowLookups, volatileStock: VolatileStock?, stockProductIDs: Set<Int>) -> Stock {
         let missingProducts = volatileStock?.missingProducts ?? []
-        let stockProductIDs = Set(stock.map { $0.productID })
-
         var elements: Stock = missingProducts.filter { !$0.isPartlyInStock && !stockProductIDs.contains($0.productID) }.compactMap { missingProduct in
-            productsByID[missingProduct.productID].map(StockElement.init(notInStock:))
+            lookups.productsByID[missingProduct.productID].map(StockElement.init(notInStock:))
         }
         if showsAllOutOfStockProducts {
             let listedProductIDs = stockProductIDs.union(elements.map(\.productID))
-            elements += mdProducts.filter { $0.active && !listedProductIDs.contains($0.id) }.map(StockElement.init(notInStock:))
+            elements += products.filter { $0.active && !listedProductIDs.contains($0.id) }.map(StockElement.init(notInStock:))
         }
-        cachedMissingStock = elements
+        return elements
     }
 
     // The cache can still hold elements a sync removed since it was computed (their product left the stock);
@@ -371,9 +421,9 @@ struct StockView: View {
         cachedStockList.filtered.filter { !$0.isRemoved }
     }
 
-    var groupedStock: [AnyHashable: [StockElement]] {
+    private var groupedStock: [AnyHashable: [StockListItem]] {
         cachedStockList.grouped.compactMapValues { elements in
-            let live = elements.filter { !$0.isRemoved }
+            let live = elements.filter { !$0.element.isRemoved }
             return live.isEmpty ? nil : live
         }
     }
@@ -397,17 +447,18 @@ struct StockView: View {
         }
         filter.productGroupID = filteredProductGroupID
         filter.shoppingList = filteredShoppingList
-        filter.productIDsOnShoppingList = Set(shoppingList.compactMap(\.productID))
+        filter.productIDsOnShoppingList = data.productIDsOnShoppingList
         filter.status = filteredStatus
         filter.grouping = stockGrouping
-        filter.sort = sortSetting
-        filter.productNamesByID = Dictionary(mdProducts.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+        filter.sortCategory = sortCategory
+        filter.sortOrder = sortOrder
+        filter.productNamesByID = data.productNamesByID
         // Built once per pass, not per element: with "show all out of stock products" the overview has an element for every
         // product, and per-element scans of these lists made a pass quadratic.
-        filter.dueProductIDs = Set(volatileStock?.dueProducts.map(\.productID) ?? [])
-        filter.expiredProductIDs = Set(volatileStock?.expiredProducts.map(\.productID) ?? [])
-        filter.overdueProductIDs = Set(volatileStock?.overdueProducts.map(\.productID) ?? [])
-        filter.missingProductIDs = Set(volatileStock?.missingProducts.map(\.productID) ?? [])
+        filter.dueProductIDs = data.dueProductIDs
+        filter.expiredProductIDs = data.expiredProductIDs
+        filter.overdueProductIDs = data.overdueProductIDs
+        filter.missingProductIDs = data.missingProductIDs
         if stockGrouping == .lastPurchased {
             // Fetched only for this grouping, like the locations above: a household can have tens of thousands of entries.
             for entry in (try? modelContext.fetch(FetchDescriptor<StockEntry>())) ?? [] {
@@ -420,8 +471,12 @@ struct StockView: View {
     }
 
     private func computeFilteredAndGroupedStock() {
-        let result = stockOverviewFilter.apply(to: stock + missingStock)
-        cachedStockList = StockListCache(filtered: result.filtered, grouped: result.grouped)
+        // A sync can have removed elements since they were read.
+        let result = stockOverviewFilter.apply(to: (data.stock + data.missingStock).filter { !$0.isRemoved })
+        cachedStockList = StockListCache(
+            filtered: result.filtered,
+            grouped: result.grouped.mapValues { $0.map { StockListItem(id: $0.productID, element: $0) } }
+        )
     }
 
     /// Whether the groups are keyed by the ID of an object (product group, parent product, location), whose name the header shows.
@@ -433,42 +488,18 @@ struct StockView: View {
     private var groupNamesByID: [Int: String]? {
         switch stockGrouping {
         case .productGroup:
-            return Dictionary(mdProductGroups.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+            return data.productGroupNamesByID
         case .parentProduct:
-            return Dictionary(mdProducts.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+            return data.productNamesByID
         case .defaultLocation:
-            return Dictionary(mdLocations.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+            return data.locationNamesByID
         default:
             return nil
         }
     }
 
-    /// Built once for all rows, which look up their quantity unit, product group, parent product and status in it.
-    private var rowLookups: StockRowLookups {
-        let lookups = StockRowLookups(
-            quantityUnits: mdQuantityUnits,
-            productGroups: mdProductGroups,
-            products: mdProducts,
-            shoppingList: shoppingList,
-            volatileStock: volatileStock,
-            dueDateTracking: features.dueDateTracking,
-            locations: mdLocations,
-            stores: mdStores
-        )
-        lookups.lastPurchasedByProductID = Dictionary(
-            grocyVM.productsLastPurchased.map { ($0.productID, $0) },
-            uniquingKeysWith: { first, _ in first }
-        )
-        lookups.averagePriceByProductID = Dictionary(
-            grocyVM.productsAveragePrice.compactMap { average in average.price.map { (average.productID, $0) } },
-            uniquingKeysWith: { first, _ in first }
-        )
-        lookups.quantityUnitConversions = mdQuantityUnitConversions
-        return lookups
-    }
-
     /// The groups of the stock in their order, each with its header (none when the stock isn't grouped).
-    private var sortedStockGroups: [(key: AnyHashable, header: Text?, elements: [StockElement])] {
+    private var sortedStockGroups: [(key: AnyHashable, header: Text?, elements: [StockListItem])] {
         let groupNamesByID = self.groupNamesByID
         let groupName: (AnyHashable) -> String? = { key in
             guard let id = key as? Int else { return nil }
@@ -521,21 +552,18 @@ struct StockView: View {
     }
 
     var stockListContent: some View {
-        let rowLookups = self.rowLookups
+        let rowLookups = data.lookups
         let userfieldFields = rowUserfields.fields(grocyVM: grocyVM)
         let energyUnit = systemConfigList.first?.energyUnit ?? "kcal"
         return ForEach(sortedStockGroups, id: \.key) { group in
             Section(
                 content: {
-                    ForEach(
-                        group.elements,
-                        id: \.productID
-                    ) { stockElement in
+                    ForEach(group.elements) { item in
                         StockTableRow(
-                            stockElement: stockElement,
+                            stockElement: item.element,
                             lookups: rowLookups,
                             userSettings: userSettings,
-                            userfields: rowUserfields.rowValues(fields: userfieldFields, objectID: stockElement.productID),
+                            userfields: rowUserfields.rowValues(fields: userfieldFields, objectID: item.id),
                             energyUnit: energyUnit
                         )
                     }
@@ -553,21 +581,21 @@ struct StockView: View {
     /// in stock and, with price tracking, their total value ("2 products, $11.92 total value").
     private var stockSummary: Text {
         guard features.stockPriceTracking else {
-            return Text("\(stock.count) products")
+            return Text("\(data.stock.count) products")
         }
-        let totalValue = grocyVM.getFormattedCurrency(amount: stock.reduce(0) { $0 + $1.value })
-        return Text("\(stock.count) products, \(totalValue) total value")
+        let totalValue = grocyVM.getFormattedCurrency(amount: data.totalValue)
+        return Text("\(data.stock.count) products, \(totalValue) total value")
     }
 
     #if os(macOS)
         /// The stock as a table (experimental), with the same groups, filters and search as the list.
         private var stockTable: some View {
-            let rowLookups = self.rowLookups
+            let rowLookups = data.lookups
             let groups = sortedStockGroups.map { group in
                 StockTableGroup(
                     id: group.key,
                     header: group.header,
-                    items: group.elements.map { StockTableItem(stockElement: $0, lookups: rowLookups) }
+                    items: group.elements.map { StockTableItem(stockElement: $0.element, lookups: rowLookups) }
                 )
             }
             return StockOverviewTableView(
@@ -635,7 +663,7 @@ struct StockView: View {
             }
             stockListContent
         }
-        .tableUserfieldValues($rowUserfields, objectIDs: stock.map(\.productID))
+        .tableUserfieldValues($rowUserfields, objectIDs: data.productIDs)
     }
 
     @ViewBuilder
@@ -664,7 +692,7 @@ struct StockView: View {
         }
         .overlay {
             if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count == 0 {
-                if stock.isEmpty && missingStock.isEmpty {
+                if data.stock.isEmpty && data.missingStock.isEmpty {
                     EmptyDataView(additionalObjects: [.stock, .volatileStock]) {
                         ContentUnavailableView {
                             Label("Stock is empty.", systemImage: MySymbols.stockOverview)
@@ -674,7 +702,7 @@ struct StockView: View {
                             }
                         }
                     }
-                } else if filteredAndSearchedStock.isEmpty {
+                } else if !cachedStockList.filtered.contains(where: { !$0.isRemoved }) {
                     if numFilters > 0 {
                         // Say that filters hide products, so a product that exists isn't taken for missing (#253).
                         ContentUnavailableView {
@@ -702,17 +730,11 @@ struct StockView: View {
         .navigationSubtitle(stockSummary)
         .searchable(text: $searchString)
         .animation(.default, value: filteredStatus)
-        .onAppear {
-            // The saved stock right away, so the rows are there in the first layout: on macOS, rows a list gets later
-            // in a split view's detail keep the estimated height and width until the window is resized.
-            updateMissingStock()
-            computeFilteredAndGroupedStock()
-        }
+        // It reads the saved stock right away, so the rows are there in the first layout: on macOS, rows a list gets later
+        // in a split view's detail keep the estimated height and width until the window is resized.
+        .onStoreChange(of: Self.dataTypes, perform: reloadData)
         .task {
             await updateData()
-            updateMissingStock()
-            computeFilteredAndGroupedStock()
-
             applyPendingFilter()
         }
         .onChange(of: deepLinkManager.pendingStockFilter) {
@@ -731,12 +753,6 @@ struct StockView: View {
             .onChange(of: filteredShoppingList) { _, _ in
                 computeFilteredAndGroupedStock()
             }
-            // Adding to or removing from a shopping list changes what the shopping list filter shows.
-            .onChange(of: shoppingList.compactMap(\.productID)) { _, _ in
-                if filteredShoppingList != .all {
-                    computeFilteredAndGroupedStock()
-                }
-            }
             .onChange(of: storageFilteredStatus) { _, _ in
                 computeFilteredAndGroupedStock()
             }
@@ -752,27 +768,19 @@ struct StockView: View {
             .onChange(of: storageSortOrder) { _, _ in
                 computeFilteredAndGroupedStock()
             }
-            // Observes a value snapshot, not the models: `onChange` keeps the previous value, and comparing models
-            // that a sync has deleted reads detached attributes, which crashes SwiftData.
-            .onChange(of: stock.map(StockSnapshot.init)) { _, _ in
-                // A product that leaves or enters the stock moves between the stock and the empty elements.
-                updateMissingStock()
-                computeFilteredAndGroupedStock()
-            }
-            .onChange(of: volatileStock) { _, _ in
-                updateMissingStock()
-                computeFilteredAndGroupedStock()
-            }
             .onChange(of: showsAllOutOfStockProducts) { _, _ in
-                updateMissingStock()
+                reloadData()
+            }
+            .onChange(of: features.dueDateTracking) { _, _ in
+                reloadData()
+            }
+            .onChange(of: grocyVM.productsLastPurchased) { _, _ in
+                updatePrices()
                 computeFilteredAndGroupedStock()
             }
-            // Adding, deleting or (de)activating a product changes which products are listed.
-            .onChange(of: showsAllOutOfStockProducts ? mdProducts.filter(\.active).map(\.id) : []) { _, _ in
-                if showsAllOutOfStockProducts {
-                    updateMissingStock()
-                    computeFilteredAndGroupedStock()
-                }
+            .onChange(of: grocyVM.productsAveragePrice) { _, _ in
+                updatePrices()
+                computeFilteredAndGroupedStock()
             }
     }
 

@@ -126,8 +126,8 @@ import SwiftUI
             }
             // Selecting the search tab puts the cursor straight into the field.
             .tabViewSearchActivation(.searchTabSelection)
-            // Only while the server can't be used: says so on every tab, without covering anything.
-            .serverStatusAccessory(isShown: grocyVM.connectionProblem != nil)
+            // Only while the server can't be used or loading takes a while: says so on every tab, without covering anything.
+            .serverStatusAccessory()
             .quickScanSheet(isPresented: $showQuickScan, zoomSource: (QuickScanSearchButton.transitionID, quickScanTransition))
             .task {
                 await grocyVM.requestData(additionalObjects: [.system_config])
@@ -276,37 +276,40 @@ private struct UrgentDueCounter: View {
     @Binding var count: Int
 
     @AppStorage(DueKind.hiddenKindsStorageKey) private var hiddenDueKinds: String = ""
-    @Query(filter: #Predicate<StockElement> { $0.amountAggregated > 0 }) private var stock: Stock
-    @Query private var volatileStockList: [VolatileStock]
-    @Query private var chores: Chores
-    @Query(filter: #Predicate<GrocyTask> { !$0.done }) private var openTasks: GrocyTasks
-    @Query private var batteries: Batteries
-    @Query private var userSettingsList: GrocyUserSettingsList
-    @Query private var systemConfigList: [SystemConfig]
+    @Environment(\.modelContext) private var modelContext
 
-    private var urgentDueCount: Int {
-        DueItem.items(
-            stock: stock,
-            volatileStock: volatileStockList.first,
+    private static let countedTypes: [any PersistentModel.Type] = [
+        StockElement.self, VolatileStock.self, Chore.self, GrocyTask.self, Battery.self, GrocyUserSettings.self, SystemConfig.self,
+    ]
+
+    private func updateCount() {
+        func fetch<T: PersistentModel>(_ descriptor: FetchDescriptor<T> = FetchDescriptor()) -> [T] {
+            (try? modelContext.fetch(descriptor)) ?? []
+        }
+        let volatileStock = fetch(FetchDescriptor<VolatileStock>()).first
+        // Only the products that are due: a household can have thousands in stock.
+        let dueProductIDs =
+            volatileStock.map { ($0.expiredProducts + $0.overdueProducts + $0.dueProducts).map(\.productID) } ?? []
+        let newCount = DueItem.items(
+            stock: fetch(FetchDescriptor<StockElement>(predicate: #Predicate { $0.amountAggregated > 0 && dueProductIDs.contains($0.productID) })),
+            volatileStock: volatileStock,
             mdProducts: [],
-            chores: chores,
-            tasks: openTasks,
-            batteries: batteries,
-            userSettings: userSettingsList.first,
-            systemConfig: systemConfigList.first,
+            chores: fetch(),
+            tasks: fetch(FetchDescriptor<GrocyTask>(predicate: #Predicate { !$0.done })),
+            batteries: fetch(),
+            userSettings: fetch().first,
+            systemConfig: fetch().first,
             hiddenKinds: DueKind.hiddenKinds(from: hiddenDueKinds),
             sorted: false
         )
         .count(where: { $0.urgency.needsAttention })
+        if count != newCount { count = newCount }
     }
 
     var body: some View {
         Color.clear
             .accessibilityHidden(true)
-            .onChange(of: urgentDueCount, initial: true) { _, newCount in
-                if count != newCount {
-                    count = newCount
-                }
-            }
+            .onChange(of: hiddenDueKinds, updateCount)
+            .onStoreChange(of: Self.countedTypes, perform: updateCount)
     }
 }
