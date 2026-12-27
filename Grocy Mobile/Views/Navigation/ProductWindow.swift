@@ -15,7 +15,7 @@ enum ProductWindow: Codable, Hashable {
 }
 
 /// What the stock overview knows about a product's stock, as values: a product overview reloads when it changes.
-struct ProductStockState: Equatable {
+struct ProductOverviewStock: Equatable {
     var amount: Double
     var amountOpened: Double
     var value: Double
@@ -53,7 +53,7 @@ struct ProductStockState: Equatable {
             if let stockElement = stock.first ?? products.first.map(StockElement.init(notInStock:)) {
                 StockProductInfoView(
                     stockElement: stockElement,
-                    stockState: ProductStockState(
+                    stockState: ProductOverviewStock(
                         amount: stockElement.amount,
                         amountOpened: stockElement.amountOpened,
                         value: stockElement.value
