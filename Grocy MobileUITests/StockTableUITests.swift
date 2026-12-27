@@ -343,12 +343,16 @@ final class StockTableUITests: GrocyUITestCase {
             app.toolbars.buttons["Back"].firstMatch.click()
 
             // The row's menu opens the entries and the product overview in windows of their own, with the layout switch.
+            // A window's title is the page's title and subtitle, the product.
+            func productWindow(_ page: String) -> XCUIElement {
+                app.windows.matching(NSPredicate(format: "title BEGINSWITH %@ AND title CONTAINS %@", page, name)).firstMatch
+            }
             XCTAssertTrue(stockRow.waitForExistence(timeout: 10), "The stock table didn't come back.")
             productCell.rightClick()
             let entriesItem = app.menuItems["Stock entries"].firstMatch
             XCTAssertTrue(entriesItem.waitForExistence(timeout: 5), "No stock entries in the menu.")
             entriesItem.click()
-            let entriesWindow = app.windows["Stock entries"].firstMatch
+            let entriesWindow = productWindow("Stock entries")
             XCTAssertTrue(entriesWindow.waitForExistence(timeout: 10), "No stock entries window.\n\(app.debugDescription)")
             XCTAssertEqual(app.sheets.count, 0, "The stock entries opened in a sheet.")
             XCTAssertTrue(
@@ -363,7 +367,7 @@ final class StockTableUITests: GrocyUITestCase {
             let overviewItem = app.menuItems["Product overview"].firstMatch
             XCTAssertTrue(overviewItem.waitForExistence(timeout: 5), "No product overview in the menu.")
             overviewItem.click()
-            let overviewWindow = app.windows["Product overview"].firstMatch
+            let overviewWindow = productWindow("Product overview")
             XCTAssertTrue(overviewWindow.waitForExistence(timeout: 10), "No product overview window.\n\(app.debugDescription)")
             XCTAssertEqual(app.sheets.count, 0, "The product overview opened in a sheet.")
             attachScreenshot(of: app, named: "Product overview window")
@@ -371,7 +375,7 @@ final class StockTableUITests: GrocyUITestCase {
             XCTAssertTrue(entriesLink.waitForExistence(timeout: 10), "No link to the stock entries.\n\(overviewWindow.debugDescription)")
             entriesLink.click()
             // The page's title becomes the window's.
-            let pushedWindow = app.windows["Stock entries"].firstMatch
+            let pushedWindow = productWindow("Stock entries")
             XCTAssertTrue(pushedWindow.waitForExistence(timeout: 10), "The stock entries didn't open.\n\(app.debugDescription)")
             XCTAssertTrue(
                 pushedWindow.toolbars.descendants(matching: .any)["Table (experimental)"].firstMatch.waitForExistence(timeout: 5),
