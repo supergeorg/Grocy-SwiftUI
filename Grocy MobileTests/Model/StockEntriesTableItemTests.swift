@@ -82,4 +82,27 @@ struct StockEntriesTableItemTests {
         }
         #expect(StockEntriesGrouping(rawValue: "product") == nil)
     }
+
+    @Test("Sorted in both directions, equal values in their order and missing ones last")
+    func sorting() {
+        let day = Calendar.current.startOfDay(for: Date())
+        let entries = [
+            StockEntry(id: 1, amount: 2, bestBeforeDate: day, price: nil, locationID: 1),
+            StockEntry(id: 2, amount: 10, bestBeforeDate: .neverOverdue, purchasedDate: day, price: 3, locationID: 2),
+            StockEntry(id: 3, amount: 2, bestBeforeDate: day, purchasedDate: day.addingTimeInterval(-86400), price: 1.5, locationID: nil),
+            StockEntry(id: 4, amount: 1, bestBeforeDate: day, price: 0, locationID: 1),
+        ]
+        func ids(_ category: StockEntriesSortCategory, _ order: SortOrder) -> [Int] {
+            entries.sorted(by: category, order: order, locationNames: [1: "Shelf 10", 2: "Shelf 2"], storeNames: [:]).map(\.id)
+        }
+        #expect(ids(.dueDate, .forward) == [1, 3, 4, 2])
+        #expect(ids(.dueDate, .reverse) == [2, 1, 3, 4])
+        #expect(ids(.amount, .forward) == [4, 1, 3, 2])
+        #expect(ids(.amount, .reverse) == [2, 1, 3, 4])
+        #expect(ids(.purchasedDate, .forward) == [3, 2, 1, 4])
+        #expect(ids(.price, .forward) == [3, 2, 1, 4])
+        #expect(ids(.price, .reverse) == [2, 3, 1, 4])
+        #expect(ids(.location, .forward) == [2, 1, 4, 3])
+        #expect(ids(.store, .reverse) == [1, 2, 3, 4])
+    }
 }

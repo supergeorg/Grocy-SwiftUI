@@ -124,7 +124,14 @@ final class StockUITests: GrocyUITestCase {
             XCTAssertTrue(second.exists, "The second entry isn't listed.")
             XCTAssertLessThan(second.frame.minY, first.frame.minY, "The groups aren't in the order of the locations.")
             attachScreenshot(of: app, named: "Stock entries – grouped by location")
-            app.buttons["Group by"].firstMatch.tap()
+            app.buttons["Sort"].firstMatch.tap()
+            func menuItem(_ title: String) -> XCUIElement {
+                app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
+            }
+            XCTAssertTrue(menuItem("Sort category").waitForExistence(timeout: 5), "The sort menu can't sort.\n\(app.debugDescription)")
+            XCTAssertTrue(menuItem("Sort order").exists, "The sort menu has no order.")
+            attachScreenshot(of: app, named: "Stock entries – sort menu")
+            menuItem("Group by").tap()
             XCTAssertTrue(app.buttons["Purchased date"].firstMatch.waitForExistence(timeout: 5), "No menu to group by.\n\(app.debugDescription)")
             attachScreenshot(of: app, named: "Stock entries – group menu")
             app.buttons["Location"].firstMatch.tap()
@@ -139,6 +146,33 @@ final class StockUITests: GrocyUITestCase {
             option.tap()
             attachScreenshot(of: app, named: "Stock entries – filter")
             XCTAssertTrue(first.waitForNonExistence(timeout: 5), "The entry in the other location is still listed.")
+        }
+
+        /// The stock entries in the order of the sort menu's setting, not by due date.
+        @MainActor
+        func testStockEntriesSort() async throws {
+            let productID = try await createProduct()
+            try await callAPI("stock/products/\(productID)/add", ["amount": 1, "best_before_date": day(1), "note": "First entry"])
+            try await callAPI("stock/products/\(productID)/add", ["amount": 3, "best_before_date": day(300), "note": "Second entry"])
+            addTeardownBlock {
+                try await self.callAPI("stock/products/\(productID)/consume", ["amount": 4])
+            }
+
+            let app = launchApp(stockEntriesSort: ("amount", "reverse"))
+            openStockOverview(in: app)
+            let row = cell(in: app, containing: productName)
+            XCTAssertTrue(row.waitForExistence(timeout: 15), "The product isn't listed in the stock overview.")
+            row.press(forDuration: 1.2)
+            let entriesItem = app.buttons["Stock entries"].firstMatch
+            XCTAssertTrue(entriesItem.waitForExistence(timeout: 5), "No stock entries in the menu.\n\(app.debugDescription)")
+            entriesItem.tap()
+
+            let first = cell(in: app, containing: "First entry")
+            let second = cell(in: app, containing: "Second entry")
+            XCTAssertTrue(first.waitForExistence(timeout: 10), "The first entry isn't listed.\n\(app.debugDescription)")
+            XCTAssertTrue(second.exists, "The second entry isn't listed.")
+            XCTAssertLessThan(second.frame.minY, first.frame.minY, "Not sorted by amount, descending.")
+            attachScreenshot(of: app, named: "Stock entries – sorted by amount")
         }
 
         /// Every row of the calendar's "Next up" has its own quick actions and page, whatever its kind.
