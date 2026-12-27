@@ -16,6 +16,9 @@ nonisolated struct GrocyWebTable: Sendable {
     var fixedColumnCount: Int
     /// The entities whose userfields (those shown in tables) follow the fixed columns.
     var userfieldEntities: [String]
+    /// The entities whose userfields come before those of `userfieldEntities` in Grocy web's table, but that the app's
+    /// table doesn't show. They still count for the columns' indexes.
+    var webOnlyUserfieldEntities: [String] = []
     /// The columns DataTables hides as long as nothing is saved (`'visible': false`). Columns hidden only with
     /// `d-none` count as visible for DataTables.
     var hiddenColumns: Set<Int>
@@ -43,12 +46,13 @@ extension GrocyWebTable {
     )
 
     /// `views/stockentries.blade.php`: actions, product (ID and name), amount, due date, location, store, price, purchased
-    /// date (shown and hidden), timestamp and note. The web page also shows the product's userfields; the app's list is
-    /// always of one product, so it leaves out what's the same in every row.
+    /// date (shown and hidden), timestamp and note. The web page also shows the product's userfields, before the entries'; the
+    /// app's page is always of one product, so it leaves out what's the same in every row.
     static let stockEntries = GrocyWebTable(
         id: "stockentries-table",
         fixedColumnCount: 12,
         userfieldEntities: ["stock"],
+        webOnlyUserfieldEntities: ["products"],
         hiddenColumns: [10],
         defaultOrder: (2, true)
     )
@@ -250,6 +254,19 @@ extension GrocyWebTable {
             hiddenColumns: [],
             defaultOrder: (1, true)
         )
+    }
+
+    /// The index of the first userfield column the app shows, after the fixed columns and the userfields only Grocy web
+    /// shows. `userfields` returns the userfields of an entity.
+    @MainActor
+    func firstUserfieldColumn(userfields: (String) -> MDUserFields) -> Int {
+        webOnlyUserfieldEntities.reduce(fixedColumnCount) { $0 + Self.tableUserfields(userfields($1)).count }
+    }
+
+    /// The number of columns of Grocy web's table, with all its userfields.
+    @MainActor
+    func columnCount(userfields: (String) -> MDUserFields) -> Int {
+        userfieldEntities.reduce(firstUserfieldColumn(userfields: userfields)) { $0 + Self.tableUserfields(userfields($1)).count }
     }
 
     /// The userfields Grocy web shows as columns of a table, in its order (`UserfieldsService::GetFields`: by sort

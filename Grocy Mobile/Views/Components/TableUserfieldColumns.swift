@@ -55,14 +55,15 @@ struct TableUserfieldColumns {
     }
 
     func columns(grocyVM: GrocyViewModel) -> [TableUserfieldColumn] {
-        fields(grocyVM: grocyVM).enumerated().map { offset, entry in
+        let firstWebIndex = webTable.firstUserfieldColumn(userfields: grocyVM.userfields(for:))
+        return fields(grocyVM: grocyVM).enumerated().map { offset, entry in
             TableUserfieldColumn(
                 index: offset,
                 entity: entry.entity,
                 name: entry.field.name,
                 caption: entry.field.caption,
                 isNumeric: entry.field.isNumeric,
-                webIndex: webTable.fixedColumnCount + offset
+                webIndex: firstWebIndex + offset
             )
         }
     }

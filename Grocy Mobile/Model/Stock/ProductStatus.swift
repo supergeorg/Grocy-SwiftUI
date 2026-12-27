@@ -78,3 +78,16 @@ enum ProductStatus: LocalizedStringKey {
         }
     }
 }
+
+extension Optional where Wrapped == ProductStatus {
+    /// Orders the status column of the Mac's tables: the most urgent first.
+    var tableRank: Int {
+        switch self {
+        case .expired: 0
+        case .overdue: 1
+        case .expiringSoon: 2
+        case .belowMinStock: 3
+        default: 4
+        }
+    }
+}

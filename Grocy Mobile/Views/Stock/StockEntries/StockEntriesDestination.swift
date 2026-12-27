@@ -51,6 +51,34 @@ private struct StockEntriesDestinationContent: View {
     }
 }
 
+#if os(macOS)
+    /// The form of a stock entry, opened from the table by the entry's ID, for the same reasons as
+    /// `StockEntriesDestinationView`: a sync can delete the entry while its form is open.
+    struct StockEntryFormDestinationView: View {
+        let entryID: Int
+
+        var body: some View {
+            StockEntryFormDestinationContent(entryID: entryID)
+        }
+    }
+
+    private struct StockEntryFormDestinationContent: View {
+        @Query private var stockEntries: StockEntries
+
+        init(entryID: Int) {
+            _stockEntries = Query(filter: #Predicate<StockEntry> { $0.id == entryID })
+        }
+
+        var body: some View {
+            if let stockEntry = stockEntries.first {
+                StockEntryFormView(existingStockEntry: stockEntry)
+            } else {
+                ContentUnavailableView("No matching records found", systemImage: MySymbols.stockEntries)
+            }
+        }
+    }
+#endif
+
 extension View {
     /// Shows the stock entries for a `StockEntriesDestination` link.
     func stockEntriesDestination() -> some View {
