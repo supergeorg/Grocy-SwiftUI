@@ -290,6 +290,7 @@ final class StockTableUITests: GrocyUITestCase {
             for column in ["Amount", "Status", "Due date", "Location", "Store", "Price", "Purchased date", "Note"] {
                 XCTAssertTrue(app.buttons[column].firstMatch.exists, "No \"\(column)\" column.\n\(app.debugDescription)")
             }
+            XCTAssertFalse(app.buttons["Timestamp"].firstMatch.exists, "The timestamp column is shown at first.")
             XCTAssertLessThan(first.frame.minY, second.frame.minY, "Not in the order of the due dates.")
             attachScreenshot(of: app, named: "Stock entries table")
 
@@ -301,13 +302,18 @@ final class StockTableUITests: GrocyUITestCase {
             sleep(1)
             XCTAssertLessThan(second.frame.minY, first.frame.minY, "Not sorted by amount, descending.")
 
-            // The header's menu hides the store column, and Grocy web gets the layout 10 seconds later.
+            // The header's menu shows the timestamp column, and Grocy web gets the layout 10 seconds later.
             amountHeader.rightClick()
-            let storeItem = app.menuItems["Store"].firstMatch
-            XCTAssertTrue(storeItem.waitForExistence(timeout: 5), "No column menu.\n\(app.debugDescription)")
-            XCTAssertFalse(app.menuItems["Timestamp"].firstMatch.exists, "The timestamp is offered as a column.")
-            storeItem.click()
-            XCTAssertTrue(app.buttons["Store"].firstMatch.waitForNonExistence(timeout: 5), "The store column is still shown.")
+            let timestampItem = app.menuItems["Timestamp"].firstMatch
+            XCTAssertTrue(timestampItem.waitForExistence(timeout: 5), "No column menu.\n\(app.debugDescription)")
+            timestampItem.click()
+            XCTAssertTrue(app.buttons["Timestamp"].firstMatch.waitForExistence(timeout: 5), "The timestamp column isn't shown.")
+            // The window is narrower than the table: the last columns have to be scrolled into view.
+            let tableArea = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.7))
+            tableArea.scroll(byDeltaX: -2000, deltaY: 0)
+            sleep(1)
+            attachScreenshot(of: app, named: "Stock entries table with timestamp")
+            tableArea.scroll(byDeltaX: 2000, deltaY: 0)
             var saved: [String: Any]?
             for _ in 1...20 {
                 sleep(1)
@@ -318,8 +324,7 @@ final class StockTableUITests: GrocyUITestCase {
             }
             let columns = saved?["columns"] as? [[String: Any]] ?? []
             XCTAssertEqual(columns.count, 12, "The web table has 12 columns.")
-            XCTAssertEqual(columns.indices.contains(6) ? columns[6]["visible"] as? Bool : nil, false, "Hiding the store wasn't saved.")
-            XCTAssertEqual(columns.indices.contains(10) ? columns[10]["visible"] as? Bool : nil, false, "The web's timestamp column was changed.")
+            XCTAssertEqual(columns.indices.contains(10) ? columns[10]["visible"] as? Bool : nil, true, "Showing the timestamp wasn't saved.")
             XCTAssertEqual((saved?["order"] as? [[Any]])?.first?.first as? Int, 3, "The sort by amount wasn't saved.")
 
             // The menu has the entry's actions; a double click opens its form.
