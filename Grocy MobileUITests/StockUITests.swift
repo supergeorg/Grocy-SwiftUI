@@ -92,6 +92,55 @@ final class StockUITests: GrocyUITestCase {
             attachScreenshot(of: app, named: "Stock overview – consumed")
         }
 
+        /// The stock entries in groups by location, and filtered by one of them.
+        @MainActor
+        func testStockEntriesGroupsAndFilter() async throws {
+            let productID = try await createProduct()
+            let otherLocation = "Another location \(runID)"
+            let otherLocationID = try await createObject("locations", ["name": otherLocation, "active": 1])
+            try await callAPI("stock/products/\(productID)/add", ["amount": 1, "best_before_date": day(1), "note": "First entry"])
+            try await callAPI(
+                "stock/products/\(productID)/add",
+                ["amount": 1, "best_before_date": day(300), "location_id": otherLocationID, "note": "Second entry"]
+            )
+            addTeardownBlock {
+                try await self.callAPI("stock/products/\(productID)/consume", ["amount": 2])
+            }
+
+            let app = launchApp(stockEntriesGrouping: "location")
+            openStockOverview(in: app)
+            let row = cell(in: app, containing: productName)
+            XCTAssertTrue(row.waitForExistence(timeout: 15), "The product isn't listed in the stock overview.")
+            row.press(forDuration: 1.2)
+            let entriesItem = app.buttons["Stock entries"].firstMatch
+            XCTAssertTrue(entriesItem.waitForExistence(timeout: 5), "No stock entries in the menu.\n\(app.debugDescription)")
+            entriesItem.tap()
+
+            let entriesBar = app.navigationBars["Stock entries"]
+            XCTAssertTrue(entriesBar.waitForExistence(timeout: 10), "The stock entries didn't open.\n\(app.debugDescription)")
+            let first = cell(in: app, containing: "First entry")
+            let second = cell(in: app, containing: "Second entry")
+            XCTAssertTrue(first.waitForExistence(timeout: 10), "The first entry isn't listed.\n\(app.debugDescription)")
+            XCTAssertTrue(second.exists, "The second entry isn't listed.")
+            XCTAssertLessThan(second.frame.minY, first.frame.minY, "The groups aren't in the order of the locations.")
+            attachScreenshot(of: app, named: "Stock entries – grouped by location")
+            app.buttons["Group by"].firstMatch.tap()
+            XCTAssertTrue(app.buttons["Purchased date"].firstMatch.waitForExistence(timeout: 5), "No menu to group by.\n\(app.debugDescription)")
+            attachScreenshot(of: app, named: "Stock entries – group menu")
+            app.buttons["Location"].firstMatch.tap()
+
+            app.buttons["Filter"].firstMatch.tap()
+            let picker = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND (label CONTAINS %@ OR value CONTAINS %@)", "Location", "All", "All"))
+                .firstMatch
+            XCTAssertTrue(picker.waitForExistence(timeout: 5), "No location filter.\n\(app.debugDescription)")
+            picker.tap()
+            let option = app.buttons[otherLocation].firstMatch
+            XCTAssertTrue(option.waitForExistence(timeout: 5), "The location can't be picked.\n\(app.debugDescription)")
+            option.tap()
+            attachScreenshot(of: app, named: "Stock entries – filter")
+            XCTAssertTrue(first.waitForNonExistence(timeout: 5), "The entry in the other location is still listed.")
+        }
+
         /// Every row of the calendar's "Next up" has its own quick actions and page, whatever its kind.
         @MainActor
         func testNextUpRows() async throws {

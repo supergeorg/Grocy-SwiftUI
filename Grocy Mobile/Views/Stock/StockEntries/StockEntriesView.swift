@@ -12,12 +12,16 @@ struct StockEntriesView: View {
     @Environment(\.reportActionFailure) private var reportActionFailure
     @Environment(GrocyViewModel.self) private var grocyVM
     @Environment(\.grocyFeatures) private var features
+    @Environment(\.dismiss) private var dismiss
+    @AppStorage("localizationKey") private var localizationKey: String = "en"
 
     /// Presents the forms and pages of the entries' menus. The page has its own, as it's pushed from many places and
     /// also shown in a sheet of the stock overview's interactions.
     @State private var stockInteractionRouter = StockInteractionNavigationRouter()
 
     var stockElement: StockElement
+    /// Shown as a sheet, with a Close button.
+    var isPopup: Bool = false
 
     @Query var stockEntries: StockEntries
     /// Only the shown product: all entries here are of it.
@@ -38,12 +42,17 @@ struct StockEntriesView: View {
     /// The entries' userfields that are set to be shown in tables.
     @State private var rowUserfields = TableUserfieldColumns(.stockEntries)
 
+    @AppStorage("StockEntriesView.grouping") private var storedGrouping: StockEntriesGrouping = .none
+    /// Not saved, like Grocy web's: the next product shows all its entries.
+    @State private var filteredLocationID: Int?
+    @State private var showingFilterSheet = false
     #if os(macOS)
         @AppStorage("StockEntriesView.macLayout") private var layout: TableLayout = .table
     #endif
 
-    init(stockElement: StockElement) {
+    init(stockElement: StockElement, isPopup: Bool = false) {
         self.stockElement = stockElement
+        self.isPopup = isPopup
         let predicate = #Predicate<StockEntry> { item in
             item.productID == stockElement.productID
         }
@@ -102,6 +111,106 @@ struct StockEntriesView: View {
         !grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).isEmpty
     }
 
+    // MARK: - Filter and groups
+
+    private var numFilters: Int {
+        features.locationTracking && filteredLocationID != nil ? 1 : 0
+    }
+
+    private var filteredEntries: StockEntries {
+        guard features.locationTracking, let filteredLocationID else { return stockEntries }
+        return stockEntries.filter { $0.locationID == filteredLocationID }
+    }
+
+    /// The saved grouping, or none while the server doesn't have what it groups by.
+    private var grouping: StockEntriesGrouping {
+        switch storedGrouping {
+        case .dueDate where !features.dueDateTracking: .none
+        case .location where !features.locationTracking: .none
+        case .store where !features.stockPriceTracking: .none
+        case .userfield(let name) where !rowUserfields.fields(grocyVM: grocyVM).contains(where: { $0.field.name == name }): .none
+        default: storedGrouping
+        }
+    }
+
+    /// The filtered entries in their groups, one without a header when they aren't grouped.
+    private var entryGroups: [StockEntriesGroup] {
+        let entries = filteredEntries
+        switch grouping {
+        case .none:
+            return [StockEntriesGroup(id: .all, entries: entries)]
+        case .dueDate:
+            return StockEntriesGroup.groups(of: entries) { .init(day: $0.bestBeforeDate) }
+        case .purchasedDate:
+            return StockEntriesGroup.groups(of: entries) { .init(day: $0.purchasedDate) }
+        case .location:
+            let names = Dictionary(mdLocations.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+            return StockEntriesGroup.groups(of: entries) { .init(name: $0.locationID.flatMap { names[$0] }) }
+        case .store:
+            let names = Dictionary(mdStores.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+            return StockEntriesGroup.groups(of: entries) { .init(name: $0.storeID.flatMap { names[$0] }) }
+        case .userfield(let name):
+            let fields = rowUserfields.fields(grocyVM: grocyVM).filter { $0.field.name == name }
+            return StockEntriesGroup.groups(of: entries) { entry in
+                .init(name: rowUserfields.rowValues(fields: fields, objectID: entry.id).first?.value)
+            }
+        }
+    }
+
+    private func header(of group: StockEntriesGroup) -> Text? {
+        switch group.id {
+        case .all: nil
+        case .date(Date.neverOverdue): Text("Never overdue").bold()
+        case .date(let date): Text(formatDateAsString(date, localizationKey: localizationKey) ?? "").bold()
+        case .name(let name): Text(verbatim: name).bold()
+        case .ungrouped: Text("Ungrouped").italic()
+        }
+    }
+
+    private var groupMenu: some View {
+        Menu {
+            // Shows "None" while the saved grouping isn't available, instead of no selection.
+            Picker("Group by", systemImage: MySymbols.groupBy, selection: Binding(get: { grouping }, set: { storedGrouping = $0 })) {
+                Label("None", systemImage: MySymbols.stockEntries)
+                    .labelStyle(.titleAndIcon)
+                    .tag(StockEntriesGrouping.none)
+                if features.dueDateTracking {
+                    Label("Due date", systemImage: MySymbols.date)
+                        .labelStyle(.titleAndIcon)
+                        .tag(StockEntriesGrouping.dueDate)
+                }
+                if features.locationTracking {
+                    Label("Location", systemImage: MySymbols.location)
+                        .labelStyle(.titleAndIcon)
+                        .tag(StockEntriesGrouping.location)
+                }
+                if features.stockPriceTracking {
+                    Label("Store", systemImage: MySymbols.store)
+                        .labelStyle(.titleAndIcon)
+                        .tag(StockEntriesGrouping.store)
+                }
+                Label("Purchased date", systemImage: MySymbols.purchase)
+                    .labelStyle(.titleAndIcon)
+                    .tag(StockEntriesGrouping.purchasedDate)
+                ForEach(rowUserfields.columns(grocyVM: grocyVM)) { column in
+                    Label {
+                        Text(verbatim: column.caption)
+                    } icon: {
+                        Image(systemName: MySymbols.userfields)
+                    }
+                    .labelStyle(.titleAndIcon)
+                    .tag(StockEntriesGrouping.userfield(column.name))
+                }
+            }
+            .pickerStyle(.inline)
+        } label: {
+            Label("Group by", systemImage: MySymbols.groupBy)
+                .macHelp("Group by")
+        }
+    }
+
+    // MARK: - Content
+
     private var entriesList: some View {
         // Looked up once for all entries, not per entry.
         let product = self.product
@@ -115,67 +224,75 @@ struct StockEntriesView: View {
             if hasFailedToLoad {
                 ServerProblemView()
             }
-            ForEach(stockEntries, id: \.id) { stockEntry in
-                StockEntryRowView(
-                    stockEntry: stockEntry,
-                    stockElement: stockElement,
-                    quantityUnit: quantityUnit,
-                    priceQuantityUnit: priceQuantityUnit,
-                    priceFactor: priceFactor,
-                    location: stockEntry.locationID.flatMap { locationsByID[$0] },
-                    store: stockEntry.storeID.flatMap { storesByID[$0] },
-                    userSettings: userSettings,
-                    userfields: rowUserfields.rowValues(fields: userfieldFields, objectID: stockEntry.id)
-                )
-                .contextMenu {
-                    StockEntryMenuEntriesView(stockEntry: stockEntry, stockElement: stockElement, product: product)
-                }
-                .swipeActions(
-                    edge: .leading,
-                    allowsFullSwipe: true,
-                    content: {
-                        if features.openedTracking {
-                            Button(
-                                action: {
-                                    Task {
-                                        await openEntry(stockEntry: stockEntry)
-                                    }
-                                },
-                                label: {
-                                    Label("Open", systemImage: MySymbols.open)
-                                }
-                            )
-                            .tint(Color(.GrocyColors.grocyBlue))
-                            .help("Mark this stock entry as open")
-                            .disabled(stockEntry.stockEntryOpen || product?.disableOpen == true)
+            ForEach(entryGroups) { group in
+                Section {
+                    ForEach(group.entries, id: \.id) { stockEntry in
+                        StockEntryRowView(
+                            stockEntry: stockEntry,
+                            stockElement: stockElement,
+                            quantityUnit: quantityUnit,
+                            priceQuantityUnit: priceQuantityUnit,
+                            priceFactor: priceFactor,
+                            location: stockEntry.locationID.flatMap { locationsByID[$0] },
+                            store: stockEntry.storeID.flatMap { storesByID[$0] },
+                            userSettings: userSettings,
+                            userfields: rowUserfields.rowValues(fields: userfieldFields, objectID: stockEntry.id)
+                        )
+                        .contextMenu {
+                            StockEntryMenuEntriesView(stockEntry: stockEntry, stockElement: stockElement, product: product)
                         }
-                    }
-                )
-                // No full swipe: consuming needs a deliberate tap, as in the stock overview (#225).
-                .swipeActions(
-                    edge: .trailing,
-                    allowsFullSwipe: false,
-                    content: {
-                        Button(
-                            action: {
-                                Task {
-                                    await consumeEntry(stockEntry: stockEntry)
+                        .swipeActions(
+                            edge: .leading,
+                            allowsFullSwipe: true,
+                            content: {
+                                if features.openedTracking {
+                                    Button(
+                                        action: {
+                                            Task {
+                                                await openEntry(stockEntry: stockEntry)
+                                            }
+                                        },
+                                        label: {
+                                            Label("Open", systemImage: MySymbols.open)
+                                        }
+                                    )
+                                    .tint(Color(.GrocyColors.grocyBlue))
+                                    .help("Mark this stock entry as open")
+                                    .disabled(stockEntry.stockEntryOpen || product?.disableOpen == true)
                                 }
-                            },
-                            label: {
-                                Label("Consume", systemImage: MySymbols.consume)
                             }
                         )
-                        .tint(Color(.GrocyColors.grocyDelete))
-                        .help("Consume this stock entry")
+                        // No full swipe: consuming needs a deliberate tap, as in the stock overview (#225).
+                        .swipeActions(
+                            edge: .trailing,
+                            allowsFullSwipe: false,
+                            content: {
+                                Button(
+                                    action: {
+                                        Task {
+                                            await consumeEntry(stockEntry: stockEntry)
+                                        }
+                                    },
+                                    label: {
+                                        Label("Consume", systemImage: MySymbols.consume)
+                                    }
+                                )
+                                .tint(Color(.GrocyColors.grocyDelete))
+                                .help("Consume this stock entry")
+                            }
+                        )
                     }
-                )
+                } header: {
+                    if let header = header(of: group) {
+                        header
+                    }
+                }
             }
         }
     }
 
     #if os(macOS)
-        /// The entries as a table, with the same actions as the list.
+        /// The entries as a table, with the same groups, filter and actions as the list.
         private var entriesTable: some View {
             // Looked up once for all entries, not per entry.
             let product = self.product
@@ -185,16 +302,22 @@ struct StockEntriesView: View {
             let locationsByID = Dictionary(mdLocations.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
             let storesByID = Dictionary(mdStores.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
             return StockEntriesTableView(
-                items: stockEntries.map { entry in
-                    StockEntriesTableItem(
-                        entry: entry,
-                        status: features.dueDateTracking
-                            ? entry.dueStatus(dueType: stockElement.dueType, dueSoonDays: userSettings?.stockDueSoonDays) : nil,
-                        quantityUnit: quantityUnit,
-                        priceQuantityUnit: priceQuantityUnit,
-                        priceFactor: priceFactor,
-                        location: entry.locationID.flatMap { locationsByID[$0] },
-                        store: entry.storeID.flatMap { storesByID[$0] }
+                groups: entryGroups.map { group in
+                    TableItemGroup(
+                        id: group.id,
+                        header: header(of: group),
+                        items: group.entries.map { entry in
+                            StockEntriesTableItem(
+                                entry: entry,
+                                status: features.dueDateTracking
+                                    ? entry.dueStatus(dueType: stockElement.dueType, dueSoonDays: userSettings?.stockDueSoonDays) : nil,
+                                quantityUnit: quantityUnit,
+                                priceQuantityUnit: priceQuantityUnit,
+                                priceFactor: priceFactor,
+                                location: entry.locationID.flatMap { locationsByID[$0] },
+                                store: entry.storeID.flatMap { storesByID[$0] }
+                            )
+                        }
                     )
                 },
                 stockEntriesByID: Dictionary(stockEntries.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }),
@@ -236,19 +359,46 @@ struct StockEntriesView: View {
                 EmptyDataView(objects: [.stock]) {
                     ContentUnavailableView("No matching records found", systemImage: MySymbols.stockOverview)
                 }
+            } else if filteredEntries.isEmpty && !hasFailedToLoad {
+                // Say that the filter hides the entries, so they aren't taken for missing.
+                ContentUnavailableView {
+                    Label("No matching records found", systemImage: MySymbols.filter)
+                } actions: {
+                    Button("Clear filter") {
+                        filteredLocationID = nil
+                    }
+                }
             }
         }
         .navigationTitle("Stock entries")
         .navigationSubtitle(stockElement.product?.name ?? product?.name ?? "")
         .actionFailureAlert()
-        #if os(macOS)
-            .toolbar {
+        .toolbar {
+            if isPopup {
+                JournalCloseToolbarItems(dismiss: dismiss)
+            }
+            ToolbarItemGroup(placement: .listOptions) {
+                if features.locationTracking {
+                    Button(action: { showingFilterSheet = true }) {
+                        Label("Filter", systemImage: MySymbols.filter)
+                            .macHelp("Filter")
+                    }
+                    .badge(numFilters)
+                }
+                groupMenu
+            }
+            #if os(macOS)
                 ToolbarItem(placement: .listOptions) {
                     TableLayoutPicker(layout: $layout)
                 }
                 MacReloadToolbarItems(isShown: layout == .table, separated: false) { await updateData() }
-            }
-        #endif
+            #endif
+        }
+        .filterSheet(isPresented: $showingFilterSheet, activeFilters: numFilters) {
+            StockEntriesFilterView(filteredLocationID: $filteredLocationID)
+        } onClear: {
+            filteredLocationID = nil
+        }
         .refreshable {
             await grocyVM.refresh { await updateData() }
         }
