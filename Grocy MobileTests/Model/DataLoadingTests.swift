@@ -151,8 +151,9 @@ final class DataLoadingTests {
         let entities: [ObjectEntities] = [
             .locations, .products, .quantity_units, .shopping_list, .shopping_lists, .recipes, .tasks, .task_categories, .product_groups, .equipment,
         ]
+        // Long enough that four requests also overlap on a slow CI runner, where each one takes a while to arrive.
         for entity in entities {
-            server.delays["/objects/\(entity.rawValue)"] = .milliseconds(50)
+            server.delays["/objects/\(entity.rawValue)"] = .milliseconds(500)
         }
         let grocyVM = try await launch()
         await grocyVM.requestData(objects: entities)
