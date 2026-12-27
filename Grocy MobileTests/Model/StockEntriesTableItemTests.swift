@@ -29,9 +29,9 @@ struct StockEntriesTableItemTests {
     @Test("The price is per price quantity unit, and missing values stay empty")
     func values() {
         let quantityUnit = MDQuantityUnit(id: 1, name: "Pack", namePlural: "Packs")
-        func item(price: Double?, timestamp: Date) -> StockEntriesTableItem {
+        func item(price: Double?) -> StockEntriesTableItem {
             StockEntriesTableItem(
-                entry: StockEntry(id: 7, productID: 1, amount: 2, price: price, rowCreatedTimestamp: timestamp),
+                entry: StockEntry(id: 7, productID: 1, amount: 2, price: price),
                 status: nil,
                 quantityUnit: quantityUnit,
                 priceQuantityUnit: quantityUnit,
@@ -40,14 +40,12 @@ struct StockEntriesTableItemTests {
                 store: nil
             )
         }
-        let priced = item(price: 0.5, timestamp: Date(timeIntervalSince1970: 0))
+        let priced = item(price: 0.5)
         #expect(priced.id == 7)
         #expect(priced.price == 3)
         #expect(priced.quantityUnit == "Packs")
-        #expect(priced.timestamp != nil)
-        let empty = item(price: 0, timestamp: .distantPast)
+        let empty = item(price: 0)
         #expect(empty.price == nil)
-        #expect(empty.timestamp == nil)
         #expect(empty.locationName.isEmpty)
     }
 }

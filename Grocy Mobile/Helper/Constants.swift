@@ -146,6 +146,11 @@ enum Sizes {
         /// The first size of the app log's and the About window.
         static let macOSAuxiliaryWindowWidth: CGFloat = 620
         static let macOSAuxiliaryWindowHeight: CGFloat = 560
+        /// The first and the smallest size of a product's window (`AppWindow.product`).
+        static let macOSProductWindowWidth: CGFloat = 900
+        static let macOSProductWindowHeight: CGFloat = 640
+        static let macOSProductWindowMinWidth: CGFloat = 480
+        static let macOSProductWindowMinHeight: CGFloat = 400
         /// The first and the smallest size of a journal window (`AppWindow.journal`).
         static let macOSJournalWindowWidth: CGFloat = 900
         static let macOSJournalWindowHeight: CGFloat = 640

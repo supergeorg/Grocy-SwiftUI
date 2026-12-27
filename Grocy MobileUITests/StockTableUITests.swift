@@ -249,7 +249,7 @@ final class StockTableUITests: GrocyUITestCase {
             XCTContext.runActivity(named: "Sorted by \(clickedHeaders.joined(separator: ", "))") { _ in }
         }
 
-        /// The stock entries of a product as a table, opened from the stock table and from a row's menu (a sheet).
+        /// The stock entries of a product as a table, opened from the stock table, and from a row's menu in windows.
         @MainActor
         func testStockEntriesTable() async throws {
             let entriesStateKey = "user/settings/datatables_state_stockentries-table"
@@ -290,7 +290,6 @@ final class StockTableUITests: GrocyUITestCase {
             for column in ["Amount", "Status", "Due date", "Location", "Store", "Price", "Purchased date", "Note"] {
                 XCTAssertTrue(app.buttons[column].firstMatch.exists, "No \"\(column)\" column.\n\(app.debugDescription)")
             }
-            XCTAssertFalse(app.buttons["Timestamp"].firstMatch.exists, "The timestamp column is shown at first.")
             XCTAssertLessThan(first.frame.minY, second.frame.minY, "Not in the order of the due dates.")
             attachScreenshot(of: app, named: "Stock entries table")
 
@@ -302,18 +301,13 @@ final class StockTableUITests: GrocyUITestCase {
             sleep(1)
             XCTAssertLessThan(second.frame.minY, first.frame.minY, "Not sorted by amount, descending.")
 
-            // The header's menu shows the timestamp column, and Grocy web gets the layout 10 seconds later.
+            // The header's menu hides the store column, and Grocy web gets the layout 10 seconds later.
             amountHeader.rightClick()
-            let timestampItem = app.menuItems["Timestamp"].firstMatch
-            XCTAssertTrue(timestampItem.waitForExistence(timeout: 5), "No column menu.\n\(app.debugDescription)")
-            timestampItem.click()
-            XCTAssertTrue(app.buttons["Timestamp"].firstMatch.waitForExistence(timeout: 5), "The timestamp column isn't shown.")
-            // The window is narrower than the table: the last columns have to be scrolled into view.
-            let tableArea = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.7))
-            tableArea.scroll(byDeltaX: -2000, deltaY: 0)
-            sleep(1)
-            attachScreenshot(of: app, named: "Stock entries table with timestamp")
-            tableArea.scroll(byDeltaX: 2000, deltaY: 0)
+            let storeItem = app.menuItems["Store"].firstMatch
+            XCTAssertTrue(storeItem.waitForExistence(timeout: 5), "No column menu.\n\(app.debugDescription)")
+            XCTAssertFalse(app.menuItems["Timestamp"].firstMatch.exists, "The timestamp is offered as a column.")
+            storeItem.click()
+            XCTAssertTrue(app.buttons["Store"].firstMatch.waitForNonExistence(timeout: 5), "The store column is still shown.")
             var saved: [String: Any]?
             for _ in 1...20 {
                 sleep(1)
@@ -324,7 +318,8 @@ final class StockTableUITests: GrocyUITestCase {
             }
             let columns = saved?["columns"] as? [[String: Any]] ?? []
             XCTAssertEqual(columns.count, 12, "The web table has 12 columns.")
-            XCTAssertEqual(columns.indices.contains(10) ? columns[10]["visible"] as? Bool : nil, true, "Showing the timestamp wasn't saved.")
+            XCTAssertEqual(columns.indices.contains(6) ? columns[6]["visible"] as? Bool : nil, false, "Hiding the store wasn't saved.")
+            XCTAssertEqual(columns.indices.contains(10) ? columns[10]["visible"] as? Bool : nil, false, "The web's timestamp column was changed.")
             XCTAssertEqual((saved?["order"] as? [[Any]])?.first?.first as? Int, 3, "The sort by amount wasn't saved.")
 
             // The menu has the entry's actions; a double click opens its form.
@@ -342,16 +337,42 @@ final class StockTableUITests: GrocyUITestCase {
             XCTAssertTrue(first.waitForExistence(timeout: 10), "The table didn't come back.")
             app.toolbars.buttons["Back"].firstMatch.click()
 
-            // The row's menu shows the entries in a sheet.
+            // The row's menu opens the entries and the product overview in windows of their own, with the layout switch.
             XCTAssertTrue(stockRow.waitForExistence(timeout: 10), "The stock table didn't come back.")
             productCell.rightClick()
             let entriesItem = app.menuItems["Stock entries"].firstMatch
             XCTAssertTrue(entriesItem.waitForExistence(timeout: 5), "No stock entries in the menu.")
             entriesItem.click()
-            let sheet = app.sheets.firstMatch
-            XCTAssertTrue(sheet.waitForExistence(timeout: 10), "No sheet.")
-            sleep(2)
-            attachScreenshot(of: app, named: "Stock entries table in a sheet")
+            let entriesWindow = app.windows["Stock entries"].firstMatch
+            XCTAssertTrue(entriesWindow.waitForExistence(timeout: 10), "No stock entries window.\n\(app.debugDescription)")
+            XCTAssertEqual(app.sheets.count, 0, "The stock entries opened in a sheet.")
+            XCTAssertTrue(
+                entriesWindow.toolbars.descendants(matching: .any)["Table (experimental)"].firstMatch.waitForExistence(timeout: 5),
+                "No layout switch in the window.\n\(entriesWindow.debugDescription)"
+            )
+            attachScreenshot(of: app, named: "Stock entries window")
+            app.typeKey("w", modifierFlags: .command)
+            XCTAssertTrue(entriesWindow.waitForNonExistence(timeout: 5), "The window didn't close.")
+
+            productCell.rightClick()
+            let overviewItem = app.menuItems["Product overview"].firstMatch
+            XCTAssertTrue(overviewItem.waitForExistence(timeout: 5), "No product overview in the menu.")
+            overviewItem.click()
+            let overviewWindow = app.windows["Product overview"].firstMatch
+            XCTAssertTrue(overviewWindow.waitForExistence(timeout: 10), "No product overview window.\n\(app.debugDescription)")
+            XCTAssertEqual(app.sheets.count, 0, "The product overview opened in a sheet.")
+            attachScreenshot(of: app, named: "Product overview window")
+            let entriesLink = overviewWindow.buttons["Stock entries"].firstMatch
+            XCTAssertTrue(entriesLink.waitForExistence(timeout: 10), "No link to the stock entries.\n\(overviewWindow.debugDescription)")
+            entriesLink.click()
+            // The page's title becomes the window's.
+            let pushedWindow = app.windows["Stock entries"].firstMatch
+            XCTAssertTrue(pushedWindow.waitForExistence(timeout: 10), "The stock entries didn't open.\n\(app.debugDescription)")
+            XCTAssertTrue(
+                pushedWindow.toolbars.descendants(matching: .any)["Table (experimental)"].firstMatch.waitForExistence(timeout: 5),
+                "No layout switch in the overview's window.\n\(pushedWindow.debugDescription)"
+            )
+            attachScreenshot(of: app, named: "Stock entries in the product overview window")
         }
 
         /// The filter for products on a shopping list, which the table has instead of a shopping list column.
