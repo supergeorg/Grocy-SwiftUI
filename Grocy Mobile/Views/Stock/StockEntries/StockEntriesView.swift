@@ -167,6 +167,17 @@ struct StockEntriesView: View {
         }
     }
 
+    @ViewBuilder
+    private var filterButton: some View {
+        if features.locationTracking {
+            Button(action: { showingFilterSheet = true }) {
+                Label("Filter", systemImage: MySymbols.filter)
+                    .macHelp("Filter")
+            }
+            .badge(numFilters)
+        }
+    }
+
     private var groupMenu: some View {
         Menu {
             // Shows "None" while the saved grouping isn't available, instead of no selection.
@@ -378,14 +389,14 @@ struct StockEntriesView: View {
                 JournalCloseToolbarItems(dismiss: dismiss)
             }
             ToolbarItemGroup(placement: .listOptions) {
-                if features.locationTracking {
-                    Button(action: { showingFilterSheet = true }) {
-                        Label("Filter", systemImage: MySymbols.filter)
-                            .macHelp("Filter")
-                    }
-                    .badge(numFilters)
-                }
-                groupMenu
+                #if os(macOS)
+                    // The menu first: a plain button next to the Back button shares its glass, even with a `ToolbarSpacer`.
+                    groupMenu
+                    filterButton
+                #else
+                    filterButton
+                    groupMenu
+                #endif
             }
             #if os(macOS)
                 ToolbarItem(placement: .listOptions) {
