@@ -37,7 +37,7 @@ struct StockProductInfoView: View {
     var stockElement: StockElement
     var isPopup: Bool = false
     /// The product's stock while the overview is open next to other windows (on the Mac): it reloads when this changes.
-    var stockState: ProductStockState?
+    var stockState: ProductOverviewStock?
     /// Kept for the loads, which can still run when a sync has deleted the stock element.
     private let productID: Int
 
@@ -51,7 +51,7 @@ struct StockProductInfoView: View {
     /// A stock action or the product form, shown in a sheet above the overview.
     @State private var presentedInteraction: StockInteraction?
 
-    init(stockElement: StockElement, isPopup: Bool = false, stockState: ProductStockState? = nil) {
+    init(stockElement: StockElement, isPopup: Bool = false, stockState: ProductOverviewStock? = nil) {
         self.stockElement = stockElement
         self.isPopup = isPopup
         self.stockState = stockState
