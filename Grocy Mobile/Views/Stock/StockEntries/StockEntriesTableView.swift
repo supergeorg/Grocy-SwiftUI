@@ -74,8 +74,8 @@ nonisolated struct StockEntriesTableItem: UserfieldTableRow {
         @Environment(GrocyViewModel.self) private var grocyVM
         @AppStorage("localizationKey") private var localizationKey: String = "en"
 
-        /// By due date, then by purchased date: the order as long as no column is sorted.
-        var items: [StockEntriesTableItem]
+        /// Each group's entries by due date, then by purchased date: the order as long as no column is sorted.
+        var groups: [TableItemGroup<StockEntriesTableItem>]
         /// For the context menu of a row, like `stockElement` and `product`.
         var stockEntriesByID: [Int: StockEntry]
         var stockElement: StockElement
@@ -90,18 +90,27 @@ nonisolated struct StockEntriesTableItem: UserfieldTableRow {
         @State private var openedEntryID: Int?
         @SceneStorage("StockEntriesTableView.columns") private var columnCustomization: TableColumnCustomization<StockEntriesTableItem>
 
-        /// The items with the values of their userfield columns.
-        private var rows: [StockEntriesTableItem] {
-            guard !userfields.fields(grocyVM: grocyVM).isEmpty else { return items }
-            return items.map { userfields.filled($0, grocyVM: grocyVM) }
+        /// The groups with their items sorted and the values of the userfield columns.
+        private var sortedGroups: [TableItemGroup<StockEntriesTableItem>] {
+            let hasUserfields = !userfields.fields(grocyVM: grocyVM).isEmpty
+            return groups.map { group in
+                var group = group
+                if hasUserfields {
+                    group.items = group.items.map { userfields.filled($0, grocyVM: grocyVM) }
+                }
+                group.items.sort(using: tableSortOrder)
+                return group
+            }
         }
 
         var body: some View {
-            Table(rows.sorted(using: tableSortOrder), selection: $selection, sortOrder: $tableSortOrder, columnCustomization: $columnCustomization) {
+            Table(selection: $selection, sortOrder: $tableSortOrder, columnCustomization: $columnCustomization) {
                 // Two parts, because one large table is too slow to type-check.
                 mainColumns
                 moreColumns
                 userfieldTableColumns(userfields.columns(grocyVM: grocyVM), grocyVM: grocyVM)
+            } rows: {
+                tableRows
             }
             .tableStyle(.inset)
             .alternatingRowBackgrounds()
@@ -134,7 +143,22 @@ nonisolated struct StockEntriesTableItem: UserfieldTableRow {
             )
         }
 
-        // MARK: - Columns
+        // MARK: - Rows and columns
+
+        @TableRowBuilder<StockEntriesTableItem>
+        private var tableRows: some TableRowContent<StockEntriesTableItem> {
+            ForEach(sortedGroups) { group in
+                if let header = group.header {
+                    Section {
+                        ForEach(group.items)
+                    } header: {
+                        header
+                    }
+                } else {
+                    ForEach(group.items)
+                }
+            }
+        }
 
         @TableColumnBuilder<StockEntriesTableItem, KeyPathComparator<StockEntriesTableItem>>
         private var mainColumns: some TableColumnContent<StockEntriesTableItem, KeyPathComparator<StockEntriesTableItem>> {
@@ -274,15 +298,21 @@ nonisolated struct StockEntriesTableItem: UserfieldTableRow {
         let entry = StockEntry(id: 1, productID: 1, amount: 2, purchasedDate: Date(), price: 1.49, stockEntryOpen: true, note: "From the farmers market")
         NavigationStack {
             StockEntriesTableView(
-                items: [
-                    StockEntriesTableItem(
-                        entry: entry,
-                        status: .expiringSoon,
-                        quantityUnit: quantityUnit,
-                        priceQuantityUnit: quantityUnit,
-                        priceFactor: 1,
-                        location: MDLocation(id: 1, name: "Pantry"),
-                        store: MDStore(id: 1, name: "Supermarket")
+                groups: [
+                    TableItemGroup(
+                        id: "Pantry",
+                        header: Text("Pantry"),
+                        items: [
+                            StockEntriesTableItem(
+                                entry: entry,
+                                status: .expiringSoon,
+                                quantityUnit: quantityUnit,
+                                priceQuantityUnit: quantityUnit,
+                                priceFactor: 1,
+                                location: MDLocation(id: 1, name: "Pantry"),
+                                store: MDStore(id: 1, name: "Supermarket")
+                            )
+                        ]
                     )
                 ],
                 stockEntriesByID: [:],

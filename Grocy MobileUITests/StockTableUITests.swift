@@ -380,6 +380,58 @@ final class StockTableUITests: GrocyUITestCase {
             attachScreenshot(of: app, named: "Stock entries in the product overview window")
         }
 
+        /// The table's entries in groups by location, and filtered by one of them.
+        @MainActor
+        func testStockEntriesTableGroupsAndFilter() async throws {
+            let name = "UI test product \(UUID().uuidString.prefix(8))"
+            let suffix = UUID().uuidString.prefix(8)
+            let locationNames = ["A location \(suffix)", "B location \(suffix)"]
+            let locationA = try await createObject("locations", ["name": locationNames[0], "active": 1])
+            let locationB = try await createObject("locations", ["name": locationNames[1], "active": 1])
+            let product = try await createObject(
+                "products",
+                ["name": name, "location_id": locationB, "qu_id_purchase": 2, "qu_id_stock": 2, "qu_id_consume": 2, "qu_id_price": 2]
+            )
+            addTeardownBlock {
+                try await self.callAPI("stock/products/\(product)/consume", ["amount": 7])
+            }
+            try await callAPI("stock/products/\(product)/add", ["amount": 2, "best_before_date": "2020-01-31", "location_id": locationB])
+            try await callAPI("stock/products/\(product)/add", ["amount": 5, "best_before_date": "2999-12-31", "location_id": locationA])
+
+            let app = launchApp(macLayout: "table", stockEntriesGrouping: "location")
+            let sidebar = app.outlines["Sidebar"].firstMatch
+            XCTAssertTrue(sidebar.waitForExistence(timeout: 10), "No sidebar.")
+            let entry = sidebar.buttons.matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", "Stock overview", "Stock overview, ")).firstMatch
+            XCTAssertTrue(entry.waitForExistence(timeout: 10), "No \"Stock overview\" entry in the sidebar.")
+            entry.click()
+            let stockTable = app.outlines.matching(NSPredicate(format: "label != %@", "Sidebar")).firstMatch
+            let stockRow = stockTable.outlineRows.containing(NSPredicate(format: "value CONTAINS %@ OR label CONTAINS %@", name, name)).firstMatch
+            XCTAssertTrue(stockRow.waitForExistence(timeout: 15), "The product isn't in the table.\n\(app.debugDescription)")
+            stockRow.cells.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).doubleClick()
+
+            func text(_ text: String) -> XCUIElement {
+                app.staticTexts.matching(NSPredicate(format: "value BEGINSWITH %@ OR label BEGINSWITH %@", text, text)).firstMatch
+            }
+            let two = text("2 Piece")
+            let five = text("5 Piece")
+            XCTAssertTrue(two.waitForExistence(timeout: 15), "The entry isn't in the table.\n\(app.debugDescription)")
+            XCTAssertTrue(five.exists, "The second entry isn't in the table.")
+            XCTAssertLessThan(five.frame.minY, two.frame.minY, "The groups aren't in the order of the locations.")
+            XCTAssertLessThan(text(locationNames[0]).frame.minY, five.frame.minY, "No header above the first group.")
+            attachScreenshot(of: app, named: "Stock entries table in groups")
+
+            app.toolbars.buttons["Filter"].firstMatch.click()
+            let picker = app.sheets.popUpButtons.firstMatch
+            XCTAssertTrue(picker.waitForExistence(timeout: 5), "No location filter.\n\(app.debugDescription)")
+            picker.click()
+            let option = app.menuItems[locationNames[0]].firstMatch
+            XCTAssertTrue(option.waitForExistence(timeout: 5), "The location can't be picked.\n\(app.debugDescription)")
+            option.click()
+            XCTAssertTrue(two.waitForNonExistence(timeout: 5), "The entry in the other location is still in the table.")
+            XCTAssertTrue(five.exists, "The entry in the location isn't in the table.")
+            attachScreenshot(of: app, named: "Stock entries table filtered")
+        }
+
         /// The filter for products on a shopping list, which the table has instead of a shopping list column.
         @MainActor
         func testShoppingListFilter() async throws {

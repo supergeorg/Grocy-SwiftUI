@@ -57,7 +57,8 @@ class GrocyUITestCase: XCTestCase {
         loggedIn: Bool = true,
         phoneNavigationStyle: String = "smart",
         phoneTabs: String? = nil,
-        macLayout: String = "list"
+        macLayout: String = "list",
+        stockEntriesGrouping: String = "none"
     ) -> XCUIApplication {
         let app = XCUIApplication()
         // Launch arguments go to UserDefaults' argument domain, which isn't persisted.
@@ -71,6 +72,8 @@ class GrocyUITestCase: XCTestCase {
             "-phoneNavigationStyle", phoneNavigationStyle,
             // Always start on the first tab, whatever an earlier run left selected.
             "-phoneTabSelection", "stock",
+            // Not saved either, so a test can't switch it in the app's menu.
+            "-StockEntriesView.grouping", stockEntriesGrouping,
             // Don't restore saved window state: on macOS it can leave the app without any window.
             "-ApplePersistenceIgnoreState", "YES",
         ]

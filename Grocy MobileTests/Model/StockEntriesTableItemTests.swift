@@ -50,4 +50,36 @@ struct StockEntriesTableItemTests {
         #expect(empty.timestamp == nil)
         #expect(empty.locationName.isEmpty)
     }
+
+    @Test("Groups are ascending, entries without a value last, in their order within a group")
+    func groups() {
+        let entries = [
+            StockEntry(id: 1, locationID: 2),
+            StockEntry(id: 2, locationID: nil),
+            StockEntry(id: 3, locationID: 1),
+            StockEntry(id: 4, locationID: 2),
+        ]
+        let names = [1: "Fridge", 2: "Pantry"]
+        let byLocation = StockEntriesGroup.groups(of: entries) { .init(name: $0.locationID.flatMap { names[$0] }) }
+        #expect(byLocation.map(\.id) == [.name("Fridge"), .name("Pantry"), .ungrouped])
+        #expect(byLocation.map { $0.entries.map(\.id) } == [[3], [1, 4], [2]])
+
+        let day = Calendar.current.startOfDay(for: Date())
+        let dated = [
+            StockEntry(id: 1, bestBeforeDate: .neverOverdue),
+            StockEntry(id: 2, bestBeforeDate: day.addingTimeInterval(3600)),
+            StockEntry(id: 3, bestBeforeDate: day),
+        ]
+        let byDueDate = StockEntriesGroup.groups(of: dated) { .init(day: $0.bestBeforeDate) }
+        #expect(byDueDate.map(\.id) == [.date(day), .date(.neverOverdue)])
+        #expect(byDueDate.first?.entries.map(\.id) == [2, 3])
+    }
+
+    @Test("Groupings are saved and restored, unknown ones aren't")
+    func groupingRawValues() {
+        for grouping in [StockEntriesGrouping.none, .dueDate, .location, .store, .purchasedDate, .userfield("batch")] {
+            #expect(StockEntriesGrouping(rawValue: grouping.rawValue) == grouping)
+        }
+        #expect(StockEntriesGrouping(rawValue: "product") == nil)
+    }
 }
