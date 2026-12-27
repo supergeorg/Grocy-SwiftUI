@@ -113,4 +113,20 @@ struct GrocyWebTableStateTests {
         #expect(!GrocyWebTableState.isEquivalent(changed, webState))
         #expect(GrocyWebTableState.updated("not json", table: .stockOverview, visibilities: [:], sort: nil, columnCount: 21) == nil)
     }
+
+    /// Grocy web's stock entries show the products' userfields before the entries'; the app only shows the entries'.
+    @Test("Userfields only Grocy web shows still count for the columns' indexes")
+    @MainActor
+    func webOnlyUserfields() {
+        let userfields = [
+            MDUserField(id: 1, name: "brand", entity: "products", caption: "Brand", type: "text-single-line", showAsColumnInTables: true),
+            MDUserField(id: 2, name: "hidden", entity: "products", caption: "Hidden", type: "text-single-line", showAsColumnInTables: false),
+            MDUserField(id: 3, name: "batch", entity: "stock", caption: "Batch", type: "text-single-line", showAsColumnInTables: true),
+        ]
+        let ofEntity = { (entity: String) in userfields.filter { $0.entity == entity } }
+        #expect(GrocyWebTable.stockEntries.firstUserfieldColumn(userfields: ofEntity) == 13)
+        #expect(GrocyWebTable.stockEntries.columnCount(userfields: ofEntity) == 14)
+        #expect(GrocyWebTable.stockOverview.firstUserfieldColumn(userfields: ofEntity) == 20)
+        #expect(GrocyWebTable.stockOverview.columnCount(userfields: ofEntity) == 21)
+    }
 }

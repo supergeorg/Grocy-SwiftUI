@@ -40,6 +40,15 @@ enum StockInteraction: Hashable, Identifiable {
         }
     }
 
+    /// The product page it shows, which opens in a window of its own on the Mac.
+    var productWindow: ProductWindow? {
+        switch self {
+        case .productOverview(let stockElement): .overview(productID: stockElement.productID)
+        case .productEntries(let stockElement): .stockEntries(productID: stockElement.productID)
+        default: nil
+        }
+    }
+
     /// The product's stock element, for the interactions of one product.
     private var stockElement: StockElement? {
         switch self {
@@ -156,10 +165,16 @@ enum StockProductStatusStorage: String, Codable, Sendable {
 class StockInteractionNavigationRouter: JournalWindowPresenting {
     var presentedInteraction: StockInteraction?
     @ObservationIgnored var openJournalWindow: ((JournalWindow) -> Void)?
+    /// Opens a product's overview or stock entries in a window on the Mac, set by `stockInteractionSheet`. Nil on iOS.
+    @ObservationIgnored var openProductWindow: ((ProductWindow) -> Void)?
 
     func present(_ interaction: StockInteraction) {
         if let journal = interaction.journalWindow, let openJournalWindow {
             openJournalWindow(journal)
+            return
+        }
+        if let productWindow = interaction.productWindow, let openProductWindow {
+            openProductWindow(productWindow)
             return
         }
         presentedInteraction = interaction
