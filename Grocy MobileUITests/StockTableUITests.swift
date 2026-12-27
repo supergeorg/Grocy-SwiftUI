@@ -308,7 +308,12 @@ final class StockTableUITests: GrocyUITestCase {
             XCTAssertTrue(timestampItem.waitForExistence(timeout: 5), "No column menu.\n\(app.debugDescription)")
             timestampItem.click()
             XCTAssertTrue(app.buttons["Timestamp"].firstMatch.waitForExistence(timeout: 5), "The timestamp column isn't shown.")
+            // The window is narrower than the table: the last columns have to be scrolled into view.
+            let tableArea = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.7))
+            tableArea.scroll(byDeltaX: -2000, deltaY: 0)
+            sleep(1)
             attachScreenshot(of: app, named: "Stock entries table with timestamp")
+            tableArea.scroll(byDeltaX: 2000, deltaY: 0)
             var saved: [String: Any]?
             for _ in 1...20 {
                 sleep(1)
@@ -323,7 +328,8 @@ final class StockTableUITests: GrocyUITestCase {
             XCTAssertEqual((saved?["order"] as? [[Any]])?.first?.first as? Int, 3, "The sort by amount wasn't saved.")
 
             // The menu has the entry's actions; a double click opens its form.
-            let cell = first.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            // On the amount, because the note can be outside the window.
+            let cell = entryText("2 Piece").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
             cell.rightClick()
             XCTAssertTrue(app.menuItems["Edit entry"].firstMatch.waitForExistence(timeout: 5), "No context menu.\n\(app.debugDescription)")
             XCTAssertTrue(app.menuItems["Consume this stock entry"].firstMatch.exists, "No consume action.")
