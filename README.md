@@ -42,7 +42,7 @@ A native client for [Grocy](https://grocy.info/) on iPhone, iPad, Mac and Apple 
 
 ## English
 
-Grocy Mobile is a companion for [Grocy](https://grocy.info/), the self-hosted groceries and household management app. It doesn't work on its own: you need access to a Grocy server. Version 4.0 of the app requires **Grocy 4.8.1**; 4.8.0 and 4.7.1 are still supported. To try it out, connect to one of the public demo servers from the login screen.
+Grocy Mobile is a companion for [Grocy](https://grocy.info/), the self-hosted groceries and household management app. It doesn't work on its own: you need access to a Grocy server. Version 4.1 of the app requires **Grocy 4.8.1**; 4.8.0 and 4.7.1 are still supported. To try it out, connect to one of the public demo servers from the login screen.
 
 ### Features
 
@@ -72,7 +72,7 @@ Do you want to help translate the app? Head to the [Translation Guide](Guides/Tr
 
 ## Deutsch
 
-Grocy Mobile ist eine Begleiter-App für [Grocy](https://grocy.info/), die selbst gehostete Verwaltung für Lebensmittel und Haushalt. Sie ist nicht alleine lauffähig, du brauchst Zugriff auf einen Grocy-Server. Version 4.0 der App setzt **Grocy 4.8.1** voraus; 4.8.0 und 4.7.1 werden weiterhin unterstützt. Zum Ausprobieren kannst du dich bei der Anmeldung mit einem der öffentlichen Demo-Server verbinden.
+Grocy Mobile ist eine Begleiter-App für [Grocy](https://grocy.info/), die selbst gehostete Verwaltung für Lebensmittel und Haushalt. Sie ist nicht alleine lauffähig, du brauchst Zugriff auf einen Grocy-Server. Version 4.1 der App setzt **Grocy 4.8.1** voraus; 4.8.0 und 4.7.1 werden weiterhin unterstützt. Zum Ausprobieren kannst du dich bei der Anmeldung mit einem der öffentlichen Demo-Server verbinden.
 
 ### Funktionen
 

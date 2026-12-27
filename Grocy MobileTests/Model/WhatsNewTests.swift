@@ -31,6 +31,12 @@ struct WhatsNewTests {
         #expect(WhatsNew.shouldShow(lastShownVersion: "", appVersion: "4.0.0"))
     }
 
+    @Test func showsVersion41AfterAnUpdateFromVersion40() {
+        #expect(!WhatsNew.features(for: "4.1.0").isEmpty)
+        #expect(WhatsNew.shouldShow(lastShownVersion: "4.0.0", appVersion: "4.1.0"))
+        #expect(!WhatsNew.shouldShow(lastShownVersion: "4.1.0", appVersion: "4.1.1"))
+    }
+
     @Test func hiddenOnceShownForTheRelease() {
         #expect(!WhatsNew.shouldShow(lastShownVersion: "3.4.0", appVersion: "3.4.0"))
         #expect(!WhatsNew.shouldShow(lastShownVersion: "3.4.0", appVersion: "3.4.1"))
