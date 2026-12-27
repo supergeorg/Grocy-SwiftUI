@@ -8,7 +8,8 @@
 import SwiftData
 import SwiftUI
 
-enum SettingsNavigationItem: Hashable {
+/// Codable, so the iPhone tabs can restore a pushed settings page.
+enum SettingsNavigationItem: String, Codable, Hashable {
     /// The signed-in user and the server, with reset cache and logout, like the account at the top of the system settings.
     case account
     case serverInfo

@@ -158,4 +158,22 @@
             await close(window)
         }
     }
+
+    /// The iPhone tabs store their navigation paths, which only works when every value in a path is Codable.
+    @MainActor
+    @Suite("Restoring the iPhone tabs' paths")
+    struct PhoneTabPathTests {
+        @Test("A path with a settings page can be stored and restored")
+        func settingsPage() throws {
+            var path = NavigationPath()
+            path.append(AccountView.Route.account)
+            path.append(AccountView.Route.settings)
+            path.append(SettingsNavigationItem.appSettings)
+
+            let representation = try #require(path.codable)
+            let data = try JSONEncoder().encode(representation)
+            let restored = NavigationPath(try JSONDecoder().decode(NavigationPath.CodableRepresentation.self, from: data))
+            #expect(restored.count == path.count)
+        }
+    }
 #endif
