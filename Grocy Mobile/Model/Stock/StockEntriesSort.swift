@@ -26,9 +26,9 @@ extension Array where Element == StockEntry {
         case .purchasedDate: sorted(order: order, value: \.purchasedDate) { $0.compare($1) }
         case .amount: sorted(order: order, value: \.amount) { ComparableComparator().compare($0, $1) }
         // Grocy saves an unknown price as 0 or not at all.
-        case .price: sorted(order: order, value: { $0.price.flatMap { $0 > 0 ? $0 : nil } }) { ComparableComparator().compare($0, $1) }
-        case .location: sorted(order: order, value: { $0.locationID.flatMap { locationNames[$0] } }) { $0.localizedStandardCompare($1) }
-        case .store: sorted(order: order, value: { $0.storeID.flatMap { storeNames[$0] } }) { $0.localizedStandardCompare($1) }
+        case .price: sorted(order: order, value: { $0.price.flatMap { $0 > 0 ? $0 : nil } }, compare: { ComparableComparator().compare($0, $1) })
+        case .location: sorted(order: order, value: { $0.locationID.flatMap { locationNames[$0] } }, compare: { $0.localizedStandardCompare($1) })
+        case .store: sorted(order: order, value: { $0.storeID.flatMap { storeNames[$0] } }, compare: { $0.localizedStandardCompare($1) })
         }
     }
 
