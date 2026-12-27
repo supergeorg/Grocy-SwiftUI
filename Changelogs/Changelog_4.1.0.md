@@ -9,6 +9,7 @@ Grocy Mobile 4.1 starts faster, fixes crashes at the login and supports Grocy 4.
 - Stock entries look like the stock overview's rows, and also show the opened date, the price per unit and userfields. You can edit the userfields and print a label when saving.
 - Prices always show at least two decimals
 - The due status of products is up to date right after consuming, opening, transferring or cooking
+- iPhone: an open settings page is still open when iOS ended the app in the background
 - Large text no longer runs out of the rows of the stock lists
 - The logo in the iPhone sidebar fits and scrolls with the list
 
@@ -23,5 +24,6 @@ Grocy Mobile 4.1 startet schneller, behebt Abstürze bei der Anmeldung und unter
 - Bestandseinträge sehen aus wie die Zeilen der Bestandsübersicht und zeigen auch das Öffnungsdatum, den Preis pro Einheit und Benutzerfelder. Du kannst die Benutzerfelder bearbeiten und beim Speichern ein Etikett drucken.
 - Preise haben immer mindestens zwei Nachkommastellen
 - Der Fälligkeitsstatus von Produkten stimmt sofort nach dem Verbrauchen, Öffnen, Umlagern oder Kochen
+- iPhone: Eine offene Einstellungsseite ist wieder offen, wenn iOS die App im Hintergrund beendet hat
 - Großer Text läuft in den Bestandslisten nicht mehr aus den Zeilen
 - Das Logo in der Seitenleiste auf dem iPhone passt und scrollt mit der Liste
