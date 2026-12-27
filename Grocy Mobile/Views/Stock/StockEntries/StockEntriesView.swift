@@ -43,6 +43,8 @@ struct StockEntriesView: View {
     @State private var rowUserfields = TableUserfieldColumns(.stockEntries)
 
     @AppStorage("StockEntriesView.grouping") private var storedGrouping: StockEntriesGrouping = .none
+    @AppStorage("StockEntriesView.sortCategory") private var storedSortCategory: StockEntriesSortCategory = .dueDate
+    @AppStorage("StockEntriesView.sortOrder") private var storageSortOrder: StockSortOrderStorage = .forward
     /// Not saved, like Grocy web's: the next product shows all its entries.
     @State private var filteredLocationID: Int?
     @State private var showingFilterSheet = false
@@ -133,9 +135,34 @@ struct StockEntriesView: View {
         }
     }
 
-    /// The filtered entries in their groups, one without a header when they aren't grouped.
+    /// The saved sort category, or the purchased date while the server doesn't have what it sorts by.
+    private var sortCategory: StockEntriesSortCategory {
+        switch storedSortCategory {
+        case .dueDate where !features.dueDateTracking: .purchasedDate
+        case .location where !features.locationTracking: .purchasedDate
+        case .price where !features.stockPriceTracking, .store where !features.stockPriceTracking: .purchasedDate
+        default: storedSortCategory
+        }
+    }
+
+    private var sortCategoryBinding: Binding<StockEntriesSortCategory> {
+        Binding(get: { sortCategory }, set: { storedSortCategory = $0 })
+    }
+
+    private var sortOrderBinding: Binding<SortOrder> {
+        Binding(get: { storageSortOrder.sortOrder }, set: { storageSortOrder = StockSortOrderStorage(from: $0) })
+    }
+
+    /// The filtered entries in their groups, sorted within each, one without a header when they aren't grouped.
     private var entryGroups: [StockEntriesGroup] {
-        let entries = filteredEntries
+        let locationNames = Dictionary(mdLocations.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+        let storeNames = Dictionary(mdStores.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+        let entries = filteredEntries.sorted(
+            by: sortCategory,
+            order: storageSortOrder.sortOrder,
+            locationNames: locationNames,
+            storeNames: storeNames
+        )
         switch grouping {
         case .none:
             return [StockEntriesGroup(id: .all, entries: entries)]
@@ -144,11 +171,9 @@ struct StockEntriesView: View {
         case .purchasedDate:
             return StockEntriesGroup.groups(of: entries) { .init(day: $0.purchasedDate) }
         case .location:
-            let names = Dictionary(mdLocations.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
-            return StockEntriesGroup.groups(of: entries) { .init(name: $0.locationID.flatMap { names[$0] }) }
+            return StockEntriesGroup.groups(of: entries) { .init(name: $0.locationID.flatMap { locationNames[$0] }) }
         case .store:
-            let names = Dictionary(mdStores.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
-            return StockEntriesGroup.groups(of: entries) { .init(name: $0.storeID.flatMap { names[$0] }) }
+            return StockEntriesGroup.groups(of: entries) { .init(name: $0.storeID.flatMap { storeNames[$0] }) }
         case .userfield(let name):
             let fields = rowUserfields.fields(grocyVM: grocyVM).filter { $0.field.name == name }
             return StockEntriesGroup.groups(of: entries) { entry in
@@ -180,7 +205,8 @@ struct StockEntriesView: View {
         .badge(numFilters)
     }
 
-    private var groupMenu: some View {
+    /// What the entries are grouped and sorted by, one menu like in the stock overview.
+    private var sortMenu: some View {
         Menu {
             // Shows "None" while the saved grouping isn't available, instead of no selection.
             Picker("Group by", systemImage: MySymbols.groupBy, selection: Binding(get: { grouping }, set: { storedGrouping = $0 })) {
@@ -215,10 +241,62 @@ struct StockEntriesView: View {
                     .tag(StockEntriesGrouping.userfield(column.name))
                 }
             }
-            .pickerStyle(.inline)
+            #if os(iOS)
+                .pickerStyle(.menu)
+            #else
+                .pickerStyle(.inline)
+            #endif
+
+            Picker("Sort category", systemImage: MySymbols.sortCategory, selection: sortCategoryBinding) {
+                if features.dueDateTracking {
+                    Label("Due date", systemImage: MySymbols.date)
+                        .labelStyle(.titleAndIcon)
+                        .tag(StockEntriesSortCategory.dueDate)
+                }
+                Label("Purchased date", systemImage: MySymbols.purchase)
+                    .labelStyle(.titleAndIcon)
+                    .tag(StockEntriesSortCategory.purchasedDate)
+                Label("Amount", systemImage: MySymbols.amount)
+                    .labelStyle(.titleAndIcon)
+                    .tag(StockEntriesSortCategory.amount)
+                if features.stockPriceTracking {
+                    Label("Price", systemImage: MySymbols.price)
+                        .labelStyle(.titleAndIcon)
+                        .tag(StockEntriesSortCategory.price)
+                }
+                if features.locationTracking {
+                    Label("Location", systemImage: MySymbols.location)
+                        .labelStyle(.titleAndIcon)
+                        .tag(StockEntriesSortCategory.location)
+                }
+                if features.stockPriceTracking {
+                    Label("Store", systemImage: MySymbols.store)
+                        .labelStyle(.titleAndIcon)
+                        .tag(StockEntriesSortCategory.store)
+                }
+            }
+            #if os(iOS)
+                .pickerStyle(.menu)
+            #else
+                .pickerStyle(.inline)
+            #endif
+
+            Picker("Sort order", systemImage: MySymbols.sortOrder, selection: sortOrderBinding) {
+                Label("Ascending", systemImage: MySymbols.sortForward)
+                    .labelStyle(.titleAndIcon)
+                    .tag(SortOrder.forward)
+                Label("Descending", systemImage: MySymbols.sortReverse)
+                    .labelStyle(.titleAndIcon)
+                    .tag(SortOrder.reverse)
+            }
+            #if os(iOS)
+                .pickerStyle(.menu)
+            #else
+                .pickerStyle(.inline)
+            #endif
         } label: {
-            Label("Group by", systemImage: MySymbols.groupBy)
-                .macHelp("Group by")
+            Label("Sort", systemImage: MySymbols.sort)
+                .macHelp("Sort")
         }
     }
 
@@ -336,7 +414,9 @@ struct StockEntriesView: View {
                 stockEntriesByID: Dictionary(stockEntries.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }),
                 stockElement: stockElement,
                 product: product,
-                userfields: rowUserfields
+                userfields: rowUserfields,
+                sortCategory: sortCategoryBinding,
+                sortOrder: sortOrderBinding
             )
             .overlay {
                 if hasFailedToLoad {
@@ -403,7 +483,7 @@ struct StockEntriesView: View {
                     .sharedBackgroundVisibility(.hidden)
                 }
                 ToolbarItem(placement: .listOptions) {
-                    groupMenu
+                    sortMenu
                 }
                 ToolbarItem(placement: .listOptions) {
                     TableLayoutPicker(layout: $layout)
@@ -414,7 +494,7 @@ struct StockEntriesView: View {
                     if features.locationTracking {
                         filterButton
                     }
-                    groupMenu
+                    sortMenu
                 }
             #endif
         }

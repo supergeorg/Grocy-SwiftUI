@@ -74,7 +74,7 @@ nonisolated struct StockEntriesTableItem: UserfieldTableRow {
         @Environment(GrocyViewModel.self) private var grocyVM
         @AppStorage("localizationKey") private var localizationKey: String = "en"
 
-        /// Each group's entries by due date, then by purchased date: the order as long as no column is sorted.
+        /// Each group's entries in the order of the page's sort setting: the order as long as no column is sorted.
         var groups: [TableItemGroup<StockEntriesTableItem>]
         /// For the context menu of a row, like `stockElement` and `product`.
         var stockEntriesByID: [Int: StockEntry]
@@ -82,10 +82,13 @@ nonisolated struct StockEntriesTableItem: UserfieldTableRow {
         var product: MDProduct?
         /// The entries' userfields, whose values the page loads.
         var userfields: TableUserfieldColumns
+        /// The page's sort setting, which the columns the sort menu also knows share with it.
+        @Binding var sortCategory: StockEntriesSortCategory
+        @Binding var sortOrder: SortOrder
 
         @State private var selection: Set<StockEntriesTableItem.ID> = []
-        /// Empty at first: Grocy web sorts by the product at first, a column this table doesn't have. A sort that's set
-        /// here would replace the web's with the next change of the columns.
+        /// Empty while the sort setting is untouched: Grocy web sorts by the product at first, a column this table doesn't
+        /// have. A sort that's set here would replace the web's with the next change of the columns.
         @State private var tableSortOrder: [KeyPathComparator<StockEntriesTableItem>] = []
         @State private var openedEntryID: Int?
         @SceneStorage("StockEntriesTableView.columns") private var columnCustomization: TableColumnCustomization<StockEntriesTableItem>
@@ -141,6 +144,50 @@ nonisolated struct StockEntriesTableItem: UserfieldTableRow {
                 customization: $columnCustomization,
                 sortOrder: $tableSortOrder
             )
+            .onAppear {
+                if sortCategory != .dueDate || sortOrder != .forward {
+                    tableSortOrder = comparators(category: sortCategory, order: sortOrder)
+                }
+            }
+            .onChange(of: tableSortOrder) { _, newValue in
+                // A column the sort menu also knows sets the page's sort, so the list sorts the same way.
+                guard let first = newValue.first else { return }
+                let category: StockEntriesSortCategory? =
+                    switch first.keyPath {
+                    case \StockEntriesTableItem.dueDate: .dueDate
+                    case \StockEntriesTableItem.purchasedDate: .purchasedDate
+                    case \StockEntriesTableItem.amount: .amount
+                    case \StockEntriesTableItem.price: .price
+                    case \StockEntriesTableItem.locationName: .location
+                    case \StockEntriesTableItem.storeName: .store
+                    default: nil
+                    }
+                if let category {
+                    sortCategory = category
+                    sortOrder = first.order
+                }
+            }
+            .onChange(of: sortCategory) { _, newValue in
+                if tableSortOrder != comparators(category: newValue, order: sortOrder) {
+                    tableSortOrder = comparators(category: newValue, order: sortOrder)
+                }
+            }
+            .onChange(of: sortOrder) { _, newValue in
+                if tableSortOrder != comparators(category: sortCategory, order: newValue) {
+                    tableSortOrder = comparators(category: sortCategory, order: newValue)
+                }
+            }
+        }
+
+        private func comparators(category: StockEntriesSortCategory, order: SortOrder) -> [KeyPathComparator<StockEntriesTableItem>] {
+            switch category {
+            case .dueDate: [KeyPathComparator(\.dueDate, order: order)]
+            case .purchasedDate: [KeyPathComparator(\.purchasedDate, order: order)]
+            case .amount: [KeyPathComparator(\.amount, order: order)]
+            case .price: [KeyPathComparator(\.price, order: order)]
+            case .location: [KeyPathComparator(\.locationName, order: order)]
+            case .store: [KeyPathComparator(\.storeName, order: order)]
+            }
         }
 
         // MARK: - Rows and columns
@@ -294,6 +341,8 @@ nonisolated struct StockEntriesTableItem: UserfieldTableRow {
     }
 
     #Preview(traits: .previewData) {
+        @Previewable @State var sortCategory = StockEntriesSortCategory.dueDate
+        @Previewable @State var sortOrder = SortOrder.forward
         let quantityUnit = MDQuantityUnit(id: 1, name: "Pack", namePlural: "Packs")
         let entry = StockEntry(id: 1, productID: 1, amount: 2, purchasedDate: Date(), price: 1.49, stockEntryOpen: true, note: "From the farmers market")
         NavigationStack {
@@ -317,7 +366,9 @@ nonisolated struct StockEntriesTableItem: UserfieldTableRow {
                 ],
                 stockEntriesByID: [:],
                 stockElement: StockElement(productID: 1, product: MDProduct(id: 1, name: "Cookies")),
-                userfields: TableUserfieldColumns(.stockEntries)
+                userfields: TableUserfieldColumns(.stockEntries),
+                sortCategory: $sortCategory,
+                sortOrder: $sortOrder
             )
         }
         .environment(StockInteractionNavigationRouter())
