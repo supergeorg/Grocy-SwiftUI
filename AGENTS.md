@@ -206,6 +206,28 @@ Grocy REST API ──► GrocyApi (URLSession, async/await)
 - Permission prompts live in `InfoPlist.xcstrings` (the English text is also the `INFOPLIST_KEY_…` build setting, keep both equal), and Siri phrases in `AppShortcuts.xcstrings`. Translate new entries there, at least into German.
 - Prefer reusing existing keys ("Save", "Delete", "Cancel", "Name", "Required", …) over near-duplicates. German is the most complete translation. Contributors translate with the workflow in `Guides/Translation/TRANSLATION.md`.
 
+#### Adding strings to a String Catalog
+
+Xcode keeps the keys of an `.xcstrings` file in an order of its own. If a key is in the wrong place, or the file is written in another format, Xcode rewrites the whole file at the next build, a diff of tens of thousands of lines.
+
+- **With Xcode:** build, so that Xcode adds the strings used in code itself. Then translate them in the String Catalog editor or with Xcode's MCP tools (`StringCatalogWriteTranslation`; `StringCatalogWriteStrings` is only for strings that aren't in code). Don't edit the JSON as well. Don't run `xcstringstool sync` without `--skip-marking-strings-stale`: it deletes untranslated entries it doesn't find in its input, and versions before Xcode 27.3 sort the file by code point.
+- **Without Xcode (for example on Linux):** insert the new entries as text, and leave every other line alone. Never load the file and write it back with `json.dump` or `JSON.stringify`, and never sort it with `sort_keys` or `sorted()`.
+  - **Place:** the order is Foundation's `localizedStandardCompare` (case-insensitive, numbers by value, punctuation counts). It's neither code point order nor lowercase order. `Intl.Collator` in Node gives the same order. This prints the key whose entry the new one goes directly after:
+    ```bash
+    node -e '
+    const [file, key] = process.argv.slice(1);
+    const { strings } = JSON.parse(require("fs").readFileSync(file, "utf8"));
+    const order = new Intl.Collator("en", { numeric: true }).compare;
+    const before = Object.keys(strings).filter((k) => order(k, key) < 0).sort(order).pop();
+    console.log(key in strings ? "The key already exists" : JSON.stringify(before ?? "(first entry)"));
+    ' "Grocy Mobile/Localizable.xcstrings" 'New key'
+    ```
+  - **Format:** two spaces per level, a space before and after the colon (`"key" : {`), and UTF-8 characters as they are, not as `\u` escapes. Inside an entry, all keys are in code point order, also the languages (`de` before `en`, `pt-BR` before `pt-PT`). An empty entry is `{`, an empty line and `}`. Xcode writes no newline at the end of the file; keep the end of the file as it is.
+  - **Key:** exactly what Xcode extracts from the code, with the format specifiers of the interpolated types (`%@` for a `String`, `%lld` for an `Int`). Otherwise Xcode adds a second entry and marks yours as stale. Don't set `extractionState` for a string used in code.
+  - **Translations:** `"state" : "translated"`, at least for German.
+- **Check before committing:** `git diff --stat` may only show the lines of your own entries. If it shows thousands of lines, undo the change to the file and insert the entries as described above.
+- **Until the file is sorted again:** since December 2026, `Localizable.xcstrings` has entries in the wrong place, so building in Xcode sorts the whole file. Don't commit that together with other work, and don't sort the file along the way: it gets a commit of its own. Until then, insert new entries as text, on the Mac too, after the key the command above prints. Remove this point once the file is sorted.
+
 ### File headers & style
 
 - Keep the standard Xcode file header (`//  File.swift`, `//  Grocy Mobile`, `//  Created by … on dd.MM.yy.`).
