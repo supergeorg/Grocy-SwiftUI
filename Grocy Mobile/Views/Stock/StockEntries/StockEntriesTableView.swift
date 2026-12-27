@@ -27,6 +27,8 @@ nonisolated struct StockEntriesTableItem: UserfieldTableRow {
     var price: Double?
     var priceQuantityUnit: String
     var purchasedDate: Date?
+    /// When the entry was created.
+    var timestamp: Date?
     var note: String
     var userfieldValues: [MasterDataTableValue] = []
 
@@ -57,6 +59,8 @@ nonisolated struct StockEntriesTableItem: UserfieldTableRow {
         price = entry.price.flatMap { $0 > 0 ? $0 * priceFactor : nil }
         self.priceQuantityUnit = priceQuantityUnit?.name ?? ""
         purchasedDate = entry.purchasedDate
+        // The model's stand-in for a missing timestamp.
+        timestamp = entry.rowCreatedTimestamp == .distantPast ? nil : entry.rowCreatedTimestamp
         note = entry.note
     }
 }
@@ -64,8 +68,7 @@ nonisolated struct StockEntriesTableItem: UserfieldTableRow {
 #if os(macOS)
     /// The stock entries of a product as a table on the Mac. The visible columns and the sorted column are shared with the
     /// table of Grocy web's stock entries (`views/stockentries.blade.php`); the status column, the order and the widths stay
-    /// on this Mac. Two of the web table's columns are left out: the product, as the page is always of one
-    /// product, and the timestamp, which is hidden there at first.
+    /// on this Mac. The web table's product column is left out, as the page is always of one product.
     struct StockEntriesTableView: View {
         @Environment(\.grocyFeatures) private var features
         @Environment(GrocyViewModel.self) private var grocyVM
@@ -191,6 +194,14 @@ nonisolated struct StockEntriesTableItem: UserfieldTableRow {
             .width(ideal: Sizes.macOSTableDateColumnIdealWidth)
             .customizationID("purchasedDate")
 
+            // Hidden at first, like in Grocy web.
+            TableColumn("Timestamp", sortUsing: KeyPathComparator(\StockEntriesTableItem.timestamp)) { item in
+                TableDateText(date: item.timestamp, dateOnly: false)
+            }
+            .width(ideal: Sizes.macOSTableDateColumnIdealWidth)
+            .customizationID("timestamp")
+            .defaultVisibility(.hidden)
+
             TableColumn("Note", value: \.note) { item in
                 Text(item.note)
                     .lineLimit(1)
@@ -240,6 +251,7 @@ nonisolated struct StockEntriesTableItem: UserfieldTableRow {
         private var webColumns: [GrocyWebTableColumn<StockEntriesTableItem>] {
             var columns: [GrocyWebTableColumn<StockEntriesTableItem>] = [
                 GrocyWebTableColumn(8, "purchasedDate", sortedBy: \.purchasedDate),
+                GrocyWebTableColumn(10, "timestamp", sortedBy: \.timestamp),
                 GrocyWebTableColumn(11, "note", sortedBy: \.note),
             ]
             columns += userfields.webColumns(grocyVM: grocyVM)
