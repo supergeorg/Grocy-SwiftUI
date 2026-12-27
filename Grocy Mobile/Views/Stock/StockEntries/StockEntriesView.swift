@@ -167,15 +167,17 @@ struct StockEntriesView: View {
         }
     }
 
-    @ViewBuilder
     private var filterButton: some View {
-        if features.locationTracking {
-            Button(action: { showingFilterSheet = true }) {
-                Label("Filter", systemImage: MySymbols.filter)
-                    .macHelp("Filter")
-            }
-            .badge(numFilters)
+        Button(action: { showingFilterSheet = true }) {
+            Label("Filter", systemImage: MySymbols.filter)
+                .macHelp("Filter")
+                #if os(macOS)
+                    // The size of the icon and the circle of the other toolbar buttons, in the glass button style.
+                    .imageScale(.large)
+                    .padding(-Spacing.hairline)
+                #endif
         }
+        .badge(numFilters)
     }
 
     private var groupMenu: some View {
@@ -388,21 +390,32 @@ struct StockEntriesView: View {
             if isPopup {
                 JournalCloseToolbarItems(dismiss: dismiss)
             }
-            ToolbarItemGroup(placement: .listOptions) {
-                #if os(macOS)
-                    // The menu first: a plain button next to the Back button shares its glass, even with a `ToolbarSpacer`.
-                    groupMenu
-                    filterButton
-                #else
-                    filterButton
-                    groupMenu
-                #endif
-            }
             #if os(macOS)
+                // In glass of its own: a plain button shares the Back button's, even with a `ToolbarSpacer` between them.
+                if features.locationTracking {
+                    ToolbarItem(placement: .listOptions) {
+                        filterButton
+                            .buttonStyle(.glass)
+                            .buttonBorderShape(.circle)
+                            .controlSize(.extraLarge)
+                            .padding(.horizontal, Spacing.xxSmall)
+                    }
+                    .sharedBackgroundVisibility(.hidden)
+                }
+                ToolbarItem(placement: .listOptions) {
+                    groupMenu
+                }
                 ToolbarItem(placement: .listOptions) {
                     TableLayoutPicker(layout: $layout)
                 }
                 MacReloadToolbarItems(isShown: layout == .table, separated: false) { await updateData() }
+            #else
+                ToolbarItemGroup(placement: .listOptions) {
+                    if features.locationTracking {
+                        filterButton
+                    }
+                    groupMenu
+                }
             #endif
         }
         .filterSheet(isPresented: $showingFilterSheet, activeFilters: numFilters) {
