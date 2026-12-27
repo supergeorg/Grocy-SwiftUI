@@ -38,6 +38,10 @@ struct StockEntriesView: View {
     /// The entries' userfields that are set to be shown in tables.
     @State private var rowUserfields = TableUserfieldColumns(.stockEntries)
 
+    #if os(macOS)
+        @AppStorage("StockEntriesView.macLayout") private var layout: TableLayout = .table
+    #endif
+
     init(stockElement: StockElement) {
         self.stockElement = stockElement
         let predicate = #Predicate<StockEntry> { item in
@@ -94,7 +98,11 @@ struct StockEntriesView: View {
         }
     }
 
-    var body: some View {
+    private var hasFailedToLoad: Bool {
+        !grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).isEmpty
+    }
+
+    private var entriesList: some View {
         // Looked up once for all entries, not per entry.
         let product = self.product
         let quantityUnit = product.flatMap { product in mdQuantityUnits.first(where: { $0.id == product.quIDStock }) }
@@ -103,8 +111,8 @@ struct StockEntriesView: View {
         let userfieldFields = rowUserfields.fields(grocyVM: grocyVM)
         let locationsByID = Dictionary(mdLocations.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let storesByID = Dictionary(mdStores.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        List {
-            if grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).count > 0 {
+        return List {
+            if hasFailedToLoad {
                 ServerProblemView()
             }
             ForEach(stockEntries, id: \.id) { stockEntry in
@@ -164,11 +172,67 @@ struct StockEntriesView: View {
                 )
             }
         }
+    }
+
+    #if os(macOS)
+        /// The entries as a table, with the same actions as the list.
+        private var entriesTable: some View {
+            // Looked up once for all entries, not per entry.
+            let product = self.product
+            let quantityUnit = product.flatMap { product in mdQuantityUnits.first(where: { $0.id == product.quIDStock }) }
+            let priceQuantityUnit = product.flatMap { product in mdQuantityUnits.first(where: { $0.id == product.quIDPrice }) }
+            let priceFactor = product.map { QuantityUnitConversionResolver.priceFactor(product: $0, conversions: mdQuantityUnitConversions) } ?? 1
+            let locationsByID = Dictionary(mdLocations.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            let storesByID = Dictionary(mdStores.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            return StockEntriesTableView(
+                items: stockEntries.map { entry in
+                    StockEntriesTableItem(
+                        entry: entry,
+                        status: features.dueDateTracking
+                            ? entry.dueStatus(dueType: stockElement.dueType, dueSoonDays: userSettings?.stockDueSoonDays) : nil,
+                        quantityUnit: quantityUnit,
+                        priceQuantityUnit: priceQuantityUnit,
+                        priceFactor: priceFactor,
+                        location: entry.locationID.flatMap { locationsByID[$0] },
+                        store: entry.storeID.flatMap { storesByID[$0] }
+                    )
+                },
+                stockEntriesByID: Dictionary(stockEntries.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }),
+                stockElement: stockElement,
+                product: product,
+                userfields: rowUserfields
+            )
+            .overlay {
+                if hasFailedToLoad {
+                    ServerProblemView()
+                }
+            }
+        }
+    #endif
+
+    @ViewBuilder
+    private var entriesContent: some View {
+        #if os(macOS)
+            if layout == .table {
+                entriesTable
+            } else {
+                entriesList
+            }
+        #else
+            entriesList
+        #endif
+    }
+
+    var body: some View {
+        // A group, so the list or the table gets the overlay.
+        Group {
+            entriesContent
+        }
         #if os(macOS)
             .frame(minWidth: Constants.macOSStockEntriesMinWidth)
         #endif
         .overlay {
-            if stockEntries.isEmpty && grocyVM.failedToLoadObjects.filter({ dataToUpdate.contains($0) }).isEmpty {
+            if stockEntries.isEmpty && !hasFailedToLoad {
                 EmptyDataView(objects: [.stock]) {
                     ContentUnavailableView("No matching records found", systemImage: MySymbols.stockOverview)
                 }
@@ -177,6 +241,14 @@ struct StockEntriesView: View {
         .navigationTitle("Stock entries")
         .navigationSubtitle(stockElement.product?.name ?? product?.name ?? "")
         .actionFailureAlert()
+        #if os(macOS)
+            .toolbar {
+                ToolbarItem(placement: .listOptions) {
+                    TableLayoutPicker(layout: $layout)
+                }
+                MacReloadToolbarItems(isShown: layout == .table, separated: false) { await updateData() }
+            }
+        #endif
         .refreshable {
             await grocyVM.refresh { await updateData() }
         }

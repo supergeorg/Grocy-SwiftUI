@@ -7,6 +7,7 @@ Grocy Mobile 4.1 starts faster, fixes crashes at the login and supports Grocy 4.
 - The login waits for the permission to access your local network, and explains how to allow it
 - iPhone and iPad: scan an unknown barcode in the purchase form to create its product, with the barcode already filled in
 - Stock entries look like the stock overview's rows, and also show the opened date, the price per unit and userfields. You can edit the userfields and print a label when saving.
+- Mac: stock entries are shown in a table. You can sort it and choose its columns, and Grocy's web interface shows the same ones.
 - Prices always show at least two decimals
 - The due status of products is up to date right after consuming, opening, transferring or cooking
 - iPhone: an open settings page is still open when iOS ended the app in the background
@@ -22,6 +23,7 @@ Grocy Mobile 4.1 startet schneller, behebt Abstürze bei der Anmeldung und unter
 - Die Anmeldung wartet auf die Erlaubnis für den Zugriff auf dein lokales Netzwerk und erklärt, wie du sie erteilst
 - iPhone und iPad: Scanne im Einkauf einen unbekannten Barcode und erstelle direkt das Produkt dazu. Der Barcode ist schon eingetragen.
 - Bestandseinträge sehen aus wie die Zeilen der Bestandsübersicht und zeigen auch das Öffnungsdatum, den Preis pro Einheit und Benutzerfelder. Du kannst die Benutzerfelder bearbeiten und beim Speichern ein Etikett drucken.
+- Mac: Bestandseinträge werden in einer Tabelle angezeigt. Du kannst sie sortieren und die Spalten auswählen, und die Weboberfläche von Grocy zeigt dieselben.
 - Preise haben immer mindestens zwei Nachkommastellen
 - Der Fälligkeitsstatus von Produkten stimmt sofort nach dem Verbrauchen, Öffnen, Umlagern oder Kochen
 - iPhone: Eine offene Einstellungsseite ist wieder offen, wenn iOS die App im Hintergrund beendet hat

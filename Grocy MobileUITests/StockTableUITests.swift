@@ -249,6 +249,105 @@ final class StockTableUITests: GrocyUITestCase {
             XCTContext.runActivity(named: "Sorted by \(clickedHeaders.joined(separator: ", "))") { _ in }
         }
 
+        /// The stock entries of a product as a table, opened from the stock table and from a row's menu (a sheet).
+        @MainActor
+        func testStockEntriesTable() async throws {
+            let entriesStateKey = "user/settings/datatables_state_stockentries-table"
+            try await callAPI(entriesStateKey, method: "DELETE")
+            addTeardownBlock {
+                try await self.callAPI(entriesStateKey, method: "DELETE")
+            }
+            let name = "UI test product \(UUID().uuidString.prefix(8))"
+            let product = try await createObject(
+                "products",
+                ["name": name, "location_id": 2, "qu_id_purchase": 2, "qu_id_stock": 2, "qu_id_consume": 2, "qu_id_price": 2]
+            )
+            addTeardownBlock {
+                try await self.callAPI("stock/products/\(product)/consume", ["amount": 7])
+            }
+            try await callAPI("stock/products/\(product)/add", ["amount": 2, "price": 2.5, "best_before_date": "2020-01-31", "note": "First entry"])
+            try await callAPI("stock/products/\(product)/add", ["amount": 5, "price": 1.5, "best_before_date": "2999-12-31", "note": "Second entry"])
+
+            let app = launchApp(macLayout: "table")
+            let sidebar = app.outlines["Sidebar"].firstMatch
+            XCTAssertTrue(sidebar.waitForExistence(timeout: 10), "No sidebar.")
+            let entry = sidebar.buttons.matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", "Stock overview", "Stock overview, ")).firstMatch
+            XCTAssertTrue(entry.waitForExistence(timeout: 10), "No \"Stock overview\" entry in the sidebar.")
+            entry.click()
+            let stockTable = app.outlines.matching(NSPredicate(format: "label != %@", "Sidebar")).firstMatch
+            let stockRow = stockTable.outlineRows.containing(NSPredicate(format: "value CONTAINS %@ OR label CONTAINS %@", name, name)).firstMatch
+            XCTAssertTrue(stockRow.waitForExistence(timeout: 15), "The product isn't in the table.\n\(app.debugDescription)")
+            let productCell = stockRow.cells.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            productCell.doubleClick()
+
+            func entryText(_ text: String) -> XCUIElement {
+                app.staticTexts.matching(NSPredicate(format: "value CONTAINS %@ OR label CONTAINS %@", text, text)).firstMatch
+            }
+            let first = entryText("First entry")
+            let second = entryText("Second entry")
+            XCTAssertTrue(first.waitForExistence(timeout: 15), "The entry isn't in the table.\n\(app.debugDescription)")
+            XCTAssertTrue(second.exists, "The second entry isn't in the table.")
+            for column in ["Amount", "Status", "Due date", "Location", "Store", "Price", "Purchased date", "Note"] {
+                XCTAssertTrue(app.buttons[column].firstMatch.exists, "No \"\(column)\" column.\n\(app.debugDescription)")
+            }
+            XCTAssertFalse(app.buttons["Timestamp"].firstMatch.exists, "The timestamp column is shown at first.")
+            XCTAssertLessThan(first.frame.minY, second.frame.minY, "Not in the order of the due dates.")
+            attachScreenshot(of: app, named: "Stock entries table")
+
+            // Sorting by the amount, descending with the second click.
+            let amountHeader = app.buttons["Amount"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            amountHeader.click()
+            sleep(1)
+            amountHeader.click()
+            sleep(1)
+            XCTAssertLessThan(second.frame.minY, first.frame.minY, "Not sorted by amount, descending.")
+
+            // The header's menu shows the timestamp column, and Grocy web gets the layout 10 seconds later.
+            amountHeader.rightClick()
+            let timestampItem = app.menuItems["Timestamp"].firstMatch
+            XCTAssertTrue(timestampItem.waitForExistence(timeout: 5), "No column menu.\n\(app.debugDescription)")
+            timestampItem.click()
+            XCTAssertTrue(app.buttons["Timestamp"].firstMatch.waitForExistence(timeout: 5), "The timestamp column isn't shown.")
+            attachScreenshot(of: app, named: "Stock entries table with timestamp")
+            var saved: [String: Any]?
+            for _ in 1...20 {
+                sleep(1)
+                let data = try await callAPI(entriesStateKey, method: "GET")
+                let setting = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+                saved = (setting?["value"] as? String).flatMap { try? JSONSerialization.jsonObject(with: Data($0.utf8)) } as? [String: Any]
+                if saved != nil { break }
+            }
+            let columns = saved?["columns"] as? [[String: Any]] ?? []
+            XCTAssertEqual(columns.count, 12, "The web table has 12 columns.")
+            XCTAssertEqual(columns.indices.contains(10) ? columns[10]["visible"] as? Bool : nil, true, "Showing the timestamp wasn't saved.")
+            XCTAssertEqual((saved?["order"] as? [[Any]])?.first?.first as? Int, 3, "The sort by amount wasn't saved.")
+
+            // The menu has the entry's actions; a double click opens its form.
+            let cell = first.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            cell.rightClick()
+            XCTAssertTrue(app.menuItems["Edit entry"].firstMatch.waitForExistence(timeout: 5), "No context menu.\n\(app.debugDescription)")
+            XCTAssertTrue(app.menuItems["Consume this stock entry"].firstMatch.exists, "No consume action.")
+            attachScreenshot(of: app, named: "Stock entries table context menu")
+            app.typeKey(.escape, modifierFlags: [])
+            cell.doubleClick()
+            XCTAssertTrue(app.toolbars.buttons["Save"].firstMatch.waitForExistence(timeout: 10), "The form didn't open.\n\(app.debugDescription)")
+            attachScreenshot(of: app, named: "Stock entry form from the table")
+            app.toolbars.buttons["Back"].firstMatch.click()
+            XCTAssertTrue(first.waitForExistence(timeout: 10), "The table didn't come back.")
+            app.toolbars.buttons["Back"].firstMatch.click()
+
+            // The row's menu shows the entries in a sheet.
+            XCTAssertTrue(stockRow.waitForExistence(timeout: 10), "The stock table didn't come back.")
+            productCell.rightClick()
+            let entriesItem = app.menuItems["Stock entries"].firstMatch
+            XCTAssertTrue(entriesItem.waitForExistence(timeout: 5), "No stock entries in the menu.")
+            entriesItem.click()
+            let sheet = app.sheets.firstMatch
+            XCTAssertTrue(sheet.waitForExistence(timeout: 10), "No sheet.")
+            sleep(2)
+            attachScreenshot(of: app, named: "Stock entries table in a sheet")
+        }
+
         /// The filter for products on a shopping list, which the table has instead of a shopping list column.
         @MainActor
         func testShoppingListFilter() async throws {

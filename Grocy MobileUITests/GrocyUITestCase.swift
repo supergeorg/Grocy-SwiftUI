@@ -45,7 +45,7 @@ class GrocyUITestCase: XCTestCase {
 
     /// The settings of the Mac overviews' list or table switch (`TableLayout`).
     static let macLayoutKeys = [
-        "StockView", "ShoppingListView", "ChoresView", "TasksView", "BatteriesView", "MDProductsView", "MDLocationsView",
+        "StockView", "StockEntriesView", "ShoppingListView", "ChoresView", "TasksView", "BatteriesView", "MDProductsView", "MDLocationsView",
         "MDQuantityUnitsView", "MDProductGroupsView", "MDStoresView", "MDTaskCategoriesView", "MDChoresView", "MDBatteriesView",
         "MDUserFieldsView", "MDUserEntitiesView", "UserObjectsView", "EquipmentView",
     ].map { "\($0).macLayout" }
