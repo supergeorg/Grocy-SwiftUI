@@ -111,3 +111,16 @@ class StockEntry: Codable, Equatable, Identifiable {
 }
 
 typealias StockEntries = [StockEntry]
+
+extension StockEntry {
+    /// The entry's due status. By day, like the stock overview: due today counts as due soon, and the last day of "due
+    /// soon" is included.
+    @MainActor
+    func dueStatus(dueType: DueType, dueSoonDays: Int?) -> ProductStatus? {
+        switch DueUrgency.forDay(of: bestBeforeDate, dueSoonDays: dueSoonDays ?? 5) {
+        case .overdue, .expired: dueType == .expires ? .expired : .overdue
+        case .dueToday, .dueSoon: .expiringSoon
+        case nil: nil
+        }
+    }
+}

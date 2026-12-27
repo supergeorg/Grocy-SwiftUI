@@ -56,14 +56,7 @@ nonisolated struct StockTableItem: UserfieldTableRow {
         id = stockElement.productID
         name = product?.name ?? ""
         status = lookups.statusByProductID[stockElement.productID]
-        statusRank =
-            switch status {
-            case .expired: 0
-            case .overdue: 1
-            case .expiringSoon: 2
-            case .belowMinStock: 3
-            default: 4
-            }
+        statusRank = status.tableRank
         productGroup = product?.productGroupID.flatMap { lookups.productGroupsByID[$0]?.name } ?? ""
         parentProduct = product?.parentProductID.flatMap { lookups.productsByID[$0]?.name } ?? ""
         amount = stockElement.amount
@@ -220,7 +213,7 @@ typealias StockTableGroup = TableItemGroup<StockTableItem>
 
             TableColumn("Status", value: \.statusRank) { item in
                 if let status = item.status {
-                    statusCapsule(status)
+                    TableProductStatusCapsule(status: status)
                 }
             }
             .width(min: Sizes.macOSStockTableStatusColumnMinWidth)
@@ -424,38 +417,6 @@ typealias StockTableGroup = TableItemGroup<StockTableItem>
             case .name: [KeyPathComparator(\StockTableItem.name, order: order)]
             case .amount: [KeyPathComparator(\StockTableItem.amount, order: order)]
             case .dueDate: [KeyPathComparator(\StockTableItem.dueDate, order: order)]
-            }
-        }
-
-        /// The status in a capsule tinted like the list's row background: a table can't color its rows, and a tinted
-        /// row would be hard to tell apart from a selected one. Spelled out too, so color isn't the only signal.
-        private func statusCapsule(_ status: ProductStatus) -> some View {
-            TableStatusCapsule(
-                title: Text(status.rawValue),
-                systemImage: status.getIconName(),
-                color: statusColor(status),
-                background: statusBackground(status)
-            )
-        }
-
-        /// The same colors as the rows of the stock list (`StockTableRow`).
-        private func statusBackground(_ status: ProductStatus) -> Color {
-            switch status {
-            case .expiringSoon: Color(.GrocyColors.grocyYellowBackground)
-            case .expired: Color(.GrocyColors.grocyRedBackground)
-            case .overdue: Color(.GrocyColors.grocyGrayBackground)
-            case .belowMinStock: Color(.GrocyColors.grocyBlueBackground)
-            default: .clear
-            }
-        }
-
-        private func statusColor(_ status: ProductStatus) -> Color {
-            switch status {
-            case .expiringSoon: Color(.GrocyColors.grocyYellow)
-            case .expired: Color(.GrocyColors.grocyRed)
-            case .overdue: Color(.GrocyColors.grocyGray)
-            case .belowMinStock: Color(.GrocyColors.grocyBlue)
-            default: .secondary
             }
         }
 

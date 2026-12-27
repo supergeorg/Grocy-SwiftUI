@@ -36,6 +36,10 @@ struct StockProductInfoView: View {
 
     var stockElement: StockElement
     var isPopup: Bool = false
+    /// The product's stock while the overview is open next to other windows (on the Mac): it reloads when this changes.
+    var stockState: ProductOverviewStock?
+    /// Kept for the loads, which can still run when a sync has deleted the stock element.
+    private let productID: Int
 
     /// Fetched on demand, like Grocy's product card; `nil` while loading, when it failed, or with price tracking turned off.
     @State private var priceHistory: ProductPriceHistories?
@@ -47,10 +51,12 @@ struct StockProductInfoView: View {
     /// A stock action or the product form, shown in a sheet above the overview.
     @State private var presentedInteraction: StockInteraction?
 
-    init(stockElement: StockElement, isPopup: Bool = false) {
+    init(stockElement: StockElement, isPopup: Bool = false, stockState: ProductOverviewStock? = nil) {
         self.stockElement = stockElement
         self.isPopup = isPopup
+        self.stockState = stockState
         let productID = stockElement.productID
+        self.productID = productID
         _detailsList = Query(filter: #Predicate<StockProductDetails> { $0.productID == productID })
         _productList = Query(filter: #Predicate<MDProduct> { $0.id == productID })
     }
@@ -65,7 +71,7 @@ struct StockProductInfoView: View {
 
     private func loadDetails() async {
         isLoadingDetails = true
-        await grocyVM.requestStockInfo(stockModeGet: .details, productID: stockElement.productID)
+        await grocyVM.requestStockInfo(stockModeGet: .details, productID: productID)
         isLoadingDetails = false
     }
 
@@ -75,7 +81,7 @@ struct StockProductInfoView: View {
             return
         }
         do {
-            priceHistory = try await grocyVM.getProductPriceHistory(productID: stockElement.productID)
+            priceHistory = try await grocyVM.getProductPriceHistory(productID: productID)
             priceHistoryFailed = false
         } catch {
             GrocyLogger.error("Loading the price history failed. \(error)")
@@ -152,12 +158,19 @@ struct StockProductInfoView: View {
         }
         .formStyle(.grouped)
         .navigationTitle("Product overview")
+        #if os(macOS)
+            // Tells the windows of several products apart.
+            .navigationSubtitle(product?.name ?? "")
+        #endif
         .actionFailureAlert()
         #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
         #endif
         .task {
             await reload()
+        }
+        .onChange(of: stockState) {
+            Task { await reload() }
         }
         .task(id: product?.mdProductDescription) {
             await loadDescription()
@@ -192,7 +205,10 @@ struct StockProductInfoView: View {
                     .keyboardShortcut(.cancelAction)
                 }
             }
-            if stockElement.product != nil || product != nil {
+            #if os(macOS)
+                MacReloadToolbarItems(isShown: !isPopup) { await reload() }
+            #endif
+            if product != nil {
                 ToolbarItem(placement: .primaryAction) {
                     Button(
                         action: { presentedInteraction = .editProduct(stockElement: stockElement) },

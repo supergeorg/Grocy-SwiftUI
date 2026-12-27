@@ -495,6 +495,18 @@ struct Grocy_MobileApp: App {
             .windowResizability(.contentMinSize)
             .commandsRemoved()
             .restorationBehavior(.disabled)
+
+            // A product's overview and stock entries too: in a sheet, the entries' table would miss its toolbar.
+            // Only opened from a product's menu, so not in the File menu.
+            WindowGroup("Product overview", id: AppWindow.product, for: ProductWindow.self) { $page in
+                if let page {
+                    withAppEnvironment(ProductWindowView(page: page))
+                }
+            }
+            .defaultSize(width: Sizes.macOSProductWindowWidth, height: Sizes.macOSProductWindowHeight)
+            .windowResizability(.contentMinSize)
+            .commandsRemoved()
+            .restorationBehavior(.disabled)
         #endif
     }
 

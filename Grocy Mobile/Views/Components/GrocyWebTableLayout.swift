@@ -62,6 +62,38 @@ struct TableItemGroup<Item: Identifiable>: Identifiable {
         }
     }
 
+    /// The status of a product or a stock entry in a capsule tinted like the list's row background: a table can't color its
+    /// rows, and a tinted row would be hard to tell apart from a selected one. Spelled out too, so color isn't the only
+    /// signal.
+    struct TableProductStatusCapsule: View {
+        var status: ProductStatus
+
+        var body: some View {
+            TableStatusCapsule(title: Text(status.rawValue), systemImage: status.getIconName(), color: color, background: background)
+        }
+
+        /// The same colors as the rows of the stock list (`StockTableRow`).
+        private var background: Color {
+            switch status {
+            case .expiringSoon: Color(.GrocyColors.grocyYellowBackground)
+            case .expired: Color(.GrocyColors.grocyRedBackground)
+            case .overdue: Color(.GrocyColors.grocyGrayBackground)
+            case .belowMinStock: Color(.GrocyColors.grocyBlueBackground)
+            default: .clear
+            }
+        }
+
+        private var color: Color {
+            switch status {
+            case .expiringSoon: Color(.GrocyColors.grocyYellow)
+            case .expired: Color(.GrocyColors.grocyRed)
+            case .overdue: Color(.GrocyColors.grocyGray)
+            case .belowMinStock: Color(.GrocyColors.grocyBlue)
+            default: .secondary
+            }
+        }
+    }
+
     /// The colors of a due status in a table (chores, tasks, batteries), the same as the rows of their lists:
     /// overdue red, due today blue, due soon yellow.
     enum TableStatusColors {
@@ -223,16 +255,13 @@ struct TableItemGroup<Item: Identifiable>: Identifiable {
                     default: table.isVisibleByDefault(column.index)
                     }
             }
-            let userfieldCount = table.userfieldEntities.reduce(0) { count, entity in
-                count + grocyVM.userfields(for: entity).filter(\.showAsColumnInTables).count
-            }
             guard
                 let newState = GrocyWebTableState.updated(
                     webState,
                     table: table,
                     visibilities: visibilities,
                     sort: webSort,
-                    columnCount: table.fixedColumnCount + userfieldCount
+                    columnCount: table.columnCount(userfields: grocyVM.userfields(for:))
                 ),
                 !GrocyWebTableState.isEquivalent(newState, webState)
             else { return }

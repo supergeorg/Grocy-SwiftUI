@@ -80,6 +80,8 @@ struct AppCommands: Commands {
         static let cooking = "cooking"
         /// A journal (`JournalWindow`), one window per journal and filter.
         static let journal = "journal"
+        /// A product's overview or stock entries (`ProductWindow`), one window per product and page.
+        static let product = "product"
     }
 
     /// The app menu's "About" opens the app's own information (with the translators and the thanks to Grocy),
